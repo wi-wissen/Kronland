@@ -118,6 +118,10 @@ test('World editor: code from the map – place, talk figure, coordinates', asyn
   const { x: fx, y: fy } = await freeTile(page);
   await codeGesture(page, fx, fy);
   await expect(page.getByTestId('editor-code-menu')).toBeVisible();
+  // The click of the lifting finger can arrive late on a busy page: without a press on the scrim it keeps the menu
+  await page.waitForTimeout(700);
+  await page.getByTestId('editor-code-scrim').dispatchEvent('click');
+  await expect(page.getByTestId('editor-code-menu')).toBeVisible();
   await expect(page.getByTestId('code-menu-npc')).toContainText('npc("figure1"');
   await shot(page, 'code-menu');
   await page.getByTestId('code-menu-npc').click();
