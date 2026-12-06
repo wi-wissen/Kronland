@@ -5,6 +5,8 @@
   "kind": "adventure",
   "end": "script",
   "order": 14,
+  "difficulty": "easy",
+  "minutes": 15,
   "title": { "de": "Im Schneetreiben", "en": "In the Blizzard" },
   "summary": {
     "de": "Schleifen mit Bedingung: Nelia sucht im Schneetreiben die Hütte der Geflohenen – bis zum Waldrand, zu einem Taler im Schnee und einer Spur nach durch alle Kurven.",
