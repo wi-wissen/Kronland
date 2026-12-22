@@ -514,6 +514,24 @@ nutzbar), Fernmodell 30. Eine Figur mit 9 Clips und Fernmodell kostet rund 95 Cr
 Arbeitsbewegungen: Holzhacken und Spitzhacke als Text-Bewegung, Hämmern aus der Meshy-Bibliothek
 („Heavy_Hammer_Swing“) – Text-Bewegungen fürs Hämmern blieben zu klein, um aus Spielhöhe zu wirken.
 
+## Figuren von Hand modelliert (`scripts/asset-gen/sculpt/`)
+
+Weg ohne Bild-zu-3D-Generator, für Figuren mit echten Werkzeugen und beweglichem Gesicht. **Probestand:** Die
+Ergebnisse liegen nur in `review/sculpt/` (nicht in Git), im Spiel sind weiterhin die Meshy-Figuren.
+
+- `nelia` und `smith`: Neubau aus Formen (SDF) in Python, eigene Texturen, weiche Gewichte, Zusatzknochen für
+  Kiefer, Lider, Brauen, Augen, Umhang, Zopf, Schürze und Zange. Umhang, Zopf und Schürze werden je Clip simuliert
+  und fest eingebacken. Der Schmied hat einen eigenen Schmiede-Clip, in dem der Hammer das Eisen trifft.
+- `upgrade`: nimmt die vorhandene Nelia samt gemalter Textur und baut nur das Gesicht als sauberes Gitter neu
+  (Mund mit Zähnen und Zunge, Lider, Brauen). Umhang und Zopf bekommen Knochen, verirrtes Magenta verschwindet.
+
+```bash
+pip install numpy scipy numba scikit-image trimesh embreex fast-simplification xatlas pillow   # Python 3.11
+node scripts/asset-gen/sculpt/extract.mjs Nelia <arbeit>       # Skelett, Clips, Nahmodell; für smith: Serf
+python scripts/asset-gen/sculpt/build.py upgrade <arbeit>      # oder nelia | smith, mit "game" die Spielstufe
+node scripts/asset-gen/sculpt/pack.mjs <arbeit>/upgrade Nelia review/sculpt/NeliaPlus.glb
+```
+
 ## Neue Figur einbauen
 
 1. GLB nach `public/models/characters/` legen (Format siehe oben).
