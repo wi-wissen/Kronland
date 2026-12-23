@@ -6,8 +6,8 @@ Lager, Ziegelei, Steinmetz, Hof, Kapelle, Lehmgrube, Burg und Turm 3, dort nicht
 ## Start
 1. Den Stand nur lesend holen, in einen Ordner neben dem eigenen Ablage-Repo:
    `git clone --depth 1 --branch claude/dreamy-thompson-7s465r https://github.com/wi-wissen/kronland.git`
-2. `scripts/asset-gen/sculpt/buildings/new/_base/start.sh <Arbeitsordner> sawmill alchemist barracks foundry archery stable university stonemine
-   ironmine sulfurmine` legt je Gebäude einen fertigen Arbeitsordner an, außerhalb beider Repos.
+2. `scripts/asset-gen/sculpt/buildings/new/_base/start.sh <Arbeitsordner> sawmill alchemist barracks foundry archery stable university village
+   stonemine ironmine sulfurmine` legt je Gebäude einen fertigen Arbeitsordner an, außerhalb beider Repos.
 3. Zur Probe das Beispiel bauen: in einem Arbeitsordner `source env.sh; cp $BWORK/example/smithy.py $BWORK/; $BWORK/run.sh smithy`.
    Die Tests laufen mit Playwright; fehlt Chromium: `npx playwright install --with-deps chromium`.
 4. `BRIEF.md` im Arbeitsordner ganz lesen. Sie gilt für jedes Gebäude: Stil, Maße, Dreiecke, Arbeitsplätze, Abgabe.
@@ -37,11 +37,10 @@ Dateinamen wie in `public/models/buildings/`, je Stufe die Datei selbst, `.lod1`
 | `archery` (`archery`, `archery2`), 4×3 | Level 1: a long narrow shooting lane with three big round straw targets and an open hut at its near end. Level 2: a roofed gallery along the lane, five large targets at different heights, a slim look-out tower; the hut becomes the foot of the tower. Signature from above: long lane, round targets with rings (no red-tile look, no magenta). |
 | `stable` (`stable`, `stable2`), 4×4 | Level 1: a fenced paddock with two horses and a hay shelter. Level 2: a horseshoe-shaped stable around a sand paddock, several horses looking out of their boxes, a hay loft with a hoist beam. Signature from above: U shape around pale sand with horses. The roof must differ from the farm's golden thatch and the storehouse's silver shingles (choose own: e.g. broad reddish-brown planks laid lengthwise). |
 | `university` (`university`, `university2`), 4×4 | Level 1: a half-timbered house with a herb garden and a small GREEN copper turret. Level 2: four wings around a cloister garden, one large green copper dome, a big brass celestial globe on a terrace; the first house is one of the wings. Work places: globe, reading desk, garden bed. |
+| `village` (`village`, `village2`, `village3`), **5×5** (neu, bisher 4×4) | Level 1: a small house with a linden tree and a well on a village green. Level 2: a community house with a bell and a small market green, a few thin ragged flagstones. Level 3: a town hall with a tall CLOCK TOWER and arcades, tree and well still standing in front. Signature from above: bright red tiles like the dwelling house, but with bell, well, tree and clock tower; clearly wider and lower than the castle, much larger than a house. Do not fill the plot with buildings: the open green is part of the design. Work places are gathering places (well, bench, notice board, `idle`). |
 | `stonemine` (`stone_mine`, `stone_mine2`, `stone_mine3`), 3×3 | A quarry cut into a mountainside: a pale limestone face at the back, floor in front. Level 1: low face with a first step, ladders, wedges, blocks. Level 2: two steps, a swing crane on the ledge. Level 3: a high wall with three steps, scaffolding, an inclined slideway with a giant block. The back and both sides taper into natural rock and grass so that the model blends into a slope and also stands believably on flat ground. |
 | `ironmine` (`iron_mine`, `iron_mine2`, `iron_mine3`), 3×3 | A tunnel into a dark, RUST-RED mountainside. Level 1: timber-framed mouth, ore heap. Level 2: larger mouth with lanterns, rails with a mine cart, wooden headframe. Level 3: stone portal, big winding wheel, several carts, a second gallery above. No lava, no glow except the lanterns. Back and sides blend into the slope as with the quarry. |
 | `sulfurmine` (`sulfur_mine`, `sulfur_mine2`, `sulfur_mine3`), 3×3 | A deep CRATER in the ground with a yellow-crusted rim, bleached earth, dead shrubs. Real depth below y = 0 and the rim outline per level as `*.pit.json`, exactly as in `new/claypit_text/` (read it, also for the viewer with the cut ground). Level 1: wooden winch. Level 2: larger crater, roofed winch, chute with yellow lumps. Level 3: masonry vents at the rim, treadwheel crane, yellow heaps. It goes down, not into the mountain, and must not look like the clay pit (orange, round terraces). |
-
-**Dorfzentrum noch nicht bauen:** Seine Grundfläche wird gerade geprüft.
 
 ## Was sich in der ersten Runde bewährt hat
 - Eine starke eigene Idee je Gebäude, und die erste Stufe bleibt in der nächsten sichtbar stehen.

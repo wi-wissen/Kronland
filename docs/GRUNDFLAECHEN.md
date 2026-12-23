@@ -7,7 +7,7 @@ Die Grundfläche bleibt im Vorbild in allen Ausbaustufen gleich.
 | Gebäude | Vorbild (m) | umgerechnet (Kacheln) | bei uns | Vorschlag |
 |---|---|---|---|---|
 | Burg | 12×12 | 5,1×5,1 | 5×5 | bleibt |
-| **Dorfzentrum** | 12×11 | 5,1×4,7 | 4×4 | **5×5** (Entscheidung offen) |
+| **Dorfzentrum** | 12×11 | 5,1×4,7 | 4×4 | **5×5** (entschieden) |
 | Wohnhaus | 4×5 | 1,7×2,1 | 3×3 | bleibt, bei uns eher groß |
 | Hof, Schmiede, Bank, Ziegelei, Steinmetz, Minen | 6×10 bis 12×10 | 3 bis 5 | 3×3, Hof 4×3 | bleibt |
 | Lager und Markt | 12×12 | 5,1×5,1 | 3×3 | 4×4 möglich |
