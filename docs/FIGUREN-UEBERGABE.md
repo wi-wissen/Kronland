@@ -95,5 +95,8 @@ eine Funktion). Ergebnisse lagen in `review/sculpt/buildings/` (nicht in Git). H
 Alle Gebäude im Spielmaßstab verglichen (23.12.2026). Burg (10,9 → 9,2 → 7,3 Felder hoch) und Turm (4,8 → 5,0 → 3,1) schrumpfen und werden neu
 gebaut, ebenso alle Bäume. Neu zu bauen: Schmiede 2 (gleicht Lager 1), Bank 2 (gleiche Form und Höhe wie Stufe 1). Anzupassen: Hof 3,
 Schießplatz 2, Gießerei 2 (füllen das Feld nicht), Marktplatz ohne Markt, vier Minen Stufe 3 (fast gleich), Uhr (7 Felder, zu hoch).
-Aus Spielhöhe sieht man fast nur rote Dächer. Vorschlag: je Betrieb eigenes Dachmaterial und Umriss, Freigabe steht aus.
+Aus Spielhöhe sieht man fast nur rote Dächer. **Vorgabe vom 23.12.2026:** Gebäude dürfen ganz frisch gedacht werden, jedes mit eigenem Dach und Umriss, auf einen Blick unterscheidbar. Natur
+gern überarbeiten. Dreiecke im heutigen Rahmen, sonst wird der Browser zu langsam. Weg: Beschreibung und Stilbild an die Bild-KI (OpenRouter,
+0,02 $ je Bild, `buildings/ideas.mjs`), danach Bau im Code, kein Meshy. Sechs Probereihen überzeugen, die Eisenmine braucht einen neuen Text ohne
+Lava. Der Maintainer liest zuerst die Beschreibungen, vorher nicht in 3D bauen (Burg und Turm liefen da schon).
 Übersicht mit Urteil und Erkennungszeichen je Gebäude: https://claude.ai/artifact/A96d9n4kSP5XQymEk2Fekz (privat).
