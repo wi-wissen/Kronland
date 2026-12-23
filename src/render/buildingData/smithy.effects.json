@@ -1,0 +1,5 @@
+[
+  {"kind": "fire", "x": -0.778, "y": 0.518, "z": 0.252, "size": 0.42, "when": "work"},
+  {"kind": "smoke", "x": -0.945, "y": 2.266, "z": 0.04, "size": 0.22, "when": "work"},
+  {"kind": "sparks", "x": -0.072, "y": 0.324, "z": 1.084, "size": 0.1, "when": "work"}
+]

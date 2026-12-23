@@ -164,10 +164,11 @@ class B:
         """pole with one pennant; to = direction in which the cloth blows"""
         foot=np.asarray(foot,float); s.add(loft(s.mat('board'),foot,frame(Y),[(0,ngon(6,r*1.25)),(H,ngon(6,r))],round=True,group='pole')); s.add(loft(s.mat('honey'),foot+Y*H,frame(Y),[(0,ngon(6,r*1.1)),(.012,ngon(6,r*1.9)),(.028,ngon(6,r*.8))],round=True,group='pole'))
         for y in (.02,.02+size[1]*.78): s.add(loft(s.mat('iron'),foot+Y*(H-y-.018),frame(Y),[(0,ngon(6,r*1.45)),(.01,ngon(6,r*1.45))],round=True,group='pole',lod2=False))
-        to=N(to); sd=np.cross(to,Y); a,h=size; c=foot+Y*(H-.02-h/2); n=7; xs=np.linspace(0,a,n)
+        to=N(to); sd=np.cross(to,Y); a,h=size; c=foot+Y*(H-.02-h/2); n=8; xs=np.linspace(0,a,n); i0=len(s.parts); e=np.array([[-h/2,-.0035],[0,-.0035],[h/2,-.0035],[h/2,.0035],[0,.0035],[-h/2,.0035]])
         def warp(V):
-            d=V-c; x=d@to; y=d@Y; z=d@sd; t=x/a; return c+to*(x*(1-.06*t))[...,None]+Y*(y*(1-.10*t)-.10*h*t*t)[...,None]+sd*(z+.017*np.sin(t*2*np.pi*waves+y/h*.7)*np.minimum(t*2.2,1))[...,None]
-        R=np.array([to,Y,np.cross(to,Y)]); s.add(loft(s.mat('team'),c,R,[(x+r*.5,rect(h,.007)) for x in xs],0.,warp=warp,group='flag',flag=True,dens=1.25))
+            d=V-c; x=d@to; y=d@Y; z=d@sd; t=x/a; return c+to*(x*(1-.06*t))[...,None]+Y*(y*(1-.10*t)-.10*h*t*t)[...,None]+sd*(z+.004*np.sin(t*2*np.pi*waves+y/h*.7)*np.minimum(t*2.2,1))[...,None]
+        R=np.array([to,Y,np.cross(to,Y)]); s.add(loft(s.mat('team'),c,R,[(x+r*.5,e) for x in xs],0.,warp=warp,group='flag',flag=True,dens=1.25))
+        s.node('flag',i0,c,to,dict(wave=dict(dir=dict(x=1,y=0,z=0),amount=.075)))
     # ---- props
     def barrel(s,c,r=.055,H=.13,open=None,fine=True):
         c=np.asarray(c,float); n=8; ph=s.u(0,1); P=[(0,.80),(.22,.94),(.5,1.0),(.78,.94),(1,.80)] if fine else [(0,.82),(.5,1.02),(1,.82)]; s.add(loft(s.mat('board'),c,frame(Y),[(x*H,ngon(n,r*k,ph)) for x,k in P],round=True,cap=(False,False),group='barrel',thin=(1,3) if fine else ()))

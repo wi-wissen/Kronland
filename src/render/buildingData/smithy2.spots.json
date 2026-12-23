@@ -1,0 +1,5 @@
+[
+  {"x": 0.141, "z": 0.918, "y": 0, "yaw": -0.35, "clip": "forge", "what": "first anvil: hammers glowing iron"},
+  {"x": 0.86, "z": 0.935, "y": 0, "yaw": 0.12, "clip": "forge", "what": "second anvil: hammers glowing iron"},
+  {"x": 1.055, "z": 0.411, "y": 0, "yaw": -1.571, "clip": "idle", "what": "great bellows: works the handle"}
+]

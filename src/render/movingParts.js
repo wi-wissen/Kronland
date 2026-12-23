@@ -1,10 +1,12 @@
 // Moving parts of own building models (windmill sails, water wheels, weather vanes).
-// Meshy delivers every building as ONE mesh. When a model is loaded, the triangles inside a cylinder around the
+// New models have a node of their own per part, its `extras` say how it moves (moveParts). Older ones from
+// Meshy are ONE mesh. When a model is loaded, the triangles inside a cylinder around the
 // part's axis are cut out into their own mesh below a pivot group, which the renderer turns (Renderer.syncBuilding).
 // Coordinates are in model space of the original GLB; the detail levels (<name>.lod1/2) share it.
 // Find and check the values with tools/moving-parts.html (node scripts/asset-gen/moving-parts.mjs <model>).
 
 import * as THREE from 'three';
+import { setWave } from './wave.js';
 
 /**
  * @typedef {object} MovingPart
@@ -193,7 +195,7 @@ function floatGeometry(src) {
  */
 export function splitMovingParts(name, scene) {
   const parts = MOVING_PARTS[name.replace(/^buildings\//, '').replace(/\.lod\d$/, '')];
-  if (!parts) return 0;
+  if (!parts || findParts(scene).length) return 0; // new models bring their moving parts as nodes of their own
   scene.updateMatrixWorld(true);
   const meshes = [];
   scene.traverse((m) => { if (m.isMesh) meshes.push(m); });
@@ -225,16 +227,40 @@ export function splitMovingParts(name, scene) {
 }
 
 /**
- * Turns the moving parts to the given time (seconds).
- * @param {THREE.Object3D[]} spinners groups with userData.turn @param {number} time
+ * What a node of a model may carry in its glTF `extras` (docs/MODELLE.md): `turn` {axis, speed} keeps turning, `swing`
+ * {axis, angle, speed} goes to and fro, `wave` {dir, amount} is cloth (vertex shader, wave.js). With `when: 'work'`
+ * a part only moves while somebody works in the building; it starts and stops softly.
  */
-export function turnParts(spinners, time) {
-  for (const g of spinners) g.quaternion.setFromAxisAngle(g.userData.turn.axis, time * g.userData.turn.speed);
+const EASE_S = 0.6; // seconds from standstill to full motion
+
+/** Share of the full motion (0…1) after `dt` seconds. */
+export const easeOn = (on, active, dt) => (active ? Math.min(1, on + dt / EASE_S) : Math.max(0, on - dt / EASE_S));
+
+/**
+ * Moves the parts of one building.
+ * @param {THREE.Object3D[]} parts from findParts
+ * @param {{ time: number, dt?: number, work?: boolean, seed?: number }} o animation time and step in seconds (0 while paused),
+ *   is the building at work, seed: swinging parts of several buildings do not run in step
+ */
+export function moveParts(parts, { time, dt = 0, work = false, seed = 0 }) {
+  for (const g of parts) {
+    const u = g.userData, def = u.turn ?? u.swing ?? u.wave;
+    let on = 1, t = time;
+    if (def.when === 'work') {
+      // own clock that only runs while working: no jump when the work starts
+      const st = (u.motion ??= { on: work ? 1 : 0, t: 0 });
+      on = st.on = easeOn(st.on, work, dt);
+      t = st.t += dt * on;
+    }
+    if (u.wave) { if (def.when === 'work') setWave(g, on); continue; }
+    const angle = u.turn ? t * def.speed : def.angle * on * Math.sin(t * def.speed + (seed % 7));
+    g.quaternion.setFromAxisAngle(v.copy(def.axis).normalize(), angle);
+  }
 }
 
-/** Moving part groups below an object (cut-out parts and the procedural placeholders). @param {THREE.Object3D} root */
-export function findSpinners(root) {
+/** Moving nodes below an object (cut-out parts, nodes with extras, procedural placeholders). @param {THREE.Object3D} root */
+export function findParts(root) {
   const out = [];
-  root.traverse((o) => { if (o.userData.turn) out.push(o); });
+  root.traverse((o) => { if (o.userData.turn || o.userData.swing || o.userData.wave) out.push(o); });
   return out;
 }

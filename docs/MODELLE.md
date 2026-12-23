@@ -737,9 +737,9 @@ fallen mitgeschnittene Wandstücke und zurückgebliebene Flügelreste auf. Ein n
 
 ### Arbeitsplätze am Gebäude
 
-`WORK_SPOTS` in `src/render/workSpots.js`: je Gebäudetyp eine Liste pro Stufe, wichtigster Platz zuerst
-(`x`, `z` in Kacheln von der Mitte des Grundstücks, `y` über dem Boden, `yaw`, `clip`). Ein weiteres Gebäude braucht
-1. seinen Eintrag dort (Werte aus `<name>.spots.json` des Gebäudebaus),
+Eine Datei je Modell (Stufe): `src/render/buildingData/<name>.spots.json`, wichtigster Platz zuerst (`x`, `z` in Kacheln von
+der Mitte des Grundstücks, `y` über dem Boden, `yaw`, `clip`). Ein weiteres Gebäude braucht
+1. diese Dateien aus dem Gebäudebau (kein Eintrag im Code, `buildingData.js` liest den Ordner),
 2. Modelle in Kacheln: Mitte im Ursprung, Boden bei y = 0, 0,92 × Grundstück breit (sonst skaliert `fittedModel` und die
    Plätze passen nicht mehr, `tests/render/workSpots.test.js` prüft das), und die Namen in `OWN_BUILDING_ZERO`
    (`assets.js`): Boden ist y = 0, nicht der tiefste Punkt des Fundaments.
@@ -748,7 +748,33 @@ Bringt das Gebäude das Werkzeug mit (Amboss), leitet das Manifest einen Clip ab
 verschwinden: `"clips": { "forge": "forge" }` und `"clipHide": { "forge": { "from": "hammer", "bones": ["anvil", …] } }`.
 Er wird beim Backen erzeugt und kostet nur Zeilen in der Knochentextur. Plätze mit einem solchen Clip bekommen nur Figuren, die ihn haben. Bisher kann
 das nur der neue Schmied; die Schmiedin schlägt weiter vorn und tiefer, sie steht darum nur an den übrigen Plätzen.
-Arbeiten in einer Schmiede nur Frauen, bleibt der Amboss frei, bis es auch sie neu gibt.
+Arbeiten in einer Schmiede nur Frauen, bleibt der Amboss frei, bis es auch sie neu gibt. Am Amboss der Schmiede steht in der
+Datei darum `forge`, nicht `hammer`.
+
+### Leben im Gebäude
+
+Neue Modelle liefern bewegliche Teile als eigene Knoten (Ursprung im Drehpunkt), das glTF-Feld `extras` sagt, wie sie sich
+bewegen. Muster: die Schmiede (`scripts/asset-gen/sculpt/buildings/new/smithy_text/`).
+
+| `extras` | Wirkung |
+|---|---|
+| `wave: { dir, amount }` | Fahne, Tuch: weht im Vertex-Shader (`wave.js`), auch im Schatten. `dir` zeigt zum freien Ende, `amount` in Kacheln |
+| `turn: { axis, speed }` | dreht stetig (Bogenmaß je Sekunde): Flügel, Räder |
+| `swing: { axis, angle, speed }` | pendelt um ± `angle`: Blasebalg, Glocke, Schild |
+
+Mit `"when": "work"` läuft ein Teil nur, solange jemand im Gebäude arbeitet, mit weichem An- und Auslauf. Achsen gelten im
+eigenen Raum des Knotens. Hat ein Modell solche Knoten, gilt die alte Schneidetabelle `MOVING_PARTS` für es nicht mehr.
+Komprimiert wird das Netz in einem Kindknoten (`<teil>_mesh`), sonst landet die Skalierung der Komprimierung im bewegten Knoten.
+
+Feuer, Rauch, Dampf, Funken und Glühen kommen aus `src/render/buildingData/<name>.effects.json` (Achsen und Maße wie bei den
+Arbeitsplätzen, `size` in Kacheln, `when` wahlfrei) über die vorhandenen Partikel (`buildingEffects.js`, `effects.js`); im Modell
+liegt nur die Glut. Funken an einem Arbeitsplatz sprühen genau beim Hammerschlag der Figur dort, ohne Figur in Abständen.
+Ein `smoke`-Ort ersetzt den Eintrag in `CHIMNEY` (`Renderer.js`).
+
+Alles folgt der Spielzeit und steht in der Pause still. Außerhalb des Bildes, im Bau und bei nur erinnerten Feindgebäuden bewegt sich
+nichts, in der Fernstufe bleibt nur der Rauch. Die Grafikstufe dünnt die Partikel aus, „Niedrig“ lässt `glow` weg. Beschädigte
+Gebäude unter 50 % zeigen nur noch Rauch und Brand des Schadens. Jeder bewegte Knoten kostet je
+sichtbarem Gebäude einen Zeichenaufruf, mit Schatten zwei (große Schmiede mit Fahne und Blasebalg: vier). Darum sparsam: ein bis drei Knoten.
 
 ## Pferd (Reittier)
 

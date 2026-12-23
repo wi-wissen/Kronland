@@ -120,7 +120,7 @@ Aufbau, Erweitern von Handbuch und Kompendium, Pfade, PWA, Linkvorschau und Ver�
   ([Spielregeln §3](docs/SPIELREGELN.md#3-leibeigene), [§4](docs/SPIELREGELN.md#4-arbeiter-motivation-steuern)).
 - Kamera wie ein Kartenprogramm: Ziehen (mittlere Maustaste, ein Finger) greift den Boden, Mausrad und
   Zwei-Finger-Zoom zoomen zum Zeiger bzw. zur Fingermitte, nichts gleitet oder wippt nach.
-- **Bewegte Gebäude**: Mühlenflügel, Windrad, Wasserrad und Wetterhahn drehen sich ([Modelle](docs/MODELLE.md#bewegliche-teile-flügel-räder-wetterhahn)).
+- **Bewegte Gebäude**: An der Schmiede wehen die Fahnen, lodert das Feuer, pumpt der Blasebalg und sprühen Funken; Mühlenflügel, Windrad, Wasserrad und Wetterhahn drehen sich ([Modelle](docs/MODELLE.md#bewegliche-teile-flügel-räder-wetterhahn)).
 - **Sichtbare Arbeit**: Schmiede stehen an Amboss, Feuer und Blasebalg ihrer Schmiede, statt im Haus zu verschwinden
   ([Architektur](docs/ARCHITEKTUR.md#darstellung-srcrender)).
 - Nahzoom bis dicht an Figuren und Gebäude; ganz nah wird der Blick flacher, Figuren und Gebäude bleiben in

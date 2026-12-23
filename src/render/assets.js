@@ -15,6 +15,7 @@ import { SUMMER_NATURE_MODELS, NATURE_MODEL_LODS } from './treeModels.js';
 import { pitShape, pitRect, pitTexture, hangerBeam } from './pit.js';
 import { trackLoad } from './lazyLoads.js';
 import { splitMovingParts } from './movingParts.js';
+import { prepareWaves } from './wave.js';
 
 /** Colour versions of the models in palette order (player → colour: playerColorIndex in playerColors.js). */
 export const ASSET_COLORS = ['blue', 'red', 'green', 'yellow'];
@@ -58,6 +59,9 @@ export const OWN_BUILDING_ASSETS = {
 /** KayKit placeholders for types without their own model. */
 export const KAYKIT_BUILDING_ASSETS = {};
 export const BUILDING_ASSETS = { ...KAYKIT_BUILDING_ASSETS, ...OWN_BUILDING_ASSETS };
+
+/** File name (without folder) of a building's own model at a level, or null. */
+export const ownModelName = (type, level) => { const l = OWN_BUILDING_ASSETS[type]; return l ? l[Math.min(level, l.length - 1)] : null; };
 
 /** Own building models: foundation in the model (no stone base from the game), team colour from magenta. */
 export const OWN_BUILDING_MODELS = new Set(Object.values(OWN_BUILDING_ASSETS).flat());
@@ -114,6 +118,7 @@ export const hasAsset = (name) => cache.has(name);
 function store(name, g) {
   g.scene.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   splitMovingParts(name, g.scene);
+  prepareWaves(g.scene);
   cache.set(name, { scene: g.scene, animations: g.animations });
 }
 /** Cached models (for Renderer.dispose: free GPU data, models stay loaded). */

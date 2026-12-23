@@ -40,6 +40,10 @@ class SB(LB,FB):
                 d,o=open; m=(a+b)/2; k=np.round((m-d)/(2*np.pi))*2*np.pi; lo,hi=d+k-o,d+k+o; iv=[(x,y) for x,y in ((a,min(b,lo)),(max(a,hi),b)) if y-x>.10]
             for x,y in iv:
                 p=s.u(-.002,.007); g=gap/2/r0; F=lambda c,r:[pc(c,x+g,r+p),*([pc(c,(x+y)/2,(r+p)*1.02)] if y-x>.5 or seg>1 else []),pc(c,y-g,r+p),pc(c,y-g,r-t),pc(c,x+g,r-t)]; s.blk(F(c,r0),F(c1,r1),y0+.002+s.u(0,.002),y1-.002+s.r(.002),mat,cc=cc)
+    def node(s,name,i0,pos,to,extras):
+        """everything added since part i0 becomes a node of its own: origin pos, local x towards 'to' (horizontal), y up; extras tell the game how it moves"""
+        s.__dict__.setdefault('nodes',{})[name]=dict(pos=np.asarray(pos,float),yaw=float(np.arctan2(-to[2],to[0])),extras=extras)
+        for p in s.parts[i0:]: p.move=True; p.node=name
     def flames(s,c,h=.16,r=.045,lean=(0,0),n=5):
         """one tongue of fire, twisted"""
         c=np.asarray(c,float); ph=s.u(0,6.28); L=[(0,.72),(.16,1.),(.38,.86),(.64,.50),(.84,.22),(1.,.03)]; w=lambda V:V+np.stack([np.sin((V[...,1]-c[1])/h*3.6+ph)*.22*r*2*((V[...,1]-c[1])/h)+lean[0]*((V[...,1]-c[1])/h)**1.5,0*V[...,0],np.cos((V[...,1]-c[1])/h*3.6+ph)*.22*r*2*((V[...,1]-c[1])/h)+lean[1]*((V[...,1]-c[1])/h)**1.5],-1)
@@ -87,11 +91,12 @@ class SB(LB,FB):
         def fan(V):                                                          # heights open like a book from the nose
             x=np.clip((V-o)@d/l,0,1); y=(V-o)@Y; k=np.where(y>t,.16+.84*x**.8,1.); return V+Y*((np.where(y>t,t+(y-t)*k,y))-y)[...,None]+Y*(np.where(y>H,0,0))[...,None]
         zz=[(0,1.0),(.0,.965)]; s.add(loft(s.mat('board'),o,S,[(0,P),(t,P)],0.,capch=(.004,.004),group='bellows'))
-        k=3; R_=[(t,.95)]; 
+        k=3; R_=[(-.024,.93),(t,.95)]; i0=len(s.parts)               # the lid with the leather swings round the nozzle; its hem reaches into the lower board
+
         for i in range(k): R_+=[(t+(H-2*t)*(i+.5)/k,.99),(t+(H-2*t)*(i+1)/k,.86 if i<k-1 else .95)]
         s.add(loft(s.mat('leather'),o,S,[(x,cen+(P-cen)*f) for x,f in R_],0.,cap=(False,False),warp=fan,group='bellows',dens=1.1)); s.add(loft(s.mat('honey'),o,S,[(H-t,P),(H,P)],0.,capch=(.004,.006),warp=fan,group='bellows',puff=.05,dens=1.1))
         tp=lambda x:fan((o+d*l*x+Y*H)[None])[0]
-        s.beam(tp(.08)+Y*.008,tp(.97)+Y*.008,.042,.022,mat='beam',capch=.004,mid=False,group='bellows'); s.strap(tp(.30)+Y*.004,d,W*.80,.012,.024); s.strap(tp(.70)+Y*.004,d,W*1.0-.03,.012,.024)
+        s.beam(tp(.08)+Y*.008,tp(.97)+Y*.008,.042,.022,mat='beam',capch=.004,mid=False,group='bellows'); s.strap(tp(.30)+Y*.004,d,W*.80,.012,.024); s.strap(tp(.70)+Y*.004,d,W*1.0-.03,.012,.024); s.node('bellows',i0,o+Y*t,d,dict(swing=dict(axis=dict(x=0,y=0,z=1),angle=.08,speed=2.6,when='work')))
         s.lathe(o+Y*H*.16,-d,[(-.02,.040),(.012,.038),(nz*.5,.024),(nz,.018),(nz,.010)],8,'iron',group='bellows'); s.lathe(o+Y*H*.16,-d,[(-.012,.046),(.014,.044)],8,'brass',group='bellows')
         for x in (.18,.80):                                                    # trestle
             m=o+d*l*x; 
@@ -119,7 +124,10 @@ class SB(LB,FB):
         the glowing bar where his tongs hold the iron. K = tiles per model unit"""
         F=np.array([np.sin(yaw),0,np.cos(yaw)]); X=np.array([np.cos(yaw),0,-np.sin(yaw)]); at=lambda a,y,f:np.array([x,0,z])+(X*a+F*f)/K+Y*y/K; k=L/K/.27
         s.anvil(at(-.012,0,.215),np.pi+yaw,L/K,(stump/K,top/K+.004-.123*k),hot=False,off=F*(.075/K)); h=top/K
-        s.beam(at(.060,top+.011,.172),at(-.170,top+.011,.200),.046/K,.024/K,mat='glowiron',ch=.0015,mid=False,wob=0,group='hot'); s.lights.append((at(-.04,top+.09,.19),.11,(255,120,30))); return at
+        s.beam(at(.060,top+.011,.172),at(-.170,top+.011,.200),.046/K,.024/K,mat='glowiron',ch=.0015,mid=False,wob=0,group='hot'); s.lights.append((at(-.04,top+.09,.19),.11,(255,120,30))); s.fx('sparks',at(-.03,top+.03,.20),.1); return at
+    def fx(s,kind,p,size,when='work'):
+        """place for a particle effect of the game (model units, size in tiles)"""
+        s.__dict__.setdefault('effects',[]).append((kind,np.asarray(p,float),size,when))
     def grindstone(s,c,r=.135,t=.062,hub=.235):
         """big round grindstone between two posts, its disc facing -z, with crank and drip trough"""
         c=np.asarray(c,float); m=c+Y*hub; w=t/2+.036

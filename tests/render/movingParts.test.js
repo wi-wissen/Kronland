@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { MOVING_PARTS, partAt, splitGeometry, splitMovingParts, findSpinners, turnParts, doubleHalf } from '../../src/render/movingParts.js';
+import { MOVING_PARTS, partAt, splitGeometry, splitMovingParts, findParts, moveParts, doubleHalf } from '../../src/render/movingParts.js';
 import { OWN_BUILDING_MODELS } from '../../src/render/assets.js';
 
 /** One triangle per centre (small, in the XY plane). */
@@ -53,7 +53,7 @@ describe('moving parts', () => {
     mesh.name = 'Mesh_0';
     scene.add(mesh);
     expect(splitMovingParts('buildings/test_mill.lod1', scene)).toBe(1);
-    const [g] = findSpinners(scene);
+    const [g] = findParts(scene);
     expect(g.position.toArray()).toEqual([0, 1, 0]);
     expect(g.children[0].name).toBe('Mesh_0');
     expect(g.children[0].material).toBe(mesh.material);
@@ -61,7 +61,7 @@ describe('moving parts', () => {
     // the part keeps its place in the model: geometry relative to the pivot
     const box = new THREE.Box3().setFromObject(g);
     expect(box.max.y).toBeGreaterThan(1.2);
-    turnParts([g], Math.PI / 4); // speed 2 → half a turn
+    moveParts([g], { time: Math.PI / 4 }); // speed 2 → half a turn
     expect(g.quaternion.angleTo(new THREE.Quaternion())).toBeCloseTo(Math.PI / 2, 5);
     delete MOVING_PARTS.test_mill;
   });
