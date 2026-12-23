@@ -639,16 +639,7 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
 - **Ohne Wimpel** (`spec.banner: false`): Ruinen und neutrale Objekte. **Ohne Symbol** (kein `spec.icon`): Bild 1 bleibt
   leer, die Beschreibung trägt allein (Brücke, Lagerfeuer).
 - **Einpassen im Spiel:** je Achse auf die Grundfläche (`OWN_BUILDING_FILL` vergrößert oder verkleinert einzelne Modelle),
-  Gruben versenkt mit dunkler Öffnung (`OWN_BUILDING_PIT`: `ground` = Anteil unter der Bodenscheibe, das Modell liegt
-  3 cm über dem Gelände). Darunter liegt eine „Folie“ (`src/render/pit.js`, einmal je Modell gerechnet): Draufsicht
-  gerastert (höchste Fläche je Zelle bis knapp über der Bodenscheibe), tiefe Zellen ohne Verbindung nach außen
-  (Flood-Fill, Lücken im Wall bis 2 Zellen überbrückt) = Loch; Inseln (Eimer) gefüllt, zugebaute Stücke (Hütte,
-  Kohlenhaufen) verworfen; weichgezeichnete Kontur per Marching Squares, nicht konvex, nie über den Randwall hinaus.
-  Gemalte Textur: Erde in der Farbe `rim` am Rand (weich ausgeblendet) → Schwarz in der Mitte (Abstand zum Rand),
-  Erdklumpen als Rauschen. Kein Loch gefunden → alte schwarze Hülle (`shrink`).
-  `gallows`: stellt zwei Holzpfosten mit Querbalken unter einen frei schwebenden Eimerklotz (`hangerBeam`) – Notbehelf,
-  falls Meshy die Stützen verliert. Derzeit ungenutzt: `clay_mine` ist neu erzeugt (nur Vorderansicht; mit Rückansicht
-  hatte Meshy den Galgen verloren und den Boden zum Erdklotz gemacht, alte Fassung in `assets-src/buildings/clay_mine/old-v1/`).
+  Bergwerke ohne Einpassung in eigenem Maßstab (`OWN_BUILDING_UNIT`), siehe unten.
 - **Baustelle und Trümmer** (Gerüst, Bauphasen stage_A–C, `destroyed` aus dem KayKit-Paket): gemalte Bretter und
   Mauerwerk triplanar darübergelegt (`src/render/painted.js`, Texturen `planks`/`masonry` aus `ground.mjs`); bläuliche
   Steine werden warm grau. Vergleich mit `?nature=off`, auf Stufe „niedrig“ aus.
@@ -656,6 +647,20 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
   Ruinen je Typ (`RUIN_ASSETS`: `village_ruin`, `house_ruin`, sonst Trümmer); Siedlungsplätze (nur dort darf ein
   Dorfzentrum stehen) zeigen die Dorfzentrum-Ruine – wie im Vorbild ein verlassenes Dorfzentrum zum Wiederaufbau; Lagerfeuer (`campfire`) mit Flammen als
   Partikel. Alle werden bei Bedarf nachgeladen.
+
+### Bergwerke in der Landschaft
+
+Nur Darstellung (`src/render/mineGround.js`, Form in `hillShape.js`); Simulation, Begehbarkeit und Kartenhöhen bleiben unberührt.
+- **Gruben** (Lehm, Schwefel): echtes Loch im Gelände. `src/render/buildingData/<modell>.pit.json` enthält `unit` (Felder je
+  Modelleinheit) und `outline` (Umriss des Lochs in Feldern ab Platzmitte, höchstens 1,45 weit, unter der Kante des Modells).
+  Boden des Modells bei y = 0, Schacht darunter. Offen, sobald der Baukörper steht; neuer Umriss beim Ausbau, zu nach dem Abriss.
+- **Hänge** (Steinbruch, Eisenmine): Hinter und neben jedem Schacht steigt ein Hügel an (`HILLS`: Höhe an der Rückkante, Anteil
+  und Reichweite links/rechts), vorn (+z) bleibt es offen. Er ist für leeren Schacht, Baustelle und alle Stufen gleich, damit
+  nichts springt. Er schmiegt sich an vorhandene Hänge und weicht vor Gebäuden, Bauvorschau, anderen Schächten,
+  Siedlungsplätzen, Brücken und Wasser zurück. Felsbrocken (Eisen: rötlich) und Büsche verdecken den Übergang.
+- **Technik:** Unter Hügel und Grube werden die groben Dreiecke feldweise herausgenommen und durch ein feineres Stück mit
+  demselben Material ersetzt (4 Schritte je Feld, „niedrig“ 3). `Terrain.heightAt()` liefert die Höhe samt Hügel für alles,
+  was auf dem Boden steht; `baseHeightAt()` nur das Kartengelände.
 
 ### Detailstufen neu aufbauen (`lodbake/`)
 
@@ -690,7 +695,6 @@ node scripts/asset-gen/lodbake/withmat.mjs house.glb house.lod1.glb alt1.glb   #
 `src/render/assets.js`) und gilt wie die Eckfarben-Stufe als eigenständig: Die texturierte lod2 steht für das Gebäude,
 solange das Original lädt (`standalone`, `assetState` = 1). Teamfarbe: `teamMaterial` klont je Ausgangsmaterial und
 Spielerfarbe, wirkt also auf jede Stufe mit Magenta in ihrer Textur (`finalize.mjs` löscht Magenta außerhalb der Wimpel).
-Gruben (`OWN_BUILDING_PIT`) messen die Öffnung immer am Original.
 
 **Entscheidung je Gebäude und Stufe (Oktober 2026):** Jede Stufe jedes Gebäudes per Vergleichsbild (Original / alt / neu
 in Spielzoom, Nahaufnahme und Wechselgröße, SSIM, Dreiecke, KB) nach festen Kriterien (Risse, fremde Farbflecken,

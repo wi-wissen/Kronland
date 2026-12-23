@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BUILDING_ASSETS, OWN_BUILDING_ASSETS, isOwnBuildingModel, ownBuildingFill, ownBuildingPit, convexHull, buildingAssetName, assetPending } from '../../src/render/assets.js';
+import { BUILDING_ASSETS, OWN_BUILDING_ASSETS, isOwnBuildingModel, ownBuildingFill, ownBuildingUnit, ownBuildingZero, buildingAssetName, assetPending } from '../../src/render/assets.js';
 
 describe('Own building models', () => {
   it('have their own model per upgrade level and no stone base', () => {
@@ -19,20 +19,18 @@ describe('Own building models', () => {
     expect(ownBuildingFill('buildings/house')).toBe(1);
     expect(ownBuildingFill(null)).toBe(1);
   });
-  it('cover all building types except the bridge, pits sunk', async () => {
+  it('cover all building types except the bridge', async () => {
     const { BUILDINGS } = await import('../../src/sim/data/buildings.js');
     for (const [type, b] of Object.entries(BUILDINGS)) {
       if (type === 'bridge') continue;
       expect(OWN_BUILDING_ASSETS[type], type).toHaveLength(b.levels.length);
     }
-    expect(ownBuildingPit('buildings/iron_mine.lod1').ground).toBeGreaterThan(0);
-    expect(ownBuildingPit('buildings/stone_mine')).toBe(null);
   });
-  it('fill pits with the convex hull (even with a hole in the middle)', () => {
-    const ring = [];
-    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; ring.push([Math.cos(a), Math.sin(a)], [0.5 * Math.cos(a), 0.5 * Math.sin(a)]); }
-    const hull = convexHull(ring);
-    expect(hull).toHaveLength(16); // only the outer ring
-    for (const [x, z] of hull) expect(Math.hypot(x, z)).toBeCloseTo(1);
+  it('mines are drawn in their own scale, with y = 0 as ground', () => {
+    for (const t of ['clayMine', 'stoneMine', 'ironMine', 'sulfurMine']) for (const n of OWN_BUILDING_ASSETS[t]) {
+      expect(ownBuildingUnit(`buildings/${n}`), n).toBeGreaterThan(0);
+      expect(ownBuildingZero(`buildings/${n}`), n).toBe(true);
+    }
+    expect(ownBuildingUnit('buildings/house')).toBe(0);
   });
 });

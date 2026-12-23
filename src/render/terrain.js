@@ -8,25 +8,11 @@ import * as THREE from 'three';
 import { WATER, CLIFF } from '../sim/map.js';
 import { terrainTextures, TEX_REPEAT, ROCK_REPEAT } from './textures.js';
 import { getQuality } from './quality.js';
+import { smooth, vnoise } from './hillShape.js';
 
 /** Centimetres per world unit in height. */
 export const HEIGHT_SCALE = 360;
 
-const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-
-/** Small rendering noise (not used in the simulation). */
-function vnoise(x, y, seed) {
-  const h = (i, j) => {
-    let n = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(seed, 1442695041)) | 0;
-    n = Math.imul(n ^ (n >>> 13), 1274126177);
-    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-  };
-  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
-  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-  const a = h(xi, yi) + (h(xi + 1, yi) - h(xi, yi)) * sx;
-  const b = h(xi, yi + 1) + (h(xi + 1, yi + 1) - h(xi, yi + 1)) * sx;
-  return a + (b - a) * sy;
-}
 const fbm2 = (x, y, seed) => vnoise(x, y, seed) * 0.6 + vnoise(x * 2.1, y * 2.1, seed + 1) * 0.3 + vnoise(x * 4.3, y * 4.3, seed + 2) * 0.1;
 
 export class Terrain {
@@ -45,7 +31,11 @@ export class Terrain {
     this.waterY = waterLevel / HEIGHT_SCALE - 0.12;
     this.waterLevelY = waterLevel / HEIGHT_SCALE;
 
-    /** Building surfaces whose edge corners lie exactly on the plane (id → rectangle) */
+    /** Additional heights of the hills around mines (mineGround.js), or null */
+    this.relief = null;
+    /** Called after updateArea() with the affected world area @type {((a: any) => void)|null} */
+    this.onArea = null;
+    /** Building surfaces whose edge corners lie exactly on the plane (id → rectangle, y0: fixed height instead of that of the map) */
     this.pads = new Map();
     // corner heights = mean of the adjacent tiles
     this.corners = new Float32Array((W + 1) * (H + 1));
@@ -76,7 +66,7 @@ export class Terrain {
     let acc = null;
     for (const r of this.pads.values()) {
       if (r.x > i1 || r.x + r.w < i0 || r.y > j1 || r.y + r.h < j0) continue;
-      const v = map.heights[map.idx(r.x, r.y)] / HEIGHT_SCALE;
+      const v = r.y0 ?? map.heights[map.idx(r.x, r.y)] / HEIGHT_SCALE;
       for (let j = Math.max(j0, r.y); j <= Math.min(j1, r.y + r.h); j++) for (let i = Math.max(i0, r.x); i <= Math.min(i1, r.x + r.w); i++) {
         const k = j * (W + 1) + i;
         acc ??= new Map();
@@ -158,8 +148,24 @@ export class Terrain {
     return this.gridY((i + this.M) * this.R, (j + this.M) * this.R);
   }
 
-  /** Height at any world position (bilinear on the fine grid, matches the mesh). */
-  heightAt(x, z) {
+  /** Height at any world position including the hills around mines: the one height for everything that stands on the ground. */
+  heightAt(x, z) { return this.baseHeightAt(x, z) + (this.relief ? this.relief.at(x, z) : 0); }
+
+  /** Values of a mesh attribute (`size` per point) between the points, split into triangles like the mesh. @returns {number[]} */
+  sample(x, z, data, size) {
+    const { GW, GH, R, M } = this;
+    const fx = Math.max(0, Math.min(GW - 1, (x + M) * R)), fz = Math.max(0, Math.min(GH - 1, (z + M) * R));
+    const i = Math.min(GW - 2, Math.floor(fx)), j = Math.min(GH - 2, Math.floor(fz)), u = fx - i, v = fz - j, k = j * GW + i;
+    const lower = u + v <= 1, out = [];
+    for (let q = 0; q < size; q++) {
+      const a = data[k * size + q], b = data[(k + 1) * size + q], c = data[(k + GW) * size + q], d = data[(k + GW + 1) * size + q];
+      out.push(lower ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v));
+    }
+    return out;
+  }
+
+  /** Height on the terrain mesh of the map alone (matches its triangles). */
+  baseHeightAt(x, z) {
     const fx = (x + this.M) * this.R, fz = (z + this.M) * this.R;
     const i = Math.floor(fx), j = Math.floor(fz);
     const tx = fx - i, tz = fz - j;
@@ -340,12 +346,14 @@ export class Terrain {
     this.computeSplat(nx0, ny0, nx1, ny1);
     const start = ny0 * GW, count = (ny1 - ny0 + 1) * GW;
     for (const [attr, n] of [[pos, 3], [this.geometry.attributes.normal, 3], [this.geometry.attributes.splatA, 4], [this.geometry.attributes.splatB, 4]]) {
-      attr.clearUpdateRanges?.();
+      // several areas can change in one frame: three.js drops the ranges after the upload
       attr.addUpdateRange?.(start * n, count * n);
       attr.needsUpdate = true;
     }
     this.version = (this.version ?? 0) + 1;
-    return { x0: gx0 / R - M, z0: gy0 / R - M, x1: gx1 / R - M, z1: gy1 / R - M };
+    const area = { x0: gx0 / R - M, z0: gy0 / R - M, x1: gx1 / R - M, z1: gy1 / R - M };
+    this.onArea?.(area);
+    return area;
   }
 
   /**

@@ -12,7 +12,6 @@ import { getQuality } from './quality.js';
 import { siteUrl, assetUrl } from '../paths.js';
 import { playerColorIndex } from './playerColors.js';
 import { SUMMER_NATURE_MODELS, NATURE_MODEL_LODS } from './treeModels.js';
-import { pitShape, pitRect, pitTexture, hangerBeam } from './pit.js';
 import { trackLoad } from './lazyLoads.js';
 import { splitMovingParts } from './movingParts.js';
 
@@ -73,26 +72,27 @@ export const isOwnBuildingModel = (asset) => !!asset && OWN_BUILDING_MODELS.has(
 export const OWN_BUILDING_FILL = {
   farm2: 1.3, farm3: 1.3, chapel2: 0.8, chapel3: 1.08, village: 0.9, village2: 0.9, village3: 0.9, village_ruin: 0.9,
 };
-/**
- * Pits: ground = fraction of the model height below the ground disc – so far the model is sunk. The terrain
- * hides the sunken shaft; therefore a "foil" lies below the ground disc: the opening of the model, rasterised
- * from above (src/render/pit.js), softly bordered and painted (earth in the colour `rim` → black in the middle). It never
- * goes beyond the rim wall. If the rasterisation finds no hole, the old black hull (`shrink`) applies.
- * gallows: two posts and a crossbeam below a freely hanging bucket (hangerBeam in pit.js).
- */
-export const OWN_BUILDING_PIT = {
-  // Clay: reddish earth; flat patch of earth with gallows in the model (newly generated, front view only)
-  clay_mine: { ground: 0.28, shrink: 0.68, rim: [118, 66, 40] },
-  iron_mine: { ground: 0.35, rim: [86, 62, 46] },
-  sulfur_mine: { ground: 0.075, rim: [104, 76, 48] },
-};
-/** @param {string|null} asset @returns {{ground: number, shrink?: number, rim?: number[], gallows?: boolean}|null} */
-export const ownBuildingPit = (asset) => (asset ? OWN_BUILDING_PIT[bareName(asset)] ?? null : null);
+/** Scale (tiles per model unit) and outline of the hole (tiles from the centre of the plot) of a pit model: mineGround.js cuts the terrain open there. */
+const PITS = Object.fromEntries(Object.entries(import.meta.glob('./buildingData/*.pit.json', { import: 'default', eager: true }))
+  .map(([k, v]) => [k.replace(/^.*\//, '').replace('.pit.json', ''), v]));
+/** @param {string|null} asset @returns {number[][]|null} */
+export const ownBuildingPit = (asset) => (asset ? PITS[bareName(asset)]?.outline ?? null : null);
 /**
  * Models whose own y = 0 is the ground: foundation and posts reach a little below it (no gap on uneven ground), and
  * work places (workSpots.js) refer to it. All others stand on their lowest point.
  */
-export const OWN_BUILDING_ZERO = new Set(['smithy', 'smithy2']);
+export const OWN_BUILDING_ZERO = new Set(['smithy', 'smithy2',
+  ...['clay_mine', 'stone_mine', 'iron_mine', 'sulfur_mine'].flatMap((n) => [n, `${n}2`, `${n}3`])]);
+/**
+ * Models with a fixed scale (tiles per model unit): their hole or the hill behind them has to match exactly, therefore
+ * they are not fitted to the footprint. Pits bring the value with their outline.
+ */
+const OWN_BUILDING_UNIT = {
+  ...Object.fromEntries(['stone_mine', 'iron_mine'].flatMap((n) => [n, `${n}2`, `${n}3`]).map((n) => [n, 1])),
+  ...Object.fromEntries(Object.entries(PITS).map(([n, p]) => [n, p.unit])),
+};
+/** @param {string|null} asset */
+export const ownBuildingUnit = (asset) => (asset ? OWN_BUILDING_UNIT[bareName(asset)] ?? 0 : 0);
 /** @param {string|null} asset */
 export const ownBuildingZero = (asset) => !!asset && OWN_BUILDING_ZERO.has(bareName(asset));
 /** @param {string|null} asset */
@@ -177,10 +177,10 @@ export async function loadAssets(players, onProgress = () => {}, baseUrl = siteU
  * Copy of a loaded model, scaled to a footprint (width × depth in tiles).
  * @param {string} name @param {number} w @param {number} d @param {number} [fill]
  * @param {string} [fitTo] model whose dimensions determine the scaling (LOD levels thus fit the original exactly)
- * @param {{ground: number}|null} [pit] pit: sink, opening black (OWN_BUILDING_PIT)
  * @param {boolean} [zero] y = 0 of the model is the ground instead of its lowest point (OWN_BUILDING_ZERO)
+ * @param {number} [unit] fixed scale in tiles per model unit, without fitting (OWN_BUILDING_UNIT); 1 = also already centred
  */
-export function fittedModel(name, w, d, fill = 0.9, fitTo = name, pit = null, zero = false) {
+export function fittedModel(name, w, d, fill = 0.9, fitTo = name, zero = false, unit = 0) {
   const a = cache.get(name);
   if (!a) return null;
   const obj = a.scene.clone(true);
@@ -189,132 +189,15 @@ export function fittedModel(name, w, d, fill = 0.9, fitTo = name, pit = null, ze
   const box = boxOf(fitTo);
   const size = box.getSize(new THREE.Vector3());
   // fit per axis (long buildings use the long side of the plot), for a square footprint as before
-  const s = Math.min((w * fill) / size.x, (d * fill) / size.z);
+  const s = unit || Math.min((w * fill) / size.x, (d * fill) / size.z);
   obj.scale.setScalar(s);
   const c = box.getCenter(new THREE.Vector3());
-  obj.position.set(-c.x * s, zero ? 0 : -(box.min.y + (pit?.ground ?? 0) * size.y) * s, -c.z * s);
+  if (unit === 1) c.x = c.z = 0;
+  obj.position.set(-c.x * s, zero ? 0 : -box.min.y * s, -c.z * s);
   const g = new THREE.Group();
   g.add(obj);
-  if (pit) {
-    // foil below the ground disc: opening of the model (painted, soft edge), otherwise closed hull in black;
-    // never larger than the model. The model lies PIT_LIFT above it, the surface in between.
-    obj.position.y += PIT_LIFT;
-    const toShape = (pts) => new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2((x - c.x) * s, -(z - c.z) * s)));
-    const open = pitOpening(fitTo, box, size, pit);
-    const parts = open
-      ? open.loops.map((l) => ({ geo: new THREE.ShapeGeometry(toShape(l)), mat: open.material }))
-      : [pitHull(fitTo, box, size, pit.ground, pit.shrink ?? PIT_SHRINK)].filter((h) => h.length >= 3)
-        .map((h) => ({ geo: new THREE.ShapeGeometry(toShape(h)), mat: pitMaterial() }));
-    if (pit.gallows && open?.beam) obj.add(gallows(open.beam, box.min.y + pit.ground * size.y - 0.02 * size.y));
-    for (const { geo, mat } of parts) {
-      if (open) {
-        // texture coordinates from the position in the model (rectangle around the opening)
-        const pos = geo.attributes.position, uv = geo.attributes.uv, r = open.rect;
-        for (let k = 0; k < pos.count; k++) {
-          uv.setXY(k, (pos.getX(k) / s + c.x - r.minX) / (r.maxX - r.minX), (-pos.getY(k) / s + c.z - r.minZ) / (r.maxZ - r.minZ));
-        }
-      }
-      const floor = new THREE.Mesh(geo, mat);
-      floor.rotation.x = -Math.PI / 2;
-      floor.position.y = PIT_LIFT / 2;
-      floor.userData.noTeam = true;
-      floor.renderOrder = -1;
-      g.add(floor);
-    }
-  }
   return g;
 }
-
-const PIT_LIFT = 0.03, PIT_SHRINK = 0.85;
-const openings = new Map();
-/**
- * Opening of a pit (contours in model space, painted texture) – computed once per model; null = no hole found.
- * @returns {{loops: number[][][], rect: {minX: number, maxX: number, minZ: number, maxZ: number}, material: THREE.Material}|null}
- */
-function pitOpening(name, box, size, pit) {
-  if (openings.has(name)) return openings.get(name);
-  let out = null;
-  try {
-    const root = cache.get(name).scene, v = new THREE.Vector3(), tris = [];
-    root.updateMatrixWorld(true);
-    root.traverse((m) => {
-      if (!m.isMesh) return;
-      const pos = m.geometry.attributes.position, idx = m.geometry.index, count = idx ? idx.count : pos.count;
-      for (let k = 0; k < count; k++) {
-        v.fromBufferAttribute(pos, idx ? idx.getX(k) : k).applyMatrix4(m.matrixWorld);
-        tris.push(v.x, v.y, v.z);
-      }
-    });
-    const bounds = { minX: box.min.x, maxX: box.max.x, minZ: box.min.z, maxZ: box.max.z };
-    const shape = pitShape(tris, bounds, box.min.y + pit.ground * size.y, size.y);
-    if (shape) {
-      const rect = pitRect(shape), n = 128;
-      const tex = new THREE.DataTexture(pitTexture(shape, rect, pit.rim ?? [96, 66, 44], n), n, n);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.magFilter = tex.minFilter = THREE.LinearFilter;
-      tex.needsUpdate = true;
-      const material = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide });
-      out = { loops: shape.loops, rect, material, beam: pit.gallows ? hangerBeam(tris, shape.loops, box.min.y + pit.ground * size.y, size.y) : null };
-    }
-  } catch {
-    out = null; // fallback: hull
-  }
-  openings.set(name, out);
-  return out;
-}
-/** Wooden gallows (model space): two posts from y0 to above the beam, crossbeam through the hanging block. */
-let woodMat = null;
-function gallows({ x0, x1, z, y, r }, y0) {
-  woodMat ??= new THREE.MeshStandardMaterial({ color: 0x8a5d38, roughness: 0.85 });
-  const g = new THREE.Group(), h = y + 1.6 * r - y0;
-  for (const x of [x0, x1]) {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.9, r * 1.05, h, 8), woodMat);
-    post.position.set(x, y0 + h / 2, z);
-    g.add(post);
-  }
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r * 0.85, x1 - x0 + 3.2 * r, 8), woodMat);
-  beam.rotation.z = Math.PI / 2;
-  beam.position.set((x0 + x1) / 2, y, z);
-  g.add(beam);
-  g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.userData.noTeam = true; } });
-  return g;
-}
-const hulls = new Map();
-/** Convex hull (x, z in model space) of the points up to just above the ground disc of a pit (cached). */
-function pitHull(name, box, size, ground, shrink) {
-  if (hulls.has(name)) return hulls.get(name);
-  // only the ground disc itself (not the wider sunken shaft below)
-  const gy = box.min.y + ground * size.y, lo = gy - 0.03 * size.y, top = gy + 0.04 * size.y, pts = [], v = new THREE.Vector3();
-  const root = cache.get(name).scene;
-  root.updateMatrixWorld(true);
-  root.traverse((m) => {
-    if (!m.isMesh) return;
-    const pos = m.geometry.attributes.position;
-    for (let i = 0; i < pos.count; i += 2) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
-      if (v.y >= lo && v.y <= top) pts.push([v.x, v.z]);
-    }
-  });
-  // pull in a little: the edge of the disc stays visible, no black all around
-  const raw = convexHull(pts), cx = raw.reduce((a, q) => a + q[0], 0) / raw.length, cz = raw.reduce((a, q) => a + q[1], 0) / raw.length;
-  const hull = raw.map(([x, z]) => [cx + (x - cx) * shrink, cz + (z - cz) * shrink]);
-  hulls.set(name, hull);
-  return hull;
-}
-/** Convex hull (monotone chain), points counter-clockwise. @param {number[][]} p */
-export function convexHull(p) {
-  const pts = [...p].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  if (pts.length < 3) return pts;
-  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lower = [], upper = [];
-  for (const q of pts) { while (lower.length >= 2 && cross(lower.at(-2), lower.at(-1), q) <= 0) lower.pop(); lower.push(q); }
-  for (const q of pts.reverse()) { while (upper.length >= 2 && cross(upper.at(-2), upper.at(-1), q) <= 0) upper.pop(); upper.push(q); }
-  return lower.slice(0, -1).concat(upper.slice(0, -1));
-}
-
-/** Black for the pit opening (fallback, shared). */
-let pitMat = null;
-const pitMaterial = () => (pitMat ??= new THREE.MeshBasicMaterial({ color: 0x050403, side: THREE.DoubleSide }));
 
 const boxes = new Map();
 function boxOf(name) {
