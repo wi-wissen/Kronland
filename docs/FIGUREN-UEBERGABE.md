@@ -17,7 +17,7 @@ Stand: 23.12.2026, Entwurfs-PR 91, Zweig `claude/dreamy-thompson-7s465r`. **Im S
 | Nelia, repariert | Stehen, Gehen, Rennen, Jubeln und Hieb aus `library.py`. Offen: Westensaum steht im tiefen Ausfallschritt ab, gezackter Umhangrand über den Ärmeln, einzelne magentafarbene Punkte an den Füßen beim Rennen, Schwert springt ohne Ziehen in die Hand |
 | Schmied, repariert | Schmieden gefällt. Gehen und Jubeln gefielen nicht, noch nicht auf `library.py` umgestellt |
 | Schmied, neu gebaut | 1. Fassung (`fresh/`) wirkte wie Spielzeug, 2. Fassung (`fresh/v2/`) besser, Rennen und Jubeln schwach. 3. Fassung in Arbeit: Bewegungen aus `motions.json`, Schürze, Ausholen, linke Faust |
-| Orrin, repariert | `mend.py` ist geschrieben, aber noch nie erfolgreich gelaufen und nicht geprüft. Gelenke in `FIG` sind aus Ansichten abgelesen. Fehler heute: Stock zerreißt, Ärmel reißen auf, Loch in der Hose |
+| Orrin, repariert | Erster Lauf von `mend.py` am Bilderbogen geprüft: Stehen, Gehen, Rennen, Jubeln, Hieb und Sterben laufen, Stock und Hose sind heil, der Kopf bleibt fest. Offen: Löcher in beiden Ärmeln an Ellbogen und Achseln (`tear` löscht dort 173 Dreiecke, weil die Armgewichte am Ellbogen zu hart trennen), beim Jubeln fehlen dem Arm 14 cm Reichweite, beim Hieb kreuzt der Stock das Gesicht, beim Stehen bewegt sich der Stockarm nicht mit |
 
 Der Neubau des Schmieds kostete rund 320.000 Token für die 1. Fassung und 309.000 für die 2. Fassung.
 
@@ -43,7 +43,8 @@ wurden aus 6,5 MB 0,4 MB, für rund 50 Figuren also geschätzt 20 bis 25 MB stat
 vollständigen Ordner. Offen: wo das Paket dauerhaft liegt; Idee ist ein privates Repository, der Abruf aus der Cloud ist noch nicht geprüft.
 
 ## Nächste Schritte
-1. `mend.py` für Orrin zum Laufen bringen, Bilderbogen prüfen, auf die Vergleichsseite stellen.
+1. Orrins Ärmel schließen (weichere Gewichte an Ellbogen und Achsel statt Löschen), Stockführung beim Hieb und Jubeln, dann in den Viewer der
+   Vergleichsseite aufnehmen. Prüfen mit `checks/or.sh`.
 2. Dritte Fassung des Schmieds prüfen, Code unter `fresh/` sichern, auf die Seite stellen.
 3. Orrin nach dem Konzeptblatt neu bauen lassen, als Vergleich zur Reparatur.
 4. Reparierten Schmied auf `library.py` umstellen.
