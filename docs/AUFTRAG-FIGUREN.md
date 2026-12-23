@@ -4,8 +4,8 @@ Ziel: Die Figuren des Spiels nach ihren Konzeptblättern neu bauen, in der Art d
 Gruppe**. Gebäude, Pflanzen, Nelia, Orrin und der Schmied laufen in einer anderen Sitzung (Entwurfs-PR 91), dort nichts ändern.
 
 ## Start
-1. Eigenen Zweig benutzen, der Stand kommt aus dem Zweig der anderen Sitzung:
-   `git fetch origin claude/dreamy-thompson-7s465r && git merge --no-edit FETCH_HEAD`
+1. Den Stand nur lesend holen, in einen Ordner neben dem eigenen Ablage-Repo:
+   `git clone --depth 1 --branch claude/dreamy-thompson-7s465r https://github.com/wi-wissen/kronland.git`
 2. Lesen: `CLAUDE.md`, `docs/FIGUREN-UEBERGABE.md`, `scripts/asset-gen/sculpt/kit/ANLEITUNG.md`, `docs/STIL.md`.
 3. Die hochgeladenen `cloud-*.zip` in einen neuen leeren Ordner außerhalb des Projekts entpacken. Konzeptblatt je Figur:
    `characters/<id>/sheet.jpg` (vier Ansichten), dazu `spec.json` und `characters/casting.md` (Haar, Bart, Alter). Die Bilder und Zips
@@ -28,8 +28,11 @@ Gruppe**. Gebäude, Pflanzen, Nelia, Orrin und der Schmied laufen in einer ander
 2. Jede Figur selbst aus der Nähe ansehen: Gesicht, Hände, Achseln, Saum, in jeder Bewegung von vorn und von der Seite. Offensichtliche
    Fehler beheben, bevor etwas gezeigt wird. Schwächen offen nennen.
 3. Neue Teile als neue Dateien in `kit/blocks/` und `kit/figures/<id>/` anlegen. Vorhandene Dateien in `kit/engine/` und `kit/blocks/` nur
-   ändern, wenn es nicht anders geht, sonst stören sich die Gruppen. Änderungen dort im PR nennen.
-4. Code und Doku committen, fertige GLB nur zeigen. **Nichts in `public/` oder `src/` ändern**, bis der Maintainer es freigibt. PR als Entwurf.
+   ändern, wenn es nicht anders geht, sonst stören sich die Gruppen. Änderungen dort in `NOTIZ.md` nennen.
+4. **Ablage nur im Ablage-Repo, das im Auftrag genannt ist.** In dieses Projekt nichts schreiben: kein Push, kein Fork, kein Pull Request, kein
+   Issue, kein Kommentar. Je Figur ein Ordner `figures/<id>/` mit Code, fertigen GLB, Bilderbogen und `NOTIZ.md` (Dreiecke, Schwächen, geänderte
+   Teile des Baukastens); neue Bausteine unter `kit/` mit demselben Pfad wie hier. Keine Namen, Mailadressen oder Links zu Sitzungen in den Dateien.
+   Die fertigen Dateien übernimmt später die andere Sitzung als eigenen Commit, ohne Historie.
 
 ## Vorgaben
 - **Kein Meshy** und keine anderen Bild- oder Modellgeneratoren.
