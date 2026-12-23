@@ -1,4 +1,4 @@
-// Hills around mines and holes of the pits (rendering only): shape, one common height, mesh pieces, clean way back.
+// Holes of the mines in the ground (rendering only): outline, piece of ground, upgrade, clean way back.
 import { describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
 
@@ -7,7 +7,6 @@ vi.mock('../../src/render/textures.js', () => ({
   terrainTextures: () => new Proxy({}, { get: () => new THREE.Texture() }),
 }));
 
-const { HILLS, hillHeight, hillLift, hillProps, rectDistance, HILL_REACH } = await import('../../src/render/hillShape.js');
 const { MineGround, holeTriangles } = await import('../../src/render/mineGround.js');
 const { Terrain } = await import('../../src/render/terrain.js');
 const { QUALITY_PRESETS } = await import('../../src/render/quality.js');
@@ -40,63 +39,38 @@ const area = (g) => {
 };
 const polygon = (o) => Math.abs(o.reduce((s, p, k) => { const q = o[(k + 1) % o.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
 
-describe('Hill shape', () => {
-  it('is highest behind the mine, runs out in the distance and leaves the front open', () => {
-    for (const o of Object.values(HILLS)) {
-      expect(hillHeight(o, 0, -1.6, 0, 0)).toBeGreaterThan(o.top * 0.7);
-      for (let a = 0; a < 64; a++) expect(hillHeight(o, Math.cos(a) * (HILL_REACH + 1.5), Math.sin(a) * (HILL_REACH + 1.5), a, 3)).toBeLessThan(0.001);
-      for (let u = -1.2; u <= 1.2; u += 0.2) for (let v = 0.9; v < 6; v += 0.3) expect(hillHeight(o, u, v, u, v)).toBeLessThan(0.02);
-      for (let u = -0.6; u <= 0.6; u += 0.2) for (let v = -0.7; v < 1.5; v += 0.2) expect(hillHeight(o, u, v, u, v)).toBeLessThan(0.02);
-    }
-  });
-  it('has no jumps', () => {
-    for (const o of Object.values(HILLS)) for (let v = -5; v < 2; v += 0.05) for (let u = -5; u < 5; u += 0.05) {
-      const h = hillHeight(o, u, v, u, v), inside = Math.abs(u) < 1.4 && v > -1.4;
-      expect(Math.abs(h - hillHeight(o, u + 0.02, v, u + 0.02, v))).toBeLessThan(inside ? 0.16 : 0.08);
-      expect(Math.abs(h - hillHeight(o, u, v + 0.02, u, v + 0.02))).toBeLessThan(inside ? 0.16 : 0.08);
-    }
-  });
-  it('gives way to neighbours and does not stand on top of higher ground', () => {
-    const s = { x: 10, y: 10, res: 'iron', level: 2, blockers: [{ x: 8, y: 6, w: 3, h: 2 }] };
-    for (let x = 8; x <= 11; x += 0.25) for (let z = 6; z <= 8; z += 0.25) expect(hillLift(s, x, z, 2)).toBe(0);
-    expect(hillLift(s, 11.5, 9.5, 2)).toBeGreaterThan(1);
-    expect(hillLift(s, 11.5, 9.5, 9)).toBe(0);
-    expect(hillLift({ ...s, res: 'clay' }, 11.5, 9.5, 2)).toBe(0);
-    expect(rectDistance(0, 0, { x: 3, y: 4, w: 1, h: 1 })).toBe(5);
-  });
-  it('rocks and bushes: the same every time, never on the way in front of the mine', () => {
-    const s = { x: 40, y: 20, res: 'stone' }, p = hillProps(s);
-    expect(hillProps(s)).toEqual(p);
-    expect(p.length).toBeGreaterThan(10);
-    for (const q of p) expect(q.z < 21.7 || q.x < 40.1 || q.x > 42.9).toBe(true);
-  });
-});
+const MINES = { clay: 'clay_mine', sulfur: 'sulfur_mine', stone: 'stone_mine', iron: 'iron_mine' };
+const pitOf = (res, level = '') => ownBuildingPit(`buildings/${MINES[res]}${level}`);
 
 describe('Hole of a pit', () => {
-  it('ground of the plot minus the hole, for all pit models', () => {
-    for (const n of [...OWN_BUILDING_ASSETS.clayMine, ...OWN_BUILDING_ASSETS.sulfurMine]) {
+  it('ground of the plot minus the hole, for all levels of the four mines', () => {
+    for (const n of ['clayMine', 'sulfurMine', 'stoneMine', 'ironMine'].flatMap((t) => OWN_BUILDING_ASSETS[t])) {
       const o = ownBuildingPit(`buildings/${n}.lod1`);
       expect(o.length, n).toBeGreaterThan(20);
       for (const [x, z] of o) expect(Math.max(Math.abs(x), Math.abs(z)), n).toBeLessThan(1.45);
-      const { points, faces } = holeTriangles(o);
-      const sum = faces.reduce((s, f) => s + polygon(f.map((k) => points[k])), 0);
-      expect(sum, n).toBeCloseTo(9 - polygon(o), 4);
+      for (const step of [1, 0.5]) { // mesh points per tile of the graphics levels
+        const { points, faces } = holeTriangles(o, step);
+        const sum = faces.reduce((s, f) => s + polygon(f.map((k) => points[k])), 0);
+        expect(sum, n).toBeCloseTo(9 - polygon(o), 4);
+      }
     }
-    expect(ownBuildingPit('buildings/iron_mine')).toBe(null);
+    expect(ownBuildingPit('buildings/house')).toBe(null);
     expect(ownBuildingPit(null)).toBe(null);
   });
 });
 
 describe('MineGround', () => {
-  it('raises the ground at quarries and iron shafts only, without touching the simulation', () => {
-    const { sim, terrain, mines } = world();
-    const heights = Array.from(sim.map.heights), hash = sim.hash?.();
+  it('empty shafts: closed, level ground without any hill, simulation untouched', () => {
+    const { sim, terrain, r, mines } = world();
+    const heights = Array.from(sim.map.heights), hash = sim.hash?.(), before = indices(r.terrainChunks);
     mines.sync();
+    expect(new Set(sim.shafts.map((s) => s.res)).size).toBe(4);
     for (const s of sim.shafts) {
-      const lift = terrain.heightAt(s.x + 1.5, s.y - 0.1) - terrain.baseHeightAt(s.x + 1.5, s.y - 0.1);
-      if (HILLS[s.res]) expect(lift, s.res).toBeGreaterThanOrEqual(0); else expect(lift, s.res).toBeLessThan(1);
+      const level = terrain.heightAt(s.x + 1.5, s.y + 1.5);
+      for (const [x, z] of [[0, 0], [3, 0], [0, 3], [3, 3], [1.5, 0]]) expect(terrain.heightAt(s.x + x, s.y + z), s.res).toBeCloseTo(level, 5);
     }
-    expect(mines.relief.tiles.size).toBeGreaterThan(50);
+    expect(mines.meshes.size).toBe(0);
+    expect(indices(r.terrainChunks)).toEqual(before);
     expect(Array.from(sim.map.heights)).toEqual(heights);
     expect(sim.hash?.()).toBe(hash);
     // unchanged state: nothing is computed again
@@ -105,37 +79,24 @@ describe('MineGround', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('the drawn ground covers the same area as before and has the height of heightAt', () => {
-    const { terrain, mines } = world();
+  it.each(Object.keys(MINES))('%s: opens with the model, new outline on upgrade, closed again after demolition', (res) => {
+    const { sim, terrain, r, mines } = world();
     mines.sync();
-    const tiles = new Set(mines.relief.tiles.keys());
-    expect(mines.cut.size).toBe(tiles.size);
-    let sum = 0;
-    for (const m of mines.meshes.values()) {
-      sum += area(m.geometry);
-      const p = m.geometry.attributes.position.array, n = m.geometry.attributes.normal.array;
+    const before = indices(r.terrainChunks), s = sim.shafts.find((q) => q.res === res), key = `${s.x}:${s.y}`;
+    for (const level of ['', '2', '3']) {
+      r.buildings.set(1, building(s.x, s.y, 3, 3, { pit: pitOf(res, level) }));
+      mines.sync();
+      const g = mines.meshes.get(key).geometry, p = g.attributes.position.array, n = g.attributes.normal.array;
+      expect(area(g)).toBeCloseTo(9 - polygon(pitOf(res, level)), 3);
       for (let k = 0; k < p.length; k += 3) {
-        expect(Math.abs(p[k + 1] - terrain.heightAt(p[k], p[k + 2]))).toBeLessThan(0.01);
+        expect(p[k + 1]).toBeCloseTo(terrain.heightAt(p[k], p[k + 2]), 5);
         expect(n[k + 1]).toBeGreaterThan(0);
       }
+      expect(mines.cut.size).toBe(9);
+      expect(indices(r.terrainChunks)).not.toEqual(before);
     }
-    expect(sum).toBeCloseTo(tiles.size, 2);
-  });
-
-  it('opens a pit when the model stands there, new outline on upgrade, closed again after demolition', () => {
-    const { sim, r, mines } = world();
-    mines.sync();
-    const before = indices(r.terrainChunks), s = sim.shafts.find((q) => q.res === 'sulfur'), key = `${s.x}:${s.y}`;
-    const pit = (n) => ownBuildingPit(`buildings/sulfur_mine${n}`);
-    r.buildings.set(1, building(s.x, s.y, 3, 3, { pit: pit('') }));
-    mines.sync();
-    expect(area(mines.meshes.get(key).geometry)).toBeCloseTo(9 - polygon(pit('')), 3);
-    expect(indices(r.terrainChunks)).not.toEqual(before);
-    r.buildings.set(1, building(s.x, s.y, 3, 3, { pit: pit('3') }));
-    mines.sync();
-    expect(area(mines.meshes.get(key).geometry)).toBeCloseTo(9 - polygon(pit('3')), 3);
     // construction site without visible model: ground closed
-    const site = building(s.x, s.y, 3, 3, { pit: pit('3') });
+    const site = building(s.x, s.y, 3, 3, { pit: pitOf(res, '3') });
     site.getObjectByName('body').visible = false;
     r.buildings.set(1, site);
     mines.sync();
@@ -143,38 +104,50 @@ describe('MineGround', () => {
     expect(indices(r.terrainChunks)).toEqual(before);
   });
 
-  it('a building or preview on the hill gets level ground, afterwards the hill is back', () => {
+  it('changed ground next to a pit: its piece follows', () => {
     const { sim, terrain, r, mines } = world(7);
+    const s = sim.shafts[0], key = `${s.x}:${s.y}`, other = sim.shafts[1];
+    for (const q of [s, other]) r.buildings.set(q, building(q.x, q.y, 3, 3, { pit: pitOf(q.res) }));
     mines.sync();
-    const t = [...mines.relief.tiles.values()].sort((a, b) => Math.max(...b.h) - Math.max(...a.h)).find((q) => q.x < q.site.x || q.x > q.site.x + 2 || q.z < q.site.y);
-    const x = t.x + 0.5, z = t.z + 0.5, high = terrain.heightAt(x, z);
-    expect(high).toBeGreaterThan(terrain.baseHeightAt(x, z) + 0.4);
-    r.buildings.set(5, building(t.x, t.z, 1, 1));
+    const mesh = mines.meshes.get(key), far = mines.meshes.get(`${other.x}:${other.y}`), y = terrain.heightAt(s.x, s.y);
+    for (let i = -1; i < 4; i++) for (let j = -1; j < 4; j++) sim.map.heights[sim.map.idx(s.x + i, s.y + j)] += 90;
+    terrain.updateArea(s.x - 1, s.y - 1, 5, 5);
     mines.sync();
-    expect(terrain.heightAt(x, z)).toBe(terrain.baseHeightAt(x, z));
-    r.buildings.clear();
-    mines.sync();
-    expect(terrain.heightAt(x, z)).toBe(high);
-    mines.sync({ type: 'residence', x: t.x, y: t.z, w: 1, h: 1 });
-    expect(terrain.heightAt(x, z)).toBe(terrain.baseHeightAt(x, z));
-    mines.sync();
-    expect(terrain.heightAt(x, z)).toBe(high);
-    expect(sim.shafts.length).toBeGreaterThan(0);
+    expect(mines.meshes.get(key)).not.toBe(mesh);
+    expect(mines.meshes.get(`${other.x}:${other.y}`)).toBe(far);
+    expect(terrain.heightAt(s.x, s.y)).toBeCloseTo(y + 0.25, 5);
+    const p = mines.meshes.get(key).geometry.attributes.position.array;
+    for (let k = 0; k < p.length; k += 3) expect(p[k + 1]).toBeCloseTo(terrain.heightAt(p[k], p[k + 2]), 5);
   });
 
-  it('shafts added or removed later (scripts, editor): hill follows, coarse mesh comes back', () => {
+  it('a pit near the bank is kept free of ground water, high above the water nothing is needed', () => {
+    const { sim, terrain, r, mines } = world(), s = sim.shafts[0], set = (y) => {
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) sim.map.heights[sim.map.idx(s.x + i, s.y + j)] = sim.waterLevel + y;
+      mines.sync();
+      return mines.meshes.get(`${s.x}:${s.y}`).getObjectByName('mine-lid');
+    };
+    r.buildings.set(1, building(s.x, s.y, 3, 3, { pit: pitOf(s.res, '3') }));
+    for (const y of [10, 150]) {
+      const lid = set(y);
+      expect(lid.position.y).toBeGreaterThan(terrain.waterY + 0.05); // above the waves
+      expect(lid.position.y).toBeLessThan(terrain.heightAt(s.x + 1.5, s.y + 1.5));
+      expect(lid.renderOrder).toBeLessThan(0); // before the water
+    }
+    expect(set(1200)).toBeUndefined();
+  });
+
+  it('shafts added or removed later (scripts, editor): level ground follows, coarse mesh comes back', () => {
     const { sim, terrain, r, mines } = world(42, 'low');
-    const shafts = sim.shafts, before = indices(r.terrainChunks);
-    sim.shafts = [];
-    mines.sync();
-    expect(mines.meshes.size).toBe(0);
-    sim.shafts = [shafts.find((s) => s.res === 'iron')];
+    const shafts = sim.shafts, before = indices(r.terrainChunks), s = shafts.find((q) => q.res === 'iron');
+    sim.shafts = [s];
+    r.buildings.set(1, building(s.x, s.y, 3, 3, { pit: pitOf('iron') }));
     mines.sync();
     expect(mines.meshes.size).toBe(1);
+    expect([...terrain.pads.keys()]).toEqual([`shaft:${s.x}:${s.y}`]);
     sim.shafts = [];
+    r.buildings.clear();
     mines.sync();
     expect(mines.meshes.size).toBe(0);
-    expect(mines.relief.tiles.size).toBe(0);
     expect(indices(r.terrainChunks)).toEqual(before);
     expect([...terrain.pads.keys()]).toEqual([]);
   });

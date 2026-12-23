@@ -1,18 +1,18 @@
 [
  {
-  "x": -0.277,
-  "z": 0.985,
+  "x": 0.983,
+  "z": -0.474,
   "y": 0,
-  "yaw": -1.2,
+  "yaw": -2.356,
   "clip": "hammer",
-  "what": "breaks ore on the stone block"
+  "what": "turns the crank of the windlass"
  },
  {
-  "x": 0.483,
-  "z": 0.685,
+  "x": -0.76,
+  "z": 1.14,
   "y": 0,
-  "yaw": 3.142,
+  "yaw": 1.571,
   "clip": "hammer",
-  "what": "cuts ore from the rock face"
+  "what": "breaks ore on the stone block"
  }
 ]

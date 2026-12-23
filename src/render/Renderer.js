@@ -42,7 +42,6 @@ import { FogOfWar, patchFog, patchFogTree } from './fog.js';
 import { snowObject, snowUniforms, snowMaterials, setSnowMelt, settleSnow } from './snow.js';
 import { TrackLayer } from './ground.js';
 import { MineGround } from './mineGround.js';
-import { HILLS } from './hillShape.js';
 import { ItemLayer, itemScale } from './items.js';
 import { TileGrid, overviewDist } from './grid.js';
 import { knownBuildings } from '../sim/systems/vision.js';
@@ -123,7 +122,7 @@ export class Renderer {
     this.rig.groundAt = (x, z) => this.terrain.heightAt(x, z);
     this.rig.obstacleAt = (x, z) => this.buildingTopAt(x, z);
 
-    // Hills around quarries and iron mines, holes of the pits
+    // Holes of the mines in the ground
     this.mineGround = new MineGround(this);
 
     // Trees, decoration and markers are only created at the first frame (see buildWorld)
@@ -390,7 +389,6 @@ export class Renderer {
     this.mineGround.sync();
     this.buildTrees();
     this.buildScatter();
-    this.mineGround.buildProps();
     this.buildMarkers();
     if (this.weather && this.weather !== 'summer') this.applyWeather(this.weather);
   }
@@ -713,8 +711,7 @@ export class Renderer {
     for (const s of this.sim.shafts) {
       const g = shaftMarker(s.res);
       g.position.set(s.x + 1.5, this.terrain.rectHeight(s.x, s.y, 3, 3) - 0.1, s.y + 1.5);
-      // in front of a rock niche the shaft faces outwards
-      g.rotation.y = HILLS[s.res] ? 0 : ((s.x * 7 + s.y * 3) % 4) * (Math.PI / 2);
+      g.rotation.y = ((s.x * 7 + s.y * 3) % 4) * (Math.PI / 2);
       patchFogTree(g);
       this.scene.add(g);
       this.markers.push({ g, x: s.x, y: s.y, cx: s.x + 1.5, cz: s.y + 1.5, free: true });
@@ -1048,7 +1045,7 @@ export class Renderer {
 
     this.syncTerrain();
     this.syncGround();
-    this.mineGround.sync(view.ghost);
+    this.mineGround.sync();
     this.natureUniforms.uTime.value = this.time;
     snowUniforms.uBldSnow.value = settleSnow(snowUniforms.uBldSnow.value, this.snowTarget ?? 0, realDt);
     this.water.update(this.time);

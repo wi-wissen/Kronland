@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { WATER, CLIFF } from '../sim/map.js';
 import { terrainTextures, TEX_REPEAT, ROCK_REPEAT } from './textures.js';
 import { getQuality } from './quality.js';
-import { smooth, vnoise } from './hillShape.js';
+import { smooth, vnoise } from './noise.js';
 
 /** Centimetres per world unit in height. */
 export const HEIGHT_SCALE = 360;
@@ -31,8 +31,6 @@ export class Terrain {
     this.waterY = waterLevel / HEIGHT_SCALE - 0.12;
     this.waterLevelY = waterLevel / HEIGHT_SCALE;
 
-    /** Additional heights of the hills around mines (mineGround.js), or null */
-    this.relief = null;
     /** Called after updateArea() with the affected world area @type {((a: any) => void)|null} */
     this.onArea = null;
     /** Building surfaces whose edge corners lie exactly on the plane (id → rectangle, y0: fixed height instead of that of the map) */
@@ -148,9 +146,6 @@ export class Terrain {
     return this.gridY((i + this.M) * this.R, (j + this.M) * this.R);
   }
 
-  /** Height at any world position including the hills around mines: the one height for everything that stands on the ground. */
-  heightAt(x, z) { return this.baseHeightAt(x, z) + (this.relief ? this.relief.at(x, z) : 0); }
-
   /** Values of a mesh attribute (`size` per point) between the points, split into triangles like the mesh. @returns {number[]} */
   sample(x, z, data, size) {
     const { GW, GH, R, M } = this;
@@ -164,8 +159,8 @@ export class Terrain {
     return out;
   }
 
-  /** Height on the terrain mesh of the map alone (matches its triangles). */
-  baseHeightAt(x, z) {
+  /** Height at any world position (matches the triangles of the mesh): the one height for everything that stands on the ground. */
+  heightAt(x, z) {
     const fx = (x + this.M) * this.R, fz = (z + this.M) * this.R;
     const i = Math.floor(fx), j = Math.floor(fz);
     const tx = fx - i, tz = fz - j;

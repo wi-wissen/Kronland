@@ -653,16 +653,16 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
 
 ### Bergwerke in der Landschaft
 
-Nur Darstellung (`src/render/mineGround.js`, Form in `hillShape.js`); Simulation, Begehbarkeit und Kartenhöhen bleiben unberührt.
-- **Gruben** (Lehm, Schwefel): echtes Loch im Gelände. `src/render/buildingData/<modell>.pit.json` enthält `outline` (Umriss des Lochs in Feldern ab Platzmitte, höchstens 1,45 weit, unter der Kante des Modells).
-  Boden des Modells bei y = 0, Schacht darunter. Offen, sobald der Baukörper steht; neuer Umriss beim Ausbau, zu nach dem Abriss.
-- **Hänge** (Steinbruch, Eisenmine): Hinter und neben jedem Schacht steigt ein Hügel an (`HILLS`: Höhe an der Rückkante, Anteil
-  und Reichweite links/rechts), vorn (+z) bleibt es offen. Er ist für leeren Schacht, Baustelle und alle Stufen gleich, damit
-  nichts springt. Er schmiegt sich an vorhandene Hänge und weicht vor Gebäuden, Bauvorschau, anderen Schächten,
-  Siedlungsplätzen, Brücken und Wasser zurück. Felsbrocken (Eisen: rötlich) und Büsche verdecken den Übergang.
-- **Technik:** Unter Hügel und Grube werden die groben Dreiecke feldweise herausgenommen und durch ein feineres Stück mit
-  demselben Material ersetzt (4 Schritte je Feld, „niedrig“ 3). `Terrain.heightAt()` liefert die Höhe samt Hügel für alles,
-  was auf dem Boden steht; `baseHeightAt()` nur das Kartengelände.
+Nur Darstellung (`src/render/mineGround.js`); Simulation, Begehbarkeit und Kartenhöhen bleiben unberührt. Alle vier Bergwerke
+(Lehm, Schwefel, Stein, Eisen) sind **Gruben** mit einem echten Loch im Gelände:
+- `src/render/buildingData/<modell>.pit.json` enthält `outline` (Umriss des Lochs in Feldern ab Platzmitte, höchstens 1,45 weit).
+  Boden des Modells bei y = 0, Schacht darunter; der Rand des Modells überdeckt die Schnittkante.
+- Offen, sobald der Baukörper steht; neuer Umriss beim Ausbau, zu nach dem Abriss. Leere Schächte zeigen eine Markierung auf ebenem Boden.
+- **Technik:** Unter der Grube werden die groben Dreiecke feldweise herausgenommen und durch ein Bodenstück mit Loch und
+  demselben Material ersetzt. `Terrain.heightAt()` liefert weiter den geschlossenen Boden (Auswahl, Bauvorschau, Figuren am Rand);
+  tiefer liegende Arbeitsplätze geben ihr `y` selbst an (Rampe in `stone_mine3`).
+- **Am Ufer** läge der Schacht unter der Wasserfläche: Ein unsichtbarer Deckel mit dem Umriss des Lochs (nur Tiefenpuffer, `lid()`)
+  hält das Wasser aus dem Bild.
 
 ### Detailstufen neu aufbauen (`lodbake/`)
 

@@ -1,18 +1,18 @@
 [
  {
-  "x": -0.347,
-  "z": 0.353,
-  "y": 0.0,
+  "x": -1.02,
+  "z": 0.96,
+  "y": 0,
   "yaw": 3.142,
   "clip": "hammer",
-  "what": "wedges in the first step"
+  "what": "turns the crank of the winch"
  },
  {
-  "x": 0.789,
-  "z": 0.034,
-  "y": 0.0,
-  "yaw": 0,
+  "x": 1.05,
+  "z": 0.94,
+  "y": 0,
+  "yaw": 3.142,
   "clip": "hammer",
-  "what": "block being split"
+  "what": "drives wedges into the block"
  }
 ]

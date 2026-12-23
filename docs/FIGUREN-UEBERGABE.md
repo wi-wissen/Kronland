@@ -110,11 +110,10 @@ Lava. Der Maintainer liest zuerst die Beschreibungen, vorher nicht in 3D bauen (
 weil Meshy es nicht anders konnte.
 
 **Bergwerke:** Im Vorbild sitzt nur der Steinbruch in der Felswand; Lehm, Eisen und Schwefel sind Löcher im flachen Boden (Handbuch S. 19–24,
-Kartentutorial im DEdK-Wiki). Vorschlag für uns, Entscheidung offen: Stein und Eisen in den Hang, Lehm und Schwefel nach unten, damit sich alle
-vier klar unterscheiden. Am Hang geht die Modellrückseite in den Berg über. Die
+Kartentutorial im DEdK-Wiki). Entschieden: Bei uns gehen alle vier in die Tiefe (die Karten haben an den meisten Schächten keinen Berg) und
+unterscheiden sich durch Farbe, Umriss und Aufbau; Umsetzung in [MODELLE.md](MODELLE.md#bergwerke-in-der-landschaft). Die
 Kartenerzeugung legt Schächte schon auf 3×3-Absätze an den Flanken der Erzberge (`mineHills` in `mapgen.js`), Missionen setzen sie teils ins
-Flache (`addShaft`); der Fels muss also auch frei stehend wirken. Gebäude haben in der Darstellung bisher keine Drehung: das Bergwerk
-bräuchte eine nach dem Hang (nur Darstellung, Grundfläche ist quadratisch).
+Flache (`addShaft`).
 
 **Versuch vom 23.12.2026:** Die Entwürfe der Bild-KI überzeugen den Maintainer nicht, am wenigsten die Lehmgrube (Klotz statt Loch). Darum bauen
 Unteragenten Schmiede (2 Stufen) und Lehmgrube (3 Stufen) direkt aus der Beschreibung, nur mit dem Wohnhaus als Stilvorbild und ohne Blick auf
