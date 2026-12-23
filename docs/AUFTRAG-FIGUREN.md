@@ -41,3 +41,5 @@ Gruppe**. Gebäude, Pflanzen, Nelia, Orrin und der Schmied laufen in einer ander
 - Knochen `Jaw`, `Lids`, `Brows` für Sprechen und Blinzeln vorsehen (Vorlage: reparierte Nelia in `nelia.py`).
 - Magenta ist Spielerfarbe und bleibt Magenta. Höchstens 34.000 Dreiecke je Figur für die Nahfassung.
 - Clipnamen und Knochennamen wie im heutigen Modell (`public/models/characters/`), sonst findet das Spiel sie nicht.
+- Arbeiter stehen künftig sichtbar an Arbeitsplätzen im Gebäude. Darum: Figur 0,81 Kacheln hoch, die Bewegung `hammer` ist die Arbeit des Berufs
+  auf der Stelle, das Werkzeug trifft etwa 0,3 Kacheln vor dem Körper in 0,34 bis 0,45 Kacheln Höhe. Trefferpunkt und Bild in `NOTIZ.md` angeben.
