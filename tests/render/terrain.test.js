@@ -7,7 +7,7 @@ vi.mock('../../src/render/textures.js', () => ({
   terrainTextures: () => new Proxy({}, { get: () => new THREE.Texture() }),
 }));
 
-const { Terrain } = await import('../../src/render/terrain.js');
+const { Terrain, APRON, apronAt, forestCover } = await import('../../src/render/terrain.js');
 const { QUALITY_PRESETS } = await import('../../src/render/quality.js');
 const { ChunkedInstances } = await import('../../src/render/lod.js');
 const { Sim } = await import('../../src/sim/sim.js');
@@ -99,5 +99,40 @@ describe('ChunkedInstances.shiftY', () => {
     expect(chunk.matrices[c.index * 16 + 13]).toBe(0); // hidden stays hidden
     const far = ci.chunks.find((ch) => ch !== chunk);
     expect(far.matrices[13]).toBe(0);
+  });
+});
+
+describe('Ground around buildings and in the woods', () => {
+  it('trodden earth: full on the plot, faded out after APRON tiles, none for pits', () => {
+    const house = { x: 10, y: 10, w: 3, h: 3, soil: true };
+    expect(apronAt([house], 11, 12)).toBe(1);
+    expect(apronAt([house], 13, 11)).toBe(1);
+    expect(apronAt([house], 13 + APRON / 2, 11)).toBeCloseTo(0.5, 5);
+    expect(apronAt([house], 13 + APRON, 11)).toBe(0);
+    expect(apronAt([{ ...house, soil: false }], 11, 11)).toBe(0);
+  });
+
+  it('comes with the building and goes with it, the rest of the weights is the ground as before', () => {
+    const sim = new Sim({ seed: 42 });
+    const t = new Terrain(sim.map, sim.waterLevel, Q);
+    const site = slopeSite(sim);
+    const at = () => t.splatB[(((site.y + 1 + t.M) * t.R) * t.GW + (site.x + 1 + t.M) * t.R) * 4 + 3];
+    levelSite(sim, site.x, site.y, 3, 3);
+    t.setPad(7, site.x, site.y, 3, 3, true);
+    expect(at()).toBeGreaterThan(0.9);
+    t.clearPad(7);
+    expect(at()).toBe(0);
+    t.setPad(8, site.x, site.y, 3, 3);
+    expect(at()).toBe(0);
+  });
+
+  it('forest cover counts trees, not the tiles of a building', () => {
+    const W = 12, H = 12, flags = new Uint8Array(W * H), owner = new Int32Array(W * H);
+    let id = 1;
+    for (let y = 1; y < 5; y++) for (let x = 1; x < 5; x++) { flags[y * W + x] = OCCUPIED; owner[y * W + x] = id++; }
+    for (let y = 7; y < 11; y++) for (let x = 7; x < 11; x++) { flags[y * W + x] = OCCUPIED; owner[y * W + x] = 99; }
+    const f = forestCover({ width: W, height: H, flags, owner });
+    expect(f[3 * W + 3]).toBe(1);
+    expect(f[9 * W + 9]).toBe(0);
   });
 });

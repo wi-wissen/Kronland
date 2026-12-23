@@ -128,8 +128,8 @@ Alle fünf Baumarten und der Busch, Sommer und Winter (auch das bisher fehlende 
 (`scripts/asset-gen/sculpt/flora/`, `build.sh`, `FLORA` = Arbeitsordner). Kein Modell hat mehr Dreiecke oder Punkte als vorher (`LIM` in
 `trees.py`), zusammen 2,5 statt 7,2 MB. Zweite Fassung (rund 533.000 Token für beide zusammen): Fichte mit Quirlen aus schmalen Ästen, Kiefer mit
 flachen Nadelpolstern, Laubkronen als wenige runde Massen. Schwächen: reiner Eichenwald verschmilzt, Fichtenäste ganz nah etwas federartig,
-Winter-Eiche als Impostor mit losen Stückchen am Stamm. Beim Einbau `cross: true` in `src/render/treeModels.js` entfernen (sonst doppelte Dreiecke),
-Wind-Biegehöhen senken (Kiefer 2,2, Buche 1,1, Birke 1,0), MODELLE.md und CREDITS.md anpassen.
+Winter-Eiche als Impostor mit losen Stückchen am Stamm. **Eingebaut** (Kreuz entfernt, Biegehöhen gesenkt; gegen das Verschmelzen
+streut `treeTint` den Farbton je Baum weiter).
 **Ergebnis Schmiede ohne Bild** (`buildings/new/smithy_text/`, rund 282.000 Token, 8.247 und 11.954 Dreiecke): eigenständige Form mit runder
 Glutschale, schwarzem Dach und schiefem Schornstein, in Spielgröße sofort erkennbar. Schwächen: Hof der Stufe 2 überladen, Rückseite schlicht,
 Steine feiner als beim Wohnhaus. Zum Vergleich wird die Schmiede auch nach dem ChatGPT-Bild gebaut.

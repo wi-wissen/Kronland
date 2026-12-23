@@ -31,7 +31,8 @@ export const LOD_PROFILES = {
   character: { pixels: [80, 28, 12], cullPixels: 3, minBias: 0.8 },
   // Small decoration: base value of the fade-out; the renderer converts it into real distance (shrinking in the
   // shader) and only culls chunks once they lie entirely beyond it
-  scatterSmall: { thresholds: [], cull: 66 },
+  // Grass and flowers: from 21 tiles the simple plants (single-triangle blades); pebbles have one level
+  scatterSmall: { thresholds: [21], cull: 66 },
   // Rocks and bushes: from 62 tiles (effective distance) without shadow casting (same geometry)
   scatterLarge: { thresholds: [62], cull: Infinity, minBias: 0.8 },
   // Bush model (~950 triangles near, ~200 far): far also without shadow casting

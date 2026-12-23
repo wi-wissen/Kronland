@@ -44,7 +44,7 @@ test('without image files: ground is painted in code as before', async ({ page }
   expect(errors).toEqual([]);
 });
 
-test('Buildings leave the ground as it was (no forced bare earth)', async ({ page }, info) => {
+test('Buildings stand on a soft patch of trodden earth that fades into the grass', async ({ page }, info) => {
   test.setTimeout(120_000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -62,15 +62,19 @@ test('Buildings leave the ground as it was (no forced bare earth)', async ({ pag
     return { x: b.x, y: b.y, w: b.w, h: b.h };
   });
   await page.waitForTimeout(1500);
-  // Bottom colour next to each side (formerly trampled earth lay there)
-  const cols = await page.evaluate((b) => new Promise((res) => requestAnimationFrame(() => {
+  // Bottom colour beside the plot and clear of it, on all four sides
+  const colours = (off) => page.evaluate(([b, off]) => new Promise((res) => requestAnimationFrame(() => {
     const r = window.__kronland.renderer, gl = r.renderer.domElement;
     r.rig.update(0);
+    // only the ground: houses, trees and plants would cover some of the points
+    const ground = new Set(r.terrainChunks.children), hidden = [];
+    r.scene.traverse((o) => { if (o.isMesh && o.visible && !ground.has(o)) { o.visible = false; hidden.push(o); } });
     r.renderer.render(r.scene, r.camera);
+    for (const o of hidden) o.visible = true;
     const c = document.createElement('canvas'); c.width = c.height = 5;
     const ctx = c.getContext('2d');
     const k = gl.width / gl.getBoundingClientRect().width;
-    const pts = [[b.x - 1, b.y + b.h / 2], [b.x + b.w + 1, b.y + b.h / 2], [b.x + b.w / 2, b.y - 1], [b.x + b.w / 2, b.y + b.h + 1]];
+    const pts = [[b.x - off, b.y + b.h / 2], [b.x + b.w + off, b.y + b.h / 2], [b.x + b.w / 2, b.y - off], [b.x + b.w / 2, b.y + b.h + off]];
     res(pts.map(([x, z]) => {
       const p = r.project(x, r.terrain.heightAt(x, z), z);
       ctx.drawImage(gl, p.x * k - 2, p.y * k - 2, 5, 5, 0, 0, 5, 5);
@@ -78,10 +82,12 @@ test('Buildings leave the ground as it was (no forced bare earth)', async ({ pag
       for (let i = 0; i < d.length; i += 4) { m[0] += d[i]; m[1] += d[i + 1]; m[2] += d[i + 2]; }
       return m.map((v) => Math.round(v / 25));
     }));
-  })), b);
-  // green instead of brown: at least three of the four sides (one can naturally be earth or rock)
-  const green = cols.filter(([r, g]) => g > r + 10).length;
-  expect(green, JSON.stringify(cols)).toBeGreaterThanOrEqual(3);
+  })), [b, off]);
+  const green = (cols) => cols.filter(([r, g]) => g > r + 10).length;
+  const near = await colours(0.15), far = await colours(2.2);
+  // brown at the walls, grass again two tiles further (one side can naturally be earth or rock)
+  expect(green(near), JSON.stringify(near)).toBeLessThanOrEqual(1);
+  expect(green(far), JSON.stringify(far)).toBeGreaterThanOrEqual(3);
   await page.screenshot({ path: `test-results/buildings-ground-${info.project.name}.png` });
   expect(errors).toEqual([]);
 });

@@ -33,7 +33,7 @@ import { sharedModelMaterials } from './models.js';
 import { playerHex } from './playerColors.js';
 import { WorkPlaces, placeSpot } from './workSpots.js';
 import { sharedAssetRoots, assetState, hasAsset, ownAsset, loadNatureModels } from './assets.js';
-import { pickTreeVariant, neighborCount, forestType, treeHash, applySeason, WINTER_NATURE_MODELS, MODEL_STUMP_SCALE, TREE_LOD_HEIGHT } from './treeModels.js';
+import { pickTreeVariant, neighborCount, forestType, treeHash, treeTint, applySeason, WINTER_NATURE_MODELS, MODEL_STUMP_SCALE, TREE_LOD_HEIGHT } from './treeModels.js';
 import { sharedMarkerMaterials } from './nature.js';
 import { sharedTerrainTextures } from './textures.js';
 import { sharedNatureTextures } from './naturetex.js';
@@ -53,6 +53,7 @@ import { pickFigure, inDepth } from './pick.js';
 import { findParts, moveParts } from './movingParts.js';
 import { waveObject, waveUniforms } from './wave.js';
 import { buildingEffects, emitEffects, modelEffects, runEffects } from './buildingEffects.js';
+import { grassPatch, flowerDrift } from './meadow.js';
 import { withImpostor, impostorsOff, impostorBake } from './impostor.js';
 
 /** Player colour; figures without owner (conversation figures) in neutral brown. */
@@ -113,6 +114,9 @@ export class Renderer {
     patchFog(this.water.material);
     // Tracks (texture in the terrain shader) and items on tiles (coins, flowers)
     this.tracks = new TrackLayer(sim, this.viewer, this.terrain.uniforms);
+    // tufts of grass give way on trodden paths
+    (this.natureUniforms.tTrack ??= { value: null }).value = this.terrain.uniforms.tTrack.value;
+    (this.natureUniforms.uTrackSize ??= { value: new THREE.Vector2() }).value.set(sim.map.width, sim.map.height);
     this.items = new ItemLayer(this.scene, this.terrain, patchFogTree);
     // Draw terrain and water in tiles: areas outside the screen drop out
     this.terrainChunks = splitGridMesh(this.terrain.mesh, 24);
@@ -459,9 +463,7 @@ export class Renderer {
       tmpS.set(s, s * (0.9 + ((it.h >>> 20) % 25) / 100), s);
       tmpM.compose(tmpP, tmpQ, tmpS);
       // colour variation per tree (autumn dabs on broadleaf trees)
-      const r = ((it.h >>> 7) % 100) / 100;
-      c.setRGB(0.88 + r * 0.22, 0.9 + r * 0.16, 0.86 + ((it.h >>> 15) % 20) / 100);
-      if (v.kind !== 'conifer' && (it.h >>> 22) % 23 === 0) c.setRGB(1.35, 1.05, 0.55);
+      c.setRGB(...treeTint(v.kind, it.h, v.model));
       const handle = groups[it.v].add(it.x, it.z, tmpM, c);
       if (it.id) this.treeIndex.set(it.id, { v: it.v, h: handle, x: it.x, z: it.z, s });
       else this.decoTrees.push({ v: it.v, x: it.x, z: it.z, s });
@@ -585,6 +587,26 @@ export class Renderer {
       return false;
     };
     const add = (kind, x, z, s, tile) => lists[kind]?.push({ x, z, s, rot: r() * 6.283, tile });
+    // meadow plants choose their place by the patches in meadow.js; own random numbers, so that everything else stays put
+    const r2 = rng(this.sim.seed * 17 + 5);
+    const plant = (kind, x, z, s, tile) => lists[kind]?.push({ x, z, s, rot: r2() * 6.283, tile });
+    const close = dens < 0.5 ? 3 : 1;
+    const tuft = (x, z, s, tile, dry) => {
+      const g = grassPatch(x, z);
+      if (r2() > 0.22 + g * 0.8) return;
+      const lush = g > 0.7 && lists.grassLush;
+      plant(dry ? 'grassDry' : lush ? 'grassLush' : 'grass', x, z, s * (0.75 + g * 0.35), tile);
+      // thick patches close up: a second, smaller tuft next to it
+      // (more of them where few tufts are drawn, otherwise there would be no patch to see on a phone)
+      if (g > 0.5) for (let i = 0; i < close; i++) if (r2() < 0.7) plant('grass', x + (r2() - 0.5) * 0.7, z + (r2() - 0.5) * 0.7, s * 0.85, tile);
+    };
+    const flower = (x, z, s, tile) => {
+      const d = flowerDrift(x, z);
+      if (r2() > 0.12 + d.amount) { tuft(x, z, s, tile, false); return; }
+      const kind = r2() < 0.82 ? d.kind : 'flowerW';
+      plant(lists[kind] ? kind : 'flowerW', x, z, s, tile);
+      if (d.amount > 0.5 && r2() < 0.6) plant(lists[kind] ? kind : 'flowerW', x + (r2() - 0.5) * 0.7, z + (r2() - 0.5) * 0.7, s * 0.85, tile);
+    };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const k = map.idx(x, y), f = map.flags[k];
       if (f & WATER) {
@@ -627,8 +649,8 @@ export class Renderer {
         if (sand > 0.5) { if (roll < 0.25) add('pebbles', px, pz, 0.6 + r() * 0.6, k); else if (roll < 0.4) add('grassDry', px, pz, 0.8 + r() * 0.4, k); continue; }
         if (rock > 0.45) { if (roll < 0.2) add(r() < 0.5 ? 'rock' : 'pebbles', px, pz, 0.4 + r() * 0.5, k); else if (roll < 0.5) add('grassDry', px, pz, 0.8, k); continue; }
         if (dirt > 0.55) { if (roll < 0.15) add('pebbles', px, pz, 0.5 + r() * 0.5, k); else if (roll < 0.5) add('grassDry', px, pz, 0.8 + r() * 0.4, k); continue; }
-        if (roll < 0.62) add(r() < 0.2 ? 'grassDry' : 'grass', px, pz, 0.75 + r() * 0.7, k);
-        else if (meadow > 0.4 && roll < 0.82) add(['flowerW', 'flowerY', 'flowerP', 'flowerR'][(r() * 4) | 0], px, pz, 0.8 + r() * 0.5, k);
+        if (roll < 0.62) { const dry = r() < 0.2, s = 0.75 + r() * 0.7; r(); tuft(px, pz, s, k, dry); }
+        else if (meadow > 0.4 && roll < 0.82) { r(); const s = 0.8 + r() * 0.5; r(); flower(px, pz, s, k); }
         // bush model (larger, one type): only half of the spots ('bushB' does not exist then)
         else if (roll < 0.86 && near(x, y, OCCUPIED) && !occupied) add(r() < 0.5 ? 'bush' : 'bushB', px, pz, 0.7 + r() * 0.6, k);
         else if (roll < 0.868) add('pebbles', px, pz, 0.5 + r() * 0.4, k);
@@ -652,7 +674,7 @@ export class Renderer {
         // bush model: own LOD levels (far without shadows); rocks and bushes otherwise without
         // shadow casting in the distance (second level, same geometry)
         levels: kind.levels ? kind.levels.map((g, i) => ({ geometry: g, material: kind.materials?.[i] ?? kind.material, castShadow: i === 0, receiveShadow: true }))
-          : big ? [level, { ...level, castShadow: false }] : [level],
+          : big ? [level, { ...level, castShadow: false }] : kind.far ? [level, { ...level, geometry: kind.far }] : [level],
       });
       for (const it of list) {
         // let rocks sink in a little
@@ -744,8 +766,8 @@ export class Renderer {
   }
 
   /**
-   * Adjust building surfaces (exactly flat edge corners) to the current buildings. The ground colour stays as it was:
-   * some buildings bring their own base, the others stand on meadow, sand or snow.
+   * Adjust building surfaces (exactly flat edge corners) to the current buildings. Each stands on a soft patch of trodden
+   * earth (terrain.js apronAt), except pits, whose hole is cut into the ground.
    */
   syncGround() {
     const ids = this.buildings;
@@ -753,11 +775,12 @@ export class Renderer {
     if (!changed) for (const id of ids.keys()) if (!this.padIds.has(id)) { changed = true; break; }
     if (!changed) return;
     for (const id of this.padIds) if (!ids.has(id)) { const r = this.terrain.pads.get(id); if (r) this.reshapeGround(r, () => this.terrain.clearPad(id)); }
+    const pit = (e) => this.sim.shafts.some((s) => s.x === e.x && s.y === e.y);
     for (const [id, g] of ids) {
       // rectangle from the rendering (also last seen buildings in the fog that no longer exist)
       const e = g.userData.rect;
       if (!e || g.userData.noPad) continue;
-      if (!this.padIds.has(id)) { this.reshapeGround(e, () => this.terrain.setPad(id, e.x, e.y, e.w, e.h)); this.hideScatter(e.x, e.y, e.w, e.h); }
+      if (!this.padIds.has(id)) { this.reshapeGround(e, () => this.terrain.setPad(id, e.x, e.y, e.w, e.h, !pit(e))); this.hideScatter(e.x, e.y, e.w, e.h); }
     }
     this.padIds = new Set(ids.keys());
   }

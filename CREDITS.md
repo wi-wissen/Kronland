@@ -9,10 +9,8 @@ nicht im Repository (siehe [docs/ROHDATEIEN.md](docs/ROHDATEIEN.md)).
   Lizenz CC0. Genutzt nur noch für Felsen (`rock_single_*`) und Felsgipfel (`mountain_*`). Lizenztext unter `public/models/`. Erzeugt mit `scripts/build-assets.sh`.
 
 - **Bäume und Busch** (Eiche, Buche, Birke, Fichte, Kiefer, Busch, je mit Winterfassung;
-  `public/models/buildings/tree_*.glb`, `bush*.glb`): Konzeptbilder mit OpenRouter-Bildmodellen
-  (`bytedance-seed/seedream-5-0-flash`) im Stil der eigenen Gebäude, 3D-Modell mit [Meshy](https://www.meshy.ai)
-  (Bild → 3D), Detailstufen mit `scripts/build-lods.mjs`. Eigene Erzeugnisse des Projekts; Prompts,
-  Task-IDs und Konzepte unter `assets-src/buildings/<name>/`.
+  `public/models/buildings/tree_*.glb`, `bush*.glb`): vollständig per Programm modelliert und bemalt
+  (`scripts/asset-gen/sculpt/flora/`), alle Detailstufen eingeschlossen, ohne Bild- oder 3D-Generator. Eigene Erzeugnisse des Projekts.
 
 - **Direkt in 3D gebaute Gebäude** (Dorfzentrum, Hof, Kapelle, Lager, Hochschule, Bank, Ziegelei, Sägewerk, Steinmetz, Schmiede,
   Alchemist, Kaserne, Schießplatz, Stall, Gießerei, Bergwerke; je alle Stufen; dazu Burg, Kanonenturm, Uhr, Windrad, Brunnen, Denkmal, Wetterturm,

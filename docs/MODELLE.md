@@ -8,7 +8,7 @@ Detailstufen (LOD) funktionieren.
 | Was | Wo | Wie gezeichnet |
 |---|---|---|
 | Gebäude | `public/models/buildings/*.glb` (+ `.lod1.glb`, `.lod2.glb`) | eigenes Objekt je Gebäude, Stufe nach Abstand |
-| Bäume, Busch | eigene Meshy-Modelle `public/models/buildings/tree_*.glb`, `bush.glb` (+ Winterfassung, `.lod2`/`.lod3`), siehe [Bäume und Büsche](#bäume-und-büsche); ohne Modelle prozedural (`src/render/nature.js`) | instanziert in Chunks (8×8 Kacheln), Stufe je Chunk |
+| Bäume, Busch | eigene, im Code gebaute Modelle `public/models/buildings/tree_*.glb`, `bush.glb` (+ Winterfassung, `.lod2`/`.lod3`), siehe [Bäume und Büsche](#bäume-und-büsche); ohne Modelle prozedural (`src/render/nature.js`) | instanziert in Chunks (8×8 Kacheln), Stufe je Chunk |
 | Deko | prozedural (`src/render/nature.js`) + KayKit-Felsen und -Felsgipfel; Felsbrocken, Stümpfe, Rohstoffhaufen und Schächte mit gemalter Struktur (Fels, Rinde; `natureDetail`, triplanar, [Naturtexturen](BODEN.md#naturtexturen-bäume-büsche-felsen); Vergleich: `?nature=off`) | instanziert in Chunks (12×12 bzw. 6×6 Kacheln) |
 | Figuren | `public/models/characters/*.glb` + `manifest.json` | instanziert, GPU-Skinning aus gebackener Knochen-Textur |
 | Rückfall | `src/render/models.js` (prozedurale Figuren) | dieselbe Instanzierung, Körperteile als „Knochen“ |
@@ -30,7 +30,7 @@ Spielmodell bis zu doppelt so groß wie vorgesehen (Handy „hoch“, Zoom „na
 | Busch (Modell) | 26 | `.lod2` (~950 Dreiecke, mit Schatten) → Impostor (2 Dreiecke, ohne Schattenwurf; Rückfall `.lod3`) |
 | Figuren | Bildschirmhöhe 80 / 28 / 12 gerenderte px (unter 3 px weg) | **Nahmodell**, flüssig → **Spielmodell** (lod1), 24 Bilder/s ohne Mischung → Spielmodell, 8 Bilder/s → starr. Wechsel Nah ↔ Spiel mit 0,35 s Dither-Überblendung |
 | Felsen (prozedurale Büsche) | 62 | mit Schatten → ohne Schattenwurf (gleiche Geometrie) |
-| Kleine Deko (Gras, Blumen, Kiesel) | ab 66 weg | schrumpft vorher im Shader in den Boden (kein Aufploppen); ein Chunk fällt weg, sobald er ganz hinter dem Ende des Schrumpfens liegt |
+| Kleine Deko (Gras, Blumen, Kiesel) | 21, ab 66 weg | Gras und Blumen: voll → einfache Halme (7 Dreiecke, auf „niedrig“ immer); schrumpft vorher im Shader in den Boden (kein Aufploppen); ein Chunk fällt weg, sobald er ganz hinter dem Ende des Schrumpfens liegt |
 
 Faktor je Grafikstufe: hoch 1, mittel 0,8, niedrig 0,55 (Figuren, Bäume, Felsen und Büsche mindestens 0,8).
 Werte stehen in `LOD_PROFILES` und `LOD_TIERS`. Hat eine Gruppe weniger Geometrien als Stufen, fallen die
@@ -45,18 +45,18 @@ Im Code: `window.__kronland.renderer.lodStats()`.
 
 ## Bäume und Büsche
 
-Eigene Modelle aus der Gebäude-Pipeline (Konzept → Meshy, `assets-src/buildings/<name>/`), Tabelle und
-Auswahl-Logik in `src/render/treeModels.js`, Geometrie und Material in `src/render/nature.js`
+Eigene, vollständig im Code gebaute Modelle (`scripts/asset-gen/sculpt/flora/`: `trees.py` je Art, `build.sh` baut alle zwölf
+samt `.lod2`/`.lod3`), ohne Bild- oder 3D-Generator. Tabelle und Auswahl-Logik in `src/render/treeModels.js`, Geometrie und Material in `src/render/nature.js`
 (`treeModelVariants`, `bushModelVariant`):
 
 | Art | Modell | Winter | Höhe im Spiel (Kacheln, ×0,78–1,22) |
 |---|---|---|---|
-| Eiche (Laub) | `tree_oak` | `tree_oak_winter` (kahl, Kreuz) | 3,4 |
-| Buche (Laub) | `tree_beech` | `tree_beech_winter` (kahl, Kreuz) | 3,8 |
-| Birke (Laub, jeder 5.) | `tree_birch` (Kreuz) | `tree_birch_winter` (kahl, Kreuz) | 3,0 |
+| Eiche (Laub) | `tree_oak` | `tree_oak_winter` (kahl) | 3,4 |
+| Buche (Laub) | `tree_beech` | `tree_beech_winter` (kahl) | 3,8 |
+| Birke (Laub, jeder 5.) | `tree_birch` | `tree_birch_winter` (kahl) | 3,0 |
 | Fichte (Nadel) | `tree_spruce` | `tree_spruce_winter` (verschneit) | 4,4 |
 | Kiefer (Nadel) | `tree_pine` | `tree_pine_winter` (verschneit) | 4,8 |
-| Busch (Deko) | `bush` | `bush_winter` (fehlt sie: Schnee aus dem Shader) | 0,95 |
+| Busch (Deko) | `bush` | `bush_winter` (verschneit) | 0,95 |
 
 Maßstab: Wohnhaus Stufe 1/2/3 ist auf 3×3 Kacheln 3,1 / 4,0 / 5,9 hoch (Modellbox nach `fittedModel`); Laubbäume
 etwa so hoch wie das zweistöckige Wohnhaus, Nadelbäume höher. Die Modelle werden beim Laden auf den Boden gestellt,
@@ -67,28 +67,25 @@ deckungsgleich sind).
   Wasser (Nadelanteil 10 % im Tal bis 100 % hoch oben) und einem Hash aus Kennung und Kachel (`treeHash`,
   `pickTreeVariant`) – derselbe Baum hat immer dieselbe Art; Drehung, Größe (0,78–1,22) und Farbton aus demselben
   Hash. Gefällte Bäume hinterlassen an derselben Stelle einen Stumpf (bei Modellbäumen 1,8× größer).
-- **Kreuz für flache Modelle**: Kahle Winter-Laubbäume und die Sommerbirke sind fast flach; Original und eine um 90°
-  gedrehte Kopie werden zu einer Geometrie zusammengeführt (`crossGeometry`) – von allen Seiten voll, ein
-  Zeichenaufruf, doppelte Dreiecke.
-- **Detailstufen**: `.lod2` (Textur des Originals, `build-lods.mjs`), als Fernstufe der [Impostor](#ferne-bäume-als-impostor);
-  `.lod3` (Rückfall mit `?impostor=off` und ohne Render-Ziele, eigene 128er-Textur,
-  `node scripts/asset-gen/lodbake/lodbake.mjs tree_oak --levels lod3:250:128 --fp 2,2`, Birke 480 Dreiecke, sonst
-  verliert sie den Stamm). Nur Original, `.lod2` und `.lod3` werden geladen. Die alte `.lod3` aus `build-lods.mjs`
-  teilte den Atlas des Originals: Farben verschmierten, der Eiche fehlte der Stamm (SSIM in Fernansicht 0,2–0,3 → 0,4–0,7,
-  Bilder in `docs/img/lod/`). Eine neue `.lod2` (1 080 statt 1 395 Dreiecke) war nur gleichwertig und blieb alt.
+- **Farbton je Baum** (`treeTint`): Laubbäume streuen weit in Helligkeit und Grünton (Eichen am weitesten, 0,74–1,22), damit ein
+  reiner Eichenwald nicht zu einer Masse verschmilzt; Nadelbäume nur wenig.
+- **Kreuz für flache Modelle** (`cross`, `crossGeometry`): Original und eine um 90° gedrehte Kopie in einer Geometrie, doppelte
+  Dreiecke. Die heutigen Modelle sind rundum gebaut und brauchen es nicht mehr.
+- **Detailstufen**: `.lod2` (Textur des Originals), als Fernstufe der [Impostor](#ferne-bäume-als-impostor);
+  `.lod3` (Rückfall mit `?impostor=off` und ohne Render-Ziele, eigene 128er-Textur). Alle Stufen kommen aus `flora/build.sh`.
 - **Material**: Textur und Normalen-Textur des Modells, weich schattiert, beidseitig; Wind über `natureMaterial`
   (Krone wiegt ab der Biegehöhe `bend`, der Stamm darunter steht fest), Farbton je Instanz. Eine Stufe mit eigener
   Textur (`.lod3`) bekommt ein eigenes Material gleicher Art (`levelMaterials`, `materials[i]` je Stufe); Winter-Tausch
   (`applySeason`) und Renderer nehmen je Stufe ihr Material.
 - **Winter**: `applyWeather` → `setNatureSeason` tauscht je Chunk-Gruppe nur Geometrie und Material der
   Stufen (`applySeason`); Instanz-Matrizen und Farben bleiben, keine Arbeit pro Bild. Die Winterfassungen werden
-  beim ersten Winter nachgeladen (`loadNatureModels`, ~4 MB); bis dahin – oder ohne Datei (z. B. `bush_winter`) –
+  beim ersten Winter nachgeladen (`loadNatureModels`, ~1,4 MB); bis dahin – oder ohne Datei –
   trägt die Sommerfassung die Schneekappe des Shaders. Die Winterfassungen selbst haben Schnee im Modell (Shader-Schnee
   aus) und eine nur schwache Farbvariation (kein gelb getönter Schnee).
 - **Leistung** (Karte Seed 42, 611 Bäume, Burg im Blick, Dreiecke samt Schattenpass, Zoom 28): hoch Desktop
   ~1,4 Mio. (vorher ~0,33 Mio.), niedrig Handy ~48 000 (vorher ~27 000), niedrig Desktop ~140 000 (vorher ~36 000) – vor allem die Bäume der mittleren
-  Stufe. Download: Sommerfassungen (Original, `.lod2`, `.lod3`) 3,8 MB beim Start, Winterfassungen 3,4 MB beim
-  ersten Winter.
+  Stufe. Download: Sommerfassungen (Original, `.lod2`, `.lod3`) 1,1 MB beim Start, Winterfassungen 1,4 MB beim
+  ersten Winter (vorher 3,8 und 3,4 MB). Die neuen Modelle zeichnen im Wald rund ein Drittel weniger Dreiecke als die alten.
 - **Rückfall**: Fehlt ein Sommermodell (`?no-models`, Ladefehler), zeichnet das Spiel die prozeduralen Bäume
   und Büsche wie früher.
 

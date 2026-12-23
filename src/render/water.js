@@ -177,7 +177,7 @@ if (uIce > 0.5) {
 #if WATER_DETAIL
   net = min(near.r * 0.45 + cross2.r * 0.35 + near.r * cross2.r * 1.5, 1.0) * smoothstep(0.3, 0.6, near.g * 0.6 + slow.g * 0.5);
 #endif
-  col += (uFoam - col) * net * 0.3 * (1.0 - body * 0.93) * smoothstep(0.02, 0.35, edge);
+  col += (uFoam - col) * net * 0.27 * mix(1.0, 0.14, smoothstep(0.2, 0.62, body)) * smoothstep(0.02, 0.35, edge);
   // Drawn crests: short light strokes on open water, each with a dark stroke below
 #if WATER_DETAIL
   vec2 cuv = vec2(P.x * 0.8 - P.y * 0.6, P.y * 0.8 + P.x * 0.6); // across the view of the start camera

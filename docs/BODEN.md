@@ -12,10 +12,14 @@ Fehlt eine Datei, malt das Spiel die Art wie früher im Code (`src/render/textur
 |---|---|
 | Dateien | `public/textures/ground/<art>.webp` (1024 px), `<art>-512.webp` (512 px) |
 | Laden | `loadAssets()` lädt sie vor dem Spielstart mit (`loadGroundImages`), nur die Größe der Grafikstufe: hoch 1024, mittel und niedrig 512 (≈ 1,3 MB bzw. 0,4 MB) |
-| Mischen | Gelände-Shader in `src/render/terrain.js` wie bisher: Gewichte je Ecke, helle Stellen setzen sich durch, Fels an Klippen von drei Seiten projiziert, großräumige Farbvariation |
-| Kachelung | eine Textur deckt 6 Kacheln ab (Fels 9); ab Stufe „mittel“ zweimal gegeneinander gedreht abgetastet gegen sichtbare Wiederholung |
+| Mischen | Gelände-Shader in `src/render/terrain.js`: Gewichte je Ecke, helle Stellen setzen sich durch, Fels an Klippen von drei Seiten projiziert. Rauschen in drei Maßstäben (`tMacro`: Landschaft, Flecken, Kanten) bricht die geraden Kanten zwischen den Netzpunkten |
+| Wiese | zwei große Farbtöne (kühl und satt, sonnig und trocken) mit gebürsteter Grenze, dazu strohfarbene Tupfer; gemalte Blumen nur in Schwaden; neben blanker Erde kurzes, trockenes Gras |
+| Wald | unter dichten Bäumen dunklerer, bräunlicher Boden mit kahlen Stellen (`forestCover`, Stand beim Start: ein gerodeter Wald behält ihn) |
+| Fels | warmgrau, an steilen Flächen geschichtet (dunkle Fugen, helle Bänke), auf flachen Stellen Grasflecken, am Rand Geröll und Erde. Nur wo die Karte eine Klippe hat; kurze steile Stufen in der Wiese sind Böschungen aus Erde und Gras |
+| Kachelung | eine Textur deckt 6 Kacheln ab (Fels 9); ab Stufe „mittel“ zweimal gegeneinander gedreht abgetastet, auf „niedrig“ dient die zweite, gröbere Abtastung nur als Hell-Dunkel |
 | Rückfall | ohne Datei (oder offline ohne Cache) die im Code gemalte Textur; `texture.userData.painted` zeigt, woher sie kommt |
-| Gebäude | ändern die Bodenfarbe nicht: Der Bauplatz wird nur eingeebnet, der Untergrund bleibt, wie er war (Wiese, Sand, Schnee). Gebäude mit eigener Bodenplatte bringen sie im Modell mit. Gras und Blumen auf und direkt neben der Grundfläche werden ausgeblendet |
+| Gebäude | stehen auf einem weichen, unregelmäßigen Fleck festgetretener Erde (`apronAt`, läuft über 1,4 Kacheln ins Gras aus; im Winter dünner, schmutziger Schnee), kommt und geht mit dem Gebäude. Gruben (Lehm, Schwefel) haben keinen. Gras und Blumen auf und direkt neben der Grundfläche werden ausgeblendet |
+| Kosten | auf „niedrig“ 10 statt 12 Texturzugriffe je Bildpunkt |
 | Offline | nicht vorab im Cache der PWA (je Gerät nur eine Größe), sondern beim ersten Laden (`textures`) |
 
 ## Neue Texturen erzeugen
@@ -53,6 +57,18 @@ damit kein gleichmäßiger Doppelbelichtungs-Streifen entsteht.
 | `google/gemini-3-pro-image` | – | brach in der Cloud-Umgebung ab (Antwort nach > 30 s) |
 
 Der erste Satz hat 0,18 $ gekostet (12 Kandidaten).
+
+## Gras und Blumen
+
+Weiche Büschel aus gebogenen Halmen, Klee und Blüten, ganz im Code gebaut (`grassTuft`, `flowerPatch`, `cloverPatch` in
+`src/render/nature.js`), verteilt in `Renderer.buildScatter`:
+- **Farbe aus dem Boden:** Gelände und Halme benutzen dieselbe Shader-Funktion (`GRASS_TONE_GLSL` in `src/render/meadow.js`),
+  ein Büschel hat unten das Grün seiner Stelle; Blüten und trockene Halme behalten ihre Farbe.
+- **Flecken statt Gleichverteilung:** `grassPatch` lässt kurzen Rasen frei und verdichtet andere Stellen, `flowerDrift` gibt
+  benachbarten Blumen dieselbe Art (weiß, gelb, lila, rot, Klee).
+- **Wege:** Auf ausgetretenen Spuren schrumpfen die Büschel weg (Spurtextur im Vertex-Shader).
+- **Winter:** nur trockene Halme ragen aus dem Schnee.
+- **Kosten:** nah 33 Dreiecke je Büschel (dichte 45), ab 21 Kacheln und auf „niedrig“ immer 7 (`LOD_PROFILES.scatterSmall`).
 
 ## Naturtexturen (Bäume, Büsche, Felsen)
 
@@ -96,5 +112,4 @@ zweiten Anlauf: der erste Prompt ergab kleine ganze Tannen). Gewählt: Laub 1, N
 
 ## Ideen für später
 
-- Gras-Büschel und Blumen (3D) in den Farben der neuen Texturen, unten in Bodenfarbe (wachsen aus dem Boden heraus).
 - Eigene Textur für Wege und Waldboden; Herbst als eigene Wiesen-Textur statt Tönung.
