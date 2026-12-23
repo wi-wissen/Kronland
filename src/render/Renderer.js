@@ -31,6 +31,7 @@ import { figureRole } from './variants.js';
 import { LevelModels } from './levelModels.js';
 import { sharedModelMaterials } from './models.js';
 import { playerHex } from './playerColors.js';
+import { WorkPlaces, placeSpot } from './workSpots.js';
 import { sharedAssetRoots, assetState, hasAsset, ownAsset, loadNatureModels } from './assets.js';
 import { pickTreeVariant, neighborCount, forestType, treeHash, applySeason, WINTER_NATURE_MODELS, MODEL_STUMP_SCALE, TREE_LOD_HEIGHT } from './treeModels.js';
 import { sharedMarkerMaterials } from './nature.js';
@@ -130,6 +131,9 @@ export class Renderer {
     this.padIds = new Set();
     /** @type {Map<number, THREE.Group>} */
     this.units = new Map();
+    /** Visible work places at buildings (workSpots.js); showWork = false draws nobody there (measurements) */
+    this.workPlaces = new WorkPlaces();
+    this.showWork = true;
     this.lastPos = new Map();
     this.selectionGroup = new THREE.Group();
     this.scene.add(this.selectionGroup);
@@ -1002,6 +1006,7 @@ export class Renderer {
     // clean up per-unit markers (occasionally is enough)
     if ((this.frameNo = (this.frameNo ?? 0) + 1) % 120 === 0) {
       for (const m of [this.unitYaw, this.hitAt, this.shotAt, this.jitterW]) if (m) for (const id of m.keys()) if (!seen.has(id)) m.delete(id);
+      this.workPlaces.prune((id) => seen.has(id));
     }
     // figures close to each other step aside (rendering only, applied in the next frame)
     updateSeparation(this.sepPts ?? [], (this.sepOff ??= new Map()), dt);
@@ -1209,7 +1214,7 @@ export class Renderer {
       const bb = new THREE.Box3().setFromObject(body);
       g.userData.height = Number.isFinite(bb.max.y) ? Math.max(0.6, bb.max.y) : 2;
       // chimneys: smoke while working (position relative to half the footprint, height relative to house size)
-      const cp = CHIMNEY[e.type];
+      const cl = CHIMNEY[e.type], cp = Array.isArray(cl?.[0]) ? cl[Math.min(e.level, cl.length - 1)] : cl;
       g.userData.chimney = cp ? new THREE.Vector3(cp[0] * e.w / 2, cp[1] * g.userData.height, cp[2] * e.h / 2) : null;
       g.traverse((m) => { m.userData.entity = e.id; });
       snowObject(g);
@@ -1409,7 +1414,28 @@ export class Renderer {
     return (Math.hypot(e.px - prev.px, e.py - prev.py) / UNIT) * TICKS_PER_SECOND * (this.gameSpeed ?? 1);
   }
 
+  /**
+   * Worker at a visible work place of the building (workSpots.js) instead of invisible inside. The place belongs to the
+   * model: without it (still loading, seen only from memory in the fog) the worker stays inside.
+   * @returns {boolean} drawn at a place
+   */
+  syncAtWork(e) {
+    if (!this.showWork) return false;
+    const b = this.sim.entities.get(e.workplace), g = b && this.buildings.get(b.id);
+    if (!g || g.userData.ghost || !assetState(b.type, b.level)) return false;
+    const role = this.roleOf(e);
+    const spot = this.workPlaces.spotFor(e, b, (id) => this.sim.entities.get(id), (s) => s.clip === 'idle' || this.chars.ownsClip(role, e.id, s.clip));
+    if (!spot) return false;
+    const p = placeSpot(spot, g.position, g.rotation.y);
+    // exact place: no offset, no sidestep; both fade in again on the way out
+    (this.jitterW ??= new Map()).set(e.id, 0);
+    (this.unitYaw ??= new Map()).set(e.id, p.yaw);
+    this.chars.set(e.id, role, { ...p, clip: spot.clip, team: playerHex(e.owner), tint: PROF_COLORS[e.prof] ?? null, workplace: b.id });
+    return true;
+  }
+
   syncUnit(e, alpha, prev, dt) {
+    if (e.inside && this.syncAtWork(e)) return;
     const px = prev ? prev.px + (e.px - prev.px) * alpha : e.px;
     const py = prev ? prev.py + (e.py - prev.py) * alpha : e.py;
     const moving = prev && (prev.px !== e.px || prev.py !== e.py);
@@ -1815,6 +1841,8 @@ export class Renderer {
     };
     const best = pickFigure(figures(this.chars, this.camera), clientX - rect.left, clientY - rect.top, view);
     if (best && (!hit || best.az <= new THREE.Vector3().copy(hit.point).project(this.camera).z)) {
+      // at a work place inside the plot: the click means the building (the worker counts as inside, cannot be attacked)
+      if (best.r.workplace) return best.r.workplace;
       const e = this.sim.entities.get(best.r.id);
       return e?.kind === 'soldier' ? e.leader : best.r.id;
     }
@@ -1853,9 +1881,9 @@ function shownInScene(o) { for (let p = o; p; p = p.parent) if (!p.visible) retu
 /** Time after which a ruin (without simulation ruin) begins to fade (seconds). */
 const RUIN_TIME = 14;
 
-/** Chimney positions per building type: x/z relative to half the footprint, y relative to house height. */
+/** Chimney positions per building type: x/z relative to half the footprint, y relative to house height; a list has one per level. */
 const CHIMNEY = {
-  smithy: [0.25, 0.95, -0.35], brickworks: [0.45, 0.95, 0.4], alchemist: [0.35, 0.95, -0.4], residence: [0.12, 1.0, -0.05],
+  smithy: [[-0.64, 1, 0.025], [-0.455, 1, 0.055]], brickworks: [0.45, 0.95, 0.4], alchemist: [0.35, 0.95, -0.4], residence: [0.12, 1.0, -0.05],
   bank: [-0.3, 0.95, -0.3], villageCenter: [0.3, 0.9, -0.4], foundry: [0.5, 0.95, -0.4], headquarters: [0.15, 0.85, 0.1],
   sawmill: [-0.3, 0.9, -0.4], stonemason: [0.3, 0.95, -0.3], university: [-0.3, 0.95, -0.2], farm: [-0.45, 0.9, -0.2],
 };

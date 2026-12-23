@@ -121,6 +121,8 @@ Aufbau, Erweitern von Handbuch und Kompendium, Pfade, PWA, Linkvorschau und Ver�
 - Kamera wie ein Kartenprogramm: Ziehen (mittlere Maustaste, ein Finger) greift den Boden, Mausrad und
   Zwei-Finger-Zoom zoomen zum Zeiger bzw. zur Fingermitte, nichts gleitet oder wippt nach.
 - **Bewegte Geb채ude**: M체hlenfl체gel, Windrad, Wasserrad und Wetterhahn drehen sich ([Modelle](docs/MODELLE.md#bewegliche-teile-fl체gel-r채der-wetterhahn)).
+- **Sichtbare Arbeit**: Schmiede stehen an Amboss, Feuer und Blasebalg ihrer Schmiede, statt im Haus zu verschwinden
+  ([Architektur](docs/ARCHITEKTUR.md#darstellung-srcrender)).
 - Nahzoom bis dicht an Figuren und Geb채ude; ganz nah wird der Blick flacher, Figuren und Geb채ude bleiben in
   voller Detailstufe ([Architektur](docs/ARCHITEKTUR.md#steuerung)).
 - **Doppelklick bzw. Doppeltippen** auf eine eigene Figur w채hlt alle eigenen Figuren derselben Art im Bild

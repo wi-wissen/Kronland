@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildingAssetName, fittedModel, assetLods, hasAsset, isOwnBuildingModel, ownBuildingFill, ownBuildingPit, ownAsset, instancedParts, BRIDGE_ASSET } from './assets.js';
+import { buildingAssetName, fittedModel, assetLods, hasAsset, isOwnBuildingModel, ownBuildingFill, ownBuildingPit, ownBuildingZero, ownAsset, instancedParts, BRIDGE_ASSET } from './assets.js';
 import { MARKER_PARS } from './characters.js';
 import { playerHex } from './playerColors.js';
 import { paintObject } from './painted.js';
@@ -282,7 +282,7 @@ export function buildingModel(type, w, d, level, owner) {
     body.name = 'body';
     const own = isOwnBuildingModel(asset);
     const lods = assetLods(asset).map((n, i) => {
-      const m = fittedModel(n, w, d, fill, asset, ownBuildingPit(asset));
+      const m = fittedModel(n, w, d, fill, asset, ownBuildingPit(asset), ownBuildingZero(asset));
       // own models: pennant (magenta) is turned into the player colour when drawing
       if (own) m.traverse((o) => { if (o.isMesh && !o.userData.noTeam) o.material = teamMaterial(o.material, owner); });
       m.visible = i === 0;

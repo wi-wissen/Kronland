@@ -82,6 +82,13 @@ export const OWN_BUILDING_PIT = {
 };
 /** @param {string|null} asset @returns {{ground: number, shrink?: number, rim?: number[], gallows?: boolean}|null} */
 export const ownBuildingPit = (asset) => (asset ? OWN_BUILDING_PIT[bareName(asset)] ?? null : null);
+/**
+ * Models whose own y = 0 is the ground: foundation and posts reach a little below it (no gap on uneven ground), and
+ * work places (workSpots.js) refer to it. All others stand on their lowest point.
+ */
+export const OWN_BUILDING_ZERO = new Set(['smithy', 'smithy2']);
+/** @param {string|null} asset */
+export const ownBuildingZero = (asset) => !!asset && OWN_BUILDING_ZERO.has(bareName(asset));
 /** @param {string|null} asset */
 export const ownBuildingFill = (asset) => (asset ? OWN_BUILDING_FILL[bareName(asset)] ?? 1 : 1);
 
@@ -165,8 +172,9 @@ export async function loadAssets(players, onProgress = () => {}, baseUrl = siteU
  * @param {string} name @param {number} w @param {number} d @param {number} [fill]
  * @param {string} [fitTo] model whose dimensions determine the scaling (LOD levels thus fit the original exactly)
  * @param {{ground: number}|null} [pit] pit: sink, opening black (OWN_BUILDING_PIT)
+ * @param {boolean} [zero] y = 0 of the model is the ground instead of its lowest point (OWN_BUILDING_ZERO)
  */
-export function fittedModel(name, w, d, fill = 0.9, fitTo = name, pit = null) {
+export function fittedModel(name, w, d, fill = 0.9, fitTo = name, pit = null, zero = false) {
   const a = cache.get(name);
   if (!a) return null;
   const obj = a.scene.clone(true);
@@ -178,7 +186,7 @@ export function fittedModel(name, w, d, fill = 0.9, fitTo = name, pit = null) {
   const s = Math.min((w * fill) / size.x, (d * fill) / size.z);
   obj.scale.setScalar(s);
   const c = box.getCenter(new THREE.Vector3());
-  obj.position.set(-c.x * s, -(box.min.y + (pit?.ground ?? 0) * size.y) * s, -c.z * s);
+  obj.position.set(-c.x * s, zero ? 0 : -(box.min.y + (pit?.ground ?? 0) * size.y) * s, -c.z * s);
   const g = new THREE.Group();
   g.add(obj);
   if (pit) {
