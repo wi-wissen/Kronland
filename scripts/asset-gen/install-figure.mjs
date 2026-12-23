@@ -11,9 +11,11 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { prune } from '@gltf-transform/functions';
 import { CLIP_KEYS } from '../../src/render/characters.js';
+import sharp from 'sharp';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 
 const TOOL_CLIPS = { Axe: ['chop'], Pickaxe: ['mine'], Load: ['carry'], Hammer: ['hammer', 'build'], Tool: ['hammer', 'build'] };
+const BUDGET = { near: 1.2e6, far: 0.35e6 }; // bytes per texture
 const DIR = 'public/models/characters';
 
 const [src, model] = process.argv.slice(2);
@@ -25,6 +27,20 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
 /** Names of the separate tools: the node itself or its parent carries the name, the mesh is called <Tool>_mesh. */
 const toolsOf = (doc) => doc.getRoot().listNodes().filter((n) => n.getMesh() && !n.getSkin())
   .map((n) => n.getParentNode()?.getName() && n.getName().startsWith(n.getParentNode().getName()) ? n.getParentNode().getName() : n.getName());
+
+/** Recompress textures that are over the budget, never below quality 80. */
+async function fitTextures(doc, budget) {
+  for (const t of doc.getRoot().listTextures()) {
+    if (t.getImage().length <= budget) continue;
+    const src = Buffer.from(t.getImage());
+    for (let q = 92; q >= 80; q -= 3) {
+      const out = await sharp(src).jpeg({ quality: q, mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer();
+      if (out.length >= src.length) continue;
+      t.setImage(new Uint8Array(out)).setMimeType('image/jpeg');
+      if (out.length <= budget) break;
+    }
+  }
+}
 
 const near = await io.read(path.join(src, `${model}.glb`));
 const far = await io.read(path.join(src, `${model}.lod1.glb`));
@@ -51,7 +67,9 @@ for (const t of tools) {
   if (!on) throw new Error(`${model}: unknown tool ${t}, add it to TOOL_CLIPS`);
   (def.props ??= {})[t] = on;
 }
+await fitTextures(near, BUDGET.near);
+await fitTextures(far, BUDGET.far);
 await io.write(`${DIR}/${model}.glb`, near);
-fs.copyFileSync(path.join(src, `${model}.lod1.glb`), `${DIR}/${model}.lod1.glb`);
+await io.write(`${DIR}/${model}.lod1.glb`, far);
 fs.writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n');
 console.log(model, `${(fs.statSync(`${DIR}/${model}.glb`).size / 1e6).toFixed(2)} MB near`, 'clips:', clips.join(' '), '| tools:', tools.join(' ') || 'none');
