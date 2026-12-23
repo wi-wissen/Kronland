@@ -1,0 +1,1 @@
+import fs from 'fs';const [,,f,o]=process.argv;const b=fs.readFileSync(f);const l=b.readUInt32LE(12);const j=JSON.parse(b.slice(20,20+l));const bo=20+l+8;j.images.forEach((i,k)=>{const v=j.bufferViews[i.bufferView];fs.writeFileSync(`${o}_${i.name}.jpg`,b.slice(bo+(v.byteOffset||0),bo+(v.byteOffset||0)+v.byteLength));});

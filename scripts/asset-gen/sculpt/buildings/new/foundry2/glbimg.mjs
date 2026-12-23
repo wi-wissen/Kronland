@@ -1,0 +1,3 @@
+import { createRequire } from 'module'; import fs from 'fs'; const R = createRequire((process.env.REPO || process.cwd()) + '/x.js'); const { NodeIO } = await import(R.resolve('@gltf-transform/core')), { ALL_EXTENSIONS } = await import(R.resolve('@gltf-transform/extensions')), { MeshoptDecoder } = await import(R.resolve('meshoptimizer')); await MeshoptDecoder.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+for (const f of process.argv.slice(2)) { const n=f.split('/').pop().replace('.glb',''); for (const t of (await io.read(f)).getRoot().listTextures()) if (t.getName()!=='normal') fs.writeFileSync(`ref/${n}.tex.jpg`, t.getImage()); }

@@ -64,7 +64,9 @@ eine Funktion). Ergebnisse lagen in `review/sculpt/buildings/` (nicht in Git). H
   zusammenführen). Neu ist ein Trockenofen, damit der Rauch aus einem Schornstein kommt. Kosten rund 254.000 Token.
 - Kaserne 2 ist neu gebaut (`new/barracks2/`, am weitesten entwickelte Fassung von `blib/`: L-Dach mit Kehle, Turm, Zinnen, Hof). Kosten rund
   327.000 Token. Die Fassungen von `blib/` haben andere Vorgaben, ein Gebäude immer mit der Fassung aus seinem Ordner bauen.
-- Noch neu zu bauen: Gießerei 2 und Alchemist 2 (laufen).
+- Gießerei 2 ist neu gebaut (`new/foundry2/`, `works.py` mit Walmdach, runden Schornsteinen, Öfen, Kran, Kanone). Schornsteine schlanker als
+  vorher, weil Grundfläche und Rauchpunkt sie begrenzen. Kosten rund 281.000 Token.
+- Noch neu zu bauen: Alchemist 2 (läuft).
 - Im Spielcode: Ausbaustufen wirken kleiner als die Vorstufe (Turm 4,85 → 3,6 → 3,1 Kacheln hoch, Burg 10,9 → 9,2 → 7,6), weil auf die
   Grundfläche skaliert wird. Turm 2 löst das reparierte Modell; für Turm 3 und Burgen `OWN_BUILDING_FILL` in `src/render/assets.js` prüfen.
 
@@ -77,6 +79,6 @@ eine Funktion). Ergebnisse lagen in `review/sculpt/buildings/` (nicht in Git). H
 4. Kleine erste Gruppe bauen und zeigen, dann die übrigen in Gruppen.
 5. Weitere Abläufe abnehmen: Bogen, Speer, Arbeiten, Reiten. Im Rennen stockt das letzte Fünftel des Originals, beim Schmied ersetzt durch
    den gespiegelten Schritt.
-6. Die übrigen zwei Gebäude neu bauen; reparierte Kopien im Spiel prüfen.
+6. Alchemist 2 neu bauen; reparierte Kopien im Spiel prüfen.
 7. Vor der Übernahme ins Spiel: Freigabe, Spielauflösungen, Prüfung im Spiel, Tests.
 8. Weitere Punkte aus dem Plan: technische Lücken, Mission 5 als Probe, Dialogszene, Testvideo.
