@@ -4,6 +4,7 @@ Einstieg für jede neue Sitzung, die an den Figuren weiterarbeitet. Technik im D
 Stand: 23.12.2026, Entwurfs-PR 91, Zweig `claude/dreamy-thompson-7s465r`. **Im Spiel ist noch keine Figur ausgetauscht.**
 
 ## Vorgaben des Maintainers
+- **Keine neuen Bilder per Bild-KI** (23.12.2026, bis zur ausdrücklichen Freigabe). `buildings/ideas.mjs` nicht ausführen.
 - **Kein Meshy** (keine Erzeugung, keine Credits).
 - **Entscheidung vom 23.12.2026: Nelia kommt in der reparierten Fassung ins Spiel (`nelia.py`), Orrin in der neu gebauten (`fresh/orrin/`).**
   Beide werden noch nachgebessert. Der Neubau von Nelia bleibt Vorlage für andere Frauenfiguren.
@@ -96,7 +97,7 @@ Alle Gebäude im Spielmaßstab verglichen (23.12.2026). Burg (10,9 → 9,2 → 7
 gebaut, ebenso alle Bäume. Neu zu bauen: Schmiede 2 (gleicht Lager 1), Bank 2 (gleiche Form und Höhe wie Stufe 1). Anzupassen: Hof 3,
 Schießplatz 2, Gießerei 2 (füllen das Feld nicht), Marktplatz ohne Markt, vier Minen Stufe 3 (fast gleich), Uhr (7 Felder, zu hoch).
 Aus Spielhöhe sieht man fast nur rote Dächer. **Vorgabe vom 23.12.2026:** Gebäude dürfen ganz frisch gedacht werden, jedes mit eigenem Dach und Umriss, auf einen Blick unterscheidbar. Natur
-gern überarbeiten. Dreiecke im heutigen Rahmen, sonst wird der Browser zu langsam. Weg: Beschreibung und Stilbild an die Bild-KI (OpenRouter,
+gern überarbeiten. Dreiecke im heutigen Rahmen, sonst wird der Browser zu langsam. Erster Versuch, inzwischen gestoppt: Beschreibung und Stilbild an die Bild-KI (OpenRouter,
 0,02 $ je Bild, `buildings/ideas.mjs`), danach Bau im Code, kein Meshy. Sechs Probereihen überzeugen, die Eisenmine braucht einen neuen Text ohne
 Lava. Der Maintainer liest zuerst die Beschreibungen, vorher nicht in 3D bauen (Burg und Turm liefen da schon).
 Übersicht mit Urteil und Erkennungszeichen je Gebäude: https://claude.ai/artifact/A96d9n4kSP5XQymEk2Fekz (privat).
