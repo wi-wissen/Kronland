@@ -104,6 +104,9 @@ docs/         Spielregeln und Architektur
 | `playerColors.js` | Spielerfarben: einzige Abbildung Spieler → Farbe (siehe unten) |
 | `jitter.js` | Darstellungs-Versatz: Figuren am selben Sim-Punkt werden je ID fest um bis zu 0,16 Kacheln versetzt gezeichnet (siehe unten) |
 | `separation.js` | Ausweichen nur in der Darstellung: Figuren, die sich näher als 0,42 Kacheln kommen, treten seitlich zur Seite (siehe unten) |
+| `workSpots.js` | Sichtbare Arbeiter: feste Arbeitsplätze je Gebäude und Stufe, an denen Arbeitende gezeichnet werden (siehe unten) |
+| `buildingData/`, `buildingData.js` | Dateien je Gebäudemodell: Arbeitsplätze (`*.spots.json`), Feuer-, Rauch- und Funkenorte (`*.effects.json`) |
+| `buildingEffects.js`, `wave.js` | Leben im Gebäude: Partikel an festen Orten, Tuch im Wind; Drehen und Pendeln in `movingParts.js` ([MODELLE.md](MODELLE.md#leben-im-gebäude)) |
 | `devHook` | Haken des Entwicklermodus (`src/dev/`, [ENTWICKLERMODUS.md](ENTWICKLERMODUS.md)): vor/nach dem Zeichnen, sonst `null` |
 
 Pro Bild: Kamera → Sichtprüfung (Frustum) → Entities abgleichen → Detailstufen wählen → Instanzdaten
@@ -127,6 +130,15 @@ allem quer zur Laufrichtung aus, auf die Seite ohne Nachbarn, frontal beide nach
 wie ein Ausweichen statt eines Durchlaufens aussehen; stehende Figuren rücken nebeneinander. Das Gewicht des
 Versatzes (`jitterTarget`) gilt auch hier: Wer genau stehen muss (Arbeit, Helden), bleibt stehen, der andere
 weicht allein aus. Tempo und Laufzeit in der Sim ändern sich nicht.
+
+Sichtbare Arbeiter (`workSpots.js`, nur Renderer): Wer in der Sim im Gebäude arbeitet (`inside`, Zustand `working`),
+steht an einem festen Platz auf dem Grundstück, statt zu verschwinden – bisher an der Schmiede (Amboss, Feuer,
+Blasebalg). Essende und Schlafende bleiben unsichtbar, ebenso Arbeiter ohne freien Platz. `WorkPlaces` vergibt je
+Gebäude den ersten freien Platz; wer einen hat, behält ihn, solange er arbeitet. `Renderer.syncAtWork()` zeichnet die
+Figur dort (Höhe und Drehung vom Gebäude, ohne Versatz und Ausweichen), sobald das Gebäudemodell geladen ist; im Umbau,
+bei zuletzt gesehenen Feindgebäuden und nach der Zerstörung steht niemand da. Kommen und Gehen ist ein einfacher Wechsel
+zwischen Tür und Platz. Ein Klick auf die Figur meint das Gebäude (sie gilt als drinnen und ist nicht angreifbar). Am
+sichtbaren Amboss folgt der Ton dem Hammer. Neue Gebäude: [MODELLE.md](MODELLE.md#arbeitsplätze-am-gebäude).
 
 Nebel des Krieges in der Darstellung: Der Renderer zeichnet aus Sicht von `opts.player`. Feindliche Figuren,
 Fallen, Geschosse, Treffer und Explosionen nur in sichtbaren Kacheln; feindliche Gebäude außerhalb der Sicht

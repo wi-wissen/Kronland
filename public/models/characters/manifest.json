@@ -596,10 +596,14 @@
         "carry": "carry",
         "cheer": "cheer",
         "die": "die",
+        "forge": "forge",
         "hammer": "hammer",
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "clipHide": {
+        "forge": { "from": "hammer", "bones": ["anvil", "block", "workpiece"] }
       }
     },
     "SmithF": {

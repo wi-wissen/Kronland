@@ -23,24 +23,19 @@ test('Sails, water wheel and weather vane turn', async ({ page }) => {
     return targets.map(([type, level]) => [...s.entities.values()].find((b) => b.kind === 'building' && b.type === type && b.level === level && b.done)?.id);
   }, TARGETS);
   expect(ids.every(Boolean)).toBe(true);
+  const angles = (id) => page.evaluate((id) => window.__kronland.renderer.buildings.get(id).userData.parts.filter((g) => g.userData.turn).map((g) => g.quaternion.toArray()), id);
   for (const [k, id] of ids.entries()) {
     await page.evaluate((id) => {
       const e = window.__kronland, b = e.sim.entities.get(id), r = e.renderer.rig;
       r.dist = 14; r.lookAt(b.x + b.w / 2, b.y + b.h / 2); r.update(0);
     }, id);
-    await page.waitForFunction((id) => (window.__kronland.renderer.buildings.get(id)?.userData.turning?.length ?? 0) > 0, id, { timeout: 60_000 });
+    await page.waitForFunction((id) => (window.__kronland.renderer.buildings.get(id)?.userData.parts?.length ?? 0) > 0, id, { timeout: 60_000 });
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${DIR}/${String(k + 1).padStart(2, '0')}-${TARGETS[k][0]}${TARGETS[k][1] + 1}.png` });
-  }
-
-  // every part turns: angle differs between two moments
-  const angles = () => page.evaluate((ids) => ids.map((id) => window.__kronland.renderer.buildings.get(id).userData.turning.map((g) => g.quaternion.toArray())), ids);
-  const a = await angles();
-  await page.waitForTimeout(800);
-  const b = await angles();
-  for (const [k, parts] of a.entries()) {
-    expect(parts.length, TARGETS[k].join(' ')).toBeGreaterThan(0);
-    parts.forEach((q, i) => expect(q.some((v, c) => Math.abs(v - b[k][i][c]) > 1e-3), `${TARGETS[k].join(' ')} part ${i}`).toBe(true));
+    // every part turns while in the picture (out of sight they rest): the angle differs between two moments
+    const a = await angles(id);
+    expect(a.length, TARGETS[k].join(' ')).toBeGreaterThan(0);
+    await expect.poll(async () => (await angles(id)).every((q, i) => q.some((v, c) => Math.abs(v - a[i][c]) > 1e-3)), { message: TARGETS[k].join(' '), timeout: 20_000 }).toBe(true);
   }
   expect(errors).toEqual([]);
 });

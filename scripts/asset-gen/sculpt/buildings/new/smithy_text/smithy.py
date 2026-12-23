@@ -13,14 +13,14 @@ def forge(b):
     b.lathe((CX,G,CZ),Y,[(0,R0-.030),(.17,R0-.030),(.171,.004)],12,'mortar',group='core',dens=.4); b.lathe((CX,.10,CZ),Y,[(0,R0-.05),(.12,R0-.05),(.125,.004)],12,'soot',group='core',dens=.4); i0=len(b.parts)
     rr=[.318,.322,.300,.258,.210,.168,.145,.136,.130,.126,.124]; hs=[.087,.087,.087,.087,.085,.092,.098,.098,.098,.098]; op=[1.42,1.36,1.22,1.0,.66,0,0,0,0,0]; yy=HF; ce=lambda k:np.array([CX-.020*min(k,5)*np.sin(d),CZ-.020*min(k,5)*np.cos(d)])
     for k,(h,o) in enumerate(zip(hs,op)):
-        b.round_course(ce(k),rr[k],rr[k+1],yy,yy+h,n=(12,12,11,10,9,8,7,7,7,7)[k],t=.075 if k<6 else .06,ph=k*.77,open=(d,o) if o else None,c1=ce(k+1),mat='stone' if k<6 else 'sooty',cc=.010,gap=.002); yy+=h
+        b.round_course(ce(k),rr[k],rr[k+1],yy,yy+h,n=(12,12,11,10,9,8,7,7,7,7)[k],t=.075 if k<6 else .06,ph=k*.77,open=(d,o) if o else None,c1=ce(k+1),mat='stone' if k<6 else 'sooty',cc=.010,gap=-.006 if o else .002); yy+=h
     c5=ce(6); b.lathe((c5[0],HF+.375,c5[1]),Y,[(0,.02),(.001,.125),(yy-HF-.375,.090),(yy-HF-.374,.004)],9,'dark',group='core',dens=.4)
     b.round_course(c5,.158,.160,yy,yy+.062,n=7,t=.062,ph=.4,mat='cap'); b.round_course(c5,.136,.128,yy+.062,yy+.105,n=6,t=.042,ph=.9,mat='sooty')
     b.hoop((c5[0],yy-.19,c5[1]),.138,.028,10,'iron2')
     def lean(V): t=np.clip((V[...,1]-.6)/.6,0,1.3); o=V.copy(); o[...,0]-=.045*t*t; o[...,2]-=.02*t; return o
     b.settle(lean,b.parts[i0:]); b.top=yy+.105
     b.bed((CX+.01,HF-.050,CZ+.02),R0-.075,.088,n=13,lumps=20)
-    for x,z,h,q in ((-.02,-.07,.24,.058),(.075,-.06,.17,.044),(-.10,-.04,.16,.042),(.02,.03,.13,.036),(-.05,.05,.09,.028),(.10,.05,.08,.026)): b.flames((CX+x,HF+.005,CZ+z),h,q,lean=(b.r(.02),-.01))
+    b.fx('fire',(CX+.01,HF+.035,CZ+.01),.42); b.fx('smoke',(c5[0]-.045,yy+.12,c5[1]-.02),.22)
     b.lights+=[((CX+.03,HF+.10,CZ+.02),.46,(255,122,28)),((CX+.14,.36,CZ+.36),.30,(255,122,28))]
     # key of the open hood: a flat lintel stone where the split ends
 def shed(b):

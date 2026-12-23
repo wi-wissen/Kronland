@@ -21,6 +21,8 @@ nicht im Repository (siehe [docs/ROHDATEIEN.md](docs/ROHDATEIEN.md)).
   Nachbearbeitung mit eigenen Skripten (`scripts/asset-gen/`). Eigene Erzeugnisse des Projekts.
   Herkunft je Figur – Konzeptbögen, Prompts (`concept.json`), Meshy-Task-IDs (`job.json`) und Vorschauen –
   unter `assets-src/characters/<id>/`. Werkzeuge (Axt, Hammer, Spitzhacke) prozedural (`scripts/asset-gen/props.mjs`).
+- **Schmiede, beide Stufen** (`smithy*.glb`) und der **Schmied** (`Smith*.glb`): Form, Farben und Bewegungen vollständig mit eigenen
+  Skripten gerechnet (`scripts/asset-gen/sculpt/`), ohne 3D-Generator. Eigene Erzeugnisse des Projekts.
 - **Pferd** (Reittier): Konzeptbogen mit OpenRouter (`google/gemini-3-pro-image`), 3D-Modell mit Meshy 7.1, Rig von Hand
   in der Meshy-Oberfläche (Projektinhaber), Bewegungen (Stehen, Schritt, Galopp, Sterben) mit eigenem Skript
   geschrieben (`scripts/asset-gen/horse.mjs`). Herkunft unter `assets-src/characters/horse/`. Eigenes Erzeugnis.

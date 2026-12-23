@@ -14,7 +14,7 @@ import {
   screenHeightPx, pixelMetric,
 } from './lod.js';
 import { CharacterSystem, sharedCharacterRoots, cavalryGait } from './characters.js';
-import { Effects, HealthBars, GroundMarks, sharedPuffTexture } from './effects.js';
+import { Effects, HealthBars, GroundMarks, sharedPuffTexture, sharedTongueTexture } from './effects.js';
 import { OrderMarkers } from './orderMarker.js';
 import { CameraRig, nearFactor, buildingTop } from './CameraRig.js';
 import { BUILDINGS } from '../sim/data/buildings.js';
@@ -31,6 +31,7 @@ import { figureRole } from './variants.js';
 import { LevelModels } from './levelModels.js';
 import { sharedModelMaterials } from './models.js';
 import { playerHex } from './playerColors.js';
+import { WorkPlaces, placeSpot } from './workSpots.js';
 import { sharedAssetRoots, assetState, hasAsset, ownAsset, loadNatureModels } from './assets.js';
 import { pickTreeVariant, neighborCount, forestType, treeHash, applySeason, WINTER_NATURE_MODELS, MODEL_STUMP_SCALE, TREE_LOD_HEIGHT } from './treeModels.js';
 import { sharedMarkerMaterials } from './nature.js';
@@ -48,7 +49,9 @@ import { updateSeparation } from './separation.js';
 import { COMBAT } from '../sim/data/combat.js';
 import { wrapAngle } from './angle.js';
 import { pickFigure, inDepth } from './pick.js';
-import { findSpinners, turnParts } from './movingParts.js';
+import { findParts, moveParts } from './movingParts.js';
+import { waveObject, waveUniforms } from './wave.js';
+import { buildingEffects, runEffects } from './buildingEffects.js';
 import { withImpostor, impostorsOff, impostorBake } from './impostor.js';
 
 /** Player colour; figures without owner (conversation figures) in neutral brown. */
@@ -130,6 +133,9 @@ export class Renderer {
     this.padIds = new Set();
     /** @type {Map<number, THREE.Group>} */
     this.units = new Map();
+    /** Visible work places at buildings (workSpots.js); showWork = false draws nobody there (measurements) */
+    this.workPlaces = new WorkPlaces();
+    this.showWork = true;
     this.lastPos = new Map();
     this.selectionGroup = new THREE.Group();
     this.scene.add(this.selectionGroup);
@@ -205,7 +211,7 @@ export class Renderer {
     });
     if (successor) {
       // Keep what other worlds use as well: shared models/materials/textures and everything the successor holds
-      const keep = new Set([...sharedModelMaterials(), ...snowMaterials, ...sharedMarkerMaterials(), ...sharedTerrainTextures(), ...sharedNatureTextures(), sharedPuffTexture(), this.arrowMat, this.ballGeo, this.arrowGeo, this.boomGeo]);
+      const keep = new Set([...sharedModelMaterials(), ...snowMaterials, ...sharedMarkerMaterials(), ...sharedTerrainTextures(), ...sharedNatureTextures(), sharedPuffTexture(), sharedTongueTexture(), this.arrowMat, this.ballGeo, this.arrowGeo, this.boomGeo]);
       collectHeld([...sharedAssetRoots(), ...sharedCharacterRoots(), successor.scene], keep);
       for (const x of keep) seen.add(x);
       freeTree(this.scene);
@@ -225,7 +231,7 @@ export class Renderer {
     // cache holds on to the old renderer including context, canvas, UI and simulation.
     for (const root of [...sharedAssetRoots(), ...sharedCharacterRoots(), this.ghost]) freeTree(root);
     for (const m of [...sharedModelMaterials(), ...snowMaterials, ...sharedMarkerMaterials(), this.arrowMat].filter(Boolean)) freeMaterial(m);
-    for (const x of [...sharedTerrainTextures(), ...sharedNatureTextures(), sharedPuffTexture(), this.ballGeo, this.arrowGeo, this.boomGeo]) free(x);
+    for (const x of [...sharedTerrainTextures(), ...sharedNatureTextures(), sharedPuffTexture(), sharedTongueTexture(), this.ballGeo, this.arrowGeo, this.boomGeo]) free(x);
     this.env?.dispose?.();
     this.fog?.dispose();
     this.tracks?.dispose();
@@ -932,6 +938,7 @@ export class Renderer {
     if (view.paused) dt = 0;
     this.frameDt = dt;
     this.time = (this.time ?? 0) + dt;
+    waveUniforms.uWaveTime.value = this.time;
     // camera first: LOD levels and visibility check refer to the current frame
     this.rig.update(realDt);
     this.camera.updateMatrixWorld();
@@ -1002,6 +1009,7 @@ export class Renderer {
     // clean up per-unit markers (occasionally is enough)
     if ((this.frameNo = (this.frameNo ?? 0) + 1) % 120 === 0) {
       for (const m of [this.unitYaw, this.hitAt, this.shotAt, this.jitterW]) if (m) for (const id of m.keys()) if (!seen.has(id)) m.delete(id);
+      this.workPlaces.prune((id) => seen.has(id));
     }
     // figures close to each other step aside (rendering only, applied in the next frame)
     updateSeparation(this.sepPts ?? [], (this.sepOff ??= new Map()), dt);
@@ -1149,7 +1157,7 @@ export class Renderer {
   /** Numbers for the debug display and measurements. */
   debugStats() {
     const info = this.renderer.info;
-    const particles = this.fx.smoke.alive + this.fx.fire.alive + this.fx.flames.alive;
+    const particles = this.fx.smoke.alive + this.fx.fire.alive + this.fx.flames.alive + this.fx.tongues.alive;
     return {
       tier: this.quality.tier, calls: info.render.calls, triangles: info.render.triangles, geometries: info.memory.geometries,
       chars: this.chars.info(), particles, projectiles: this.projectiles?.length ?? 0, lod: this.lodCounter.groups,
@@ -1209,11 +1217,12 @@ export class Renderer {
       const bb = new THREE.Box3().setFromObject(body);
       g.userData.height = Number.isFinite(bb.max.y) ? Math.max(0.6, bb.max.y) : 2;
       // chimneys: smoke while working (position relative to half the footprint, height relative to house size)
-      const cp = CHIMNEY[e.type];
+      const cp = buildingEffects(e.type, e.level).some((f) => f.kind === 'smoke') ? null : CHIMNEY[e.type];
       g.userData.chimney = cp ? new THREE.Vector3(cp[0] * e.w / 2, cp[1] * g.userData.height, cp[2] * e.h / 2) : null;
       g.traverse((m) => { m.userData.entity = e.id; });
       snowObject(g);
       patchFogTree(g);
+      waveObject(g);
       this.scene.add(g);
       this.buildings.set(e.id, g);
       if (old) {
@@ -1222,12 +1231,13 @@ export class Renderer {
         if (!e.done && !ghost) this.fx.dust(g.position.x, g.position.y, g.position.z, 10, 0.5);
       }
     }
-    // sails, water wheels, weather vanes (src/render/movingParts.js); still while being built or out of sight
-    if (e.done && !ghost) turnParts(g.userData.turning ??= findSpinners(g), this.time);
     const flame = g.getObjectByName('flame');
     if (flame) flame.scale.y = 0.8 + Math.sin(this.time * 12 + e.id) * 0.2;
     g.userData.ghost = ghost;
     const near = sphereVisible(this.frustum, g.position.x, g.position.y + 1, g.position.z, Math.max(e.w, e.h));
+    // sails, wheels, bellows, cloth (movingParts.js); still while being built, seen from memory or out of the picture
+    const parts = (g.userData.parts ??= findParts(g)), work = e.done && !ghost && near && this.atWork(e);
+    if (e.done && !ghost && near && parts.length) moveParts(parts, { time: this.time, dt: this.frameDt ?? 0, work, seed: e.id });
     if (ghost) {
       if (!e.done && (stage === 3 || stage < 0)) g.getObjectByName('body').scale.y = 0.08 + 0.92 * (stage === 3 ? Math.min(1, (p - 0.68) / 0.32 * 0.85 + 0.15) : p);
       return;
@@ -1280,10 +1290,19 @@ export class Renderer {
     // chimney smoke when the building works (workers inside) or castle/village centre
     const ch = g.userData.chimney;
     if (ch && e.done && frac >= 0.5 && Math.random() < dt * 2.2 * this.fx.density) {
-      const working = e.type === 'headquarters' || e.type === 'villageCenter' || e.workers?.some((id) => this.sim.entities.get(id)?.state === 'working');
-      if (working) this.fx.smokePuff(g.position.x + ch.x, g.position.y + ch.y, g.position.z + ch.z, 0, 0.22);
+      if (e.type === 'headquarters' || e.type === 'villageCenter' || work) this.fx.smokePuff(g.position.x + ch.x, g.position.y + ch.y, g.position.z + ch.z, 0, 0.22);
+    }
+    // fire, smoke and sparks at the places of the model (buildingEffects.js), not in a ruinous or burning house
+    if (e.done && frac >= 0.5 && !burning && assetState(e.type, e.level)) {
+      runEffects(this.fx, e, g.position, g.rotation.y, {
+        dt, work, far: g.userData.lodLevel > 1, low: this.quality.tier === 'low',
+        beat: (i) => { const id = this.workPlaces.held.get(e.id)?.who[i], w = id && this.sim.entities.get(id); return w?.inside && w.state === 'working' ? this.chars.beat(id) : null; },
+      });
     }
   }
+
+  /** Is somebody working in this building right now? */
+  atWork(e) { return !!e.workers?.some((id) => this.sim.entities.get(id)?.state === 'working'); }
 
   /** Ground height of a building surface: the plane from the simulation, otherwise (older save games) from the mesh. */
   footY(x, y, w, h) {
@@ -1409,7 +1428,28 @@ export class Renderer {
     return (Math.hypot(e.px - prev.px, e.py - prev.py) / UNIT) * TICKS_PER_SECOND * (this.gameSpeed ?? 1);
   }
 
+  /**
+   * Worker at a visible work place of the building (workSpots.js) instead of invisible inside. The place belongs to the
+   * model: without it (still loading, seen only from memory in the fog) the worker stays inside.
+   * @returns {boolean} drawn at a place
+   */
+  syncAtWork(e) {
+    if (!this.showWork) return false;
+    const b = this.sim.entities.get(e.workplace), g = b && this.buildings.get(b.id);
+    if (!g || g.userData.ghost || !assetState(b.type, b.level)) return false;
+    const role = this.roleOf(e);
+    const spot = this.workPlaces.spotFor(e, b, (id) => this.sim.entities.get(id), (s) => s.clip === 'idle' || this.chars.ownsClip(role, e.id, s.clip));
+    if (!spot) return false;
+    const p = placeSpot(spot, g.position, g.rotation.y);
+    // exact place: no offset, no sidestep; both fade in again on the way out
+    (this.jitterW ??= new Map()).set(e.id, 0);
+    (this.unitYaw ??= new Map()).set(e.id, p.yaw);
+    this.chars.set(e.id, role, { ...p, clip: spot.clip, team: playerHex(e.owner), tint: PROF_COLORS[e.prof] ?? null, workplace: b.id });
+    return true;
+  }
+
   syncUnit(e, alpha, prev, dt) {
+    if (e.inside && this.syncAtWork(e)) return;
     const px = prev ? prev.px + (e.px - prev.px) * alpha : e.px;
     const py = prev ? prev.py + (e.py - prev.py) * alpha : e.py;
     const moving = prev && (prev.px !== e.px || prev.py !== e.py);
@@ -1815,6 +1855,8 @@ export class Renderer {
     };
     const best = pickFigure(figures(this.chars, this.camera), clientX - rect.left, clientY - rect.top, view);
     if (best && (!hit || best.az <= new THREE.Vector3().copy(hit.point).project(this.camera).z)) {
+      // at a work place inside the plot: the click means the building (the worker counts as inside, cannot be attacked)
+      if (best.r.workplace) return best.r.workplace;
       const e = this.sim.entities.get(best.r.id);
       return e?.kind === 'soldier' ? e.leader : best.r.id;
     }
@@ -1853,9 +1895,9 @@ function shownInScene(o) { for (let p = o; p; p = p.parent) if (!p.visible) retu
 /** Time after which a ruin (without simulation ruin) begins to fade (seconds). */
 const RUIN_TIME = 14;
 
-/** Chimney positions per building type: x/z relative to half the footprint, y relative to house height. */
+/** Chimney positions per building type: x/z relative to half the footprint, y relative to house height (models without own places, buildingEffects.js). */
 const CHIMNEY = {
-  smithy: [0.25, 0.95, -0.35], brickworks: [0.45, 0.95, 0.4], alchemist: [0.35, 0.95, -0.4], residence: [0.12, 1.0, -0.05],
+  brickworks: [0.45, 0.95, 0.4], alchemist: [0.35, 0.95, -0.4], residence: [0.12, 1.0, -0.05],
   bank: [-0.3, 0.95, -0.3], villageCenter: [0.3, 0.9, -0.4], foundry: [0.5, 0.95, -0.4], headquarters: [0.15, 0.85, 0.1],
   sawmill: [-0.3, 0.9, -0.4], stonemason: [0.3, 0.95, -0.3], university: [-0.3, 0.95, -0.2], farm: [-0.45, 0.9, -0.2],
 };

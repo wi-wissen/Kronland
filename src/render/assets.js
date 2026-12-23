@@ -15,6 +15,7 @@ import { SUMMER_NATURE_MODELS, NATURE_MODEL_LODS } from './treeModels.js';
 import { pitShape, pitRect, pitTexture, hangerBeam } from './pit.js';
 import { trackLoad } from './lazyLoads.js';
 import { splitMovingParts } from './movingParts.js';
+import { prepareWaves } from './wave.js';
 
 /** Colour versions of the models in palette order (player → colour: playerColorIndex in playerColors.js). */
 export const ASSET_COLORS = ['blue', 'red', 'green', 'yellow'];
@@ -59,6 +60,9 @@ export const OWN_BUILDING_ASSETS = {
 export const KAYKIT_BUILDING_ASSETS = {};
 export const BUILDING_ASSETS = { ...KAYKIT_BUILDING_ASSETS, ...OWN_BUILDING_ASSETS };
 
+/** File name (without folder) of a building's own model at a level, or null. */
+export const ownModelName = (type, level) => { const l = OWN_BUILDING_ASSETS[type]; return l ? l[Math.min(level, l.length - 1)] : null; };
+
 /** Own building models: foundation in the model (no stone base from the game), team colour from magenta. */
 export const OWN_BUILDING_MODELS = new Set(Object.values(OWN_BUILDING_ASSETS).flat());
 const bareName = (asset) => asset.replace(/^buildings\//, '').replace(/_(blue|red|green|yellow)$/, '').replace(/\.lod\d$/, '');
@@ -88,6 +92,13 @@ export const OWN_BUILDING_PIT = {
 };
 /** @param {string|null} asset @returns {{ground: number, shrink?: number, rim?: number[], gallows?: boolean}|null} */
 export const ownBuildingPit = (asset) => (asset ? OWN_BUILDING_PIT[bareName(asset)] ?? null : null);
+/**
+ * Models whose own y = 0 is the ground: foundation and posts reach a little below it (no gap on uneven ground), and
+ * work places (workSpots.js) refer to it. All others stand on their lowest point.
+ */
+export const OWN_BUILDING_ZERO = new Set(['smithy', 'smithy2']);
+/** @param {string|null} asset */
+export const ownBuildingZero = (asset) => !!asset && OWN_BUILDING_ZERO.has(bareName(asset));
 /** @param {string|null} asset */
 export const ownBuildingFill = (asset) => (asset ? OWN_BUILDING_FILL[bareName(asset)] ?? 1 : 1);
 
@@ -113,6 +124,7 @@ export const hasAsset = (name) => cache.has(name);
 function store(name, g) {
   g.scene.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   splitMovingParts(name, g.scene);
+  prepareWaves(g.scene);
   cache.set(name, { scene: g.scene, animations: g.animations });
 }
 /** Cached models (for Renderer.dispose: free GPU data, models stay loaded). */
@@ -171,8 +183,9 @@ export async function loadAssets(players, onProgress = () => {}, baseUrl = siteU
  * @param {string} name @param {number} w @param {number} d @param {number} [fill]
  * @param {string} [fitTo] model whose dimensions determine the scaling (LOD levels thus fit the original exactly)
  * @param {{ground: number}|null} [pit] pit: sink, opening black (OWN_BUILDING_PIT)
+ * @param {boolean} [zero] y = 0 of the model is the ground instead of its lowest point (OWN_BUILDING_ZERO)
  */
-export function fittedModel(name, w, d, fill = 0.9, fitTo = name, pit = null) {
+export function fittedModel(name, w, d, fill = 0.9, fitTo = name, pit = null, zero = false) {
   const a = cache.get(name);
   if (!a) return null;
   const obj = a.scene.clone(true);
@@ -184,7 +197,7 @@ export function fittedModel(name, w, d, fill = 0.9, fitTo = name, pit = null) {
   const s = Math.min((w * fill) / size.x, (d * fill) / size.z);
   obj.scale.setScalar(s);
   const c = box.getCenter(new THREE.Vector3());
-  obj.position.set(-c.x * s, -(box.min.y + (pit?.ground ?? 0) * size.y) * s, -c.z * s);
+  obj.position.set(-c.x * s, zero ? 0 : -(box.min.y + (pit?.ground ?? 0) * size.y) * s, -c.z * s);
   const g = new THREE.Group();
   g.add(obj);
   if (pit) {
