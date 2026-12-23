@@ -74,6 +74,26 @@ Dateinamen wie in `public/models/buildings/`, je Stufe die Datei selbst, `.lod1`
 **Dorfzentrum:** Grundfläche jetzt **5×5** (wie die Burg, siehe [GRUNDFLAECHEN.md](GRUNDFLAECHEN.md)), im Spiel schon umgesetzt. Beim Einbau der neuen Modelle die Einträge
 `village*` in `OWN_BUILDING_FILL` (`src/render/assets.js`) löschen.
 
+## Zweite Liste: die übrigen Bauwerke
+Gleiche Regeln, gleiche Abnahme. Die heutigen Modelle liegen in `public/models/buildings/`, dort Maße, Verwendung und Dreiecke ablesen (`src/render/assets.js`,
+`src/render/models.js`). Schmuckbauten haben keine Arbeiter, also kein `spots.json` und keine Fahne, wenn heute keine da ist.
+
+| `id`, Dateien, Felder | Beschreibung für den Unteragenten |
+|---|---|
+| `fountain` (`fountain`), 2×2 | A round stone village fountain with two bowls, a carved fish spouting water, worn steps on one side. Water surface as its own material part, water jets from the game (`effects`, kind `steam` is NOT right: list the spout places as kind `water`). |
+| `statue` (`statue`), 2×2 | A monument of a proud unknown king on a rearing, slightly too fat horse, weathered bronze on a pale stone block. Funny from close up, noble from afar. Own invention, no resemblance to known statues. |
+| `clock` (`clock`), 2×2 | A free-standing town clock: crooked timber and stone pillar, four big faces, brass gears visible in an open side, little roof. Hands and one gear are `turn`. Must not look like the village clock tower: slim, single, gears. |
+| `windwheel` (`windwheel`), 2×2 | A tall slim wind wheel with many cloth-covered blades on a stone and wood tower with a tail vane, clearly unlike the farm's four-armed windmill. The wheel is `turn`. |
+| `weathertower` (`weather_tower`), 2×2 | A slim observatory tower: weathercock, spinning cup anemometer, brass barometer dial, small platform with a telescope. Weathercock and cups are `turn` with different speeds. |
+| `weatherplant` (`weather_plant`), 4×3, 3 workers | A fantastic brass and copper weather machine: big coil tower with a glowing cloud sphere, bellows, pipes, dials, a crank platform. Glow cool white-blue, not the alchemist's green. Work places with `spots.json`. |
+| `banditcamp` (`bandit_camp`), 3×3 | A ragged bandit camp: patched tents, a lookout made of a broken mast, stolen crates, a fire place, a crude skull banner. Dark, dirty, no tidy fences. |
+| `campfire` (`campfire`) | A small ring of stones with logs and embers, two log seats. Flames from the game. Keep today's size. |
+| `bridge` (`bridge`), 2 tiles wide | A sturdy wooden bridge on stone piers with a slightly arched deck. Used at different lengths, so look first at how the game scales or repeats it, and keep connection height, walking surface and outline exactly as today. |
+| `ruins` (`house_ruin`, `village_ruin` 5×5, `destroyed`) | House: burnt lower walls and roof beams of the dwelling house (`house.glb`, stays as it is). Village: the walls of the new `village` with its well and a charred tree trunk. `destroyed`: a low rubble heap that suits every building. |
+| `site` (`scaffolding`, `stage_A`, `stage_B`, `stage_C`) | Construction site pieces in the style of the new buildings: scaffolding, then three stages from marked-out ground to raw walls. Look first at how the game stacks and stretches them, keep origin, size and names exactly. |
+
+Wohnhaus, Burg und Turm sind nicht dabei: Das Wohnhaus bleibt, Burg und Turm sind schon fertig. Den Einbau der vier Bergwerke ins Gelände macht die andere Sitzung.
+
 ## Was sich in der ersten Runde bewährt hat
 - Eine starke eigene Idee je Gebäude, und die erste Stufe bleibt in der nächsten sichtbar stehen.
 - Häufigster Fehler ist ein zu voller Hof: Dach, Pfosten oder Stapel verdecken die Arbeiter. Früh mit Stellvertretern aus der Spielkamera prüfen.
