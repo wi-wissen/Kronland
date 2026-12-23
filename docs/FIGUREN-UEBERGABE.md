@@ -169,6 +169,7 @@ Basis und Anleitung: `buildings/new/_base/`, je Gebäude `buildings/new/<id>_tex
 | Kapelle, Kirche, Kathedrale | 6.548 / 11.764 / 13.683 | 339.000 | Glocke oben vom Dach verdeckt, in Stufe 2 Kerzenständer halb hinter dem Turm, Arbeitsplätze in Stufe 3 liegen auf y = 0,30 |
 | Steinmetz | 4.282 / 10.321 | 307.000 + Löwe | Löwe nachgebessert. Schwanz von der Spielkamera kaum zu sehen, Arbeiter rechts vom Löwen teils hinter dem Pfosten |
 | Hof | 6.801 / 11.284 / 11.882 | 343.000 | Kornfeld klein, Stufe 3 vorn voll, dritter Arbeiter halb verdeckt. Einbau: `farm2`/`farm3` aus `MOVING_PARTS` löschen (Flügel sind eigener Knoten mit `extras.turn`), `OWN_BUILDING_FILL` 0,99 / 1,014 / 1,014 |
+| Schießplatz | 4.400 / 7.975 | – | Bahnen kurz (1,4 bis 1,6 Felder), Laubengang fast nur Dach, Ausguck ohne Leiter. Schützen brauchen im Spiel die Bogenbewegung statt `hammer` |
 
 **Schmied am Amboss** (`smithy_text/`, `check.py` rechnet alle 43 Bilder gegen das Gebäude): Schlag bei Bild 29, Hammer 0,001 Kacheln über dem Eisen.
 Ambosshöhe 0,294 (0,318 mit Eisen), weil der Clip dort trifft. Im Spiel an diesen Plätzen die eigenen Knochen `anvil`, `block`, `workpiece` des
