@@ -5,6 +5,8 @@ Stand: 23.12.2026, Entwurfs-PR 91, Zweig `claude/dreamy-thompson-7s465r`. **Im S
 
 ## Vorgaben des Maintainers
 - **Kein Meshy** (keine Erzeugung, keine Credits).
+- **Entscheidung vom 23.12.2026: Nelia kommt in der reparierten Fassung ins Spiel (`nelia.py`), Orrin in der neu gebauten (`fresh/orrin/`).**
+  Beide werden noch nachgebessert. Der Neubau von Nelia bleibt Vorlage für andere Frauenfiguren.
 - **Entscheidung vom 23.12.2026: Der neu gebaute Schmied, 3. Fassung (`fresh/v3/`), ist das Vorbild. In dieser Art sollen die übrigen Figuren
   nach ihrem Konzeptblatt neu entstehen.** Die Reparatur (`mend.py`) bleibt Rückfallweg.
 - Größte Schwäche waren die Bewegungen. Die Abläufe sind bei fast allen Figuren gleich, also einmal abnehmen und auf alle übertragen.
@@ -66,7 +68,8 @@ eine Funktion). Ergebnisse lagen in `review/sculpt/buildings/` (nicht in Git). H
   327.000 Token. Die Fassungen von `blib/` haben andere Vorgaben, ein Gebäude immer mit der Fassung aus seinem Ordner bauen.
 - Gießerei 2 ist neu gebaut (`new/foundry2/`, `works.py` mit Walmdach, runden Schornsteinen, Öfen, Kran, Kanone). Schornsteine schlanker als
   vorher, weil Grundfläche und Rauchpunkt sie begrenzen. Kosten rund 281.000 Token.
-- Noch neu zu bauen: Alchemist 2 (läuft).
+- Alchemist 2 ist neu gebaut (`new/alchemist2/`, `lab.py` mit Kuppel, Rundturm, Destille, Kessel, Flaschen, Rundfenster; `team.py` und `holes.py`
+  prüfen Spielerfarbe und Löcher). Kosten rund 362.000 Token. Damit sind alle fünf ersetzt, keins davon ist im Spiel geprüft.
 - Im Spielcode: Ausbaustufen wirken kleiner als die Vorstufe (Turm 4,85 → 3,6 → 3,1 Kacheln hoch, Burg 10,9 → 9,2 → 7,6), weil auf die
   Grundfläche skaliert wird. Turm 2 löst das reparierte Modell; für Turm 3 und Burgen `OWN_BUILDING_FILL` in `src/render/assets.js` prüfen.
 
@@ -79,6 +82,6 @@ eine Funktion). Ergebnisse lagen in `review/sculpt/buildings/` (nicht in Git). H
 4. Kleine erste Gruppe bauen und zeigen, dann die übrigen in Gruppen.
 5. Weitere Abläufe abnehmen: Bogen, Speer, Arbeiten, Reiten. Im Rennen stockt das letzte Fünftel des Originals, beim Schmied ersetzt durch
    den gespiegelten Schritt.
-6. Alchemist 2 neu bauen; reparierte Kopien im Spiel prüfen.
+6. reparierte Kopien im Spiel prüfen.
 7. Vor der Übernahme ins Spiel: Freigabe, Spielauflösungen, Prüfung im Spiel, Tests.
 8. Weitere Punkte aus dem Plan: technische Lücken, Mission 5 als Probe, Dialogszene, Testvideo.
