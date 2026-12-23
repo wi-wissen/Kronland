@@ -1,11 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
-import { easeOn, findParts, moveParts, splitMovingParts } from '../../src/render/movingParts.js';
+import { easeOn, findParts, moveParts } from '../../src/render/movingParts.js';
 import { injectWave, prepareWaves, setWave, waveObject, waveOffset, waveUniforms } from '../../src/render/wave.js';
-import { EFFECT_KINDS, buildingEffects, runEffects, strikerOf, times } from '../../src/render/buildingEffects.js';
+import { EFFECT_KINDS, GRAVITY, buildingEffects, emitEffects, jetOf, modelEffects, runEffects, strikerOf, times } from '../../src/render/buildingEffects.js';
 import { EFFECTS } from '../../src/render/buildingData.js';
 import { OWN_BUILDING_ASSETS, ownBuildingPit } from '../../src/render/assets.js';
+import { CAMPFIRE_ASSET, RUIN_ASSETS } from '../../src/render/models.js';
 import { BUILDINGS } from '../../src/sim/data/buildings.js';
 import { workSpots } from '../../src/render/workSpots.js';
 
@@ -36,10 +37,11 @@ describe('Moving nodes of a building model', () => {
     expect(easeOn(0.9, true, 1)).toBe(1); expect(easeOn(0.1, false, 1)).toBe(0);
   });
 
-  it('a model with nodes of its own is not cut up by the old cylinder table (farm2)', () => {
-    const scene = new THREE.Group().add(node({ turn: { axis: Z, speed: 1.2 } }));
-    expect(splitMovingParts('buildings/farm2', scene)).toBe(0);
-    expect(findParts(scene)).toHaveLength(1);
+  it('windmills, wheels, vanes and clock hands are nodes of their own, near and middle level', () => {
+    const want = { farm2: 1, farm3: 1, windwheel: 2, weather_tower: 2, clock: 11 };
+    for (const [n, turns] of Object.entries(want)) for (const lod of ['', '.lod1']) {
+      expect(gltf(`public/models/buildings/${n}${lod}.glb`).nodes.filter((o) => o.extras?.turn).length, n + lod).toBe(turns);
+    }
   });
 });
 
@@ -99,12 +101,14 @@ describe('Fire, smoke and sparks at a building', () => {
   const b = { type: 'smithy', level: 1 }, at = { x: 10, y: 2, z: 20 };
 
   it('files fit the models: known kinds, inside the plot, above the ground (steam also out of a pit)', () => {
+    const extra = [CAMPFIRE_ASSET, 'destroyed']; // no building type of their own: inside one tile
     for (const [n, list] of Object.entries(EFFECTS)) {
-      const type = Object.keys(OWN_BUILDING_ASSETS).find((t) => OWN_BUILDING_ASSETS[t].includes(n));
-      expect(type, n).toBeTruthy();
+      const type = Object.keys(OWN_BUILDING_ASSETS).find((t) => OWN_BUILDING_ASSETS[t].includes(n)) ?? Object.keys(RUIN_ASSETS).find((t) => RUIN_ASSETS[t] === n);
+      expect(type || extra.includes(n), n).toBeTruthy();
       for (const e of list) {
         expect(EFFECT_KINDS).toContain(e.kind); expect([undefined, 'work']).toContain(e.when);
-        expect(Math.abs(e.x)).toBeLessThan(BUILDINGS[type].w / 2); expect(Math.abs(e.z)).toBeLessThan(BUILDINGS[type].h / 2); expect(e.y).toBeGreaterThan(ownBuildingPit(n) ? -1.5 : 0);
+        const { w, h } = BUILDINGS[type] ?? { w: 1, h: 1 };
+        expect(Math.abs(e.x)).toBeLessThan(w / 2); expect(Math.abs(e.z)).toBeLessThan(h / 2); expect(e.y).toBeGreaterThan(ownBuildingPit(n) ? -1.5 : 0);
       }
     }
     expect(buildingEffects('smithy', 0).map((e) => e.kind).sort()).toEqual(['fire', 'smoke', 'sparks']);
@@ -127,6 +131,27 @@ describe('Fire, smoke and sparks at a building', () => {
     for (let t = 0; t < period * 5; t += dt) runEffects(f, b, at, 0, { dt, work: true, beat: (i) => (i === 1 ? { t, period, anim: 'forge' } : null) });
     expect(f.strikeSparks).toHaveBeenCalledTimes(5);
     expect(f.strikeSparks.mock.calls[0][0]).toBeCloseTo(at.x + list[1].x);
+  });
+
+  it('fountain: every jet leaves in its direction and comes down where the water ripples, also turned', () => {
+    const jets = buildingEffects('fountain', 0);
+    expect(jets.map((e) => e.kind)).toEqual(['water', 'water', 'water', 'water']);
+    for (const e of jets) {
+      const j = jetOf(e);
+      expect(e.x + j.vx * j.t).toBeCloseTo(e.to[0]); expect(e.y + j.vy * j.t - (GRAVITY / 2) * j.t ** 2).toBeCloseTo(e.to[1]); expect(e.z + j.vz * j.t).toBeCloseTo(e.to[2]);
+      expect(j.vx * e.dir[0] + j.vy * e.dir[1] + j.vz * e.dir[2]).toBeGreaterThan(0);
+    }
+    const f = { ...fx(), water: vi.fn() };
+    emitEffects(f, [jets[0]], [], at, Math.PI / 2, { dt: 1, work: false }); // like rotation.y in three.js: +x → −z, +z → +x
+    const [x, , z, j] = f.water.mock.calls[0];
+    expect(x + j.vx * j.t).toBeCloseTo(at.x + jets[0].to[2]); expect(z + j.vz * j.t).toBeCloseTo(at.z - jets[0].to[0]);
+    expect(f.strikeSparks).not.toHaveBeenCalled();
+  });
+
+  it('light of the weather machine is cool white, everywhere else warm', () => {
+    const f = fx(), run = (list) => emitEffects(f, list.filter((e) => e.kind === 'glow'), [], at, 0, { dt: 1, work: true });
+    run(buildingEffects('weatherPlant', 0)); run(modelEffects('house_ruin'));
+    expect(f.glow.mock.calls[0][4]).toBe(0xeaf7fa); expect(f.glow.mock.calls.at(-1)[4]).toBeUndefined();
   });
 
   it('emission keeps its rate at any frame rate', () => {

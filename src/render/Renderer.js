@@ -53,7 +53,7 @@ import { wrapAngle } from './angle.js';
 import { pickFigure, inDepth } from './pick.js';
 import { findParts, moveParts } from './movingParts.js';
 import { waveObject, waveUniforms } from './wave.js';
-import { buildingEffects, runEffects } from './buildingEffects.js';
+import { buildingEffects, emitEffects, modelEffects, runEffects } from './buildingEffects.js';
 import { withImpostor, impostorsOff, impostorBake } from './impostor.js';
 
 /** Player colour; figures without owner (conversation figures) in neutral brown. */
@@ -891,7 +891,7 @@ export class Renderer {
           if (!m.isMesh) return;
           const src = m.material;
           m.material = src.clone();
-          // clone() does not take over the shader additions (painted texture, snow): take them along
+          // clone() does not take over the shader additions (snow): take them along
           m.material.onBeforeCompile = src.onBeforeCompile;
           m.material.customProgramCacheKey = src.customProgramCacheKey;
           m.material.transparent = true;
@@ -1005,7 +1005,7 @@ export class Renderer {
         // just disappeared from sight (destroyed, demolished): do not keep showing until the next vision computation
         if (!sim.entities.has(gh.id) && fog.rectVisible(gh.x, gh.y, gh.w, gh.h)) continue;
         seen.add(gh.id);
-        if (gh.kind === 'ruin') this.syncRuin(gh);
+        if (gh.kind === 'ruin') this.syncRuin(gh, true);
         else this.syncBuilding(this.ghostEntity(gh), true);
       }
     }
@@ -1198,7 +1198,7 @@ export class Renderer {
     let g = this.buildings.get(e.id);
     const stages = !e.done && e.type !== 'bridge' && hasConstructionStages();
     const p = e.work ? e.progress / e.work : 1;
-    // construction phase: foundation → walls → roof truss (KayKit), afterwards the finished house growing under the scaffolding
+    // construction phase: foundation → walls → roof truss, afterwards the finished house growing under the scaffolding
     const stage = !stages ? -1 : e.level > 0 ? 3 : p < 0.22 ? 0 : p < 0.45 ? 1 : p < 0.68 ? 2 : 3;
     // own models are reloaded: rebuild once after loading
     const key = `${e.level}:${e.done}:${stage}:${assetState(e.type, e.level)}`;
@@ -1336,12 +1336,11 @@ export class Renderer {
     }
     const near = sphereVisible(this.frustum, g.position.x, g.position.y, g.position.z, 1);
     if (g.userData.own) {
-      // flames as particles (like burning buildings), smaller
-      if (near && Math.random() < dt * 14 * this.fx.density) this.fx.flame(g.position.x, g.position.y + 0.12, g.position.z, 0.18);
-    } else {
-      const flame = g.getObjectByName('flame');
-      if (flame) flame.scale.y = 0.8 + Math.sin(this.time * 12 + e.id) * 0.25;
+      if (near) emitEffects(this.fx, modelEffects(CAMPFIRE_ASSET), [], g.position, 0, { dt, work: true });
+      return;
     }
+    const flame = g.getObjectByName('flame');
+    if (flame) flame.scale.y = 0.8 + Math.sin(this.time * 12 + e.id) * 0.25;
     if (near && Math.random() < dt * 3 * this.fx.density) {
       this.fx.smokePuff(g.position.x, g.position.y + 0.55, g.position.z, 0, 0.2);
     }
@@ -1378,12 +1377,18 @@ export class Renderer {
     for (const l of this.landmarks) l.mesh.visible = fog.exploredAt(l.x, l.z) && !map.owner[map.idx(l.foot.x, l.foot.y)];
   }
 
-  /** Ruin from the simulation (if present). */
-  syncRuin(e) {
+  /** Ruin from the simulation (if present). @param {any} e @param {boolean} [ghost] last seen state: no smoke */
+  syncRuin(e, ghost = false) {
     const m = (this.simRuins ??= new Map());
     const old = m.get(e.id);
     // own ruin model is being reloaded: then rebuild once
-    if (old && !(old.userData.pending && hasAsset(`buildings/${RUIN_ASSETS[e.type]}`))) return;
+    if (old && !(old.userData.pending && hasAsset(`buildings/${RUIN_ASSETS[e.type]}`))) {
+      // it smoulders until it is gone (a remembered one does not)
+      if (!ghost && old.userData.effects && sphereVisible(this.frustum, old.position.x, old.position.y, old.position.z, Math.max(e.w ?? 3, e.h ?? 3))) {
+        emitEffects(this.fx, old.userData.effects, [], old.position, 0, { dt: this.frameDt ?? 0, work: false, low: this.quality.tier === 'low' });
+      }
+      return;
+    }
     if (old) this.scene.remove(old);
     const w = e.w ?? 3, h = e.h ?? 3;
     const g = ruinModel(w, h, e.type);

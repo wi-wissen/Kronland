@@ -1,13 +1,13 @@
 import { test, expect } from './fixtures.js';
 import { playUrl, SHOT_QUALITY } from './paths.js';
 
-// Moving building parts (src/render/movingParts.js): on the showcase the sails, wheels and the weather vane turn while the game runs. Photos under test-results/moving-parts/. Desktop only, heavy group (playwright.config.js).
+// Moving building parts (src/render/movingParts.js): on the showcase the sails, wheels, clock hands and the weather vane turn while the game runs. Photos under test-results/moving-parts/. Desktop only, heavy group (playwright.config.js).
 
 test.describe.configure({ timeout: 300_000 });
 
 const DIR = 'test-results/moving-parts';
 /** type, level (0 = level 1) → model with moving parts */
-const TARGETS = [['windwheel', 0], ['weatherTower', 0], ['farm', 1], ['farm', 2], ['sawmill', 1], ['stonemason', 1]];
+const TARGETS = [['windwheel', 0], ['weatherTower', 0], ['clock', 0], ['farm', 1], ['farm', 2], ['sawmill', 1], ['stonemason', 1]];
 
 test('Sails, water wheel and weather vane turn', async ({ page }) => {
   const errors = [];

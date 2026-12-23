@@ -83,6 +83,8 @@ function beforeEnd(src, code) {
 }
 
 function inject(shader) {
+  // copies of a material that has the fog already (snow cover, fading ruins) bring it along
+  if (shader.vertexShader.includes('uniform sampler2D kFowTex') || shader.fragmentShader.includes('uniform sampler2D kFowTex')) return;
   Object.assign(shader.uniforms, fowUniforms);
   shader.vertexShader = beforeEnd(shader.vertexShader.replace('#include <common>', `#include <common>${PARS}`), VERT);
   let f = shader.fragmentShader.replace('#include <common>', `#include <common>${FRAG_PARS}`);

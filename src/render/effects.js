@@ -256,9 +256,24 @@ export class Effects {
     this.smoke.emit({ x: x + jit(size * 0.4), y, z: z + jit(size * 0.4), vx: 0.08 + jit(0.06), vy: 0.35 + Math.random() * 0.2, vz: jit(0.06), size: size * 0.7, grow: size * 0.9, life: 1.1 + Math.random() * 0.5, color: 0xffffff, color2: 0xffffff, alpha: 0.4, drag: 0.6 });
   }
 
+  /**
+   * Drop of a water jet: flies in an arc and disappears below the surface where it lands; now and then it splashes there.
+   * @param {{vx:number,vy:number,vz:number,t:number}} jet speed at the spout, seconds in the air (jetOf) @param {number} size thickness
+   * @param {number} g fall @param {number} age seconds since the drop left (drops are spread over the frame, so that the jet stays closed)
+   */
+  water(x, y, z, jet, size, g, age) {
+    const a = Math.min(age, jet.t), w = size * 0.12;
+    this.smoke.emit({ x: x + jet.vx * a + jit(w), y: y + jet.vy * a - (g / 2) * a * a, z: z + jet.vz * a + jit(w), vx: jet.vx, vy: jet.vy - g * a, vz: jet.vz,
+      size: size * (1.1 + Math.random() * 0.5), grow: size * 0.5, life: jet.t * 1.6, color: 0xbfe2f2, color2: 0xf4fbff, alpha: 1.7, drag: 0, lift: -g });
+    if (Math.random() < 0.3) {
+      const r = Math.random() * 6.283, tx = x + jet.vx * jet.t, tz = z + jet.vz * jet.t, ty = y + jet.vy * jet.t - (g / 2) * jet.t * jet.t;
+      this.smoke.emit({ x: tx, y: ty + 0.02, z: tz, vx: Math.cos(r) * 0.25, vy: 0.35 + Math.random() * 0.3, vz: Math.sin(r) * 0.25, size: size * 0.6, grow: size, life: 0.4, color: 0xffffff, color2: 0xffffff, alpha: 0.9, drag: 0.5, lift: -2.5 });
+    }
+  }
+
   /** Soft breathing light (crystal, window, melt). */
-  glow(x, y, z, size = 0.3) {
-    this.fire.emit({ x, y, z, size: size * (1.5 + Math.random() * 0.4), life: 0.9 + Math.random() * 0.5, color: 0xffb050, color2: 0xff7a20, alpha: 0.28, drag: 0, spin: 0 });
+  glow(x, y, z, size = 0.3, color = 0) {
+    this.fire.emit({ x, y, z, size: size * (1.5 + Math.random() * 0.4), life: 0.9 + Math.random() * 0.5, color: color || 0xffb050, color2: color || 0xff7a20, alpha: 0.28, drag: 0, spin: 0 });
   }
 
   /** Sparks flying off the anvil when the hammer strikes: up and out, then down again. */

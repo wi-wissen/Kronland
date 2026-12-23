@@ -22,6 +22,6 @@ Die Grundfläche bleibt im Vorbild in allen Ausbaustufen gleich.
   stehen, größer reservieren ginge nicht ohne Verlust. `Sim.siteSize` gibt dem Dorfzentrum die Größe des Platzes, wie bei Brücken. Alte Stände laufen
   unverändert weiter, `SAVE_VERSION` bleibt. Zum Vergrößern im Editor den Platz löschen und neu setzen.
 - Gleiche Startwerte ergeben etwas andere Karten (Bäume, zusätzliche Siedlungsplätze); das betrifft neue Partien und Szenarien mit `base: generate`.
-- Die Modelle sind für 5×5 gebaut. Nur die Ruine stammt noch aus der Zeit von 4×4 (`OWN_BUILDING_FILL` in `src/render/assets.js`).
+- Modelle und Ruine sind für 5×5 gebaut. Auf einem alten 4×4-Platz wird die Ruine passend verkleinert.
 
 **Burg 6×6 oder größer:** mittel bis groß (auch KI, Startpunkte, Mission 6), im Vorbild nicht begründet.

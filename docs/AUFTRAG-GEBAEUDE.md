@@ -71,8 +71,7 @@ Dateinamen wie in `public/models/buildings/`, je Stufe die Datei selbst, `.lod1`
 | `ironmine` (`iron_mine`, `iron_mine2`, `iron_mine3`), 3×3 | A tunnel into a dark, RUST-RED mountainside. Level 1: timber-framed mouth, ore heap. Level 2: larger mouth with lanterns, rails with a mine cart, wooden headframe. Level 3: stone portal, big winding wheel, several carts, a second gallery above. No lava, no glow except the lanterns. Back and sides blend into the slope as with the quarry. |
 | `sulfurmine` (`sulfur_mine`, `sulfur_mine2`, `sulfur_mine3`), 3×3 | A deep CRATER in the ground with a yellow-crusted rim, bleached earth, dead shrubs. Real depth below y = 0 and the rim outline per level as `*.pit.json`, exactly as in `new/claypit_text/` (read it, also for the viewer with the cut ground). Level 1: wooden winch. Level 2: larger crater, roofed winch, chute with yellow lumps. Level 3: masonry vents at the rim, treadwheel crane, yellow heaps. It goes down, not into the mountain, and must not look like the clay pit (orange, round terraces). |
 
-**Dorfzentrum:** Grundfläche jetzt **5×5** (wie die Burg, siehe [GRUNDFLAECHEN.md](GRUNDFLAECHEN.md)), im Spiel schon umgesetzt. Beim Einbau der neuen Modelle die Einträge
-`village*` in `OWN_BUILDING_FILL` (`src/render/assets.js`) löschen.
+**Dorfzentrum:** Grundfläche jetzt **5×5** (wie die Burg, siehe [GRUNDFLAECHEN.md](GRUNDFLAECHEN.md)), im Spiel schon umgesetzt.
 
 ## Zweite Liste: die übrigen Bauwerke
 Gleiche Regeln, gleiche Abnahme. Die heutigen Modelle liegen in `public/models/buildings/`, dort Maße, Verwendung und Dreiecke ablesen (`src/render/assets.js`,

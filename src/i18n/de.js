@@ -66,7 +66,7 @@ export default {
   'menu.roll': 'Würfeln',
   'menu.start': 'Neues Spiel starten',
   'menu.settings': 'Einstellungen',
-  'menu.credits': 'Gebäude, Figuren, Symbole und Bilder: eigene Arbeit (selbst generiert) · Natur und Baustellen teils KayKit von Kay Lousberg (CC0)',
+  'menu.credits': 'Gebäude, Figuren, Symbole und Bilder: eigene Arbeit (selbst generiert) · Felsen von KayKit, Kay Lousberg (CC0)',
   'menu.language': 'Sprache',
   // Website (namespace site.*)
   'site.links': 'Website',

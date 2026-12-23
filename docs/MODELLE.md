@@ -25,7 +25,7 @@ Spielmodell bis zu doppelt so groß wie vorgesehen (Handy „hoch“, Zoom „na
 
 | Gruppe | Grenzen (Kacheln, Stufe „hoch“) | Stufen |
 |---|---|---|
-| Gebäude | 38 / 72 (niedrig: lod1 ab 21) | Original → lod1 (meist ~50–80 % mit der Textur des Originals; 9 stark reduzierte Modelle mit **eigener gebackener Textur**, [lodbake](#detailstufen-neu-aufbauen-lodbake)) → lod2 (~25–45 %, **eigene 256er-Textur**, eigenständig; smithy2, stable2, weather_plant noch mit Eckfarben). Ist das Original noch nicht geladen, die lod2 aber schon, steht sie für das ganze Gebäude (`assetState` = 1). Ruinen, Brücke, Lagerfeuer und Kanone haben keine Stufen (`ownAsset` lädt keine) |
+| Gebäude | 38 / 72 (niedrig: lod1 ab 21) | Original → lod1 (meist ~50–80 % mit der Textur des Originals; 9 stark reduzierte Modelle mit **eigener gebackener Textur**, [lodbake](#detailstufen-neu-aufbauen-lodbake)) → lod2 (~25–45 %, **eigene 256er-Textur**, eigenständig). Ist das Original noch nicht geladen, die lod2 aber schon, steht sie für das ganze Gebäude (`assetState` = 1). Ruinen, Brücke, Lagerfeuer und Kanone haben keine Stufen (`ownAsset` lädt keine) |
 | Bäume | Bildschirmhöhe 80 / 40 px, gerechnet mit einem Teil der Baumhöhe (`TREE_LOD_HEIGHT`: hoch 0,5, mittel 0,4, niedrig 0,6) – Modellbäume sind doppelt so hoch wie die früheren und wechseln so bei denselben Abständen (Desktop ~30 / 62 Kacheln), mittel früher; niedrig spart über die gröberen Stufen und den Stufenfaktor 0,8 (0,6 · 0,8 ≈ 0,5), sonst wären auf dem Handy hochkant in Spielhöhe alle Bäume Fernform | Modell (~1000–2100 Dreiecke) → `.lod2` (~550–1400) → **Impostor** (Bildtafel, 2 Dreiecke, ohne Schattenwurf; siehe [unten](#ferne-bäume-als-impostor); Rückfall `.lod3` mit eigener 128er-Textur). Auf „niedrig“ fehlt das Original: `.lod2`, dann Impostor. Prozeduraler Rückfall: detailliert → einfach → Fernform (≈20–40 Dreiecke) |
 | Busch (Modell) | 26 | `.lod2` (~950 Dreiecke, mit Schatten) → Impostor (2 Dreiecke, ohne Schattenwurf; Rückfall `.lod3`) |
 | Figuren | Bildschirmhöhe 80 / 28 / 12 gerenderte px (unter 3 px weg) | **Nahmodell**, flüssig → **Spielmodell** (lod1), 24 Bilder/s ohne Mischung → Spielmodell, 8 Bilder/s → starr. Wechsel Nah ↔ Spiel mit 0,35 s Dither-Überblendung |
@@ -630,7 +630,7 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
   Modelle stehen ohne den grauen Steinsockel, den das Spiel unter KayKit-Gebäude legt).
 - Detailstufen: `build` schreibt `.lod1`/`.lod2` mit `build-lods.mjs`; danach `lodbake.mjs <name> --out review/lodbake` und
   je Stufe mit `lodbake/sheet.mjs` entscheiden (lod2 neu fast immer; lod1 neu nur bei Rissen/Fremdfarben in der alten oder
-  starker Reduktion), gewählte Dateien nach `public/models/buildings/`. Bewegliche Teile vorher in `MOVING_PARTS` eintragen.
+  starker Reduktion), gewählte Dateien nach `public/models/buildings/`.
 - Prüfen: `node scripts/asset-gen/ingame.mjs <ordner> --build residence --levels 3` stellt Stufe 1–3 nebeneinander.
 - Alle Konzeptbilder samt Vorgängerfassungen bleiben in `assets-src/buildings/<id>/` (Artwork-Ablage).
 - **Zwei Ansichten:** `back <id>` erzeugt eine Rückansicht (`concept-back.png`); `model` schickt dann beide Bilder an
@@ -638,15 +638,17 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
   Passt die Rückansicht nicht zur Vorderansicht (anderes Seitenverhältnis), nur aus der Vorderansicht bauen.
 - **Ohne Wimpel** (`spec.banner: false`): Ruinen und neutrale Objekte. **Ohne Symbol** (kein `spec.icon`): Bild 1 bleibt
   leer, die Beschreibung trägt allein (Brücke, Lagerfeuer).
-- **Einpassen im Spiel:** je Achse auf die Grundfläche (`OWN_BUILDING_FILL` vergrößert oder verkleinert einzelne Modelle),
+- **Einpassen im Spiel:** je Achse auf die Grundfläche; Modelle in Kacheln (`OWN_BUILDING_ZERO`) stehen in eigener Größe,
   Bergwerke siehe unten.
-- **Baustelle und Trümmer** (Gerüst, Bauphasen stage_A–C, `destroyed` aus dem KayKit-Paket): gemalte Bretter und
-  Mauerwerk triplanar darübergelegt (`src/render/painted.js`, Texturen `planks`/`masonry` aus `ground.mjs`); bläuliche
-  Steine werden warm grau. Vergleich mit `?nature=off`, auf Stufe „niedrig“ aus.
+- **Baustelle und Trümmer** (`scaffolding`, `stage_A`–`stage_C`, `destroyed`): eigene bemalte Modelle ohne Detailstufen, beim Start geladen.
+  Die drei Bauphasen zeigen dasselbe Haus; sie werden nach der kürzeren Seite eingepasst, damit die Ecken auch auf 4×3 stehen bleiben.
+  Der Trümmerhaufen wächst mit dem Bauplatz.
 - **Sonderfälle:** Brücke (`bridge`) als ganzes Modell, nur der Mittelteil wird gestreckt (`bridgeAssetModel`);
   Ruinen je Typ (`RUIN_ASSETS`: `village_ruin`, `house_ruin`, sonst Trümmer); Siedlungsplätze (nur dort darf ein
   Dorfzentrum stehen) zeigen die Dorfzentrum-Ruine – wie im Vorbild ein verlassenes Dorfzentrum zum Wiederaufbau; Lagerfeuer (`campfire`) mit Flammen als
-  Partikel. Alle werden bei Bedarf nachgeladen.
+  Partikel. Alle werden bei Bedarf nachgeladen. Die Fahnen der Brücke wehen, die Mitte streckt sich auf 2 bis 9 Felder
+  (Punkte dafür als Kommazahlen, `floatGeometry`; gepackte Werte rissen ab 8 Feldern). Ruinen und Lagerfeuer behalten ihren Boden bei y = 0,
+  werden aber mit dem Platz skaliert. Zerstörte Gebäude rauchen, bis die Ruine verschwindet; Siedlungsplätze und Grundmauern in Missionen nicht.
 
 ### Bergwerke in der Landschaft
 
@@ -678,9 +680,7 @@ die Textur darauf:
 
 Budget nach Bildschirmgröße beim Umschalten (38 / 72 Kacheln, auf „niedrig“ ab 21, Retina doppelt): Formfehler ≤ 1,5 px
 (`PX_ERR`), lod1 ≤ 40 % der Dreiecke, lod2 so viele Dreiecke wie die bisherige lod2 (sonst 35 %), Textur ~3,5 Texel je
-Pixel Modellhöhe (lod1 ≤ 512 + Normal-Map 256, lod2 ≤ 256). Jede Stufe bringt damit ihre eigene Textur mit. Bewegliche Teile
-(`MOVING_PARTS`) vereinfacht `lowmesh.mjs` getrennt vom Gebäude (`LM_PARTS`), sonst verschmilzt der Rotor mit dem Turm; der
-Zylinderschnitt im Spiel arbeitet danach wie beim Original (`moving-parts.mjs out.png ../../review/lodbake/farm2.lod2`).
+Pixel Modellhöhe (lod1 ≤ 512 + Normal-Map 256, lod2 ≤ 256). Jede Stufe bringt damit ihre eigene Textur mit.
 
 ```bash
 BLENDER=/pfad/blender node scripts/asset-gen/lodbake/lodbake.mjs castle house --out review/lodbake
@@ -716,26 +716,9 @@ Tangenten ohnehin (`bareParts`). Nicht übernommen.
 
 ### Bewegliche Teile (Flügel, Räder, Wetterhahn)
 
-Meshy liefert jedes Gebäude als **ein** Netz. `src/render/movingParts.js` schneidet beim Laden die Dreiecke in einem
-Zylinder um eine Achse heraus (`MOVING_PARTS`: Drehpunkt, Achse, Radius, Bereich entlang der Achse, Tempo,
-Ausschlusskästen) und hängt sie als eigene Gruppe an den Drehpunkt; Original und Detailstufen teilen die
-Modellkoordinaten, darum gilt ein Eintrag für alle drei. Lange Splitter, die über die Schnittgrenze reichen (Meshy
-verbindet Flügel und Turm oft mit einem Dreieck), fallen weg (`bridge`, Standard 0,08). Ist eine Hälfte des Rotors im Modell kaputt, nimmt `half` (Richtung quer zur Achse)
-nur die gute Hälfte und setzt sie um 180° gedreht auf die andere Seite. Der Renderer dreht die Gruppen
-mit der Animationszeit – bei Pause und auf Baustellen stehen sie, bei zuletzt gesehenen Feindgebäuden auch.
-
-| Modell | Teil |
-|---|---|
-| `windwheel` | beide Windräder auf der Turmspitze (untere Hälfte aus der oberen, `half`) |
-| `weather_tower` | Wetterhahn (langsam), Schalenkreuz darunter (schnell) |
-
-Die neu gebauten Gebäude (Mühle, Sägewerk …) bringen ihre beweglichen Teile als eigene Knoten mit, siehe „Leben im Gebäude“.
-
-Bewusst ohne: Seilräder der Fördertürme (klein und mit dem Gerüst verwachsen) und die Uhr (Zeiger nur gemalt).
-Werte finden und prüfen: `node scripts/asset-gen/moving-parts.mjs out.png windwheel [--c x,y,z --zoom 3] [--p '<JSON>']
-[--show part|rest] [--turn 0.8 --az 1.2]` zeigt Vorder-, Seiten- und Draufsicht mit Raster in Modelleinheiten
-(Teil grün) und eine Schrägansicht mit gedrehtem Teil; `--show part|rest` zeigt nur eine Seite des Schnitts, so
-fallen mitgeschnittene Wandstücke und zurückgebliebene Flügelreste auf. Ein neu erzeugtes Modell braucht neue Werte.
+Jedes bewegliche Teil ist ein eigener Knoten im Modell und trägt seine Bewegung in den `extras`, siehe [Leben im Gebäude](#leben-im-gebäude).
+Der Renderer dreht die Knoten mit der Animationszeit (`src/render/movingParts.js`) – bei Pause und auf Baustellen stehen sie, bei zuletzt gesehenen
+Feindgebäuden auch. Die alte Schneidetabelle für Meshy-Modelle aus einem Netz (`MOVING_PARTS`) gibt es nicht mehr.
 
 ### Arbeitsplätze am Gebäude
 
@@ -765,13 +748,14 @@ bewegen. Muster: die Schmiede (`scripts/asset-gen/sculpt/buildings/new/smithy_te
 | `swing: { axis, angle, speed }` | pendelt um ± `angle`: Blasebalg, Glocke, Schild |
 
 Mit `"when": "work"` läuft ein Teil nur, solange jemand im Gebäude arbeitet, mit weichem An- und Auslauf. Achsen gelten im
-eigenen Raum des Knotens. Hat ein Modell solche Knoten, gilt die alte Schneidetabelle `MOVING_PARTS` für es nicht mehr.
+eigenen Raum des Knotens.
 Komprimiert wird das Netz in einem Kindknoten (`<teil>_mesh`), sonst landet die Skalierung der Komprimierung im bewegten Knoten.
 
-Feuer, Rauch, Dampf, Funken und Glühen kommen aus `src/render/buildingData/<name>.effects.json` (Achsen und Maße wie bei den
+Feuer, Rauch, Dampf, Funken, Glühen und Wasserstrahlen kommen aus `src/render/buildingData/<name>.effects.json` (Achsen und Maße wie bei den
 Arbeitsplätzen, `size` in Kacheln, `when` wahlfrei) über die vorhandenen Partikel (`buildingEffects.js`, `effects.js`); im Modell
 liegt nur die Glut. Funken an einem Arbeitsplatz sprühen genau beim Hammerschlag der Figur dort, ohne Figur in Abständen.
-Ein `smoke`-Ort ersetzt den Eintrag in `CHIMNEY` (`Renderer.js`).
+Ein `smoke`-Ort ersetzt den Eintrag in `CHIMNEY` (`Renderer.js`). `glow` nimmt eine `color` (Wetterkraftwerk: kühl weiß). `water` (Brunnen) fliegt als
+Wurfbogen von `x, y, z` in Richtung `dir` nach `to`. Lagerfeuer und Ruinen haben eigene Dateien (`campfire`, `house_ruin`, `village_ruin`, `destroyed`).
 
 Alles folgt der Spielzeit und steht in der Pause still. Außerhalb des Bildes, im Bau und bei nur erinnerten Feindgebäuden bewegt sich
 nichts, in der Fernstufe bleibt nur der Rauch. Die Grafikstufe dünnt die Partikel aus, „Niedrig“ lässt `glow` weg. Beschädigte

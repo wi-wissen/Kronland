@@ -13,7 +13,6 @@ import { siteUrl, assetUrl } from '../paths.js';
 import { playerColorIndex } from './playerColors.js';
 import { SUMMER_NATURE_MODELS, NATURE_MODEL_LODS } from './treeModels.js';
 import { trackLoad } from './lazyLoads.js';
-import { splitMovingParts } from './movingParts.js';
 import { prepareWaves } from './wave.js';
 
 /** Colour versions of the models in palette order (player → colour: playerColorIndex in playerColors.js). */
@@ -68,12 +67,6 @@ const bareName = (asset) => asset.replace(/^buildings\//, '').replace(/_(blue|re
 /** @param {string|null} asset e.g. 'buildings/house' */
 export const isOwnBuildingModel = (asset) => !!asset && OWN_BUILDING_MODELS.has(bareName(asset));
 
-/**
- * Size correction of own models. The ruin of the village centre was modelled for 4×4 tiles; on 5×5 it would grow by a
- * quarter next to figures and castle.
- * Drop the entry once it is replaced by a model designed for 5×5.
- */
-export const OWN_BUILDING_FILL = { village_ruin: 0.9 };
 /** Outline of the hole (tiles from the centre of the plot) of a pit model: mineGround.js cuts the terrain open there. */
 const PITS = Object.fromEntries(Object.entries(import.meta.glob('./buildingData/*.pit.json', { import: 'outline', eager: true }))
   .map(([k, v]) => [k.replace(/^.*\//, '').replace('.pit.json', ''), v]));
@@ -82,7 +75,8 @@ export const ownBuildingPit = (asset) => (asset ? PITS[bareName(asset)] ?? null 
 /**
  * Models built in tiles around the centre of their plot, with their own y = 0 as the ground: they are drawn as they are,
  * so work places and effects (buildingData/) fit even where a flag or sail reaches beyond the plot. Foundation and posts
- * reach a little below the ground (no gap on uneven ground). All others are fitted to the plot and stand on their lowest point.
+ * reach a little below the ground (no gap on uneven ground). Ruins and campfire keep this origin, but are scaled with their plot
+ * (older savegames have smaller village centres). All others are fitted to the plot and stand on their lowest point.
  */
 export const OWN_BUILDING_ZERO = new Set([
   'alchemist', 'alchemist2', 'archery', 'archery2', 'bank1', 'bank2', 'barracks', 'barracks2', 'brickworks',
@@ -91,11 +85,11 @@ export const OWN_BUILDING_ZERO = new Set([
   'sawmill', 'sawmill2', 'smithy', 'smithy2', 'stable', 'stable2', 'stone_mine', 'stone_mine2', 'stone_mine3',
   'stonemason', 'stonemason2', 'storehouse', 'storehouse2', 'sulfur_mine', 'sulfur_mine2', 'sulfur_mine3',
   'university', 'university2', 'village', 'village2', 'village3',
+  'clock', 'fountain', 'statue', 'windwheel', 'weather_tower', 'weather_plant', 'bandit_camp',
+  'house_ruin', 'village_ruin', 'campfire',
 ]);
 /** @param {string|null} asset */
 export const ownBuildingZero = (asset) => !!asset && OWN_BUILDING_ZERO.has(bareName(asset));
-/** @param {string|null} asset */
-export const ownBuildingFill = (asset) => (asset ? OWN_BUILDING_FILL[bareName(asset)] ?? 1 : 1);
 
 /** Own models that are needed right at the start (castle, village centre, level-1 house). */
 const OWN_PRELOAD = ['castle', 'village', 'house'];
@@ -115,10 +109,9 @@ let base = './models/';
 
 export const hasAsset = (name) => cache.has(name);
 
-/** Loaded model into the cache: shadows on, moving parts (sails, wheels) cut out into their own groups. */
+/** Loaded model into the cache: shadows on, cloth prepared for the wind. */
 function store(name, g) {
   g.scene.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-  splitMovingParts(name, g.scene);
   prepareWaves(g.scene);
   cache.set(name, { scene: g.scene, animations: g.animations });
 }
@@ -177,7 +170,7 @@ export async function loadAssets(players, onProgress = () => {}, baseUrl = siteU
  * Copy of a loaded model, scaled to a footprint (width × depth in tiles).
  * @param {string} name @param {number} w @param {number} d @param {number} [fill]
  * @param {string} [fitTo] model whose dimensions determine the scaling (LOD levels thus fit the original exactly)
- * @param {boolean} [zero] the model is already in tiles around the centre of the plot (OWN_BUILDING_ZERO)
+ * @param {boolean} [zero] draw the model in its own size (buildings from OWN_BUILDING_ZERO)
  */
 export function fittedModel(name, w, d, fill = 0.9, fitTo = name, zero = false) {
   const a = cache.get(name);
@@ -191,7 +184,7 @@ export function fittedModel(name, w, d, fill = 0.9, fitTo = name, zero = false) 
   const s = zero ? 1 : Math.min((w * fill) / size.x, (d * fill) / size.z);
   obj.scale.setScalar(s);
   const c = box.getCenter(new THREE.Vector3());
-  if (!zero) obj.position.set(-c.x * s, -box.min.y * s, -c.z * s);
+  if (!ownBuildingZero(fitTo)) obj.position.set(-c.x * s, -box.min.y * s, -c.z * s);
   const g = new THREE.Group();
   g.add(obj);
   return g;
@@ -314,6 +307,22 @@ export async function loadNatureModels(models) {
   return models.filter((m) => cache.has(`buildings/${m}`)).length;
 }
 
+/**
+ * Copy with float attributes. meshopt stores positions quantised (normalised Int16): transforming those in place would clip
+ * values outside [-1, 1].
+ * @param {THREE.BufferGeometry} src
+ */
+export function floatGeometry(src) {
+  const g = src.clone();
+  for (const [k, a] of Object.entries(g.attributes)) {
+    if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) continue;
+    const f = new Float32Array(a.count * a.itemSize);
+    for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) f[i * a.itemSize + c] = a.getComponent(i, c);
+    g.setAttribute(k, new THREE.BufferAttribute(f, a.itemSize));
+  }
+  return g;
+}
+
 /** Geometry and material of a model for instancing (all sub-meshes in model coordinates). */
 export function instancedParts(name) {
   const a = cache.get(name);
@@ -322,17 +331,7 @@ export function instancedParts(name) {
   const parts = [];
   a.scene.traverse((m) => {
     if (!m.isMesh) return;
-    const g = m.geometry.clone();
-    // meshopt stores positions quantised (normalised Int16); convert to float before transforming,
-    // otherwise values outside [-1, 1] are clipped.
-    for (const [k, a] of Object.entries(g.attributes)) {
-      if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) continue;
-      const f = new Float32Array(a.count * a.itemSize);
-      for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) f[i * a.itemSize + c] = a.getComponent(i, c);
-      g.setAttribute(k, new THREE.BufferAttribute(f, a.itemSize));
-    }
-    g.applyMatrix4(m.matrixWorld);
-    parts.push({ geometry: g, material: m.material });
+    parts.push({ geometry: floatGeometry(m.geometry).applyMatrix4(m.matrixWorld), material: m.material });
   });
   return parts;
 }

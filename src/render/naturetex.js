@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { assetUrl } from '../paths.js';
 
 /** Nature kinds with a painted image file. */
-export const NATURE_IMAGE_KINDS = ['leaves', 'needles', 'bark', 'boulder', 'planks', 'masonry'];
+export const NATURE_IMAGE_KINDS = ['leaves', 'needles', 'bark', 'boulder'];
 /** Edge length of the packed texture (the texture sits on small objects, 512 is enough even up close). */
 export const NATURE_TEX_SIZE = 512;
 /** Target spread of the brightness per channel (0…255): same strength for all kinds, independent of the image. */

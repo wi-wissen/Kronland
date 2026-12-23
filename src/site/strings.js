@@ -97,7 +97,7 @@ export default {
     'home.cta.text': 'Keine Installation nötig – das Spiel startet sofort im Browser.',
 
     'footer.credits': 'Danksagung und Lizenzen',
-    'footer.models': '3D-Modelle: eigene (Bild-KI und Meshy); Baugerüst, Trümmer und Felsen von KayKit, Kay Lousberg (CC0)',
+    'footer.models': '3D-Modelle: eigene (Bild-KI und Meshy); Felsen von KayKit, Kay Lousberg (CC0)',
     'footer.sound': 'Musik: eigene Stücke (Lyria 3); Klänge im Spiel erzeugt und CC0 (Kenney, Freesound)',
     'footer.ui': 'Symbole, Oberfläche, Texte: eigene Arbeit',
     'footer.inspired': 'Spielmechanik nach dem Vorbild von „Die Siedler – Das Erbe der Könige“ (Blue Byte, 2004). Namen, Texte, Helden und Grafiken sind eigene; kein offizielles Produkt.',
@@ -248,7 +248,7 @@ export default {
     'home.cta.text': 'Nothing to install – the game starts right away in your browser.',
 
     'footer.credits': 'Credits and licences',
-    'footer.models': '3D models: original (image AI and Meshy); scaffolding, rubble and rocks from KayKit by Kay Lousberg (CC0)',
+    'footer.models': '3D models: original (image AI and Meshy); rocks from KayKit by Kay Lousberg (CC0)',
     'footer.sound': 'Music: original tracks (Lyria 3); sounds generated in the game and CC0 (Kenney, Freesound)',
     'footer.ui': 'Icons, interface, texts: original work',
     'footer.inspired': 'Game mechanics modelled on “The Settlers – Heritage of Kings” (Blue Byte, 2004). Names, texts, heroes and graphics are original; not an official product.',

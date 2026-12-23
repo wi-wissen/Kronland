@@ -170,7 +170,7 @@ Aufteilung beim freien Spiel (Desktop):
 | Art | Dateien | MB |
 |---|--:|--:|
 | Figuren, Spielmodell (mit Skelett und Animationen) | 7 | 6,5 |
-| Gebäude der ersten Stufe, Gerüst, Felsen (je mit 2 Detailstufen) | 25 | 4,5 |
+| Gebäude der ersten Stufe (je mit 2 Detailstufen), Gerüst, Felsen | 25 | 4,5 |
 | Bäume und Büsche (Sommer, 3 Stufen) | 18 | 3,8 |
 | Code, Seiten | 8 | 2,0 |
 | Boden- und Naturtexturen | 12 | 1,6 |

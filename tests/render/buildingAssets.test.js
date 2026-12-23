@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BUILDING_ASSETS, OWN_BUILDING_ASSETS, isOwnBuildingModel, ownBuildingFill, ownBuildingZero, buildingAssetName, assetPending } from '../../src/render/assets.js';
+import { BUILDING_ASSETS, OWN_BUILDING_ASSETS, isOwnBuildingModel, ownBuildingZero, buildingAssetName, assetPending } from '../../src/render/assets.js';
 
 describe('Own building models', () => {
   it('have their own model per upgrade level and no stone base', () => {
@@ -14,11 +14,6 @@ describe('Own building models', () => {
     expect(assetPending('residence', 0)).toBe(true);
     expect(assetPending('bridge', 0)).toBe(false);
   });
-  it('only the village ruin is drawn smaller than its plot', () => {
-    expect(ownBuildingFill('buildings/village_ruin')).toBeLessThan(1);
-    expect(ownBuildingFill('buildings/house')).toBe(1);
-    expect(ownBuildingFill(null)).toBe(1);
-  });
   it('cover all building types except the bridge', async () => {
     const { BUILDINGS } = await import('../../src/sim/data/buildings.js');
     for (const [type, b] of Object.entries(BUILDINGS)) {
@@ -26,8 +21,8 @@ describe('Own building models', () => {
       expect(OWN_BUILDING_ASSETS[type], type).toHaveLength(b.levels.length);
     }
   });
-  it('mines are built in tiles, with y = 0 as ground', () => {
-    for (const t of ['clayMine', 'stoneMine', 'ironMine', 'sulfurMine']) for (const n of OWN_BUILDING_ASSETS[t]) {
+  it('mines, ornaments, weather buildings and bandit camp are built in tiles, with y = 0 as ground', () => {
+    for (const t of ['clayMine', 'stoneMine', 'ironMine', 'sulfurMine', 'clock', 'windwheel', 'fountain', 'statue', 'weatherTower', 'weatherPlant', 'banditCamp']) for (const n of OWN_BUILDING_ASSETS[t]) {
       expect(ownBuildingZero(`buildings/${n}`), n).toBe(true);
     }
   });
