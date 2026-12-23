@@ -8,6 +8,9 @@
 import { TileMap, OCCUPIED, RESERVED } from './map.js';
 import { generateMap } from './mapgen.js';
 import { itemList } from './systems/ground.js';
+import { BUILDINGS } from './data/buildings.js';
+
+const VC = BUILDINGS.villageCenter;
 
 /** Height of the flat base map above the water level (cm). */
 export const FLAT_HEIGHT = 300;
@@ -68,7 +71,7 @@ export function fromTerrain(t, players) {
   const hqs = starts.map((s, p) => (t.hqs?.[p] ? { ...t.hqs[p], player: p } : { x: s.x - 2, y: s.y - 2, player: p }));
   const features = (t.features ?? []).map((f) => ({ ...f }));
   for (const f of features) {
-    if (f.kind === 'spot') map.reserve(f.x, f.y, 4, 4);
+    if (f.kind === 'spot') map.reserve(f.x, f.y, VC.w, VC.h);
     else if (f.kind === 'shaft') map.reserve(f.x, f.y, 3, 3);
   }
   return { map, features, starts, hqs, waterLevel: t.waterLevel ?? 0 };

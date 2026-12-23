@@ -14,6 +14,7 @@ import { createScenarioSim } from '../sim/missions/runtime.js';
 import { fromB64 } from '../sim/world.js';
 import { OCCUPIED, RESERVED } from '../sim/map.js';
 import { BALANCE } from '../sim/data/balance.js';
+import { BUILDINGS } from '../sim/data/buildings.js';
 
 const PAINT_TOOLS = new Set(['raise', 'lower', 'flatten', 'smooth', 'water', 'land', 'forest', 'erase', 'item', 'track']);
 /** Tools that work on exactly the tile under the pointer (brush size does not apply) */
@@ -397,7 +398,7 @@ export class EditorView {
   updateBrush() {
     const b = this.brush, h = this.hoverTile;
     if (!b || !h || this.preview || this.tool.tool === 'camera') { if (b) b.visible = false; return; }
-    const r = ONE_TILE.has(this.tool.tool) ? 0.5 : PAINT_TOOLS.has(this.tool.tool) ? this.tool.r + 0.5 : this.tool.tool === 'shaft' ? 1.5 : this.tool.tool === 'spot' ? 2 : 0.5;
+    const r = ONE_TILE.has(this.tool.tool) ? 0.5 : PAINT_TOOLS.has(this.tool.tool) ? this.tool.r + 0.5 : this.tool.tool === 'shaft' ? 1.5 : this.tool.tool === 'spot' ? BUILDINGS.villageCenter.w / 2 : 0.5;
     const cx = h.x + 0.5, cz = h.y + 0.5;
     const pos = b.geometry.attributes.position;
     for (let i = 0; i < 65; i++) {

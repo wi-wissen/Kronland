@@ -159,13 +159,13 @@ export function addPile(sim, res, near, amount = BALANCE.pile.amount) {
   return n;
 }
 
-/** Create an additional settlement spot (4×4). */
+/** Create an additional settlement spot (size of a village centre). */
 export function addSpot(sim, near, o = {}) {
-  const { minR = 0, maxR = 16 } = o;
-  for (const p of rings(near.x - 2, near.y - 2, minR, maxR)) {
-    if (!sim.map.rectFree(p.x - 1, p.y - 1, 6, 6)) continue;
-    if (sim.map.slope(p.x, p.y, 4, 4) > BALANCE.maxSlope) continue;
-    sim.map.reserve(p.x, p.y, 4, 4);
+  const { minR = 0, maxR = 16 } = o, { w, h } = BUILDINGS.villageCenter;
+  for (const p of rings(near.x - (w >> 1), near.y - (h >> 1), minR, maxR)) {
+    if (!sim.map.rectFree(p.x - 1, p.y - 1, w + 2, h + 2)) continue;
+    if (sim.map.slope(p.x, p.y, w, h) > BALANCE.maxSlope) continue;
+    sim.map.reserve(p.x, p.y, w, h);
     const s = { x: p.x, y: p.y };
     sim.spots.push(s);
     return s;

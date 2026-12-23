@@ -18,6 +18,8 @@ import { useAbility } from '../systems/military.js';
 import { setupBridges, checkBridgeSite } from '../systems/bridges.js';
 import { buildingMaxHp } from '../systems/techs.js';
 
+const VC = BUILDINGS.villageCenter;
+
 /** Bilingual text. */
 const t = (de, en) => ({ de, en });
 
@@ -86,7 +88,7 @@ function flatten(sim, R) {
     m.flags[k] = f;
   }
   const inside = (s, w, h, pad = 0) => s.x + w > R.x0 - pad && s.x < R.x1 + 1 + pad && s.y + h > R.y0 - pad && s.y < R.y1 + 1 + pad;
-  sim.spots = sim.spots.filter((s) => !inside(s, 4, 4));
+  sim.spots = sim.spots.filter((s) => !inside(s, VC.w, VC.h));
   sim.shafts = sim.shafts.filter((s) => !inside(s, 3, 3));
   sim.bridgeSites = (sim.bridgeSites ?? []).filter((s) => !inside(s, s.w, s.h, BAND + 2));
   m.version++; m.heightVersion++;
@@ -361,10 +363,10 @@ export default {
       resBoxes.push({ ...p, w: 3, h: 3 });
     }
     for (let i = 0; i < 2; i++) {
-      const p = F.take(4, 4, 2);
+      const p = F.take(VC.w, VC.h, 2);
       if (!p) { ctx.warn('No space for settlement spot'); continue; }
-      sim.spots.push({ x: p.x, y: p.y }); m.reserve(p.x, p.y, 4, 4);
-      resBoxes.push({ ...p, w: 4, h: 4 });
+      sim.spots.push({ x: p.x, y: p.y }); m.reserve(p.x, p.y, VC.w, VC.h);
+      resBoxes.push({ ...p, w: VC.w, h: VC.h });
     }
     for (const res of RESOURCES) {
       const p = F.take(1, 1, 2);
