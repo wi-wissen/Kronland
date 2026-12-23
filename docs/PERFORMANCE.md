@@ -288,6 +288,24 @@ Spiel verhält sich genau wie zuvor, es rechnet nur weniger.
 - **Spielschleife**: Zeitbudget je Bild und verworfener Rückstand statt Todesspirale, Fehler abgefangen
   (docs/ARCHITEKTUR.md#spielschleife-und-fehler).
 
+## Wasser
+
+Das Wasser rechnet kaum noch Rauschen je Pixel, sondern liest es aus einer Mustertextur (256², „niedrig“ 128²), und das
+Material ist Lambert statt PBR. Felder der Wasserebene ohne Wasser werden weggelassen. Gemessen wurde die Zeit für das
+Wasser allein (Median aus 15 Bildern mit `readPixels`, alles andere ausgeblendet, Szene ohne Wasser abgezogen) unter
+SwiftShader, Handyansicht „niedrig“ bzw. 960×600 „hoch“; nur das Verhältnis zählt, die Maschine war nebenbei belastet:
+
+| Ansicht | niedrig vorher → nachher | hoch vorher → nachher |
+|---|---|---|
+| See | 21,5 → 19,1 ms | 109 → 74 ms |
+| Meer | 21,9 → 17,2 ms | 105 → 74 ms |
+| Meer, Winter | 58,7 → 38,1 ms | 132 → 42 ms |
+| Meer, Regen | 22,8 → 23,7 ms | 105 → 62 ms |
+| Fluss | 27,5 → 7,4 ms | 156 → 62 ms |
+
+Zeichenaufrufe je Bild: „niedrig“ gleich bis +2, „hoch“ −5 bis +1. Ohne den Geländetest zählt vorher auch verdecktes
+Wasser unter Land mit (Fluss); See und Meer sind der faire Vergleich.
+
 ## Schnell neu starten (je Etappe und Weltwechsel)
 
 „Ausführen“ ab dem zweiten Lauf einer Etappe und der Weltumschalter tauschen die Simulation und bauten bis dahin den

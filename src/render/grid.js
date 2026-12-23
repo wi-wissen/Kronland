@@ -68,7 +68,7 @@ export class TileGrid {
   /** Height of a grid point: above the ground, on the water surface over water. */
   heightAt(x, z) {
     const t = this.terrain;
-    return Math.max(t.heightAt(x, z), t.waterY ?? -Infinity) + LIFT;
+    return Math.max(t.heightAt(x, z), t.surfaceY ?? -Infinity) + LIFT;
   }
 
   /** After terrain changes, fit to the ground again (small maps: completely anew, that is fast enough). */

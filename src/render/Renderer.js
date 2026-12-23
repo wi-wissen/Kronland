@@ -118,6 +118,9 @@ export class Renderer {
     this.terrainChunks = splitGridMesh(this.terrain.mesh, 24);
     this.waterChunks = splitGridMesh(this.water.mesh, 32);
     this.scene.add(this.terrainChunks, this.waterChunks);
+    this.scene.add(this.water.decor.build(sim.bridgeSites ?? []));
+    patchFog(this.water.decor.material);
+    patchFog(this.water.decor.ringMaterial);
     this.rig = new CameraRig(this.camera, { w: sim.map.width, h: sim.map.height });
     this.rig.groundAt = (x, z) => this.terrain.heightAt(x, z);
     this.rig.obstacleAt = (x, z) => this.buildingTopAt(x, z);
@@ -589,7 +592,10 @@ export class Renderer {
         if (near(x, y, 0xff) && this.altitude(x + 0.5, y + 0.5) > -0.45 && r() < 0.35 * dens) {
           let shore = false;
           for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (map.inBounds(x + dx, y + dy) && !(map.flags[map.idx(x + dx, y + dy)] & WATER)) shore = true;
-          if (shore) add('reeds', x + r(), y + r(), 0.8 + r() * 0.6, k);
+          if (shore) {
+            const px = x + r(), pz = y + r(), s = 0.8 + r() * 0.6;
+            if (this.water.shoreAt(px, pz) > 0.05) add('reeds', px, pz, s, k); // feet in the water, not on the dry sand
+          }
         }
         continue;
       }
@@ -1048,7 +1054,7 @@ export class Renderer {
     this.mineGround.sync();
     this.natureUniforms.uTime.value = this.time;
     snowUniforms.uBldSnow.value = settleSnow(snowUniforms.uBldSnow.value, this.snowTarget ?? 0, realDt);
-    this.water.update(this.time);
+    this.water.update(this.time, this.buildings);
     for (const m of this.markers) {
       const b = m.g.getObjectByName('banner');
       if (b) b.rotation.y = Math.sin(this.time * 2.2 + m.x) * 0.25;
@@ -1738,11 +1744,14 @@ export class Renderer {
     return Math.max(t.waterLevelY + 0.25, Math.min(a, b) + 0.05);
   }
 
-  /** Ground height for figures: on bridges the deck instead of the riverbed. */
+  /** Ground height for figures: on bridges the deck instead of the riverbed, in winter the ice. */
   groundY(x, z) {
     const h = this.terrain.heightAt(x, z);
     const m = this.sim.map, tx = Math.floor(x), tz = Math.floor(z);
-    if (!m.inBounds(tx, tz) || !(m.flags[m.idx(tx, tz)] & BRIDGE)) return h;
+    if (!m.inBounds(tx, tz)) return h;
+    const f = m.flags[m.idx(tx, tz)];
+    // on the ice, not on the ground of the lake below it
+    if (!(f & BRIDGE)) return f & WATER && this.weather === 'winter' ? Math.max(h, this.terrain.surfaceY) : h;
     const b = this.sim.entities.get(m.owner[m.idx(tx, tz)]) ?? (this.sim.bridgeSites ?? []).find((s) => tx >= s.x && tz >= s.y && tx < s.x + s.w && tz < s.y + s.h);
     return Math.max(h, b ? this.bridgeDeckY(b) : this.terrain.waterLevelY + 0.25);
   }

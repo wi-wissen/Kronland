@@ -5,10 +5,11 @@
 // is computed by the simulation (sim/systems/terrain.js); updateArea() takes changed heights into the mesh.
 
 import * as THREE from 'three';
-import { WATER, CLIFF } from '../sim/map.js';
+import { CLIFF } from '../sim/map.js';
 import { terrainTextures, TEX_REPEAT, ROCK_REPEAT } from './textures.js';
 import { getQuality } from './quality.js';
 import { smooth, vnoise } from './noise.js';
+import { tileShoreDistance, sampleField } from './waterField.js';
 
 /** Centimetres per world unit in height. */
 export const HEIGHT_SCALE = 360;
@@ -30,6 +31,8 @@ export class Terrain {
     this.M = quality.margin;                 // border terrain in tiles
     this.waterY = waterLevel / HEIGHT_SCALE - 0.12;
     this.waterLevelY = waterLevel / HEIGHT_SCALE;
+    /** Height of the drawn water surface: a little above the water line, the water shader draws the bank (water.js) */
+    this.surfaceY = this.waterY + 0.08;
 
     /** Called after updateArea() with the affected world area @type {((a: any) => void)|null} */
     this.onArea = null;
@@ -223,33 +226,11 @@ export class Terrain {
     const nrm = this.geometry.attributes.normal.array;
     const wl = this.waterLevelY;
     const snowLine = wl + 9.2;
-    // precompute water and cliff proximity per tile once
-    if (!this.tileInfo) {
-      const info = new Float32Array(W * H * 2);
-      const S = W;
-      // distance to the water (tiles, up to 4)
-      const dist = new Int8Array(W * H).fill(9);
-      const q = [];
-      for (let k = 0; k < W * H; k++) if (map.flags[k] & WATER) { dist[k] = 0; q.push(k); }
-      for (let qi = 0; qi < q.length; qi++) {
-        const k = q[qi], x = k % S, y = (k / S) | 0;
-        if (dist[k] >= 4) continue;
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const nx = x + dx, ny = y + dy;
-          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
-          const n = ny * S + nx;
-          if (dist[n] > dist[k] + 1) { dist[n] = dist[k] + 1; q.push(n); }
-        }
-      }
-      for (let k = 0; k < W * H; k++) {
-        info[k * 2] = dist[k];
-        info[k * 2 + 1] = map.flags[k] & CLIFF ? 1 : 0;
-      }
-      this.tileInfo = info;
-    }
-    const tileAt = (x, z, ch) => {
+    // distance to the water border, once and from the flags: stays the same when the ground is levelled
+    this.shore ??= tileShoreDistance(map);
+    const cliffAt = (x, z) => {
       const tx = Math.max(0, Math.min(W - 1, Math.floor(x))), tz = Math.max(0, Math.min(H - 1, Math.floor(z)));
-      return this.tileInfo[(tz * W + tx) * 2 + ch];
+      return map.flags[tz * W + tx] & CLIFF ? 1 : 0;
     };
     for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
       const k = gy * GW + gx;
@@ -260,18 +241,16 @@ export class Terrain {
       const n1 = fbm2(x * 0.09, z * 0.09, 3), n2 = fbm2(x * 0.23, z * 0.23, 5), n3 = fbm2(x * 0.5, z * 0.5, 7);
       // cliff proximity from the tiles of the corner
       let cliff = 0;
-      for (const [dx, dz] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) cliff += tileAt(x + dx, z + dz, 1);
+      for (const [dx, dz] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) cliff += cliffAt(x + dx, z + dz);
       cliff /= 4;
-      let wdist = 9;
-      for (const [dx, dz] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) wdist = Math.min(wdist, tileAt(x + dx, z + dz, 0));
       const above = y - wl;
       let rock = Math.max(smooth(0.2, 0.4, slope + (n3 - 0.5) * 0.12), cliff * smooth(0.08, 0.2, slope) * 0.95);
       let snow = smooth(snowLine - 1.2, snowLine + 1.0, y + (n2 - 0.5) * 2.5) * (1 - smooth(0.38, 0.6, slope) * 0.75);
       let sand = 0;
-      // sand only on the shore: narrow strip, width varies with noise
-      if (above < 0.05 && wdist <= 1) sand = 1;
-      else if (wdist <= 1 && above < 0.16 + n2 * 0.2) sand = smooth(0.16 + n2 * 0.2, 0.03, above);
-      else if (wdist === 2 && n2 > 0.55 && above < 0.18) sand = smooth(0.18, 0.05, above) * smooth(0.55, 0.7, n2);
+      // sand only on the shore: strip along the rounded bank (no tile steps), its width varies with noise – in places the
+      // grass comes down to the water, in bays there is a small beach
+      const land = -sampleField(this.shore, x, z), width = 0.1 + 1.5 * smooth(0.35, 0.75, n2);
+      if (land < 2) sand = smooth(width + 0.55, width - 0.5, land) * smooth(0.55, 0.25, above);
       // earth: scattered patches, slope feet, scree below cliffs
       let dirt = smooth(0.66, 0.8, n1 * 0.6 + n3 * 0.4) * 0.8 + smooth(0.12, 0.22, slope) * (1 - rock) * 0.45;
       const meadow = smooth(0.48, 0.66, n2 * 0.7 + n1 * 0.3);
@@ -542,6 +521,8 @@ float kOn = kIn2.x * kIn2.y * uTrackOn;
 float kTr = kTs.b * kOn;
 float kN = texture2D(tMacro, vWPos.xz * 0.21 + 0.11).b - 0.5;
 float kWide = texture2D(tMacro, vWPos.xz * 0.045 + 0.63).r - 0.5;
+// Beach: frayed towards the grass instead of straight from mesh point to mesh point
+wSand *= smoothstep(0.28, 0.62, wSand + (kN * 0.9 + kWide * 0.5) * (1.0 - wSand));
 float kTrE = kTr + (kN * 0.22 + kWide * 0.18) * smoothstep(0.0, 0.15, kTr);
 float kSide = smoothstep(0.72, 0.86, texture2D(tMacro, vWPos.xz * 0.33 + 0.5).g) * smoothstep(0.05, 0.25, kTr) * (1.0 - smoothstep(0.4, 0.6, kTr));
 kTrE = max(kTrE, kSide * 0.45);

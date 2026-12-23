@@ -108,7 +108,7 @@ export class MineGround {
    */
   lid(site) {
     const t = this.r.terrain, ground = t.padY(site.level);
-    if (ground - DEPTH > t.waterY) return null;
+    if (ground - DEPTH > t.surfaceY) return null;
     const pts = site.pit.map(([x, z]) => new THREE.Vector2(x, z)), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap((p) => [p.x, 0, p.y]), 3));
     g.setIndex(THREE.ShapeUtils.triangulateShape(pts, []).flat());
@@ -116,7 +116,7 @@ export class MineGround {
     m.name = 'mine-lid';
     m.renderOrder = -1;
     // above the waves, but never above the edge of the hole
-    m.position.set(site.x + SHAFT / 2, Math.min(t.waterY + 0.2, ground - 0.02), site.y + SHAFT / 2);
+    m.position.set(site.x + SHAFT / 2, Math.min(t.surfaceY + 0.12, ground - 0.02), site.y + SHAFT / 2);
     return m;
   }
 
