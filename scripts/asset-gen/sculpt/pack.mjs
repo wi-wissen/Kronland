@@ -32,6 +32,7 @@ const ibm = new Float32Array(16 * d.names.length), joints = d.names.map((k) => b
 for (const j of skin.listJoints()) skin.removeJoint(j);
 joints.forEach((j, i) => { skin.addJoint(j); ibm.set(inv(j.getWorldMatrix()), i * 16); });
 skin.setInverseBindMatrices(acc('MAT4', ibm));
+if (byName.Lids) byName.Lids.setScale([.001, .001, .001]);              // only shown while blinking
 for (const s of prim.listSemantics()) prim.setAttribute(s, null);
 prim.setAttribute('POSITION', acc('VEC3', new Float32Array(d.pos))).setAttribute('NORMAL', acc('VEC3', new Float32Array(d.nor))).setAttribute('TEXCOORD_0', acc('VEC2', new Float32Array(d.uv)))
   .setAttribute('JOINTS_0', acc('VEC4', new Uint8Array(d.joints))).setAttribute('WEIGHTS_0', acc('VEC4', new Float32Array(d.weights))).setIndices(acc('SCALAR', new Uint32Array(d.idx)));

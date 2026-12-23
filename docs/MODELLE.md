@@ -514,25 +514,28 @@ nutzbar), Fernmodell 30. Eine Figur mit 9 Clips und Fernmodell kostet rund 95 Cr
 Arbeitsbewegungen: Holzhacken und Spitzhacke als Text-Bewegung, Hämmern aus der Meshy-Bibliothek
 („Heavy_Hammer_Swing“) – Text-Bewegungen fürs Hämmern blieben zu klein, um aus Spielhöhe zu wirken.
 
-## Figuren nach Konzeptblatt (`scripts/asset-gen/sculpt/`)
+## Figuren reparieren (`scripts/asset-gen/sculpt/`)
 
-Weg ohne Bild-zu-3D-Generator. **Probestand:** Die Ergebnisse liegen nur in `review/sculpt/` (nicht in Git), im Spiel sind
-weiterhin die bisherigen Figuren. Grundlage ist das Konzeptblatt mit vier Ansichten (`sheet.png`, Rohdatei).
+Behebt Fehler an vorhandenen Figuren ohne Bild-zu-3D-Generator. **Probestand:** Die Ergebnisse liegen nur in `review/sculpt/`
+(nicht in Git), im Spiel sind weiterhin die bisherigen Figuren. Netz, Gesicht und Bemalung der Figur bleiben erhalten.
 
-- **Überarbeitet:** `repaint.py` legt die vier Ansichten passgenau auf das vorhandene Nahmodell (Maßstab, Lage, dichte
-  Verzerrung) und übernimmt sie als Textur; nicht sichtbare Stellen bekommen die Farbverschiebung ihrer Nachbarn.
-  `nelia` baut danach das Gesicht beweglich (Mund, Lider, Brauen, Umhang- und Zopfknochen). `smith` setzt Ellbogen und
-  Handgelenke dorthin, wo man sie sieht, bindet den Hammer starr an die Faust und erzeugt den Schmiede-Clip mit Amboss und Zange.
-- **Neu gebaut:** `built_nelia.py` und `built_smith.py` modellieren die Figur aus Formen (SDF) mit Maßen vom Konzeptblatt und
-  bemalen sie mit `repaint.py`. `neliaown` und `smithown` übernehmen Skelett, Gewichte und Clips der überarbeiteten Figur
-  (`adopt.py`). Das Gesicht bleibt dabei starr.
+- `repaint.py` + `grade.py`: Farbabgleich mit dem Konzeptblatt (`sheet.png`, Rohdatei). `repaint.py` legt die vier Ansichten auf
+  das Modell, `grade.py` misst daran nur, wie weit jedes Material danebenliegt, und verschiebt es als Ganzes. Die Projektion selbst
+  wird nicht verwendet, sie hinterlässt Kanten und Flecken.
+- `nelia`: verfeinert die Gesichtsdreiecke an Ort und Stelle (Nase glatt, Strähne aus dem Auge, Mund zu öffnen, Lider), gibt Umhang
+  und Zopf eigene Knochen und trennt Umhang und Ärmel.
+- `smith`: Ellbogen und Handgelenke dort, wo man sie sieht, Hammer starr in der Faust, Schürze am Rumpf, Schmiede-Clip mit
+  Amboss und Zange, tiefere Arme beim Tragen.
+
+Fallen: Tangenten mitschreiben, sonst wirkt das Gesicht facettiert. Figuren immer in Nahaufnahme aus mehreren Winkeln neben der
+heutigen Fassung prüfen.
 
 ```bash
 pip install numpy scipy numba scikit-image trimesh embreex fast-simplification xatlas pillow opencv-python-headless  # Python 3.11
 node scripts/asset-gen/sculpt/extract.mjs Smith <arbeit>                       # Skelett, Clips, Nahmodell
-python scripts/asset-gen/sculpt/repaint.py <arbeit> Smith <sheet.png>          # Textur aus dem Konzeptblatt
-python scripts/asset-gen/sculpt/built_smith.py <arbeit> <sheet.png>            # nur für smithown
-python scripts/asset-gen/sculpt/build.py smith <arbeit>                        # oder nelia | smithown | neliaown
+python scripts/asset-gen/sculpt/repaint.py <arbeit> Smith <sheet.png>          # Farben messen ...
+python scripts/asset-gen/sculpt/grade.py <arbeit> Smith                        # ... und sanft angleichen
+python scripts/asset-gen/sculpt/build.py smith <arbeit>                        # oder nelia
 node scripts/asset-gen/sculpt/pack.mjs <arbeit>/smith Smith review/sculpt/SmithPlus.glb
 ```
 

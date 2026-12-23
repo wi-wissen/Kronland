@@ -2,12 +2,13 @@
 the hammer is one rigid piece with the fist, and he forges on an anvil with tongs in the other hand."""
 import json, numpy as np
 from PIL import Image
-from scipy.spatial.transform import Rotation as Ro
+from scipy.spatial.transform import Rotation as Ro, Slerp
 from sdf import *
 from body import shade, metal, grain
 from rig import Rig
 from anim import chains, channels, swing
 import bake as bk
+from nelia import tangents
 
 CX = .035                                                       # his plane of symmetry, metres
 JOINTS = {'Left': (V(.225, 1.065, -.075), V(.355, .905, -.105), V(.412, .742, -.070)), 'Right': (V(-.155, 1.065, -.075), V(-.285, .905, -.105), V(-.342, .742, -.070))}      # shoulder, elbow, wrist, measured on the mesh
@@ -62,20 +63,9 @@ def split_arm(p, side):
     sh, el, wr = JOINTS[side]; a, b = unit(el - sh), unit(wr - el); e = step(-.045, .045, (p - el) @ unit(a + b)); h = step(-.022, .022, (p - wr) @ b); return np.stack([1 - e, e * (1 - h), e * h], 1)
 
 
-def adopt(wd, own, v, n, W, rig):
-    """The sculpture of built_smith.py; hammer and fist are rigid."""
-    import built_smith as b; from adopt import Sculpture
-    k = 1.55 / 1.50; s = Sculpture(wd, own, k, v, n, W, rig.names, CX); arm = [a + c for a in ('Left', 'Right') for c in ('Arm', 'ForeArm', 'Hand')]
-    s.one(s.has('head', 'hair', 'brows', 'beanie') & (s.v[:, 1] > 1.20) | s.has('beard', 'moustache'), 'Head'); s.ban(s.has('apron', 'belt', 'straps', 'studs', 'trousers', 'scarf', 'cuffs', 'boots', 'soles'), arm)
-    m = s.has('apron', 'belt', 'straps', 'studs', 'scarf') & (s.v[:, 1] > .74); s.w[m] = rig.pack(s.v[m], rig.torso(s.v[m]))
-    m = s.has('shirt'); q = step(.21, .16, np.abs(s.v[m, 0] - CX))[:, None]; s.w[m] = s.w[m] * (1 - q) + rig.pack(s.v[m], rig.torso(s.v[m])) * q
-    for side, sg in (('Left', 1), ('Right', -1)): m = s.has('gauntlets', 'forearms') & ((s.v[:, 0] - CX) * sg > 0); s.w[m] = 0; s.w[np.ix_(m, [rig.names.index(side + c) for c in ('Arm', 'ForeArm', 'Hand')])] = split_arm(s.v[m], side)
-    s.one(s.has('hammer', 'hammerhead'), 'RightHand'); T, D = b.HT.astype(float), b.HD.astype(float); return s, dict(T=T, D=D, grip=(b.TAIL * k + s.off + T * .19 * k).astype(float), reach=(b.LEN - .095 - .19) * k, half=.106 * k, wr=JOINTS['Right'][2])
-
-
-def make(wd, model='Smith', own=None):
+def make(wd, model='Smith'):
     d = json.load(open(f'{wd}/{model}.near.json')); M = np.array(d['toWorld']).reshape(4, 4).T; v = (np.array(d['POSITION']).reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]).astype(F); f = np.array(d['idx']).reshape(-1, 3)
-    n = bk.norm(np.array(d['NORMAL']).reshape(-1, 3) @ M[:3, :3].T).astype(F); uv = np.array(d['TEXCOORD_0'], F).reshape(-1, 2); rig = make_rig(f'{wd}/{model}.skel.json')
+    n = bk.norm(np.array(d['NORMAL']).reshape(-1, 3) @ M[:3, :3].T).astype(F); uv = np.array(d['TEXCOORD_0'], F).reshape(-1, 2); rig = make_rig(f'{wd}/{model}.skel.json'); tn = tangents(d, M)
     W = np.zeros((len(v), len(rig.names)), F); J = np.array(d['JOINTS_0'], int).reshape(-1, 4); w4 = np.array(d['WEIGHTS_0'], F).reshape(-1, 4); jm = np.array([rig.names.index(k) for k in d['joints']])
     for k in range(4): np.add.at(W, (np.arange(len(v)), jm[J[:, k]]), w4[:, k])
     load = lambda k: np.asarray(Image.open(f'{wd}/{model}.{k}.png').convert('RGB'), F) / 255
@@ -93,13 +83,19 @@ def make(wd, model='Smith', own=None):
     for side, sg in (('Left', 1), ('Right', -1)):
         x = (v[:, 0] - CX) * sg; ids = [rig.names.index(side + b) for b in ('Arm', 'ForeArm', 'Hand')]; out = (x > (.29 if sg > 0 else .21)) & (v[:, 1] > .49); lo = v[:, 1] < .80; arm = W[:, ids].sum(1); tot = np.where(lo, np.where(out, 1, 0), arm)
         W[lo & out] = 0; W[:, ids] = split_arm(v, side) * tot[:, None]; rest = lo & ~out & (arm > 0); W[rest & (W.sum(1) < .05), rig.names.index('Hips')] = 1
+    bib = (v[:, 1] >= .80) & ((at[:, 0] > at[:, 2] * 1.45) & (at[:, 0] < .62) | (np.minimum(at[:, 0], at[:, 2]) - at[:, 1] > .15)); x = np.abs(v[:, 0] - CX); k = np.where(bib & (x < .165) & (v[:, 1] < 1.22), 1, step(.20, .12, x) * (v[:, 1] < 1.2)); weld = np.unique(np.round(v, 4), axis=0, return_inverse=True)[1].reshape(-1); e = weld[np.r_[f[:, :2], f[:, 1:], f[:, ::2]]]; e = np.r_[e, e[:, ::-1]]; m = weld.max() + 1; q = np.bincount(weld, k, m) / np.bincount(weld, minlength=m); fix = np.bincount(weld, bib & (x < .15), m) > 0
+    for _ in range(10): q = np.where(fix, q, .3 * q + .7 * np.bincount(e[:, 0], q[e[:, 1]], m) / np.maximum(np.bincount(e[:, 0], minlength=m), 1))
+    k = np.where(v[:, 1] >= .80, q[weld], 0)     # apron and scarf hang on the chest, not on the arm
+    ids = [rig.names.index(a + b) for a in ('Left', 'Right') for b in ('Arm', 'ForeArm', 'Hand')]
+    for _ in range(4):                                                               # soften the shoulder, forearms excepted
+        A = np.stack([np.bincount(weld, W[:, i], m) for i in range(W.shape[1])], 1) / np.bincount(weld, minlength=m)[:, None]; B = np.stack([np.bincount(e[:, 0], A[e[:, 1], i], m) for i in range(W.shape[1])], 1) / np.maximum(np.bincount(e[:, 0], minlength=m), 1)[:, None]; z = (step(.80, .86, v[:, 1]) * step(.30, .24, x) * .6)[:, None]; W = (W * (1 - z) + B[weld] * z).astype(F)
+    mv = W[:, ids].sum(1) * k; W[:, ids] *= (1 - k)[:, None]; W[:, rig.names.index('Spine')] += mv
     tool = head | wood; W[tool] = 0; W[tool, rig.names.index('RightHand')] = 1; W /= np.maximum(W.sum(1, keepdims=True), 1e-6)
 
-    if own: o, ham = adopt(wd, own, v, n, W, rig); v, n, W, f, uv, tex, nrm = o.v, o.n, o.w, o.idx, o.uv, o.col, o.nrm
 
     # ---- props baked into a strip below the atlas
     pm, pc, pn = bk.bake(props(rig), 1024, 'tris', 1.0); H = S + 1024; T = np.zeros((H, S, 3), F); N = np.zeros((H, S, 3), F); N[:] = (.5, .5, 1); T[:S] = tex; N[:S] = nrm; T[S:, :1024] = pc / 255.; N[S:, :1024] = pn / 255.
-    mesh = dict(pos=np.r_[v, pm['pos']], nor=np.r_[n, pm['nor']], uv=np.r_[uv * [1, S / H], pm['uv'] * [1024 / S, 1024 / H] + [0, S / H]], w=np.r_[W, pm['w']], idx=np.r_[f, pm['idx'].astype(int) + len(v)]); print('triangles', len(mesh['idx']))
+    mesh = dict(pos=np.r_[v, pm['pos']], nor=np.r_[n, pm['nor']], tan=np.r_[tn, pm['tan']], uv=np.r_[uv * [1, S / H], pm['uv'] * [1024 / S, 1024 / H] + [0, S / H]], w=np.r_[W, pm['w']], idx=np.r_[f, pm['idx'].astype(int) + len(v)]); print('triangles', len(mesh['idx']))
     b8 = lambda a: (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8); return mesh, b8(T), b8(N), rig, ham
 
 
@@ -131,7 +127,12 @@ def rejoin(sk, W, soft=.6):
 
 
 def clip(sk, name):
-    T, loc = sk.local(sk.clips[name]); return dict(times=np.round(T, 4).tolist(), tracks=tracks(sk, rejoin(sk, sk.world(loc))), replace=True, hide=['Anvil', 'Tongs'])
+    T, loc = sk.local(sk.clips[name])
+    if name == 'carry':                                                               # the old clip lifts the hands into the face: lower the arms towards the walk
+        T2, walk = sk.local(sk.clips['walk']); f = np.interp(T, [T[0], T[-1]], [T2[0], T2[-1]])
+        for b in [side + p for side in ('Left', 'Right') for p in ('Shoulder', 'Arm', 'ForeArm', 'Hand')]:
+            a, w = Ro.from_quat(loc[b][1]), Slerp(T2, Ro.from_quat(walk[b][1]))(f); loc[b][1] = (a * Ro.from_rotvec((a.inv() * w).as_rotvec() * .7)).as_quat()
+    return dict(times=np.round(T, 4).tolist(), tracks=tracks(sk, rejoin(sk, sk.world(loc))), replace=True, hide=['Anvil', 'Tongs'])
 
 
 def ik(S, wrist, l1, l2, pole):

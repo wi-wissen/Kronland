@@ -72,7 +72,7 @@ def warp(A, MA, B, MB):
     f = np.median(np.stack(fs), 0); f = np.stack([cv2.medianBlur(f[..., k].astype(np.float32), 5) for k in (0, 1)], -1); return cv2.GaussianBlur(f, (0, 0), 6)
 
 
-SKIP = {'Smith': lambda p: (p[:, 0] < -.37) & (p[:, 1] < .76) & (p[:, 2] > .085), 'SmithOwn': lambda p: (p[:, 0] < -.40) & (p[:, 1] < .76) & (p[:, 2] > .02)}          # the hammer points another way in the side views of the sheet
+SKIP = {'Smith': lambda p: (p[:, 0] < -.37) & (p[:, 1] < .76) & (p[:, 2] > .085)}          # the hammer points another way in the side views of the sheet
 
 
 def repaint(wd, model, sheet, dbg=None):
