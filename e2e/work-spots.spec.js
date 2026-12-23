@@ -52,7 +52,8 @@ test('Smiths work visibly at their smithy', async ({ page }) => {
 
   // the fire burns while somebody works, the flag waves (buildingEffects.js, wave.js)
   await expect.poll(() => page.evaluate(() => window.__kronland.renderer.fx.tongues.alive), { timeout: 30_000 }).toBeGreaterThan(0);
-  expect(await page.evaluate(() => window.__kronland.renderer.buildings.get(window.t.b).userData.parts.some((g) => g.userData.wave))).toBe(true);
+  // (the far level, loaded first, has no moving parts: wait for the full model)
+  await expect.poll(() => page.evaluate(() => window.__kronland.renderer.buildings.get(window.t.b).userData.parts.some((g) => g.userData.wave)), { timeout: 60_000 }).toBe(true);
 
   // a click on the smith means the smithy
   const picked = await page.evaluate(() => {
