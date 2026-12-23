@@ -15,7 +15,7 @@ nicht im Repository (siehe [docs/ROHDATEIEN.md](docs/ROHDATEIEN.md)).
   Task-IDs und Konzepte unter `assets-src/buildings/<name>/`.
 
 - **Direkt in 3D gebaute Gebäude** (Dorfzentrum, Hof, Kapelle, Lager, Hochschule, Bank, Ziegelei, Sägewerk, Steinmetz, Schmiede,
-  Alchemist, Kaserne, Schießplatz, Stall, Gießerei, Bergwerke; je alle Stufen; dazu Uhr, Windrad, Brunnen, Denkmal, Wetterturm,
+  Alchemist, Kaserne, Schießplatz, Stall, Gießerei, Bergwerke; je alle Stufen; dazu Burg, Kanonenturm, Uhr, Windrad, Brunnen, Denkmal, Wetterturm,
   Wetterkraftwerk, Räuberlager, Lagerfeuer, Brücke, Ruinen, Trümmer, Baugerüst und Bauphasen): vollständig per Programm nach eigener Beschreibung modelliert und
   bemalt, ohne Bild- oder 3D-Generator. Eigene Erzeugnisse des Projekts.
 

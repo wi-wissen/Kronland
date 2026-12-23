@@ -329,7 +329,7 @@ sind kumulativ (Stufentexte aus dem Handbuch, Zahlen **(A)**):
   Stufe 1 ist etwas billiger. Gleiche Rangfolge: Schwert schlägt Speer und Bogen, Speer schlägt Reiter,
   Bogen schlägt schwere Reiter auf Abstand, schwere Reiter schlagen Schwerter; Kanonen verlieren gegen
   Truppen im Nahkampf.
-- Türme: Wachturm → Ballistaturm → Kanonenturm.
+- Türme: Wachturm → Ballistaturm → Kanonenturm. Der Ballistaturm schießt Bolzen, der Kanonenturm Kugeln.
 - Helden: 550–700 LP, werden bewusstlos statt zu sterben, stehen nach 10 s ohne Feinde
   mit halben LP wieder auf. Eigene Figuren der Kampagne „Krone aus Eis“, Fähigkeiten nach dem Vorbild der
   Helden des Originals (Werte in `src/sim/data/units.js`, Abklingzeit in Klammern):

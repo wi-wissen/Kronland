@@ -91,6 +91,9 @@ export const OWN_BUILDING_ZERO = new Set([
 /** @param {string|null} asset */
 export const ownBuildingZero = (asset) => !!asset && OWN_BUILDING_ZERO.has(bareName(asset));
 
+/** Tiles by which a fitted model reaches into the ground: without a ground slab its walls need it on uneven ground. */
+const OWN_BUILDING_SINK = { castle: 0.1, castle2: 0.1, castle3: 0.1, tower3: 0.1 };
+
 /** Own models that are needed right at the start (castle, village centre, level-1 house). */
 const OWN_PRELOAD = ['castle', 'village', 'house'];
 
@@ -184,7 +187,7 @@ export function fittedModel(name, w, d, fill = 0.9, fitTo = name, zero = false) 
   const s = zero ? 1 : Math.min((w * fill) / size.x, (d * fill) / size.z);
   obj.scale.setScalar(s);
   const c = box.getCenter(new THREE.Vector3());
-  if (!ownBuildingZero(fitTo)) obj.position.set(-c.x * s, -box.min.y * s, -c.z * s);
+  if (!ownBuildingZero(fitTo)) obj.position.set(-c.x * s, -box.min.y * s - (OWN_BUILDING_SINK[bareName(fitTo)] ?? 0), -c.z * s);
   const g = new THREE.Group();
   g.add(obj);
   return g;

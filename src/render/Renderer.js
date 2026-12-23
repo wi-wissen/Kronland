@@ -1594,6 +1594,10 @@ export class Renderer {
     // arrows leave at chest height – riders from the saddle
     const seat = shooter ? this.chars.records.get(shooter)?.variant?.seat ?? 0 : 0;
     from.y = this.terrain.heightAt(from.x, from.z) + (ev.kind === 'bolt' ? 2.6 : 0.6 + seat);
+    if (by?.type === 'tower' && by.level === 2) {
+      const m = towerMuzzle(to.x - from.x, to.z - from.z);
+      from.set(from.x + m.x, from.y - 0.6 + m.y, from.z + m.z);
+    }
     to.y = this.terrain.heightAt(to.x, to.z) + 0.4;
     const geo = ev.kind === 'ball' ? (this.ballGeo ??= new THREE.SphereGeometry(0.08, 8, 6)) : (this.arrowGeo ??= arrowGeometry());
     const m = new THREE.Mesh(geo, ev.kind === 'ball' ? mat(0x2a2a2e) : (this.arrowMat ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 })));
@@ -1905,6 +1909,15 @@ export class Renderer {
 
 /** Object visible together with all its parents? */
 function shownInScene(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+
+/**
+ * Muzzle of the cannon tower that faces the target: four guns look over the parapet, one to each side.
+ * @param {number} dx @param {number} dz direction to the target @returns {{x: number, y: number, z: number}} tiles from the centre of the plot
+ */
+export function towerMuzzle(dx, dz) {
+  const R = 1.0, y = 3.75;
+  return Math.abs(dx) > Math.abs(dz) ? { x: Math.sign(dx) * R, y, z: 0 } : { x: 0, y, z: (Math.sign(dz) || 1) * R };
+}
 
 /** Time after which a ruin (without simulation ruin) begins to fade (seconds). */
 const RUIN_TIME = 14;

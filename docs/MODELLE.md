@@ -638,7 +638,8 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
   Passt die Rückansicht nicht zur Vorderansicht (anderes Seitenverhältnis), nur aus der Vorderansicht bauen.
 - **Ohne Wimpel** (`spec.banner: false`): Ruinen und neutrale Objekte. **Ohne Symbol** (kein `spec.icon`): Bild 1 bleibt
   leer, die Beschreibung trägt allein (Brücke, Lagerfeuer).
-- **Einpassen im Spiel:** je Achse auf die Grundfläche; Modelle in Kacheln (`OWN_BUILDING_ZERO`) stehen in eigener Größe,
+- **Einpassen im Spiel:** je Achse auf die Grundfläche; Modelle in Kacheln (`OWN_BUILDING_ZERO`) stehen in eigener Größe, Burg und
+  Kanonenturm reichen 0,1 Kacheln in den Boden (`OWN_BUILDING_SINK`; ohne Bodenplatte),
   Bergwerke siehe unten.
 - **Baustelle und Trümmer** (`scaffolding`, `stage_A`–`stage_C`, `destroyed`): eigene bemalte Modelle ohne Detailstufen, beim Start geladen.
   Die drei Bauphasen zeigen dasselbe Haus; sie werden nach der kürzeren Seite eingepasst, damit die Ecken auch auf 4×3 stehen bleiben.

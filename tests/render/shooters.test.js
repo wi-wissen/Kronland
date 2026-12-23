@@ -7,7 +7,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { syncShot, aimYaw, Variant } from '../../src/render/characters.js';
-import { shotCycle } from '../../src/render/Renderer.js';
+import { shotCycle, towerMuzzle } from '../../src/render/Renderer.js';
 import { threeOf, pose, skinnedPoints, idleHeight, worldPos, worldQuat } from '../../scripts/asset-gen/rig3.mjs';
 import { barrel, heldAxis, riderRole, PAD, RIDE_SHOT_RELEASE } from '../../scripts/asset-gen/ride-clips.mjs';
 import { SHOOTER_ROLES, shootAnim } from '../../scripts/asset-gen/shots.mjs';
@@ -129,4 +129,13 @@ describe('Riders sit beside the horse, not in it', () => {
       }
     }, 30000);
   }
+});
+
+describe('Cannon tower', () => {
+  it('fires from the gun on the side of the target', () => {
+    expect(towerMuzzle(9, 3)).toEqual({ x: 1, y: 3.75, z: 0 });
+    expect(towerMuzzle(-9, 3).x).toBe(-1);
+    expect(towerMuzzle(2, -7).z).toBe(-1);
+    expect(towerMuzzle(0, 0)).toEqual({ x: 0, y: 3.75, z: 1 });
+  });
 });

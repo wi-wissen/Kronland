@@ -147,7 +147,7 @@ schon die Bewegung `hammer`. Bergwerke haben 5 bis 7 Arbeiter, dort nur so viele
 Dorfzentrum, Hochschule, Steinbruch, Eisenmine, Schwefelmine. **Welle 2 ist freigegeben** (Schmiede abgenommen) und läuft nach `docs/AUFTRAG-GEBAEUDE.md` in weiteren Sitzungen, das Dorfzentrum mit 5×5 Kacheln (`docs/GRUNDFLAECHEN.md`). Danach im Spiel erproben (sichtbare Arbeiter, Bildrate). Burg und Turm laufen getrennt. Wohnhaus bleibt.
 
 **Burg 1–3 und Kanonenturm** (`buildings/new/keep3/`, `go.sh castle|castle2|castle3|tower3`): Höhe 6,4 / 8,4 / 10,3 und 6,0 Kacheln, alle Stufen unter
-den heutigen Dreieckszahlen, ohne Bodenplatte. Beim Einbau um 0,1 Kacheln einsenken (nicht über `OWN_BUILDING_PIT`, das zeichnet eine Grube).
+den heutigen Dreieckszahlen, ohne Bodenplatte. Eingebaut, 0,1 Kacheln eingesenkt (`OWN_BUILDING_SINK` in `src/render/assets.js`).
 Offen: Turm 1 und 2 stehen noch auf einer Steinplatte, die Kanonen drehen sich nicht.
 
 **Dreiecke der Figuren, nachgemessen:** Heute Nahmodell rund 11.300 und Fernmodell 2.070. Orrin repariert 16.709, neu gebaut 29.887 (60 statt 24
