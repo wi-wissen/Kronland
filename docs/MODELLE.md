@@ -527,8 +527,12 @@ Behebt Fehler an vorhandenen Figuren ohne Bild-zu-3D-Generator. **Probestand:** 
   und Scheide (`Sword` nur im Angriff sichtbar, `Hilt` sonst).
 - `smith`: Ellbogen und Handgelenke dort, wo man sie sieht, Hammer starr in der Faust, Schürze am Rumpf, Schmiede-Clip mit
   Amboss und Zange, Kopf als ein starres Stück.
-- `moves.py`: die Bewegungen beider Figuren (Stehen, Gehen, Rennen, Tragen, Jubeln, Schwerthieb), gerechnet statt aus dem Generator:
+- `moves.py`: die Bewegungen beider Figuren (Stehen, Gehen, Tragen, beim Schmied auch Rennen und Jubeln), gerechnet statt aus dem Generator:
   Füße bleiben am Boden, Arme und Beine per IK. Nur `die` stammt noch aus dem alten Clip.
+- `library.py` + `motions.json`: **gemeinsame Bewegungen**. Fast alle Figuren teilen Skelett und Abläufe. Rennen, Jubeln und Schwerthieb
+  sind von Figuren mit passendem Skelett (`Serf`, `Swordsman`) abgenommen und unabhängig vom Skelett gespeichert; `play(J, clip)` setzt sie
+  auf jede Figur mit gemessenen Gelenken um. Neue Abläufe in `CLIPS` eintragen.
+- `joints.mjs`: misst bei allen Figuren, wie weit Ellbogen und Knie neben dem Körper liegen (Ellbogen über 5 cm = Reparaturfall).
 - `fresh/`: **Schmied ganz neu nach dem Konzeptblatt** (`worker_smith`), ohne altes Netz. `head.py`/`body.py` sind die Formen als Volumen,
   `headcol.py`/`bodycol.py` die gerechnete Bemalung, `bake.py` macht daraus ein Netz mit Textur (braucht zusätzlich `bpy`),
   `rig.py` gibt ihm Gelenke, Gewichte, Amboss und dieselben Bewegungen aus `moves.py`.

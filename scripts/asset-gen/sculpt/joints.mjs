@@ -1,4 +1,5 @@
-// How far do the joints of the figures sit beside the body? Prints the offset in cm per joint, worst figure first.
+// How far do the joints of the figures sit beside the body? Prints the offset in cm per joint, worst elbow first.
+// Knees are only a hint: long skirts and tunics hang on the leg bones and shift the middle.
 //   node scripts/asset-gen/sculpt/joints.mjs [Model ...]
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -28,8 +29,8 @@ for (const name of names) {
     const lo = [9, 9, 9], hi = [-9, -9, -9]; for (const v of ring) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], v.p[k]); hi[k] = Math.max(hi[k], v.p[k]); }
     const off = sub(lo.map((x, k) => (x + hi[k]) / 2), c), along = dot(off, u); row[side[0] + mid] = len(off.map((x, k) => x - along * u[k])) * 100;
   }
-  row.worst = Math.max(...Object.values(row).filter((x) => typeof x === 'number')); rows.push(row);
+  row.elbow = Math.max(row.LForeArm ?? 0, row.RForeArm ?? 0); rows.push(row);
 }
-rows.sort((a, b) => b.worst - a.worst);
-console.log('figure'.padEnd(16), ['worst', 'LForeArm', 'RForeArm', 'LLeg', 'RLeg'].map((k) => k.padStart(9)).join(''));
-for (const r of rows) console.log(r.name.padEnd(16), ['worst', 'LForeArm', 'RForeArm', 'LLeg', 'RLeg'].map((k) => (r[k] == null ? '-' : r[k].toFixed(1)).padStart(9)).join(''));
+rows.sort((a, b) => b.elbow - a.elbow);
+console.log('figure'.padEnd(16), ['elbow', 'LForeArm', 'RForeArm', 'LLeg', 'RLeg'].map((k) => k.padStart(9)).join(''));
+for (const r of rows) console.log(r.name.padEnd(16), ['elbow', 'LForeArm', 'RForeArm', 'LLeg', 'RLeg'].map((k) => (r[k] == null ? '-' : r[k].toFixed(1)).padStart(9)).join(''));
