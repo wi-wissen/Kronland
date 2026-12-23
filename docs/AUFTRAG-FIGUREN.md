@@ -45,8 +45,8 @@ und Statur der heutigen Figuren behalten; repariert werden sollen nur Gelenke, B
 3. `python light.py figures/<name>.json`, Bilder ansehen, nachstellen. „missing“ unter 0,5 % (nah) und 3 % (fern), Schmied: 0,23 und 1,93 %.
 
 Das Skript beurteilt keine Gesichter: Augenwinkel, Ohren und Mützenrand selbst ansehen. Knochen `Jaw`, `Lids`, `Brows`, Hände und Werkzeug nicht
-wegsparen, nah und fern haben dieselben Clips. Werkzeug, das
-am Arbeitsplatz im Gebäude schon steht (Amboss, Klotz), braucht einen anderen Knochen als das in der Hand (`bones.apart`). Node-Pakete kommen aus dem Spiel-Repo (`npm ci` dort).
+wegsparen. **Nah und fern haben genau dieselben Knochen und Clips:** Das Spiel nimmt Skelett und Bewegungen aus der Fernfassung, ein dort fehlender
+Knochen lässt lange Spitzen aus Händen oder Gesicht ragen (`tests/render/figureBones.test.js`). Werkzeug, das am Arbeitsplatz im Gebäude schon steht (Amboss, Klotz), braucht einen anderen Knochen als das in der Hand (`bones.apart`). Node-Pakete kommen aus dem Spiel-Repo (`npm ci` dort).
 
 ## Abnahme (vor der Ablage, je Figur)
 Am besten prüft ein Unteragent, der die Figur nicht gebaut hat, nur anhand der Bilder. Was durchfällt, wird gleich behoben, höchstens zwei Runden.
