@@ -70,6 +70,6 @@ castle 6.5 / 8.5 / 10.5. Deviate by at most 10 %.
 The game will show the workers of a building at work in it (today they simply vanish inside). Plan 2 (level 1) and 3 (level 2 and 3) work places into the design:
 open to the sky or under an open front, well visible from the game camera, each with the thing the person works on in front of them and free ground of
 at least 0.55 x 0.55 tiles to stand on, reachable from the plot edge without walking through props. Flat ground at y = 0, or a flat platform.
-Existing motions of every figure: hammer (its trade's working motion, hands meet the work at about 0.3 in front, 0.34-0.45 high), carry, idle.
+Existing motions: attack (soldiers, archers: use it at targets and dummies); of every worker: hammer (its trade's working motion, hands meet the work at about 0.3 in front, 0.34-0.45 high), carry, idle.
 Write final/<name>.spots.json: [{"x","z","y","yaw" (radians, 0 = facing +z), "clip", "what"}] in tiles from the plot centre, one file per level.
 For the check put a plain grey stand-in person (0.81 high) on every spot in one extra picture final/spots.png. The stand-in never goes into the GLB.

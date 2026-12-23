@@ -17,13 +17,26 @@ Lager, Ziegelei, Steinmetz, Hof, Kapelle, Lehmgrube, Burg und Turm 3, dort nicht
   und braucht rund 300.000 Token.
 - Auftrag an den Unteragenten: „Read <Arbeitsordner>/BRIEF.md first and follow it. Your building: …“, dazu der englische Text aus der Tabelle,
   Grundfläche, `id` und Dateinamen.
-- Jedes Ergebnis selbst ansehen (`game_scale.png`, `spots.png`, Nahaufnahmen). Eine komplette erste Fassung zählt. Eine Nachbesserung nur, wenn etwas
-  sofort stört. Kleinere Schwächen in `NOTIZ.md` sammeln, die Schlussrunde macht die andere Sitzung.
+- Jedes Ergebnis selbst ansehen (`game_scale.png`, `spots.png`, Nahaufnahmen) und **Schwächen gleich selbst beheben**, nicht nur notieren: siehe
+  „Abnahme“. Höchstens zwei Nachbesserungsrunden je Gebäude, was dann noch bleibt, kommt in `NOTIZ.md`.
 - **Ablage nur im Ablage-Repo, das im Auftrag genannt ist:** je Gebäude `buildings/<id>/` mit dem Inhalt von `final/` (GLB, Bilder, `*.spots.json`,
   `src/`) und `NOTIZ.md` (Idee in zwei Sätzen, Dreiecke, Höhen, Schwächen, Abweichungen). Nach jedem Gebäude committen und pushen.
 - In dieses Projekt nichts schreiben: kein Push, kein Fork, kein Pull Request, kein Issue, kein Kommentar. Keine Namen, Mailadressen oder Links zu
   Sitzungen in den Dateien.
 - **Kein Meshy** und keine anderen Bild- oder Modellgeneratoren.
+
+## Abnahme (vor der Ablage, je Gebäude)
+Ein frischer Blick hilft: Am besten prüft ein Unteragent, der das Gebäude nicht gebaut hat, nur anhand der Bilder. Fällt ein Punkt durch, wird nachgebessert.
+1. **Auf einen Blick:** In `small.png` erkennt man Gebäude und Stufe sofort, und keins sieht einem anderen ähnlich.
+2. **Arbeiter frei sichtbar:** In `spots.png` ist jeder Stellvertreter mindestens ab der Hüfte zu sehen. Dach, Pfosten, Stapel oder Turm verdecken ihn nicht.
+3. **Erkennungszeichen frei:** Tür, Rad, Glocke, Kran, Statue sind aus der Spielkamera nicht verdeckt.
+4. **Es ergibt Sinn:** Ein Ausguck hat eine Leiter, ein Tor ist breit genug, Räder haben Lager, Seile hängen an etwas, nichts schwebt, auch in `lod2`.
+5. **Platz im Hof:** wenige große Dinge, dazwischen freies Gras.
+6. **Gesichter und Tiere** wirken aus der Nähe richtig (der erste Löwe sah wie ein trauriger Bär aus).
+7. **Farbe:** nicht alles gleich braun, eine eigene Farbe trägt das Gebäude. Magenta nur an der Fahne.
+8. **Dreiecke:** Jede Datei, auch `lod1` und `lod2`, hat **nicht mehr als die heutige gleichnamige Datei** in `public/models/buildings/`, und `lod1` höchstens
+   60 %, `lod2` höchstens 30 % der Nahfassung. Messen mit `python _base/tris.py <dateien>`. Zahlen neu und heute in `NOTIZ.md`.
+9. **Richtige Bewegung:** `clip` in `*.spots.json` passt zur Arbeit. Bogenschützen bekommen `attack`, Soldaten an Puppen auch, wer steht, `idle`.
 
 ## Gebäude
 Dateinamen wie in `public/models/buildings/`, je Stufe die Datei selbst, `.lod1` und `.lod2`.
