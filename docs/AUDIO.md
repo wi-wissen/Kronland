@@ -442,7 +442,8 @@ Arbeitsgeräusche der Leibeigenen folgen der **Animation** (`src/audio/workbeat.
   versetzt, 0–60 ms Zufallsverzögerung, Lautstärke ±13 % gestreut. Die Schläge eines Bildes kommen nach Nähe zur
   Bildmitte dran; ein deutlich lauterer (näherer) Schlag darf schon nach dem halben Abstand. Entfernte sind über
   die [räumliche Mischung](#räumlicher-klang) leiser.
-- Werkstätten (Arbeiter im Gebäude, ohne sichtbare Animation) schlagen weiter je Arbeiter alle 2,3 s Spielzeit,
+- Schmiede am sichtbaren Amboss (`workSpots.js`, Clip `forge`, Aufschlag 0,97 s von 1,4 s) schlagen im Takt ihres Hammers.
+- Übrige Werkstätten (Arbeiter im Gebäude, ohne sichtbare Animation) schlagen weiter je Arbeiter alle 2,3 s Spielzeit,
   ebenfalls durch das Tor. Pausiert das Spiel, schweigt die Arbeit.
 
 Vorher (gemessen über 60 s, 3 Leibeigene mit aufeinanderfolgenden Nummern an einer Baustelle): 257 Hammerschläge,

@@ -172,6 +172,7 @@ nicht geladen werden, nimmt das Spiel die prozedurale Figur (`procedural`), eben
       "mask": ["Farmer.mask.png", null], // Masken-Textur je Stufe (R = Spielerfarbe, G = Tönung); ein Name gilt für alle
       "rim": 0,                      // optional: Randlicht an den Kanten (Standard aus – wirkte als helle Linien)
       "props": { "Axe": ["chop"], "Hammer": ["hammer", "build"] } // Werkzeuge: nur in diesen Clips sichtbar
+      // optional: "clipHide" (abgeleiteter Clip ohne eigenen Amboss), siehe „Arbeitsplätze am Gebäude“
     }
   },
   "roles": {
@@ -733,6 +734,21 @@ Werte finden und prüfen: `node scripts/asset-gen/moving-parts.mjs out.png farm2
 [--show part|rest] [--turn 0.8 --az 1.2]` zeigt Vorder-, Seiten- und Draufsicht mit Raster in Modelleinheiten
 (Teil grün) und eine Schrägansicht mit gedrehtem Teil; `--show part|rest` zeigt nur eine Seite des Schnitts, so
 fallen mitgeschnittene Wandstücke und zurückgebliebene Flügelreste auf. Ein neu erzeugtes Modell braucht neue Werte.
+
+### Arbeitsplätze am Gebäude
+
+`WORK_SPOTS` in `src/render/workSpots.js`: je Gebäudetyp eine Liste pro Stufe, wichtigster Platz zuerst
+(`x`, `z` in Kacheln von der Mitte des Grundstücks, `y` über dem Boden, `yaw`, `clip`). Ein weiteres Gebäude braucht
+1. seinen Eintrag dort (Werte aus `<name>.spots.json` des Gebäudebaus),
+2. Modelle in Kacheln: Mitte im Ursprung, Boden bei y = 0, 0,92 × Grundstück breit (sonst skaliert `fittedModel` und die
+   Plätze passen nicht mehr, `tests/render/workSpots.test.js` prüft das), und die Namen in `OWN_BUILDING_ZERO`
+   (`assets.js`): Boden ist y = 0, nicht der tiefste Punkt des Fundaments.
+
+Bringt das Gebäude das Werkzeug mit (Amboss), leitet das Manifest einen Clip ab, in dem die Knochen der Figur
+verschwinden: `"clips": { "forge": "forge" }` und `"clipHide": { "forge": { "from": "hammer", "bones": ["anvil", …] } }`.
+Er wird beim Backen erzeugt und kostet nur Zeilen in der Knochentextur. Plätze mit einem solchen Clip bekommen nur Figuren, die ihn haben. Bisher kann
+das nur der neue Schmied; die Schmiedin schlägt weiter vorn und tiefer, sie steht darum nur an den übrigen Plätzen.
+Arbeiten in einer Schmiede nur Frauen, bleibt der Amboss frei, bis es auch sie neu gibt.
 
 ## Pferd (Reittier)
 

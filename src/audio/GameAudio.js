@@ -57,7 +57,7 @@ export class GameAudio {
     this.lastWaterProbe = null;
     this.land = { water: 0, cliff: 0, forest: 0 };
     this.gate = new StrikeGate(this.audio.rnd);
-    /** working serfs within hearing range (from onTick), strikes in time with their animation (frame) */
+    /** working serfs (and smiths at a visible anvil) within hearing range (from onTick), strikes in time with their animation (frame) */
     this.working = [];
     /** @type {Map<number, { clip: string, t: number }>} */
     this.beats = new Map();
@@ -235,7 +235,15 @@ export class GameAudio {
         if (d2 < 0) continue;
         const t = sim.entities.get(job.target);
         if (t) working.push({ id: e.id, x, z, d2, clip: workClip(t.kind) });
-      } else if (e.kind === 'worker' && e.state === 'working' && (tick + e.id * 7) % 23 === 0) {
+      } else if (e.kind === 'worker' && e.state === 'working') {
+        // smith visible at the anvil (render/workSpots.js): the strike follows the hammer he swings, see workFrame()
+        const rec = this.engine.renderer?.chars?.records?.get(e.id);
+        if (rec?.workplace && rec.clip === 'forge') {
+          const { x, z } = rec.position, d2 = near(x, z);
+          if (d2 >= 0) working.push({ id: e.id, x, z, d2, clip: 'forge' });
+          continue;
+        }
+        if ((tick + e.id * 7) % 23 !== 0) continue;
         const wp = sim.entities.get(e.workplace);
         const snd = wp && WORKSHOP_SOUND[wp.type];
         if (!snd) continue;
