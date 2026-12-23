@@ -56,7 +56,7 @@ def write(path,M,skin=None,clips=None,q=92):
     im=[]
     for fn in('tex_color.png','tex_normal.png','tex_orm.png'):
         b=io.BytesIO(); Image.open(fn).convert('RGB').save(b,'JPEG',quality=q,subsampling=0); im.append(dict(bufferView=add(b.getvalue()),mimeType='image/jpeg'))
-    J.update(images=im,textures=[dict(source=i,sampler=0) for i in range(3)],materials=[dict(name='smith',pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicRoughnessTexture=dict(index=2),metallicFactor=1,roughnessFactor=1),normalTexture=dict(index=1))],accessors=ac,bufferViews=bv)
+    J.update(images=im,textures=[dict(source=i,sampler=0) for i in range(3)],materials=[dict(name='smith',doubleSided=True,pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicRoughnessTexture=dict(index=2),metallicFactor=1,roughnessFactor=1),normalTexture=dict(index=1))],accessors=ac,bufferViews=bv)
     while len(buf)%4: buf.append(0)
     J['buffers']=[dict(byteLength=len(buf))]; j=json.dumps(J,separators=(',',':')).encode(); j+=b' '*(-len(j)%4)
     open(path,'wb').write(struct.pack('<III',0x46546C67,2,28+len(j)+len(buf))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(buf),0x004E4942)+bytes(buf))

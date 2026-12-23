@@ -533,13 +533,14 @@ Behebt Fehler an vorhandenen Figuren ohne Bild-zu-3D-Generator. **Probestand:** 
   und Schwerthieb sind von Figuren mit passendem Skelett (`Serf`, `Swordsman`) abgenommen und unabhängig vom Skelett gespeichert; `play(J, clip)` setzt sie
   auf jede Figur mit gemessenen Gelenken um. Neue Abläufe in `CLIPS` eintragen.
 - `joints.mjs`: misst bei allen Figuren, wie weit Ellbogen und Knie neben dem Körper liegen (Ellbogen über 5 cm = Reparaturfall).
-- `mend.py` (in Arbeit): allgemeiner Weg für weitere Figuren, Maße je Figur in `FIG`. Stand und nächste Schritte: [FIGUREN-UEBERGABE.md](FIGUREN-UEBERGABE.md).
+- `mend.py`: allgemeiner Weg für weitere Figuren, Maße je Figur in `FIG`. Verwachsene Stellen zwischen Arm und Mantel werden verdoppelt statt
+  gelöscht (`part`), kaputte Ärmel und Werkzeuge neu gebaut (`sleeves`, `stick` bei Orrin). Stand und nächste Schritte: [FIGUREN-UEBERGABE.md](FIGUREN-UEBERGABE.md).
 - `fresh/`: **Schmied ganz neu nach dem Konzeptblatt** (`worker_smith`), ohne altes Netz. `head.py`/`body.py` sind die Formen als Volumen,
   `headcol.py`/`bodycol.py` die gerechnete Bemalung, `bake.py` macht daraus ein Netz mit Textur (braucht zusätzlich `bpy`),
   `rig.py` gibt ihm Gelenke, Gewichte, Amboss und dieselben Bewegungen aus `moves.py`.
-- `fresh/v2/`: **zweite Fassung des neuen Schmieds**, eigenständig (eigenes Skelett, eigene Bewegungen, Normal- und Rauheitskarte,
-  Schürze mit sechs Knochen, Holzkiste beim Tragen). Ordner in ein Arbeitsverzeichnis kopieren, dort `SHEET=<sheet.png> bash all.sh`,
-  dann `python clips.py` (→ `smith_v2.glb`); `verify.py`/`check.py` messen Fußrutschen, Hammertreffer und Durchdringungen.
+- `fresh/v3/`: **aktuelle Fassung des neuen Schmieds**, eigenständig (eigenes Skelett, Normal- und Rauheitskarte, gerechnete Schürze aus
+  `cloth.py` auf 20 Knochen, Holzkiste beim Tragen). `library3.py` spielt die gemeinsamen Bewegungen ab. Ordner und `motions.json` in ein
+  Arbeitsverzeichnis kopieren, dort `SHEET=<sheet.png> bash all.sh`, dann `python clips.py` (→ `smith_v3.glb`); `verify.py`/`check.py` messen Fußrutschen, Hammertreffer und Durchdringungen.
 
 Fallen: Die Knochen der generierten Skelette liegen beim Schmied bis zu 10 cm neben dem Körper. Darum dreht alles um Gelenke, die am
 Netz gemessen sind (`J` in `smith.py`/`nelia.py`), und die Gewichte werden daran neu berechnet. Tangenten mitschreiben, sonst wirkt das Gesicht facettiert. Figuren immer in Nahaufnahme aus mehreren Winkeln neben der

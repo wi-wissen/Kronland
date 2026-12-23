@@ -2,11 +2,12 @@
 from clips import *
 from scipy.spatial import cKDTree
 import trimesh
-M=asm.assemble(); J,w=weights(M); C=build(M,J,w); nm=np.array(asm.NAMES)[M['id']]; f=M['f']
+M=asm.assemble(); J,w=weights(M); C={n:None for n in CL}; nm=np.array(asm.NAMES)[M['id']]; f=M['f']
 A_={'hammer':('hammer','handle'),'gloves':('gloves','forearm'),'crate':('crate',)}; Bs={'head':('skin','beard','cuff','dome','ear','brow','hair'),'scarf':('scarf',),'torso':('torso','straps','belt'),'apron':('apron','pockets'),'legs':('pants','tcuff','boots'),'props':('anvil','block')}
-for n,ps in C.items():
+for n in C:
+    ps=poses(n); cloth.drape(ps,n,sub=3,it=5); clear(M,J,w,ps,rounds=2)
     res={}
-    for t in range(0,len(ps)-1,2 if n!='idle' else 10):
+    for t in range(0,len(ps)-1,max(2,len(ps)//14)):
         Y=skinned(M,J,w,ps[t]); m=trimesh.Trimesh(Y,f,process=False); N=np.array(m.vertex_normals)
         for b,bs in Bs.items():
             if b=='props' and n!='hammer': continue

@@ -16,16 +16,17 @@ Stand: 23.12.2026, Entwurfs-PR 91, Zweig `claude/dreamy-thompson-7s465r`. **Im S
 |---|---|
 | Nelia, repariert | Stehen, Gehen, Rennen, Jubeln und Hieb aus `library.py`. Offen: Westensaum steht im tiefen Ausfallschritt ab, gezackter Umhangrand über den Ärmeln, einzelne magentafarbene Punkte an den Füßen beim Rennen, Schwert springt ohne Ziehen in die Hand |
 | Schmied, repariert | Schmieden gefällt. Gehen und Jubeln gefielen nicht, noch nicht auf `library.py` umgestellt |
-| Schmied, neu gebaut | 1. Fassung (`fresh/`) wirkte wie Spielzeug, 2. Fassung (`fresh/v2/`) besser, Rennen und Jubeln schwach. 3. Fassung in Arbeit: Bewegungen aus `motions.json`, Schürze, Ausholen, linke Faust |
-| Orrin, repariert | Erster Lauf von `mend.py` am Bilderbogen geprüft: Stehen, Gehen, Rennen, Jubeln, Hieb und Sterben laufen, Stock und Hose sind heil, der Kopf bleibt fest. Offen: Löcher in beiden Ärmeln an Ellbogen und Achseln (`tear` löscht dort 173 Dreiecke, weil die Armgewichte am Ellbogen zu hart trennen), beim Jubeln fehlen dem Arm 14 cm Reichweite, beim Hieb kreuzt der Stock das Gesicht, beim Stehen bewegt sich der Stockarm nicht mit |
+| Schmied, neu gebaut | 1. Fassung (`fresh/`) wirkte wie Spielzeug. 3. Fassung (`fresh/v3/`, ersetzt die 2.) mit Bewegungen aus `motions.json`, gerechneter Schürze, weitem Ausholen und Faust. Hammertreffer jetzt in Bild 29 statt 24 bei 1,4 s, ein Ton müsste angepasst werden. Offen: Hose dehnt sich beim Rennen, Schürzenkanten zackig, Handschuhe drücken beim Tragen und Schmieden in den Bauch |
+| Orrin, repariert | `mend.py`, am Bilderbogen und in Nahaufnahmen geprüft. Der rechte Ärmel hat schon im Original Löcher, darum sind Ärmel, Manschetten, Futter und Stock neu gebaut. Offen: ausgefranste rechte Schulter, unscharfe Manschettenknöpfe, Stock beim Hieb nah am Gesicht (17 cm zur Kopfmitte) |
+| Orrin, neu gebaut | In Arbeit |
 
-Der Neubau des Schmieds kostete rund 320.000 Token für die 1. Fassung und 309.000 für die 2. Fassung.
+Der Neubau des Schmieds kostete rund 320.000 Token für die 1. Fassung und 309.000 für die 2. Fassung, die 3. noch einmal rund 221.000.
 
 ## Erkenntnis
 Die Originalabläufe sind gut, sie sitzen bei manchen Figuren nur auf falsch liegenden Gelenken. `joints.mjs` misst das: Bei 21 von 45 Figuren liegt
 ein Ellbogen über 5 cm neben dem Arm. Am stärksten: Smith 17,6, TreasurerF 14,4, Bandit 13,7, ScholarF 13,0, LightRider 12,0, BanditArcher 11,9,
 Treasurer 11,5, Scholar 11,4, BanditArcherF 11,1, Orrin 9,7, WeathermanF 9,2, Taran 7,3. Die Werte sind gemessen, aber nicht an jeder Figur
-nachgesehen. Knie sind so nicht verlässlich messbar, weil Röcke und Mäntel den Wert verschieben.
+nachgesehen. Außerdem sind manche Netze selbst kaputt (Orrins Ärmel); vor der Übertragung jede Figur im Stand aus der Nähe ansehen. Knie sind so nicht verlässlich messbar, weil Röcke und Mäntel den Wert verschieben.
 
 ## Werkzeug (`scripts/asset-gen/sculpt/`)
 1. `node extract.mjs <Modell> <Arbeitsordner>` zerlegt das Spielmodell.
@@ -43,10 +44,9 @@ wurden aus 6,5 MB 0,4 MB, für rund 50 Figuren also geschätzt 20 bis 25 MB stat
 vollständigen Ordner. Offen: wo das Paket dauerhaft liegt; Idee ist ein privates Repository, der Abruf aus der Cloud ist noch nicht geprüft.
 
 ## Nächste Schritte
-1. Orrins Ärmel schließen (weichere Gewichte an Ellbogen und Achsel statt Löschen), Stockführung beim Hieb und Jubeln, dann in den Viewer der
-   Vergleichsseite aufnehmen. Prüfen mit `checks/or.sh`.
-2. Dritte Fassung des Schmieds prüfen, Code unter `fresh/` sichern, auf die Seite stellen.
-3. Orrin nach dem Konzeptblatt neu bauen lassen, als Vergleich zur Reparatur.
+1. Orrins Neubau nach dem Konzeptblatt prüfen, Code unter `fresh/orrin/` sichern, neben die Reparatur stellen.
+2. Orrins Reststellen glätten. Prüfen mit `checks/or.sh` und `checks/orc.sh`.
+3. Rennen in `library.py` glätten: Das letzte Fünftel stockt im Original, beim Schmied ersetzt durch den gespiegelten Schritt.
 4. Reparierten Schmied auf `library.py` umstellen.
 5. Klappt der gemeinsame Weg bei Orrin: Gelenkmessung möglichst automatisieren, auf die übrigen Figuren übertragen. Bogen-, Speer- und
    Arbeitsabläufe nach demselben Muster abnehmen.

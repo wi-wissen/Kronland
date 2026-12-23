@@ -13,12 +13,26 @@ bone('root',None,(0,0,0));bone('hips','root',(0,g(690),-10));bone('spine','hips'
 for s,q in(('R',-1),('L',1)):
     bone('clavicle_'+s,'chest',(q*42,g(405),-50));bone('upperarm_'+s,'clavicle_'+s,(q*134,g(424),-68));bone('forearm_'+s,'upperarm_'+s,(q*262,g(581),-100));bone('hand_'+s,'forearm_'+s,(q*330,g(706),-60))
     bone('thigh_'+s,'hips',(q*88,g(760),-12));bone('shin_'+s,'thigh_'+s,(q*110,g(938),-22));bone('foot_'+s,'shin_'+s,(q*129,g(1150),-46));bone('toe_'+s,'foot_'+s,(q*(129+70*np.sin(FA_)),20,-46+70*np.cos(FA_)))
-for s,x in(('R',-105),('C',0),('L',105)):
-    z=130-.0016*x*x*3; bone('apron_%s1'%s,'hips',(x,g(692),z)); bone('apron_%s2'%s,'apron_%s1'%s,(x,g(842),z+3))
+AROW=[700.,775.,848.,917.,985.]; AHW=PchipInterpolator([690,705,760,850,945,985],[144,143,150,164,176,177])      # apron: rows of bones below the belt, half width
+def asurf(x,row): r=np.clip(np.abs(x)/B.KW(np.clip(row,660,960)),0,.985); return B.KF(np.clip(row,660,960))*(1-r**2.35)**(1/2.35)
+for r_ in range(1,5):
+    for c_ in range(5): x_=(c_/2.-1)*float(AHW(AROW[r_])); bone('apron_%d%d'%(r_,c_),'hips',(x_,g(AROW[r_]),float(asurf(x_,AROW[r_]))))
+bone('fingers_L','hand_L',(351,g(772),-38));bone('fingertips_L','fingers_L',(361,g(826),-34));bone('thumb_L','hand_L',(322,g(740),-4));bone('thumbtip_L','thumb_L',(292,g(766),12))
 bone('hammer','hand_R',(B.G[0],g(B.G[1]),B.G[2]))
 bone('anvil','root',(B.AC[0],0,B.AC[2]));bone('block','root',(B.AC[0],0,B.AC[2]));bone('tongs','root',(B.TA[0],g(B.TA[1]),B.TA[2]));bone('workpiece','root',(4,g(B.FACE-6),B.AC[2]));bone('crate','chest',(B.KC[0],g(B.KC[1]),B.KC[2]))
 BP=np.array(BP);NB=len(BN);ix={n:i for i,n in enumerate(BN)}; OFF=np.array([BP[i]-(BP[BA[i]] if BA[i]>=0 else 0) for i in range(NB)])
 # ------------------------------------------------ weights
+def fingers(x,row,z):
+    """shares of the four finger bones of the left hand (fingers as one group in two joints, thumb in two)"""
+    P=np.stack([x,row,z],1); F=[]
+    for i,o in enumerate((34,12,-10,-31)): c=-36+o; dx=-3*i; F.append([(347,745,c),(353,770,c),(366+dx,800,c+2),(358+dx,829-2*i,c+4),(336+dx,846-3*i,c+5),(318+dx,850-3*i,c+6)])
+    T=[(334,722,-24),(328,734,-14),(303,752,6),(286,772,14),(278,790,14)]
+    def near(c):
+        c=np.array(c,float); best=np.full(len(P),1e9);t=np.zeros(len(P))
+        for i in range(len(c)-1): a,b=c[i],c[i+1]; u=np.clip((P-a)@(b-a)/((b-a)@(b-a)),0,1); d=np.linalg.norm(P-a-u[:,None]*(b-a),axis=1); k=d<best; best[k]=d[k]; t[k]=i+u[k]
+        return best,t
+    r=[near(c) for c in F]; D=np.stack([q[0] for q in r]); k=D.argmin(0); d=D[k,np.arange(len(P))]; t=np.stack([q[1] for q in r])[k,np.arange(len(P))]; dt,tt=near(T); th=ss(-5,5,(d-17)-(dt-18))
+    a=ss(.75,1.75,t)*(1-th); b=ss(2.45,3.15,t); c=ss(1.05,2.,tt)*th; e=ss(2.2,2.9,tt); return np.stack([a*(1-b),a*b,c*(1-e),c*e])
 def weights(M):
     p=M['p']/K; W=np.zeros((len(p),NB)); nm=np.array(asm.NAMES)[M['id']]; x,y,z=p.T; row=1250-y
     def put(m,n,w): W[m,ix[n]]+=np.broadcast_to(w,len(p))[m]
@@ -29,14 +43,19 @@ def weights(M):
     hp=ss(602,660,row); ch=1-ss(470,602,row); sp=1-hp-ch; sk=np.where(ap,ss(672,712,row),0.); cl=.35*ss(94,142,np.abs(x))*ss(480,400,row)
     put(m,'hips',hp*(1-sk)); put(m,'spine',sp); put(m,'chest',ch*(1-cl))
     for s,q in(('R',-1),('L',1)): put(m&(x*q>0),'clavicle_'+s,ch*cl)
-    s2=ss(805,880,row); xw=np.clip(np.abs(x)/105,0,1); xw=xw*xw*(3-2*xw)
-    for c,wc in(('C',1-xw),('R',xw*(x<0)),('L',xw*(x>0))): put(m,'apron_%s1'%c,sk*wc*(1-s2)); put(m,'apron_%s2'%c,sk*wc*s2)
+    cu=np.clip((x/AHW(np.clip(row,690,985))+1)*2,0,3.9999); ru=np.interp(row,AROW,np.arange(5.)); ru=np.clip(ru,0,3.9999); c0=cu.astype(int);r0=ru.astype(int);fc=cu-c0;fr=ru-r0; ma=np.where(ap&(sk>0))[0]
+    for dr in(0,1):
+        for dc in(0,1):
+            w_=sk*(fr if dr else 1-fr)*(fc if dc else 1-fc)
+            for k in ma: rr=r0[k]+dr; W[k,ix['hips'] if rr==0 else ix['apron_%d%d'%(rr,c0[k]+dc)]]+=w_[k]
     f,_=B.bl(x,z)
     for s,q in(('R',-1),('L',1)):
         o=x*q>0
         m=isin('sleeve')&o; t,u,w=B.armloc(x,row,z); e=.10*ss(-22,18,t); put(m,'upperarm_'+s,1-e); put(m,'forearm_'+s,e)
         put(isin('forearm')&o,'forearm_'+s,1.)
-        m=isin('gloves')&o; ax=(BP[ix['hand_'+s]]-BP[ix['forearm_'+s]]);ax/=np.linalg.norm(ax); d=(p-BP[ix['hand_'+s]])@ax; e=ss(-22,16,d); put(m,'forearm_'+s,1-e); put(m,'hand_'+s,e)
+        m=isin('gloves')&o; ax=(BP[ix['hand_'+s]]-BP[ix['forearm_'+s]]);ax/=np.linalg.norm(ax); d=(p-BP[ix['hand_'+s]])@ax; e=ss(-22,16,d); put(m,'forearm_'+s,1-e)
+        if s=='R': put(m,'hand_R',e)
+        else: put(m,'hand_L',e*(1-fingers(x,row,z).sum(0))); [put(m,n,e*v) for n,v in zip(('fingers_L','fingertips_L','thumb_L','thumbtip_L'),fingers(x,row,z))]
         m=isin('pants'); sd=ss(-26,26,x*q) ; th=ss(715,850,row-.18*np.clip(np.abs(x)-90,-60,80)+.22*np.clip(z+12,-90,90)); kn=ss(888,986,row); 
         put(m,'thigh_'+s,sd*th*(1-kn)); put(m,'shin_'+s,sd*th*kn); put(m,'hips',.5*(1-th)) if q<0 else put(m,'hips',.5*(1-th))
         put(isin('tcuff')&o,'shin_'+s,1.)
@@ -81,9 +100,9 @@ def finish(p,hammer=1.,props=0.,crate=0.,crpos=None):
     p.set('hammer',p.R[ix['hand_R']]); p.S[ix['hammer']]=max(hammer,.001)
     for n in('anvil','block','tongs','workpiece'): p.set(n,np.eye(3)); p.S[ix[n]]=max(props,.001)
     p.set('crate',p.R[ix['chest']] if crpos is None else crpos[0],None if crpos is None else crpos[1]); p.S[ix['crate']]=max(crate,.001)
-    for c in 'RCL':
-        for k in '12':
-            if 'apron_'+c+k not in p.done: p.loc('apron_'+c+k,np.eye(3))
+    for r_ in range(1,5):
+        for c_ in range(5): p.loc('apron_%d%d'%(r_,c_),np.eye(3))
+    fist(p,p.grip if hasattr(p,'grip') else 0.)
     return p
 # ------------------------------------------------ gait
 LAT=lambda q:V3(np.cos(FA_),0,-q*np.sin(FA_)); FWD=lambda q:V3(q*np.sin(FA_),0,np.cos(FA_))
@@ -101,3 +120,14 @@ def gait(q,u,G):
     ph=float(G['swphi'](w)); a0,R,_=foot(q,G['x'],h(w),ph,G['yaw']); lift=G['lift']*np.sin(np.pi*w**G['sk'])**1.4
     tb=-max(ph,0)*(1-ss(0,.45,w)); s='R' if q<0 else 'L'; A0=BP[ix['foot_'+s]]; J=BP[ix['toe_'+s]]-A0; T=R@axis(LAT(q),tb); fl=V3(0,-A0[1],0)
     low=min((a0+R@(-70*FWD(q)+fl))[1],(a0+R@(66*FWD(q)+fl))[1],(a0+R@J+T@(98*FWD(q)-V3(0,20,0)))[1]); return a0+V3(0,lift-low,0),R,tb
+
+def fist(p,k):
+    """close the open left grip: k 0..1"""
+    p.loc('fingers_L',axis((0,0,1),-34*k)); p.loc('fingertips_L',axis((0,0,1),-92*k)); p.loc('thumb_L',axis((.35,.2,1),8*k)); p.loc('thumbtip_L',axis((.1,1,.1),48*k))
+def clav(p,s,rise,fwd=0): q=-1 if s=='R' else 1; p.loc('clavicle_'+s,E(0,fwd*q,rise*q))
+def arm_dirs(p,s,U,F,Rh,tw=.85):
+    """upper arm along U, forearm along F (world), hand turn Rh"""
+    u,f,h=(BP[ix[n+s]] for n in('upperarm_','forearm_','hand_')); S=p.pos('upperarm_'+s); a,b=np.linalg.norm(f-u),np.linalg.norm(h-f); arm_ik(p,s,Rh,h,S+U*a+F*b,U*a-(U*a+F*b)*.5,tw)
+def leg_pole(p,s,ank,Rf,pole,toe=0.):
+    q=-1 if s=='R' else 1; S=p.pos('thigh_'+s); i,j,k=(BP[ix[n+s]] for n in('thigh_','shin_','foot_')); a,b,m=twobone(S,ank,pole,i,j,k,n_(np.cross(V3(q*.3,0,1),k-i)),1); p.miss=max(p.miss,m)
+    p.set('thigh_'+s,a); p.set('shin_'+s,b); p.set('foot_'+s,Rf); p.set('toe_'+s,Rf@axis(V3(np.cos(FA_),0,-q*np.sin(FA_)),toe))

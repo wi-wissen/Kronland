@@ -62,7 +62,7 @@ def play(J, name, hold=None, floor=None, loop=.3, arms_out=0., legs_out=0., calm
             H = Q[s + 'Hand'][i] @ swing(J[s + 'Hand'] - J[s + 'ForeArm'], r[s + 'Hand'] - r[s + 'ForeArm'])
             if hold and s == main: H = hold(Q[s + 'Hand'][i] @ bl, Q[s + 'Hand'][i] @ mv.unit(r[s + 'Hand'] - r[s + 'ForeArm']))
             w = S + U * a + F * b
-            if s in carry: w, H = carry[s](i, S, w, H)
+            if s in carry: w, H = carry[s](i, S, w, H); d = w - S; full = np.linalg.norm(J[s + 'ForeArm'] - J[s + 'Arm']) + np.linalg.norm(J[s + 'Hand'] - J[s + 'ForeArm']); w = S + d * min(1, .985 * full / np.linalg.norm(d))
             arms[s] = dict(wrist=w, pole=U * a - (U * a + F * b) * .5, hand=H)
             A = P[s + 'Foot'][i] * k + J[s + 'Foot'] - r[s + 'Foot'] * k + [sg * legs_out, 0, 0]; flat = lambda q: (q[s + 'ToeBase'] - q[s + 'Foot']) * [1, 0, 1]; fix = swing(flat(J), flat(r)); FT = Q[s + 'Foot'][i] @ fix; toe = np.degrees(mv.twist(Q[s + 'ToeBase'][i].T @ Q[s + 'Foot'][i], np.array([1., 0, 0]))); hp = mv.go(D['Hips'], J[s + 'UpLeg']); knee = P[s + 'Leg'][i] - (P[s + 'UpLeg'][i] + P[s + 'Foot'][i]) / 2
             legs[s] = (A, FT, np.clip(toe, -5, 45), mv.unit(mv.unit(knee) + FT[:, 2] * .25))

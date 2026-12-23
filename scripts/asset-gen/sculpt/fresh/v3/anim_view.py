@@ -3,7 +3,7 @@ import sys,bpy,math
 clip,out,n,H=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]); views=(sys.argv[5] if len(sys.argv)>5 else 'f,s,b').split(','); smp=int(sys.argv[6]) if len(sys.argv)>6 else 10
 import scene as SC
 from PIL import Image,ImageDraw
-SC.reset(smp); s=bpy.context.scene; s.render.fps=30; s.render.threads=2; bpy.ops.import_scene.gltf(filepath='smith_v2.glb')
+SC.reset(smp); s=bpy.context.scene; s.render.fps=30; s.render.threads=2; bpy.ops.import_scene.gltf(filepath='smith_v3.glb')
 for m in bpy.data.materials:
     if m.node_tree and 'Principled BSDF' in m.node_tree.nodes: m.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.3
 for o in list(bpy.data.objects):
@@ -17,7 +17,7 @@ from bpy import data
 bpy.ops.mesh.primitive_plane_add(size=20); pl=bpy.context.object; pl.location=(0,0,-.001); mt=bpy.data.materials.new('g');mt.use_nodes=True;mt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.55,.52,.49,1);mt.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=1;pl.data.materials.append(mt)
 f0,f1=act.frame_range; N=f1-f0; HH=2.0 if clip in('cheer','hammer') else 1.75; W=int(H*.92 if clip!='cheer' else H*.75); im=Image.new('RGB',(W*n,H*len(views)))
 fr=[f0+round(N*i/n) for i in range(n)]
-if clip=='hammer': fr[int(n*24/36)]=f0+24
+if clip=='hammer': fr[int(n*29/36)]=f0+29
 for j,v in enumerate(views):
     yaw=dict(f=0,s=-90,b=180,q=35,l=90)[v]
     for i,f in enumerate(fr):
