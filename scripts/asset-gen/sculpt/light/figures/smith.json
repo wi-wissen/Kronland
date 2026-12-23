@@ -1,12 +1,12 @@
 {
  "name": "Smith",
  "material": "Schmied",
- "master": "../../../../../kronland-werkstatt/vorlage/smith/smith_master.glb",
+ "master": "../../../../../figures-store/vorlage/smith/smith_master.glb",
  "out": "out",
  "extra": [
   {
    "clip": "die",
-   "file": "../../../../../kronland-werkstatt/vorlage/smith/smith_die.glb",
+   "file": "../../../../../figures-store/vorlage/smith/smith_die.glb",
    "map": {
     "hammer": "tool_hammer",
     "anvil": "prop_forge",
