@@ -12,7 +12,7 @@ import moves as mv
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'motions.json')
 TURN = ['Hips', 'Spine', 'Head', 'LeftHand', 'RightHand', 'LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase']
 SPOT = ['Hips'] + [s + b for s in ('Left', 'Right') for b in ('Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot', 'ToeBase')]
-CLIPS = {'walk': ('Serf', None), 'idle': ('Serf', None), 'run': ('Serf', None), 'cheer': ('Serf', (0, 6.9)), 'attack': ('Swordsman', None)}           # clip: figure, part of it
+CLIPS = {'walk': ('Serf', None), 'idle': ('Serf', None), 'run': ('Serf', None), 'cheer': ('Serf', (0, 6.9)), 'attack': ('Swordsman', None), 'die': ('Serf', None)}           # clip: figure, part of it
 
 
 def blade(wd, model, sk):
@@ -35,11 +35,17 @@ def swing(a, b):
     a, b = mv.unit(a), mv.unit(b); v = np.cross(a, b); n = np.linalg.norm(v); return np.eye(3) if n < 1e-7 else Ro.from_rotvec(v / n * np.arctan2(n, a @ b)).as_matrix()
 
 
-def play(J, name, hold=None, floor=None, loop=.3, arms_out=0., legs_out=0., calm=.65, amount=1.):
+def play(J, name, hold=None, floor=None, loop=.3, arms_out=0., legs_out=0., calm=.65, amount=1., mirror=False, carry={}, lie=False):
     """Clip `name` for the figure with joints J. hold(blade, edge) -> turn of the right hand that carries a weapon.
     floor(pose) -> lowest point of the body. calm: share of the nodding against the chest, big heads need less.
-    amount: below 1 the clip stays closer to its average pose. Returns times and poses for moves.world."""
+    amount: below 1 the clip stays closer to its average pose. mirror: swaps left and right, for a weapon in the left hand.
+    carry: side -> function (step, shoulder, wrist, turn of the hand) that corrects a hand holding something.
+    lie: the body always touches the ground, for falling down. Returns times and poses for moves.world."""
     m = json.load(open(FILE))[name]; r = {k: np.array(v) for k, v in m['rest'].items()}; Q = {k: Ro.from_quat(v).as_matrix() for k, v in m['turn'].items()}; P = {k: np.array(v) for k, v in m['spot'].items()}; n = len(P['Hips']); T = np.linspace(0, m['dur'], n); out = []
+    if mirror:
+        other = lambda b: b.replace('Left', '#').replace('Right', 'Left').replace('#', 'Right'); flip = np.diag([-1., 1, 1])
+        r, P = [{other(b): v * [-1, 1, 1] for b, v in d.items()} for d in (r, P)]; Q = {other(b): flip @ v @ flip for b, v in Q.items()}
+    main = 'Left' if mirror else 'Right'; bl = np.array(m.get('blade', [0, 0, 1.])) * ([-1, 1, 1] if mirror else 1)
     leg = lambda q, s: sum(np.linalg.norm(q[s + a] - q[s + b]) for a, b in (('UpLeg', 'Leg'), ('Leg', 'Foot'))); k = np.mean([leg(J, s) / leg(r, s) for s in ('Left', 'Right')]); dirs = {b: Q[b] for b in Q}
     if amount < 1:
         for b in P: a = P[b].mean(0); P[b] = a + (P[b] - a) * amount
@@ -54,8 +60,10 @@ def play(J, name, hold=None, floor=None, loop=.3, arms_out=0., legs_out=0., calm
         for s, sg in mv.SIDES:
             S = mv.go(D['Spine'], J[s + 'Arm']); U = mv.R(0, 0, -sg * -arms_out) @ mv.unit(P[s + 'ForeArm'][i] - P[s + 'Arm'][i]); F = mv.R(0, 0, sg * arms_out) @ mv.unit(P[s + 'Hand'][i] - P[s + 'ForeArm'][i]); a = np.linalg.norm(J[s + 'ForeArm'] - J[s + 'Arm']); b = np.linalg.norm(J[s + 'Hand'] - J[s + 'ForeArm'])
             H = Q[s + 'Hand'][i] @ swing(J[s + 'Hand'] - J[s + 'ForeArm'], r[s + 'Hand'] - r[s + 'ForeArm'])
-            if hold and s == 'Right': H = hold(Q['RightHand'][i] @ np.array(m['blade']), Q['RightHand'][i] @ mv.unit(r['RightHand'] - r['RightForeArm']))
-            arms[s] = dict(wrist=S + U * a + F * b, pole=U * a - (U * a + F * b) * .5, hand=H)
+            if hold and s == main: H = hold(Q[s + 'Hand'][i] @ bl, Q[s + 'Hand'][i] @ mv.unit(r[s + 'Hand'] - r[s + 'ForeArm']))
+            w = S + U * a + F * b
+            if s in carry: w, H = carry[s](i, S, w, H)
+            arms[s] = dict(wrist=w, pole=U * a - (U * a + F * b) * .5, hand=H)
             A = P[s + 'Foot'][i] * k + J[s + 'Foot'] - r[s + 'Foot'] * k + [sg * legs_out, 0, 0]; flat = lambda q: (q[s + 'ToeBase'] - q[s + 'Foot']) * [1, 0, 1]; fix = swing(flat(J), flat(r)); FT = Q[s + 'Foot'][i] @ fix; toe = np.degrees(mv.twist(Q[s + 'ToeBase'][i].T @ Q[s + 'Foot'][i], np.array([1., 0, 0]))); hp = mv.go(D['Hips'], J[s + 'UpLeg']); knee = P[s + 'Leg'][i] - (P[s + 'UpLeg'][i] + P[s + 'Foot'][i]) / 2
             legs[s] = (A, FT, np.clip(toe, -5, 45), mv.unit(mv.unit(knee) + FT[:, 2] * .25))
         head = mv.between(chest, Q['Head'][i], calm); q = mv.pose(J, hips, move, chest, head, arms, legs)
@@ -63,7 +71,7 @@ def play(J, name, hold=None, floor=None, loop=.3, arms_out=0., legs_out=0., calm
             dn = np.array([0, min(q['miss'] * 1.3, .05), 0]); q = mv.pose(J, hips, move - dn, chest, head, {s: {**a, 'wrist': a['wrist'] - dn} for s, a in arms.items()}, legs)
         if floor:
             y = floor(q)
-            if y < 0: up = np.eye(4); up[1, 3] = -y; q = {b: up @ M if b not in ('miss', 'Armature') else M for b, M in q.items()}
+            if y < 0 or lie: up = np.eye(4); up[1, 3] = -y; q = {b: up @ M if b not in ('miss', 'Armature') else M for b, M in q.items()}
         out.append(q)
     return T, out
 

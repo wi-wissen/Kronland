@@ -533,6 +533,7 @@ Behebt Fehler an vorhandenen Figuren ohne Bild-zu-3D-Generator. **Probestand:** 
   und Schwerthieb sind von Figuren mit passendem Skelett (`Serf`, `Swordsman`) abgenommen und unabhängig vom Skelett gespeichert; `play(J, clip)` setzt sie
   auf jede Figur mit gemessenen Gelenken um. Neue Abläufe in `CLIPS` eintragen.
 - `joints.mjs`: misst bei allen Figuren, wie weit Ellbogen und Knie neben dem Körper liegen (Ellbogen über 5 cm = Reparaturfall).
+- `mend.py` (in Arbeit): allgemeiner Weg für weitere Figuren, Maße je Figur in `FIG`. Stand und nächste Schritte: [FIGUREN-UEBERGABE.md](FIGUREN-UEBERGABE.md).
 - `fresh/`: **Schmied ganz neu nach dem Konzeptblatt** (`worker_smith`), ohne altes Netz. `head.py`/`body.py` sind die Formen als Volumen,
   `headcol.py`/`bodycol.py` die gerechnete Bemalung, `bake.py` macht daraus ein Netz mit Textur (braucht zusätzlich `bpy`),
   `rig.py` gibt ihm Gelenke, Gewichte, Amboss und dieselben Bewegungen aus `moves.py`.

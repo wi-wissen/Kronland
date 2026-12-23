@@ -1,0 +1,54 @@
+# Figuren verbessern: Stand und Übergabe
+
+Einstieg für jede neue Sitzung, die an den Figuren weiterarbeitet. Technik im Detail: [MODELLE.md](MODELLE.md), Abschnitt „Figuren reparieren“.
+Stand: 23.12.2026, Entwurfs-PR 91, Zweig `claude/dreamy-thompson-7s465r`. **Im Spiel ist noch keine Figur ausgetauscht.**
+
+## Vorgaben des Maintainers
+- **Kein Meshy** (keine Erzeugung, keine Credits).
+- Die vorhandenen Figuren reparieren statt ersetzen; Gesicht und Bemalung sollen bleiben. Ein Neubau nach dem Konzeptblatt entsteht zum Vergleich.
+- Größte Schwäche waren die Bewegungen. Die Abläufe sind bei fast allen Figuren gleich, also einmal abnehmen und auf alle übertragen.
+- Gehen wie im Original, der Kopf bewegt sich mit. Stehen ruhiger als im Original, Arme nah am Körper.
+- Helden und normale Figuren gehen denselben Weg.
+- Im Spiel erst nach Freigabe austauschen. Der PR bleibt Entwurf.
+
+## Ergebnisse
+| Figur | Stand |
+|---|---|
+| Nelia, repariert | Stehen, Gehen, Rennen, Jubeln und Hieb aus `library.py`. Offen: Westensaum steht im tiefen Ausfallschritt ab, gezackter Umhangrand über den Ärmeln, einzelne magentafarbene Punkte an den Füßen beim Rennen, Schwert springt ohne Ziehen in die Hand |
+| Schmied, repariert | Schmieden gefällt. Gehen und Jubeln gefielen nicht, noch nicht auf `library.py` umgestellt |
+| Schmied, neu gebaut | 1. Fassung (`fresh/`) wirkte wie Spielzeug, 2. Fassung (`fresh/v2/`) besser, Rennen und Jubeln schwach. 3. Fassung in Arbeit: Bewegungen aus `motions.json`, Schürze, Ausholen, linke Faust |
+| Orrin, repariert | `mend.py` ist geschrieben, aber noch nie erfolgreich gelaufen und nicht geprüft. Gelenke in `FIG` sind aus Ansichten abgelesen. Fehler heute: Stock zerreißt, Ärmel reißen auf, Loch in der Hose |
+
+Der Neubau des Schmieds kostete rund 320.000 Token für die 1. Fassung und 309.000 für die 2. Fassung.
+
+## Erkenntnis
+Die Originalabläufe sind gut, sie sitzen bei manchen Figuren nur auf falsch liegenden Gelenken. `joints.mjs` misst das: Bei 21 von 45 Figuren liegt
+ein Ellbogen über 5 cm neben dem Arm. Am stärksten: Smith 17,6, TreasurerF 14,4, Bandit 13,7, ScholarF 13,0, LightRider 12,0, BanditArcher 11,9,
+Treasurer 11,5, Scholar 11,4, BanditArcherF 11,1, Orrin 9,7, WeathermanF 9,2, Taran 7,3. Die Werte sind gemessen, aber nicht an jeder Figur
+nachgesehen. Knie sind so nicht verlässlich messbar, weil Röcke und Mäntel den Wert verschieben.
+
+## Werkzeug (`scripts/asset-gen/sculpt/`)
+1. `node extract.mjs <Modell> <Arbeitsordner>` zerlegt das Spielmodell.
+2. Gelenke messen: `checks/plot.py` zeichnet die Figur mit Raster und alten Gelenken.
+3. `python mend.py <Modell> <Arbeitsordner>` (allgemeiner Weg, Maße je Figur in `FIG`) oder `nelia.py`, `smith.py` (Einzelfälle).
+4. `node pack.mjs <Arbeitsordner>/<modell> <Modell> <ziel.glb>` packt.
+5. `checks/` enthält die Prüfskripte (Bilderbögen, Vergleichsseite). Sie liefen in `review/sculpt/` (nicht in Git) und im Zwischenordner der
+   Sitzung; Pfade am Anfang der Skripte anpassen. Python braucht numpy, scipy, pillow und trimesh.
+
+Bewegungen immer am Bilderbogen über mehrere Zeitpunkte prüfen, von vorn und von der Seite.
+
+## Rohdateien in der Cloud
+Für eine Figur genügen Konzeptblatt und Textdateien. `python scripts/figure-zip.py [figur …]` packt genau das (mit Pillow als WebP). Bei Orrin
+wurden aus 6,5 MB 0,4 MB, für rund 50 Figuren also geschätzt 20 bis 25 MB statt 800 MB. Das Skript ist an Orrins Ordner getestet, noch nicht am
+vollständigen Ordner. Offen: wo das Paket dauerhaft liegt; Idee ist ein privates Repository, der Abruf aus der Cloud ist noch nicht geprüft.
+
+## Nächste Schritte
+1. `mend.py` für Orrin zum Laufen bringen, Bilderbogen prüfen, auf die Vergleichsseite stellen.
+2. Dritte Fassung des Schmieds prüfen, Code unter `fresh/` sichern, auf die Seite stellen.
+3. Orrin nach dem Konzeptblatt neu bauen lassen, als Vergleich zur Reparatur.
+4. Reparierten Schmied auf `library.py` umstellen.
+5. Klappt der gemeinsame Weg bei Orrin: Gelenkmessung möglichst automatisieren, auf die übrigen Figuren übertragen. Bogen-, Speer- und
+   Arbeitsabläufe nach demselben Muster abnehmen.
+6. Gebäude durchsehen.
+7. Nach Freigabe: Spielauflösungen bauen, im Spiel prüfen, Tests laufen lassen.
+8. Weitere Punkte aus dem Plan: technische Lücken, Mission 5 als Probe, Dialogszene, Testvideo.

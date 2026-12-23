@@ -57,3 +57,6 @@ gh release create assets-src-2026-10 --title "Rohdateien (assets-src)" --notes "
 
 Bei einem privaten Repository braucht der Download eine Anmeldung: `gh release download assets-src-2026-10 -D
 assets-src-archive`, dann `tar -xf assets-src-archive/<teil>.tar -C assets-src` und `status`.
+
+## Nur das Nötigste für die Cloud
+`python scripts/figure-zip.py [figur …]` packt je Figur nur Konzeptblatt und Textdateien nach `figures.zip` (mit `pip install pillow` als WebP, rund ein Zehntel der Größe). Ohne Namen: alle Figuren.
