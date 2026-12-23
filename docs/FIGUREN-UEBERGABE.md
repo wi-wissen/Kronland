@@ -114,3 +114,7 @@ bräuchte eine nach dem Hang (nur Darstellung, Grundfläche ist quadratisch).
 **Versuch vom 23.12.2026:** Die Entwürfe der Bild-KI überzeugen den Maintainer nicht, am wenigsten die Lehmgrube (Klotz statt Loch). Darum bauen
 Unteragenten Schmiede (2 Stufen) und Lehmgrube (3 Stufen) direkt aus der Beschreibung, nur mit dem Wohnhaus als Stilvorbild und ohne Blick auf
 heutige Modelle oder Entwürfe. Je nach Ergebnis entstehen so auch die übrigen Gebäude.
+
+**Bildmodelle verglichen** (23.12.2026, je zwei Bilder, `buildings/ideas2.mjs`): `openai/gpt-image-2.6-sunburst` (rund 0,03 $ je Bild) trifft den
+Spielstil am besten, `google/gemini-nano-banana-3` (0,05 $) zeichnet feiner, eher wie eine Illustration. Beide zeigen die Lehmgrube als echtes Loch
+und halten Dach und Bodenplatte ein. Seedream 5.0 Flash ist verworfen. Weitere Bilder erst nach Freigabe.
