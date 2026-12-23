@@ -1,0 +1,18 @@
+[
+ {
+  "x": -0.559,
+  "y": 0,
+  "z": 1.424,
+  "yaw": 3.1416,
+  "clip": "hammer",
+  "what": "reads and turns pages at the lectern in front of the portal"
+ },
+ {
+  "x": 0.881,
+  "y": 0,
+  "z": 1.784,
+  "yaw": 3.1416,
+  "clip": "hammer",
+  "what": "tends the herb bed"
+ }
+]
