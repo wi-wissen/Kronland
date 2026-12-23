@@ -47,7 +47,7 @@ Bilder ansehen, nicht nur Zahlen. Jede Bewegung in mehreren Momenten von vorn, S
 - Keine Löcher, keine Innenseiten sichtbar, nichts sticht durch (Kleidung an Achsel, Schritt, Knie, Gürtel).
 - Füße rutschen nicht und stecken nicht im Boden, Werkzeug fest in der Hand, Finger geschlossen darum.
 - Gehen: Kopf geht mit. Stehen: ruhig, Arme nah am Körper. Schleifen schließen ohne Ruck.
-- Unter 34.000 Dreiecke, `check` ohne unerklärte `!!`.
+- Vorlage unter 34.000 Dreiecke, `check` ohne unerklärte `!!`. Fürs Spiel daraus Nahfassung ≤ 16.000 und Fernfassung ≤ 2.100 Dreiecke.
 
 ## Fallen
 - Mehrere Ausschnitte mit Leerzeichen trennen (`f:55_400 s:55_400`), Kommas nur ohne Zeilenangabe (`f,s,b`).

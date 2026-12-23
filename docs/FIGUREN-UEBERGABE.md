@@ -148,3 +148,7 @@ Amboss fertig ist und der Maintainer sie gesehen hat**; sie ist das Muster. Dana
 **Burg 1–3 und Kanonenturm** (`buildings/new/keep3/`, `go.sh castle|castle2|castle3|tower3`): Höhe 6,4 / 8,4 / 10,3 und 6,0 Kacheln, alle Stufen unter
 den heutigen Dreieckszahlen, ohne Bodenplatte. Beim Einbau um 0,1 Kacheln einsenken (nicht über `OWN_BUILDING_PIT`, das zeichnet eine Grube).
 Offen: Turm 1 und 2 stehen noch auf einer Steinplatte, die Kanonen drehen sich nicht.
+
+**Dreiecke der Figuren, nachgemessen:** Heute Nahmodell rund 11.300 und Fernmodell 2.070. Orrin repariert 16.709, neu gebaut 29.887 (60 statt 24
+Knochen), Schmied neu 29.645, Nelia repariert 36.030, im Zwischenstand der Nachbesserung 51.188. Das ist zu schwer. Darum gibt es künftig drei
+Fassungen: Vorlage, Nahfassung ≤ 16.000, Fernfassung ≤ 2.100. Für keine neue Figur gibt es bisher eine Fernfassung; beim Schmied steht das noch aus.
