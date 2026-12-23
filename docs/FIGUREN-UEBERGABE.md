@@ -100,3 +100,12 @@ gern überarbeiten. Dreiecke im heutigen Rahmen, sonst wird der Browser zu langs
 0,02 $ je Bild, `buildings/ideas.mjs`), danach Bau im Code, kein Meshy. Sechs Probereihen überzeugen, die Eisenmine braucht einen neuen Text ohne
 Lava. Der Maintainer liest zuerst die Beschreibungen, vorher nicht in 3D bauen (Burg und Turm liefen da schon).
 Übersicht mit Urteil und Erkennungszeichen je Gebäude: https://claude.ai/artifact/A96d9n4kSP5XQymEk2Fekz (privat).
+
+**Keine Bodenplatten** (Vorgabe): Wände, Pfosten und Beiwerk stehen direkt auf dem Gelände. Abgetretenes Gras zeichnet das Spiel über die Spuren
+(`src/render/ground.js`); reicht das nicht, Erde mit weichem Rand über `splatA` (`dirt`) in `terrain.js` malen. Die alten Modelle haben eine Platte,
+weil Meshy es nicht anders konnte.
+
+**Bergwerke:** Lehm geht als Grube nach unten, Stein, Eisen und Schwefel sitzen im Fels, die Modellrückseite geht in den Berg über. Die
+Kartenerzeugung legt Schächte schon auf 3×3-Absätze an den Flanken der Erzberge (`mineHills` in `mapgen.js`), Missionen setzen sie teils ins
+Flache (`addShaft`); der Fels muss also auch frei stehend wirken. Gebäude haben in der Darstellung bisher keine Drehung: das Bergwerk
+bräuchte eine nach dem Hang (nur Darstellung, Grundfläche ist quadratisch).
