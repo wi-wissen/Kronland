@@ -40,13 +40,19 @@ nachgesehen. Außerdem sind manche Netze selbst kaputt (Orrins Ärmel); vor der 
 Bewegungen immer am Bilderbogen über mehrere Zeitpunkte prüfen, von vorn und von der Seite.
 
 ## Rohdateien in der Cloud
-Für eine Figur genügen Konzeptblatt und Textdateien. `python scripts/figure-zip.py [figur …]` packt genau das (mit Pillow als WebP). Bei Orrin
-wurden aus 6,5 MB 0,4 MB, für rund 50 Figuren also geschätzt 20 bis 25 MB statt 800 MB. Das Skript ist an Orrins Ordner getestet, noch nicht am
-vollständigen Ordner. Offen: wo das Paket dauerhaft liegt; Idee ist ein privates Repository, der Abruf aus der Cloud ist noch nicht geprüft.
+Für Figuren und Gebäude genügen die aktuellen Konzeptbilder und Textdateien. `python scripts/cloud-zip.py` packt genau das, ohne
+Zusatzpakete. Das Verkleinern läuft nur unter Windows und ist dort noch nicht erprobt; ohne es sind die Archive größer. Offen: wo das Paket dauerhaft liegt; Idee ist ein privates Repository, der Abruf aus der Cloud ist noch nicht geprüft.
+
+## Gebäude, erste Durchsicht
+60 Modelle von je einer Seite gerendert, noch nicht im Spiel und nicht aus der Nähe geprüft. Stil und Formen passen zusammen, deutlich weniger
+Fehler als bei den Figuren. Auffällig: Fahne der Gießerei schwebt über dem Dach, bei der Kanone ist sie von der Stange gelöst, am Lagerhaus
+fehlt sie; Fahnen stecken in den Fördertürmen von Lehm- und Eisenmine 3; Eisenmine 1 hat zwei Fahnen; dunkle Flicken im Dach von Hof 3 und
+Schmiede 2; Türme und Dächer teils verzogen. Weg: Befunde aus der Nähe bestätigen, einzeln beheben, dazu ein Gebäude als Probe neu bauen und
+vergleichen. `node checks/bld.mjs` rendert Gebäude passend zur Größe.
 
 ## Nächste Schritte
 1. Orrins Neubau prüfen, Code unter `fresh/orrin/` sichern, neben die Reparatur stellen. Er zeigt auch, was eine weitere Figur wirklich kostet.
-2. Konzeptblätter aller Figuren holen (`scripts/figure-zip.py`, liegen nur beim Maintainer).
+2. Konzeptblätter aller Figuren holen (`scripts/cloud-zip.py`, liegen nur beim Maintainer).
 3. Aus Schmied und Orrin einen gemeinsamen Baukasten machen (Körper, Hände, Stiefel, Stoffe, Bewegungen), damit nicht jede Figur von null beginnt.
 4. Kleine erste Gruppe bauen und zeigen, dann die übrigen in Gruppen.
 5. Weitere Abläufe abnehmen: Bogen, Speer, Arbeiten, Reiten. Im Rennen stockt das letzte Fünftel des Originals, beim Schmied ersetzt durch
