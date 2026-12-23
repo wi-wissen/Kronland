@@ -3,6 +3,8 @@
 Ziel: Die Figuren des Spiels nach ihren Konzeptblättern neu bauen, in der Art des neuen Schmieds (3. Fassung). Jede Sitzung übernimmt **eine
 Gruppe**. Gebäude, Pflanzen, Nelia, Orrin und der Schmied laufen in einer anderen Sitzung (Entwurfs-PR 91), dort nichts ändern.
 
+**Noch nicht starten:** Erst läuft hier der Probedurchlauf (Schmied arbeitet im Spiel in seiner Schmiede) bis zum Ende.
+
 ## Start
 1. Den Stand nur lesend holen, in einen Ordner neben dem eigenen Ablage-Repo:
    `git clone --depth 1 --branch claude/dreamy-thompson-7s465r https://github.com/wi-wissen/kronland.git`
