@@ -17,4 +17,4 @@ def clips(X):
         for S,q,an,ax in(('R',-1,GR,D0),('L',1,GL_,V3(0,0,1))): p.arm_ik(S,two(ax,V3(0,1,0),Rc@V3(0,0,1),Rc@V3(q*.35,1,-.3)),an,pos+Rc@V3(q*137,18,0),V3(q*.9,-.35,-.8))
         p.placed=('crate',); p.set('prop_crate',Rc,pos)
     HANG=V3(-.30,-.40,.87)
-    return dict(idle=dict(hang=HANG),walk=dict(hang=HANG),run=dict(hang=V3(-.12,.75,.65)),cheer={},carry=dict(arms=carry,lean=-7.),hammer=dict(own=hammer,frames=HN))
+    return dict(idle=dict(hang=HANG),walk=dict(hang=HANG),die={},run=dict(hang=V3(-.12,.75,.65)),cheer={},carry=dict(arms=carry,lean=-7.),hammer=dict(own=hammer,frames=HN))

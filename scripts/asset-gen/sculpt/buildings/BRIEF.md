@@ -17,7 +17,8 @@ ideas/ cloud/ over/ keep*/ blind*/, review/, docs/img, web images. No image or m
   gravel only where the description asks for it, thin, with a ragged edge.
 - Keep the yard readable: few, large props with free space between them (the smithy's level 2 yard was too crowded). Stones, slates and beams as big
   and chunky as on the dwelling house, rather bigger than on the smithy. Give the back and sides something to look at too.
-- One small cloth flag per level in pure magenta (#FF00FF; recoloured to the player colour). No other magenta, pink, purple or blue texels.
+- One small cloth flag per level in pure magenta (#FF00FF; recoloured to the player colour), as its own node so that it can wave; moving parts and
+  fire places: section "Leben im Gebäude" of docs/AUFTRAG-GEBAEUDE.md. No other magenta, pink, purple or blue texels.
   Signature colours below belong to one building only, do not borrow them.
 - Everything original: no names, emblems or designs of other games.
 

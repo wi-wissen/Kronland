@@ -25,6 +25,21 @@ Lager, Ziegelei, Steinmetz, Hof, Kapelle, Lehmgrube, Burg und Turm 3, dort nicht
   Sitzungen in den Dateien.
 - **Kein Meshy** und keine anderen Bild- oder Modellgeneratoren.
 
+## Leben im Gebäude
+Jedes Gebäude hat mindestens die wehende Fahne und, wo es passt, ein bis zwei weitere Bewegungen. Das Spiel bewegt die Teile selbst, die Modelle
+liefern nur getrennte Teile und Orte:
+- **Eigener Knoten je Teil**, Ursprung im Drehpunkt, in Nah- und `lod1`-Fassung (in `lod2` darf es fest sein). In `extras` steht genau eins davon,
+  `axis` immer als `{"x":0,"y":0,"z":1}` im eigenen Raum des Knotens:
+  - `wave: { "dir": {"x":1,"y":0,"z":0}, "amount": 0.05 }` für Fahnen, Wimpel, Wäsche, Zeltbahnen. Ursprung an der Stange, `dir` zeigt zum freien Ende,
+    `amount` in Kacheln. Das Tuch braucht mindestens 6 × 2 Felder, sonst knickt es.
+  - `turn: { "axis": …, "speed": 1.2 }` für Mühlenflügel, Wasserrad, Tretrad, Wetterhahn (Bogenmaß je Sekunde). Muster: `new/farm_text/`.
+  - `swing: { "axis": …, "angle": 0.15, "speed": 1.5 }` für Glocke, Schild, Laterne, Kranhaken, Blasebalg. Alle drei dürfen `"when": "work"` haben,
+    dann laufen sie nur, solange gearbeitet wird.
+- **Feuer, Rauch, Funken** kommen vom Spiel, nicht aus dem Modell: Glut und Holzscheite modellieren, **keine festen Flammen**. Die Orte stehen in
+  `<name>.effects.json`: `[{ "kind": "fire", "x": 0.4, "y": 0.5, "z": 0.3, "size": 0.25, "when": "work" }]`, in Kacheln, Achsen wie `spots.json`.
+  Arten: `fire` (Esse, Ofen, Feuerstelle), `smoke` (Schornstein), `steam` (Kessel), `sparks` (Amboss, Guss), `glow` (Fenster, Kristall, Schmelze).
+- Nichts darf beim Bewegen in Wand, Dach oder Arbeiter stoßen: die Endstellungen mit ansehen.
+
 ## Abnahme (vor der Ablage, je Gebäude)
 Ein frischer Blick hilft: Am besten prüft ein Unteragent, der das Gebäude nicht gebaut hat, nur anhand der Bilder. Fällt ein Punkt durch, wird nachgebessert.
 1. **Auf einen Blick:** In `small.png` erkennt man Gebäude und Stufe sofort, und keins sieht einem anderen ähnlich.
@@ -37,6 +52,7 @@ Ein frischer Blick hilft: Am besten prüft ein Unteragent, der das Gebäude nich
 8. **Dreiecke:** Jede Datei, auch `lod1` und `lod2`, hat **nicht mehr als die heutige gleichnamige Datei** in `public/models/buildings/`, und `lod1` höchstens
    60 %, `lod2` höchstens 30 % der Nahfassung. Messen mit `python _base/tris.py <dateien>`. Zahlen neu und heute in `NOTIZ.md`.
 9. **Richtige Bewegung:** `clip` in `*.spots.json` passt zur Arbeit. Bogenschützen bekommen `attack`, Soldaten an Puppen auch, wer steht, `idle`.
+10. **Leben:** Fahne als `wave`-Knoten, drehende und schwingende Teile getrennt, Feuer- und Rauchorte in `<name>.effects.json`, keine festen Flammen.
 
 ## Gebäude
 Dateinamen wie in `public/models/buildings/`, je Stufe die Datei selbst, `.lod1` und `.lod2`.
@@ -60,4 +76,4 @@ Dateinamen wie in `public/models/buildings/`, je Stufe die Datei selbst, `.lod1`
 - Häufigster Fehler ist ein zu voller Hof: Dach, Pfosten oder Stapel verdecken die Arbeiter. Früh mit Stellvertretern aus der Spielkamera prüfen.
 - Gesichter von Statuen und Tieren brauchen mehr Zeit als Mauern.
 - Modelle in Kacheln bauen, Mitte des Bauplatzes im Ursprung, Boden bei y = 0.
-- Drehende Teile als eigener Knoten wie beim Hof (`new/farm_text/`: `extras.turn`).
+- Bewegliche Teile und Feuer: siehe „Leben im Gebäude“.
