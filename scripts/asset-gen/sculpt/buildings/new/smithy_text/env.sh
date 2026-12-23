@@ -1,1 +1,1 @@
-export BWORK=${BWORK:?work folder} PY=${PY:-python} REPO=${REPO:?repository root}
+export N=$N BWORK=$BWORK PY=$PY REPO=$REPO PW_CHROMIUM=/opt/pw-browsers/chromium; B=/@fs$BWORK/out; cd $REPO

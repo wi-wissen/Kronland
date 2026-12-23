@@ -154,9 +154,18 @@ Offen: Turm 1 und 2 stehen noch auf einer Steinplatte, die Kanonen drehen sich n
 Knochen), Schmied neu 29.645, Nelia repariert 36.030, im Zwischenstand der Nachbesserung 51.188. Das ist zu schwer. Darum gibt es künftig drei
 Fassungen: Vorlage, Nahfassung ≤ 16.000, Fernfassung ≤ 2.100. Für keine neue Figur gibt es bisher eine Fernfassung; beim Schmied steht das noch aus.
 
+**Nelia, leichte Fassungen** (`nelia/build.sh`, `lod.py`, `drape.py`, `clean.py`): Vorlage 51.427, nah 15.928 / 13.986 Punkte, fern 2.092 / 2.440, 48 Knochen,
+Texturen nicht größer als heute. Nah- und Ferndatei nur zusammen einbauen (das Spiel nimmt die Bewegungen aus der Ferndatei). Jubeln dauert 6,9 statt
+9,4 s. Offen: Lider und offener Mund wirken künstlich (Nachbesserung läuft, mit Mimik), Hemdecke im Angriff, Kapuze schneidet in den Zopf.
+
 ## Direkt gebaute Gebäude, Ergebnisse
 Basis und Anleitung: `buildings/new/_base/`, je Gebäude `buildings/new/<id>_text/` mit Arbeitsplätzen (`*.spots.json`).
 | Gebäude | Dreiecke je Stufe | Token | Schwächen |
 |---|---|---|---|
 | Bank | 7.051 / 11.794 | 294.000 | Stufe 2: Waage und ein Arbeiter halb unter dem Vordach, Säule verdeckt den Rand der Tresortür |
 | Lager und Markt | 6.900 / 8.426 | 299.000 | Stufe 2: vorderer Stand verdeckt etwas vom Platz, Pfosten dünn, Halle schmaler als in Stufe 1 |
+| Schmiede | 7.441 / 10.857 | 261.000 | Mann am Blasebalg steht nur (keine Pumpbewegung), Tür in Stufe 2 kaum zu sehen |
+
+**Schmied am Amboss** (`smithy_text/`, `check.py` rechnet alle 43 Bilder gegen das Gebäude): Schlag bei Bild 29, Hammer 0,001 Kacheln über dem Eisen.
+Ambosshöhe 0,294 (0,318 mit Eisen), weil der Clip dort trifft. Im Spiel an diesen Plätzen die eigenen Knochen `anvil`, `block`, `workpiece` des
+Schmieds nach jedem Animationsschritt auf Größe 0 setzen, `tongs` sichtbar lassen. Das glühende Eisen gehört zum Gebäude.

@@ -16,7 +16,7 @@ def blinks(T, name):
 
 def clip_job(a):
     import nelia, moves as mv; name, sk, rig, sets, lid, body = a; T, poses, curl = nelia.motion(sk, name, *body, rig.names); W = mv.world(sk, poses); d = nelia.fingers({b: np.stack([f[b] for f in poses]) for b in ('LeftHand', 'RightHand')}, curl)
-    for s in sets: d.update(chains(sk, W, T, rig, wind=WIND.get(name, 0) * s.get('wind', 1), loop=name in LOOPS, **{k: v for k, v in s.items() if k != 'wind'}))
+    for s in sets: d.update(chains(sk, W, T, rig, wind=WIND.get(name, 0) * s.get('wind', 1), loop=name in LOOPS, damp=.82 if name == 'die' else .90, **{k: v for k, v in s.items() if k != 'wind'}))
     b = blinks(T, name)
     if b.any(): d['Lids'] = on_parent(sk, W, rig, 'Lids', lid_move(lid, b))
     tracks = mv.tracks(sk, W) + channels(sk, W, rig, d)
@@ -25,15 +25,15 @@ def clip_job(a):
 
 
 def all_clips(sk, rig, sets, lid, body, names=None):
-    with ProcessPoolExecutor(4) as ex: return list(ex.map(clip_job, [(n, sk, rig, sets, lid, body) for n in (names or sk.clips)]))
+    with ProcessPoolExecutor(2) as ex: return list(ex.map(clip_job, [(n, sk, rig, sets, lid, body) for n in (names or sk.clips)]))
 
 
 def eyelid(center, deg): return ('rot', np.asarray(center, float), deg)
 def lid_move(l, b): return rotx(b * l[2], l[1]) if l[0] == 'rot' else shift(b, l[1])
 
 
-CAPE_SETS = [dict(chain_list=[[f'Cape{i}{j}' for j in range(4)] for i in 'LCR'], coll=LEGS(.095) + [('Hips', 'Spine01', .125)], stiff=.05, tail={f'Cape{i}0': np.array([0, -.20, -.03]) for i in 'LCR'}),
-             dict(chain_list=[['Braid0', 'Braid1', 'Braid2']], stiff=.08, wind=1.2, coll=[('Spine01', 'neck', .165)], tail={'Braid0': np.array([0, -.16, -.004])})]
+CAPE_SETS = [dict(chain_list=[[f'Cape{i}{j}' for j in range(4)] for i in 'LCR'], coll=LEGS(.095) + [('Hips', 'Spine01', .125)], stiff=.05, ground=.022, tail={f'Cape{i}0': np.array([0, -.20, -.03]) for i in 'LCR'}),
+             dict(chain_list=[['Braid0', 'Braid1', 'Braid2']], stiff=.08, ground=.045, wind=1.2, coll=[('Spine01', 'neck', .165)], tail={'Braid0': np.array([0, -.16, -.004])})]
 
 
 if __name__ == '__main__':
@@ -44,4 +44,6 @@ if __name__ == '__main__':
     else:
         import nelia as m; sk = Skel(f'{wd}/Nelia.skel.json'); mesh, col, nor, rig, lid, body = m.make(wd); done = all_clips(sk, rig, CAPE_SETS, lid, body); clips = {k: c for k, c, _ in done}
         m.mv.tear(mesh, rig.names, sk.rest, [d for _, _, d in done], lambda c: (c[:, 1] > .72) & (c[:, 1] < 1.10) & ((np.abs(c[:, 0]) > .12) | (c[:, 2] < -.10)))
+    if 'block' in mesh: np.savez(f'{wd}/{name}.npz', names=np.array(rig.names), **{k: mesh[k] for k in ('pos', 'nor', 'tan', 'uv', 'w', 'idx', 'block')})
     bk.save(f'{wd}/{name}', mesh, col, nor, rig, clips); print('saved', name)
+    if 'block' in mesh: from clean import clean; clean(wd, name)

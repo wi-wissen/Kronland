@@ -51,9 +51,9 @@ class SB(LB,FB):
         for i in range(lumps):
             a=i*2.39996+s.r(.3); k=np.sqrt((i+.7)/lumps)*.93; q=c+[np.sin(a)*r*k,h*(1-k**1.5)+.006,np.cos(a)*r*k]; s.lump(q,s.u(.018,.030),'coal' if s.u(0,1)>hot and k>.45 else 'hotcoal',group='lump')
     # ---- smithing gear
-    def anvil(s,c,yaw=0.,L=.27,stump=(.085,.15),hot=True,hammer=False):
-        """horned anvil on a tree stump; c on the ground, horn towards yaw (from +x to +z)"""
-        c=np.asarray(c,float); r,h=stump; s.log(c-Y*.02,c+Y*h,r,9,0,mid=False); s.lathe(c+Y*h*.62,Y,[(0,r*.98),(0,r*1.10),(.018,r*1.10),(.018,r*.98)],9,'iron',group='band',lod2=False)
+    def anvil(s,c,yaw=0.,L=.27,stump=(.085,.15),hot=True,hammer=False,off=(0,0,0)):
+        """horned anvil on a tree stump; c on the ground, horn towards yaw (from +x to +z); off moves the stump under it"""
+        c=np.asarray(c,float); r,h=stump; w=c+np.asarray(off,float); s.log(w-Y*.02,w+Y*h,r,9,0,mid=False); s.lathe(w+Y*h*.40,Y,[(0,r*.98),(0,r*1.13),(.022,r*1.13),(.022,r*.98)],12,'iron',group='band',lod2=False)
         R=rotY(yaw); k=L/.27; b=c+Y*(h-.004); RR=np.array([Y,R[2],R[0]]); f=lambda w,d,o=0:rect(d*k,w*k)+[0,o*k]; s.add(loft(s.mat('forged'),b,RR,[(0,f(.125,.095)),(.022*k,f(.120,.090)),(.040*k,f(.070,.050)),(.062*k,f(.070,.050)),(.082*k,f(.13,.066))],.004,capch=(0,0),group='anvil',cap=(False,False)))
         t=b+Y*.100*k; A=np.array([R[0],np.cross(Y,R[0]),Y]); g=lambda w,h_,o=0:rect(w*k,h_*k)+[0,o*k]; s.add(loft(s.mat('forged'),t-R[0]*.105*k,A,[(0,g(.060,.030,.006)),(.05*k,g(.074,.046)),(.165*k,g(.074,.046))],.006*k,capch=(.004,.004),group='anvil',dens=1.2))
         q=ngon(8,1,np.pi/8); s.add(loft(s.mat('forged'),t+R[0]*.058*k,A,[(0,q*[.036*k,.022*k]),(.04*k,q*[.031*k,.020*k]+[0,.003*k]),(.075*k,q*[.018*k,.013*k]+[0,.011*k]),(.100*k,q*[.004*k,.004*k]+[0,.020*k])],round=True,cap=(False,True),group='anvil',dens=1.2)); top=t+Y*.023*k
@@ -113,3 +113,24 @@ class SB(LB,FB):
         def f(V):
             t=np.clip((V[...,ax]-x0)/(x1-x0),-.05,1.05); k=np.clip((V[...,1]-ye)/(yr-ye),-.2,1.1); o=V.copy(); o[...,1]+=-sag*np.sin(np.clip(t,0,1)*np.pi)**1.3*(.30+.70*k)+ends*np.abs(2*t-1)**3*(.35+.65*k); o[...,1]+=kick*np.clip(1-k*2.2,0,1.5)**2; return o
         s.settle(f,s.parts[i0:]); return f
+    # ---- work places (sizes in tiles, measured on the hammer clip of the smith at 0.81 tiles height)
+    def work_anvil(s,x,z,yaw,K,stump=.150,L=.40,top=.294):
+        """anvil that fits a smith standing at (x,z) and facing yaw (0 = +z, towards +x): the face middle lies where his hammer lands,
+        the glowing bar where his tongs hold the iron. K = tiles per model unit"""
+        F=np.array([np.sin(yaw),0,np.cos(yaw)]); X=np.array([np.cos(yaw),0,-np.sin(yaw)]); at=lambda a,y,f:np.array([x,0,z])+(X*a+F*f)/K+Y*y/K; k=L/K/.27
+        s.anvil(at(-.012,0,.215),np.pi+yaw,L/K,(stump/K,top/K+.004-.123*k),hot=False,off=F*(.075/K)); h=top/K
+        s.beam(at(.060,top+.011,.172),at(-.170,top+.011,.200),.046/K,.024/K,mat='glowiron',ch=.0015,mid=False,wob=0,group='hot'); s.lights.append((at(-.04,top+.09,.19),.11,(255,120,30))); return at
+    def grindstone(s,c,r=.135,t=.062,hub=.235):
+        """big round grindstone between two posts, its disc facing -z, with crank and drip trough"""
+        c=np.asarray(c,float); m=c+Y*hub; w=t/2+.036
+        s.lathe(m-[0,0,-t/2],-np.array([0,0,1.]),[(0,.02),(0,r*.96),(.008,r),(t-.008,r),(t,r*.96),(t,r*.42),(t-.008,r*.38),(t-.008,.012)],16,'cap',group='grind',ph=.1,round=True)
+        for sd in (-1,1):
+            z=sd*w
+            for sx in (-1,1): s.beam(c+[sx*r*.98,-.05,z],m+[sx*.012,.022,z],.040,.036,up=(0,0,1),mat='beam',mid=False,capch=.005,group='post')
+        s.beam(c+[-r*1.05,.075,0],c+[r*1.05,.075,0],t+.05,.050,mat='board',capch=.006,mid=False,group='trough')
+        s.shaft(m+[0,0,w+.02],m-[0,0,w+.035],.015); a=m-[0,0,w+.030]; e=a+[.070,-.045,0]; s.beam(a,e,.020,.018,up=(0,0,1),mat='iron',ch=0.,mid=False,group='lever'); s.beam(e+[0,0,.01],e-[0,0,.045],.026,.024,mat='honey',capch=.004,mid=False,group='lever')
+    def arms(s,w,u,v,r=.115,L=.32,mat='shutter',swords=True,ang=.72):
+        """round shield on a wall over two crossed swords, points down"""
+        if swords:
+            for sd in (-1,1): d=N(w.U*sd*np.sin(ang)-w.V*np.cos(ang)); s.sword(w.at(u,v,.012+.006*(sd>0))-d*L*.52,d,w.N,L,.036)
+        s.round_shield(w.at(u,v,.020),w.N,r,mat)

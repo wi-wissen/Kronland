@@ -169,11 +169,11 @@ def slash(J, grip, turn, n=42, dur=1.4):
 
 
 # ---- weights ------------------------------------------------------------------------------------------
-def body_weights(names, J, v, own, skirt, st, hem=.27, follow=.95):
+def body_weights(names, J, v, own, skirt, st, hem=.27, follow=.95, split=.10):
     """Torso and legs along the measured joints. own: share of the body per vertex (without arms, head, cloth),
     skirt: 0..1 for tunic or apron, which follow both thighs smoothly instead of splitting in the middle."""
     y = v[:, 1]; x = v[:, 0] - J['cx']; W = np.zeros((len(v), len(names)), np.float32); ix = names.index; hy = J['LeftUpLeg'][1]
-    up = 1 - st(hy + .03, hy - .10, y); sk = st(hy + .03, hy - hem, y) * follow; leg = (1 - up) * (1 - skirt) + sk * skirt; left = st(-.025, .025, x) * (1 - skirt) + st(-.10, .10, x) * skirt
+    up = 1 - st(hy + .03, hy - .10, y); sk = st(hy + .03, hy - hem, y) * follow * (1 - .4 * st(.12, .20, np.abs(x)) * (split < .1)); leg = (1 - up) * (1 - skirt) + sk * skirt; left = st(-.025, .025, x) * (1 - skirt) + st(-split, split, x) * skirt
     rest = own * (1 - leg); C = ['Hips', 'Spine02', 'Spine01', 'Spine']
     for a, b in zip(C, C[1:] + [None]):
         if b: t = st(J[b][1] - .055, J[b][1] + .055, y); W[:, ix(a)] += rest * (1 - t); rest = rest * t

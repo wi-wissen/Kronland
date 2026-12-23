@@ -40,7 +40,7 @@ def swing(a, b):
     return Ro.identity() if np.linalg.norm(v) < 1e-7 else Ro.from_rotvec(v / np.linalg.norm(v) * np.arctan2(np.linalg.norm(v), c))
 
 
-def chains(sk, W, T, rig, chain_list, wind=0., loop=True, coll=(), stiff=.10, damp=.90, tail=None, grav=5.):
+def chains(sk, W, T, rig, chain_list, wind=0., loop=True, coll=(), stiff=.10, damp=.90, tail=None, grav=5., ground=-9.):
     """Verlet strands hanging from animated bones. Returns bone -> (F,4,4) world delta."""
     F = len(T); dt = (T[-1] / max(F - 1, 1)) if F > 1 else 1 / 30; out = {}
     D = {k: sk.delta(W, k) for k in {rig.parent[c[0]] for c in chain_list} | {b for a, b, *_ in coll} | {a for a, *_ in coll}}
@@ -62,6 +62,7 @@ def chains(sk, W, T, rig, chain_list, wind=0., loop=True, coll=(), stiff=.10, da
                             if l < r:
                                 e = e / max(l, 1e-6); back = D[root][i][:3, :3] @ np.array([0, 0, -1.]); e = e + back * .8; P[j] += e / np.linalg.norm(e) * (r - l)
                     for j in range(1, len(P)): e = P[j] - P[j - 1]; P[j] = P[j - 1] + e * L[j - 1] / max(np.linalg.norm(e), 1e-9)
+                    P[1:, 1] = np.maximum(P[1:, 1], ground)
             rec[i] = P
         if loop and F > 8:                                            # close the loop
             k = min(8, F // 3); a = np.linspace(0, 1, k)[:, None, None]; rec[-k:] = rec[-k:] * (1 - a) + rec[0] * a

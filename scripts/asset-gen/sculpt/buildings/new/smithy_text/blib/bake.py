@@ -169,5 +169,6 @@ def bake(parts,S,uv,y0,TX,SS=2,rays=(20,36),near=.07,far=.7,pad=5,out='out',name
     for _ in range(9): fg=fg|np.roll(fg,1,0)|np.roll(fg,-1,0)|np.roll(fg,1,1)|np.roll(fg,-1,1)
     im[...,2]=np.where(fg,im[...,2],np.minimum(im[...,2],im[...,1]*1.03+2))          # nothing but the flag may come near magenta
     sv=lambda a,s:Image.fromarray(np.clip(a+.5,0,255).astype(np.uint8)).save(f'{out}/{name}_{s}.png'); sv(im,'color'); sv(n1*127.5+127.5,'normal') if normal else None; print('  baked',len(f),'texels',round(time.time()-t0,1),'s',flush=True); return im
+SCALE=1.; SHIFT=np.zeros(3)                                                 # model units -> tiles, plot centre at the origin
 def write(out,name,S,uv,TX,**meta):
-    v=np.where(uv.any((1,2)))[0]; P=S['P'][v].reshape(-1,3).astype('<f4'); n=S['N'][v].reshape(-1,3).astype('<f4'); u=(uv[v]/TX).reshape(-1,2).astype('<f4'); open(f'{out}/{name}.bin','wb').write(np.concatenate([P.ravel(),n.ravel(),u.ravel()]).tobytes()); json.dump(dict(n=len(P),**meta),open(f'{out}/{name}.json','w')); print(' ',name,'triangles',len(v))
+    v=np.where(uv.any((1,2)))[0]; P=((S['P'][v].reshape(-1,3)+SHIFT)*SCALE).astype('<f4'); n=S['N'][v].reshape(-1,3).astype('<f4'); u=(uv[v]/TX).reshape(-1,2).astype('<f4'); open(f'{out}/{name}.bin','wb').write(np.concatenate([P.ravel(),n.ravel(),u.ravel()]).tobytes()); json.dump(dict(n=len(P),**meta),open(f'{out}/{name}.json','w')); print(' ',name,'triangles',len(v))

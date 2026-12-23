@@ -1,5 +1,5 @@
 // Joins the Python output with skeleton and clips of the existing figure into one GLB.
-//   node scripts/asset-gen/sculpt/pack.mjs <work/name> <base Model> <out.glb> [jpeg quality]
+//   node scripts/asset-gen/sculpt/pack.mjs <work/name> <base Model> <out.glb> [jpeg quality: 90 or colour/normal, 88/78]
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dequantize, meshopt, prune } from '@gltf-transform/functions';
@@ -39,7 +39,7 @@ prim.setAttribute('POSITION', acc('VEC3', new Float32Array(d.pos))).setAttribute
 if (d.tan) prim.setAttribute('TANGENT', acc('VEC4', new Float32Array(d.tan)));
 const mat = prim.getMaterial(); mat.setName(src.split('/').pop());
 if (!mat.getNormalTexture()) mat.setNormalTexture(doc.createTexture('normal'));
-for (const [t, k] of [[mat.getBaseColorTexture(), 'color'], [mat.getNormalTexture(), 'normal']]) t.setImage(new Uint8Array(await sharp(`${src}.${k}.png`).removeAlpha().jpeg({ quality: Number(q), mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer())).setMimeType('image/jpeg');
+for (const [t, k] of [[mat.getBaseColorTexture(), 'color'], [mat.getNormalTexture(), 'normal']]) t.setImage(new Uint8Array(await sharp(`${src}.${k}.png`).removeAlpha().jpeg({ quality: Number(q.split('/')[k === 'color' ? 0 : 1] ?? q), mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer())).setMimeType('image/jpeg');
 const hideable = [...new Set(Object.values(d.clips).flatMap((c) => c.hide ?? []))];
 for (const a of root.listAnimations()) if (!d.clips[a.getName()] || d.clips[a.getName()].replace) { for (const c of a.listChannels()) c.dispose(); for (const s of a.listSamplers()) s.dispose(); if (!d.clips[a.getName()]) a.dispose(); }
 for (const [name, c] of Object.entries(d.clips)) {

@@ -1,3 +1,3 @@
 #!/bin/bash
-# k.sh outdir job...  ($B expands)
-PW_CHROMIUM=/opt/pw-browsers/chromium timeout 58 node $BWORK/sheet.mjs "$@"
+# k.sh outdir job...: close-up sheets; r.sh jobs.json: rows in true game scale
+$N/heavy timeout 90 node $BWORK/sheet.mjs "$@"
