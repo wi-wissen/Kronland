@@ -153,9 +153,10 @@ Offen: Turm 1 und 2 stehen noch auf einer Steinplatte, die Kanonen drehen sich n
 Knochen), Schmied neu 29.645, Nelia repariert 36.030, im Zwischenstand der Nachbesserung 51.188. Das ist zu schwer. Darum gibt es künftig drei
 Fassungen: Vorlage, Nahfassung ≤ 16.000, Fernfassung ≤ 2.100. Für keine neue Figur gibt es bisher eine Fernfassung; beim Schmied steht das noch aus.
 
-**Nelia, leichte Fassungen** (`nelia/build.sh`, `lod.py`, `drape.py`, `clean.py`): Vorlage 51.427, nah 15.928 / 13.986 Punkte, fern 2.092 / 2.440, 48 Knochen,
+**Nelia, leichte Fassungen** (`nelia/build.sh`, `lod.py`, `drape.py`, `clean.py`): Vorlage 57.678, nah 15.948 / 14.102 Punkte, fern 2.091 / 2.421, 53 Knochen,
 Texturen nicht größer als heute. Nah- und Ferndatei nur zusammen einbauen (das Spiel nimmt die Bewegungen aus der Ferndatei). Jubeln dauert 6,9 statt
-9,4 s. Offen: Lider und offener Mund wirken künstlich (Nachbesserung läuft, mit Mimik), Hemdecke im Angriff, Kapuze schneidet in den Zopf.
+9,4 s. **Mimik** (`face.py`) über `Jaw`, `Lids`, `Brows`, `BrowL/R`, `MouthL/R`, `LipUp`: Lider folgen dem Augapfel, Zähne, Zunge, eigener Clip `talk` (3 s,
+im Spiel erst in `CLIP_KEYS` eintragen). Das ist die Vorlage für alle Gesichter. Offen: Hemdecke im Angriff, Zopfband ausgefranst, Fernfassung ohne Mimik.
 
 ## Direkt gebaute Gebäude, Ergebnisse
 Basis und Anleitung: `buildings/new/_base/`, je Gebäude `buildings/new/<id>_text/` mit Arbeitsplätzen (`*.spots.json`).

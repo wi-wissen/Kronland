@@ -44,7 +44,7 @@ Gruppe**. Gebäude, Pflanzen, Nelia, Orrin und der Schmied laufen in einer ander
 - **Drei Fassungen je Figur:** Vorlage bis 34.000 Dreiecke (nur für Dialoge und als Quelle), **Nahfassung fürs Spiel höchstens 16.000** und
   **Fernfassung höchstens 2.100** (`<Name>.lod1.glb`, Aufbau wie heute). Heute sind es rund 11.300 und 2.070. Gespart wird, wo man es nicht sieht,
   das Verlorene kommt in die Normalmap. Texturen nicht größer als heute.
-- Mimik passend zur Aktion (Lachen beim Jubeln, angespannt beim Angriff, Blinzeln im Stehen) über Knochen, keine Morph-Ziele. Vorlage: Orrin.
+- Mimik passend zur Aktion (Lachen beim Jubeln, angespannt beim Angriff, Blinzeln im Stehen) über Knochen, keine Morph-Ziele. Vorlage: Nelia (`face.py`, Lider, Zähne, Zunge, Clip `talk`).
 - Clipnamen und Knochennamen wie im heutigen Modell (`public/models/characters/`), sonst findet das Spiel sie nicht.
 - Arbeiter stehen künftig sichtbar an Arbeitsplätzen im Gebäude. Darum: Figur 0,81 Kacheln hoch, die Bewegung `hammer` ist die Arbeit des Berufs
   auf der Stelle, das Werkzeug trifft etwa 0,3 Kacheln vor dem Körper in 0,34 bis 0,45 Kacheln Höhe. Trefferpunkt und Bild in `NOTIZ.md` angeben.

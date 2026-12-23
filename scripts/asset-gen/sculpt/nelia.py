@@ -42,7 +42,7 @@ def make_rig(file):
         for j, y in enumerate(CAPE_Y): r.bone(f'Cape{i}{j}', 'Spine' if j == 0 else f'Cape{i}{j-1}', (x * (1 + .12 * j), y, -.085 - .024 * j + (.03 if x else 0)))
     for j, (y, z) in enumerate(((1.225, -.155), (1.12, -.187), (1.02, -.197))): r.bone(f'Braid{j}', 'Head' if j == 0 else f'Braid{j-1}', (0, y, z))
     r.bone('Jaw', 'Head', (0, 1.285, .010)); r.bone('Lids', 'Head', (0, 1.338, .083))
-    r.bone('Eyes', 'Head', (0, 1.338, .083))
+    import face; face.bones(r)
     return r
 
 
@@ -107,6 +107,10 @@ FIST = {'Right': (66, 84), 'Left': (72, 88)}; LOOSE = {'Right': (16, 20), 'Left'
 def motion(sk, name, v, W, names):
     rest = lambda side, m, b=0: dict(up=R(-3 + b, 0, -m * 7), bend=15 - b)
     if name == 'idle': return *lib.play(J, 'idle', floor=mv.floor_of(v, W, names), loop=1., amount=.4), LOOSE
+    if name == 'talk':                                                 # stands as in idle, sways there and back, nods with the words, one hand explains a little
+        T0, P0 = lib.play(J, 'idle', floor=mv.floor_of(v, W, names), loop=1., amount=.4); n = 90; T = np.linspace(0, 3., n + 1); out = []
+        for t in T: a = 2 * np.pi * t / 3; out.append(talking(P0[int(round(24 * (1 - np.cos(a))))], t / 3))
+        return T, out, LOOSE
     if name == 'walk': return *lib.play(J, 'walk', floor=mv.floor_of(v, W, names), calm=1.), LOOSE
     if name == 'run': return *lib.play(J, 'run', floor=mv.floor_of(v, W, names)), dict(Right=(50, 60), Left=(50, 60))
     if name == 'cheer': return *lib.play(J, 'cheer', floor=mv.floor_of(v, W, names)), LOOSE
@@ -114,6 +118,12 @@ def motion(sk, name, v, W, names):
     if name == 'die':
         fl = mv.floor_of(v, W, names, 3); T, P = lib.play(J, 'die', floor=fl, loop=0, lie=True); return T, [settle(q, fl, step(1.85, 2.45, t)) for t, q in zip(T, P)], LOOSE
     return *mv.retarget(sk, J, name, mv.floor_of(v, W, names)), LOOSE
+
+
+def talking(q, p):
+    q = dict(q); w = lambda f, o=0.: np.sin(2 * np.pi * (f * p + o)); c = go(q['Head'], J['Head']); q['Head'] = at(R(1.6 * w(2, .1) + 1.1 * w(5), 3.2 * w(1, .2), 1.8 * w(1) + .8 * w(3)), c, c) @ q['Head']
+    k = np.clip(np.sin(np.pi * np.clip((p - .05) / .80, 0, 1)), 0, 1) ** .8; el = go(q['RightForeArm'], J['RightForeArm']); M = at(R(-(34 + 7 * w(4)) * k, 0, -8 * k), el, el); wr = J['RightHand']
+    q['RightForeArm'] = M @ q['RightForeArm']; q['RightHand'] = M @ q['RightHand']; e = go(q['RightHand'], wr); q['RightHand'] = at(R(-8 * k, -20 * k, 0), e, e) @ q['RightHand']; return q
 
 
 def settle(q, floor, k):

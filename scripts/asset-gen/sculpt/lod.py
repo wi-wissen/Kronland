@@ -5,11 +5,14 @@ from PIL import Image
 from scipy.spatial import cKDTree
 from scipy.ndimage import distance_transform_edt
 from bake import raster, norm, tangents, fill, top4
+from face import NX, NR, MW, MY
 F = np.float32; level, wd = sys.argv[1], sys.argv[2]; NEAR = level == 'near'; SIZE = 2048 if NEAR else 1024
 #            0 old mesh  1 face  2 nose back  3 lids  4 mouth  5 cape  6 cape inside  7 its rim  8 chest  9 hood lining  10 throat  11 new parts
-TARGET = [7550, 3000, 130, 144, 230, 1080, 0, 0, 110, 400, 150, 1900] if NEAR else [1000, 320, 0, 0, 0, 200, 0, 0, 12, 40, 18, 310]
+TARGET = [7480, 3100, 100, 384, 420, 950, 0, 0, 90, 380, 150, 1780] if NEAR else [1000, 320, 0, 0, 0, 200, 0, 0, 12, 40, 18, 310]
 DENSE = [1., 2.0 if NEAR else 1.75, .3, .5, .35, .62, .25, .4, .5, .45, .7, .85]                                  # share of the texture per piece
-d = np.load(f'{wd}/nelia.npz'); pos, nor, tan, uv, w, idx, block = [d[k] for k in ('pos', 'nor', 'tan', 'uv', 'w', 'idx', 'block')]; names = list(d['names']); ix = names.index; fb = block[idx[:, 0]]
+d = np.load(f'{wd}/nelia.npz' if NEAR else f'{wd}/nelia.plain.npz'); pos, nor, tan, uv, w, idx, block = [d[k] for k in ('pos', 'nor', 'tan', 'uv', 'w', 'idx', 'block')]; names = list(d['names']); ix = names.index; fb = block[idx[:, 0]]
+if not NEAR:                                                                    # the far face is a picture: the jaw would only smear the painted mouth
+    w = w.copy(); w[:, ix('Head')] += w[:, ix('Jaw')]; w[:, ix('Jaw')] = 0
 Cm, Nm = [np.asarray(Image.open(f'{wd}/nelia.{k}.png').convert('RGB'), F) / 255 for k in ('color', 'normal')]; H, WW = Cm.shape[:2]
 
 # ---- weld per piece, then reduce
@@ -18,16 +21,16 @@ key = np.unique(np.c_[np.round(pos * 1e5), block], axis=0, return_inverse=True)[
 key = np.unique(np.c_[key, np.round(w[:, ix('Jaw')] * 20) if NEAR else 0 * key, np.where((block == 3) & NEAR, np.arange(len(key)), 0)], axis=0, return_inverse=True)[1].reshape(-1)          # lips that touch and lids that are folded up stay open
 back = (nor * nor[lead(key)[key]]).sum(1) < (-.2 if NEAR else -9); key = np.unique(np.c_[key, back], axis=0, return_inverse=True)[1].reshape(-1); first = lead(key); P = pos[first]; WT = w[first]; N = np.zeros_like(P); np.add.at(N, key, nor); flat = np.linalg.norm(N, axis=1) < .3; N = norm(N); N[flat] = nor[first][flat]
 f = key[idx]; ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); f = f[ok]; g = fb[ok]
-sets = [[n for n in names if n.replace('Left', '').replace('Right', '') == k] for k in ('Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'Arm', 'ForeArm', 'Hand', 'Fingers', 'Tips', 'UpLeg', 'Leg', 'Foot', 'ToeBase', 'Braid0', 'Braid1', 'Braid2', 'Jaw', 'Lids')] + [[n for n in names if n.startswith('Cape') and n.endswith(str(i))] for i in range(4)]
+sets = [[n for n in names if n.replace('Left', '').replace('Right', '') == k] for k in ('Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'Arm', 'ForeArm', 'Hand', 'Fingers', 'Tips', 'UpLeg', 'Leg', 'Foot', 'ToeBase', 'Braid0', 'Braid1', 'Braid2', 'Jaw', 'Lids', *(('MouthL', 'MouthR', 'LipUp', 'BrowL', 'BrowR') if NEAR else ()))] + [[n for n in names if n.startswith('Cape') and n.endswith(str(i))] for i in range(4)]
 att = np.c_[N, np.stack([WT[:, [ix(n) for n in s]].sum(1) for s in sets], 1)]; aw = [.35] * 3 + [.12 if NEAR else .06] * len(sets)
 hand = WT[:, [ix(a + b) for a in ('Left', 'Right') for b in ('Hand', 'Fingers', 'Tips')]].sum(1); head = WT[:, ix('Head')]
-sc = 1 + (.7 * hand + 1.6 * head if NEAR else 1.1 * head + .3 * hand)
-json.dump(dict(pos=P.ravel().tolist(), att=np.round(att, 4).ravel().tolist(), na=att.shape[1], aw=aw, scale=sc.tolist(), lock=((head > .5) & NEAR).astype(int).tolist(), groups=[dict(name=str(i), idx=f[g == i].ravel().tolist(), target=TARGET[i], prune=not NEAR and i != 5) for i in range(12)]), open(f'{wd}/lod.in.json', 'w'))
+GB = block[first]; import face; from scipy.spatial import cKDTree; rv = face.rim(dict(pos=pos, idx=idx, block=block), True); seam = np.nonzero((block < 2) & (cKDTree(pos[rv]).query(pos)[0] < 3e-5))[0]; sc = 1 + (.7 * hand + 1.6 * head if NEAR else 1.1 * head + .3 * hand)
+json.dump(dict(pos=P.ravel().tolist(), att=np.round(att, 4).ravel().tolist(), na=att.shape[1], aw=aw, scale=sc.tolist(), lock=((NEAR & np.isin(np.arange(len(P)), key[seam])) | (NEAR & (head > .5) & (GB == 0)) | (NEAR & (GB == 1) & (np.abs(MY(P[:, 0]) - P[:, 1]) < 3e-5) & (np.abs(P[:, 0]) < MW))).astype(int).tolist(), groups=[dict(name=str(i), idx=f[g == i].ravel().tolist(), target=TARGET[i], prune=not NEAR and i != 5) for i in range(12)]), open(f'{wd}/lod.in.json', 'w'))
 print(subprocess.run(['node', 'lod.mjs', f'{wd}/lod.in.json', f'{wd}/lod.out.json'], capture_output=True, text=True).stdout)
 out = [np.array(o, int).reshape(-1, 3) for o in json.load(open(f'{wd}/lod.out.json'))]
 
 if NEAR:                                                         # lids: every second row and column of their grid
-    gi = key[block == 3].reshape(2, 9, 19)[:, ::2, ::2]; have3 = {tuple(sorted(x)) for x in f[g == 3].tolist()}; q = []
+    gi = key[block == 3].reshape(2, NR, NX)[::-1, ::2, ::2]; have3 = {tuple(sorted(x)) for x in f[g == 3].tolist()}; q = []
     a, b, c, e = gi[:, :-1, :-1].reshape(2, -1), gi[:, :-1, 1:].reshape(2, -1), gi[:, 1:, 1:].reshape(2, -1), gi[:, 1:, :-1].reshape(2, -1)
     out[3] = np.concatenate([np.c_[a[1], c[1], b[1]], np.c_[a[1], e[1], c[1]], np.c_[a[0], b[0], c[0]], np.c_[a[0], c[0], e[0]]])
 UV1 = uv[first]; a2 = np.unique(key[block == 2]); P[a2] -= N[a2] * .0035          # reduced, the layer that closes the nose from behind must not come through
