@@ -57,7 +57,7 @@ class MB(SB):
     def __init__(s,seed=1):
         super().__init__(seed); W=M.wood
         s.m.update(lime=limestone(),raw=limestone(((214,204,184),(205,193,172),(222,213,195)),tool=.75,margin=.0),carved=limestone(((232,225,210),),tool=.18,margin=.0),linen=linen(),chips=chips(),rope=Mat(lambda c:mix(np.tile(A(186,140,84),(len(c.L),1)),A(112,76,40),ss(.1,.8,np.sin(c.L[:,0]*300+np.arctan2(c.L[:,2],c.L[:,1])*2))*.65),None,None,0.,.01,(.55,.42,.3),.8),
-            log=M.log((140,92,54),(88,52,28),(188,136,86)),crane=M.worn(W((134,80,38),(84,46,20),(212,146,82)),k=.40),cboard=M.worn(W((168,112,58),(116,70,32),(226,172,104)),k=.35),nose=M.flat((132,112,96)))
+            log=M.log((140,92,54),(88,52,28),(188,136,86)),crane=M.worn(W((134,80,38),(84,46,20),(212,146,82)),k=.40),cboard=M.worn(W((168,112,58),(116,70,32),(226,172,104)),k=.35),mane=limestone(((226,211,184),(219,203,175),(231,217,191)),(253,247,230),(150,124,90),tool=.25,margin=.0),nose2=limestone(((142,120,98),),(190,168,142),(96,78,62),tool=0.,margin=0.))
         for k in ('crane','cboard'): s.m[k].st=.86; s.m[k].cav=M.A(.56,.42,.33)
     # ---- basics in tiles
     def tb(s,p,q,w,h,mat='crane',**k): return s.beam(V3(p),V3(q),w*U,h*U,mat=mat,**{'mid':False,'group':'timber',**k})
@@ -119,32 +119,77 @@ class MB(SB):
         for c in C: s.knot(c,.055)
         return Q
     # ---- lion
+    def locks(s,O,R,ang,r0,r1,w,t,z=0.,curl=.25,lift=.03,mat='carved',back=.10,k=1.,flat=False,**o):
+        """one carved lock with a ridge: grows from O in direction ang (in the plane of R[0],R[1]), its tip swings by curl and sinks back"""
+        d=R[0]*np.cos(ang)+R[1]*np.sin(ang); e=np.cross(R[2],d); L=(r1-r0)*k*U; o0=V3(np.asarray(O)+(d*r0+R[2]*z)*k); q=lambda f,h:np.array([[-w*f/2,0],[0,-t*.45],[w*f/2,0],[w*.10*f,t*h],[-w*.10*f,t*h]])*k*U
+        def warp(V): x=np.clip((V-o0)@d/L,0,1); return V+e*(curl*L*x*x)[...,None]+R[2]*(lift*k*U*np.sin(x*np.pi)-back*k*U*x*x)[...,None]
+        pr=((0,.85,.9),(.62,1.08,1.),(1.,.42,.45)) if flat else ((0,.80,.8),(.36,1.08,1.),(.76,.98,.92),(1.,.40,.42)); return s.add(loft(s.mat(mat),o0,np.array([d,e,np.cross(d,e)]),[(x*L,q(f,h)) for x,f,h in pr],0.,cap=(False,True),warp=warp,thin=() if flat else (1,),**{'group':'lion','dens':.9,**o}))
+    def face(s,O,R,k=1.,stage=2):
+        """head as one sculpted relief: brow ridge, lidded eyes, cheeks, broad muzzle, chin. a,b = half width and height"""
+        a,b=.265,.295; seg=lambda X,Y,P:np.min([np.hypot(X-p[0]-(tt:=np.clip(((X-p[0])*(q[0]-p[0])+(Y-p[1])*(q[1]-p[1]))/((q[0]-p[0])**2+(q[1]-p[1])**2),0,1))*(q[0]-p[0]),Y-p[1]-tt*(q[1]-p[1])) for p,q in zip(P[:-1],P[1:])],0); c1=stage==1
+        def h(X,Y):
+            x=np.abs(X); r2=np.clip(X*X+Y*Y,0,1); f=.17*(1-r2)**.55; f=f+.120*ss(.60,.40,x)*ss(-.76,-.52,Y)*ss(.02,-.14,Y)+.070*ss(.30,.15,x)*ss(-.24,-.06,Y)*ss(.60,.20,Y)+.075*ss(.40,.22,x)*ss(-.94,-.82,Y)*ss(-.52,-.66,Y)
+            f=f+.050*np.exp(-((x-.68)/.20)**2-((Y+.14)/.28)**2)+(.050 if c1 else .052)*np.exp(-(seg(x,Y,[(.16,.33),(.42,.43),(.68,.39)])/.12)**2)
+            if c1: return f
+            f=f+.024*np.exp(-((x-.24)/.17)**2-((Y+.42)/.12)**2)-.040*np.exp(-((x-.40)/.22)**2-((Y-.11)/.16)**2)+.034*np.exp(-((x-.40)/.15)**2-((Y-.12)/.10)**2)-.014*np.exp(-(X/.05)**2)*ss(.3,.5,Y); return f
+        key='face%d'%stage; base=s.m['raw' if c1 else 'carved']; coal=A(92,78,68) if c1 else A(118,98,80)
+        def feat(c,L): return L[:,0]/(a*k*U),L[:,1]/(b*k*U)
+        def almond(X,Y): x=np.abs(X)-.40; y=Y-.12-.10*x; return .125*(1-np.clip(x/.225,-1,1)**2)-np.abs(y),x,y
+        def col(c):
+            X,Y=feat(c,c.L); o=base.col(c); x=np.abs(X); e,ex,ey=almond(X,Y); n=.012*(vn(c.P,40,3)-.5); m=np.minimum(seg(x,Y,[(0,-.34),(0,-.555)]),seg(x,Y,[(0,-.555),(.18,-.62),(.36,-.60),(.46,-.54)]))+n
+            if c1:                                                         # a few charcoal guide lines
+                g=np.minimum.reduce([m,seg(x,Y,[(.20,.12),(.38,.20),(.56,.15)]),seg(x,Y,[(.20,.12),(.38,.05),(.56,.15)]),np.where(np.abs(Y-.62)<.24,np.abs(X),9.)]); return mix(o,coal,ss(.046,.020,g)*.85*ss(.1,.4,vn(c.P,30,5)))
+            o=mix(o,A(146,124,100),np.exp(-((x-.40)/.27)**2-((Y-.13)/.19)**2)*.50); o=mix(o,A(248,243,230),ss(0,.02,e)*.9); o=mix(o,coal,ss(.108,.088,np.hypot(ex+.005,(ey-.015)*.95))*ss(0,.012,e)*.85); o=mix(o,A(250,246,236),ss(.036,.022,np.hypot(ex-.03,ey-.06))*.9)
+            o=mix(o,A(96,76,58),ss(.034,.008,np.abs(e))*(.60+.35*(ey>0))*(np.abs(ex)<.24)); o=mix(o,A(104,84,66),ss(.040,.014,m)*.9); o=mix(o,A(150,128,104),ss(.030,.012,seg(x,Y,[(.15,-.28),(.30,.02),(.24,.16)]))*.40)
+            for i in range(3):
+                for j in range(2): o=mix(o,A(150,128,106),ss(.024,.012,np.hypot(x-.24-.09*i,Y+.36+.09*j-.02*i))*.6)
+            return mix(o,A(150,130,106),ss(.80,1.0,np.hypot(X,Y))*.5)
+        def rel(c,L):
+            r=base.rel(c,L)
+            if c1: return r
+            X,Y=feat(c,L); x=np.abs(X); e,ex,ey=almond(X,Y); m=np.minimum(seg(x,Y,[(0,-.34),(0,-.555)]),seg(x,Y,[(0,-.555),(.18,-.62),(.36,-.60),(.46,-.54)])); return r-.008*ss(.04,.0,m)-.006*ss(.03,0,np.abs(e))*(np.abs(ex)<.24)
+        s.m[key]=Mat(col,rel,None,0.,.01,base.cav/255. if base.cav.max()>1 else base.cav,.70); p=Part(s.mat(key),group='lion',dens=1.7 if c1 else 2.1); W=lambda X,Y:V3(np.asarray(O)+(R[0]*X*a+R[1]*Y*b+R[2]*(h(np.array([X]),np.array([Y]))[0]-.03))*k)
+        def nrm(X,Y): d=.02; X,Y=X*.985,Y*.985; return N(np.cross(W(X+d,Y)-W(X-d,Y),W(X,Y+d)-W(X,Y-d)))
+        for d,(m,n) in ((0,(8,22) if c1 else (15,40)),(1,(4,12) if c1 else (6,18))):
+            rr=np.linspace(0,1,m+1)**.92; v={}
+            def vt(i,j):
+                j%=n
+                if (i,j) not in v: q=2*np.pi*(j+.5)/n; X,Y=rr[i]*np.cos(q),rr[i]*np.sin(q); l=np.array([X*a,Y*b])*k*U; v[i,j]=(W(X,Y),nrm(X,Y),np.array([l[0],l[1],0]),l)
+                return v[i,j]
+            fl=lambda T:[(q[0],N(np.cross(T[1][0]-T[0][0],T[2][0]-T[0][0]))*.55+q[1]*.45,q[2],q[3]) for q in T] if c1 else T
+            for j in range(n):
+                p.fan(d,fl([vt(0,0),vt(1,j),vt(1,j+1)]),0)
+                for i in range(1,m): Q=[vt(i,j),vt(i+1,j),vt(i+1,j+1),vt(i,j+1)]; p.fan(d,fl([Q[0],Q[1],Q[2]]),0); p.fan(d,fl([Q[0],Q[2],Q[3]]),0)
+        s.add(p); q=np.array([[-.27,-.035],[-.20,-.17],[-.07,-.33],[.07,-.33],[.20,-.17],[.27,-.035],[.12,.03],[-.12,.03]])*[a,b]*k*U
+        s.add(loft(s.mat('raw' if c1 else 'nose2'),V3(np.asarray(O)+R[2]*.20*k),np.array([R[2],R[0],R[1]]),[(0,q),(.098*k*U,q),(.125*k*U,q*[.80,.72]+[0,-.012*k*U])],0.,capch=(0,.006*k),cap=(False,True),puff=.25,group='lion',dens=1.4))
     def lion(s,c,yaw,k=1.,stage=2):
-        c=np.asarray(c,float); R=np.array([rotY(yaw)[0],[0,1.,0],D2(yaw)]); P=lambda x,y,z:c+(R[0]*x+R[1]*y+R[2]*z)*k; n2=dict(lod2=False); B=lambda p,r,n=8,m=5,mat='carved',**o:s.blob(P(*p),R,np.array(r)*k,n,m,mat,**o)
-        bx=lambda p,z,mat='raw',**o:s.block(P(*p),np.array(z)*k,yaw,mat,**{'group':'lblock','ch':.05,'jit':.02,**o})
-        hy,hz=(.76,.26) if stage==2 else (.72,.30)
-        def tuft(a,r0,r1,z,w,mat,t=.13,**o):
-            d=R[0]*np.cos(a)+R[1]*np.sin(a); e=np.cross(R[2],d); o=V3(P(0,hy,z)); q=lambda f:np.array([[-w*f/2,-t/2],[w*f/2,-t/2],[w*f*.42,t/2],[-w*f*.42,t/2]])*U*k; return s.add(loft(s.mat(mat),o,np.array([d,e,np.cross(d,e)]),[(r0*k*U,q(.95)),((r0*.35+r1*.65)*k*U,q(1.12)),(r1*k*U,q(.30))],0.,capch=(0,.008),puff=.15,cap=(False,True),group='lion',**{'lod2':z<hz}))
+        """stage 1: head and mane only roughed out of the block; stage 2: finished to the chest, the back is still raw stone"""
+        c=np.asarray(c,float); R=np.array([rotY(yaw)[0],[0,1.,0],D2(yaw)]); P=lambda x,y,z:c+(R[0]*x+R[1]*y+R[2]*z)*k; B=lambda p,r,n=8,m=5,mat='carved',**o:s.blob(P(*p),R,np.array(r)*k,n,m,mat,**o); n2=dict(lod2=False)
+        bx=lambda p,z,mat='raw',**o:s.block(P(*p),np.array(z)*k,yaw,mat,**{'group':'lblock','ch':.05,'jit':.02,**o}); hy,hz,t=(.76,.25,.42) if stage==1 else (.90,.21,.50)
+        H=np.array([R[0],R[1]*np.cos(t)-R[2]*np.sin(t),R[2]*np.cos(t)+R[1]*np.sin(t)]); O=P(0,hy,hz); L=lambda *q,**o:s.locks(O,H,*q,k=k,**o)
         if stage==1:
-            bx((0,-.03,-.14),(.78,.84,.66)); bx((0,0,.34),(.70,.30,.34),ch=.04)
-            for i in range(9): tuft(i*2*np.pi/9+np.pi/2,.10,.48,hz-.02,.30,'raw',.22)
-            bx((0,hy-.21,hz+.14),(.40,.40,.24),'lime',ch=.06,jit=.012); bx((0,hy-.20,hz+.27),(.28,.18,.18),'lime',ch=.04,jit=.01)
-            for sd in (-1,1): bx((sd*.19,hy+.14,hz+.08),(.13,.13,.12),'lime',ch=.03,jit=.01); s.lathe(V3(P(sd*.105,hy+.015,hz+.262)),R[2],[(0,.040*U*k),(.012*U,.036*U*k),(.015*U,.002)],6,'nose',group='lion',round=False); s.cable([P(sd*.05,hy+.075,hz+.285),P(sd*.11,hy+.095,hz+.285),P(sd*.165,hy+.065,hz+.272)],.016,4,'nose',group='lion',lod2=False)
-            bx((0,hy-.115,hz+.355),(.13,.09,.05),'nose',ch=.02,jit=0)
+            bx((0,-.03,-.16),(.78,.80,.62)); bx((0,0,.30),(.66,.28,.36),ch=.04); n=12
+            for i in range(n): L(i*2*np.pi/n+np.pi/2,.14,.535*s.u(.96,1.04),.30,.17,z=-.08,curl=.0,lift=0.,back=.02,mat='raw',flat=True)
+            for i in range(10): L((i+.5)*2*np.pi/10+np.pi/2,.14,.405*s.u(.96,1.03),.25,.13,z=.04,curl=.0,lift=0.,back=.03,mat='lime',flat=True)
+            s.face(O+H[2]*.09*k,H,k,1)
+            for sd in (-1,1): s.blob(O+(H[0]*sd*.24+H[1]*.27+H[2]*.05)*k,H,np.array([.085,.085,.045])*k,6,3,'raw')
             return
-        bx((0,-.02,.07),(.78,.17,1.28),'lime',ch=.03,jit=.012); bx((0,.14,-.32),(.76,.78,.50),ch=.07,jit=.03)
-        B((0,.50,-.02),(.33,.34,.30),10,5); B((0,.42,.16),(.25,.27,.20),8,4)
+        bx((0,-.02,.04),(.92,.17,1.22),'lime',ch=.03,jit=.012); bx((0,.14,-.29),(.74,.60,.42),ch=.07,jit=.03)
+        B((0,.48,.0),(.31,.36,.27),12,6); B((0,.48,.17),(.235,.30,.17),10,5); B((0,.72,.08),(.24,.26,.22),8,4,**n2)
+        for x,y0,l,w in ((0,.60,.30,.19),(-.13,.60,.24,.17),(.13,.60,.24,.17),(-.22,.62,.19,.15),(.22,.62,.19,.15)): s.locks(P(x,y0,.30-abs(x)*.45),R,-np.pi/2,0.,l,w,.07,curl=x*.5,lift=.03,back=.07,k=k,mat='mane',**n2)       # chest hair
         for sd in (-1,1):
-            s.beam(V3(P(sd*.20,.245,-.04)),V3(P(sd*.20,.225,.52)),.17*k*U,.17*k*U,up=R[1],mat='carved',ch=.05*k*U,mid=False,wob=.3,capch=.02*U,group='lion'); 
-            for i in (-1,0,1): B((sd*.20+i*.064,.195,.605),(.046,.058,.070),6,4,**n2)
-            B((sd*.20,.235,.55),(.105,.088,.095),7,4)
-        for i in range(11): tuft(i*2*np.pi/11+np.pi/2,.12,.45,hz-.07,.27,'carved',.16)
-        for i in range(9): tuft(i*2*np.pi/9+np.pi/2+.2,.10,.345,hz+.045,.24,'carved',.12)
-        B((0,hy,hz+.09),(.235,.225,.17),10,5); B((0,hy-.085,hz+.235),(.075,.055,.06),6,3) if 0 else None
-        for sd in (-1,1):
-            B((sd*.068,hy-.075,hz+.235),(.088,.070,.075),7,4); B((sd*.215,hy+.225,hz+.06),(.090,.090,.055),7,4); B((sd*.095,hy+.055,hz+.236),(.031,.041,.022),6,4,'nose'); B((sd*.095,hy+.125,hz+.205),(.060,.028,.040),6,3,**n2)
-            s.cable([P(0,hy-.120,hz+.292),P(sd*.035,hy-.146,hz+.294),P(sd*.085,hy-.146,hz+.286),P(sd*.135,hy-.112,hz+.258)],.010*k,4,'nose',group='lion',lod2=False)
-        B((0,hy-.012,hz+.295),(.058,.040,.034),6,3,'nose'); B((0,hy-.165,hz+.205),(.085,.050,.065),7,3,**n2)
+            s.add(loft(s.mat('carved'),V3(P(sd*.21,.225,-.06)),np.array([R[2],R[0],R[1]]),[(q*k*U,ngon(8,1.,np.pi/8)*[u*k*U,v*k*U]+[0,(v-.085)*k*U]) for q,u,v in ((0,.115,.13),(.22,.098,.105),(.46,.085,.085),(.56,.095,.085))],round=True,group='lion',thin=(1,)))
+            B((sd*.21,.225,.565),(.120,.088,.105),10,5)
+            for i in (-1.5,-.5,.5,1.5): B((sd*.21+i*.054,.195,.635-abs(i)*.012),(.034,.052,.055),6,4,**n2)
+        # mane: three layers like a sunburst
+        for i in range(16): a=i*2*np.pi/16+np.pi/2; L(a,.16,(.56+.05*(np.sin(a)<-.5))*s.u(.96,1.04),.205,.13,z=-.09,curl=.30*(1 if np.cos(a)<0 else -1),lift=.03,back=.06,mat='mane')
+        for i in range(15): a=(i+.5)*2*np.pi/15+np.pi/2; L(a,.17,.475*s.u(.95,1.05),.180,.12,z=.01,curl=.36*(1 if np.cos(a)<0 else -1),lift=.045,back=.05,mat='mane',**n2)
+        for i in range(14): a=i*2*np.pi/14+np.pi/2; L(a,.18,.375*s.u(.95,1.05),.145,.09,z=.085,curl=.40*(1 if np.cos(a)<=0 else -1),lift=.035,back=.03,mat='mane',**n2)
+        s.face(O+H[2]*.115*k,H,k,2)
+        for sd in (-1,1): e=O+(H[0]*sd*.265+H[1]*.285+H[2]*.09)*k; s.blob(e,H,np.array([.085,.085,.045])*k,9,4); s.blob(e+(H[2]*.030-H[1]*.010)*k,H,np.array([.052,.052,.022])*k,7,3,'mane',**n2)
+        for x,l in ((0,.17),(-.05,.12),(.05,.12)): s.locks(O+(H[0]*x-H[1]*.245+H[2]*.20)*k,H,-np.pi/2,0.,l,.085,.06,curl=x*4,lift=.02,back=.02,k=k,mat='mane',**n2)                          # chin tuft
+        T=[P(-.36,.40,-.30),P(-.425,.28,-.12),P(-.415,.20,.08),P(-.40,.195,.28),P(-.385,.20,.40)]; s.cable(T,.043*k,7,'carved',group='lion',dens=1.)
+        s.blob(T[-1]+R[2]*.07*k,R,np.array([.062,.055,.115])*k,7,4,'mane'); s.locks(T[-1]+R[1]*.02,np.array([R[0],R[2],-R[1]])*[[1],[1],[-1]],np.pi/2,0.,.25,.11,.06,curl=.35,lift=.03,back=0.,k=k,mat='mane')
     # ---- tools
     def mallet(s,c,yaw,L=.30,lean=.0):
         """round mason's mallet lying or leaning"""
