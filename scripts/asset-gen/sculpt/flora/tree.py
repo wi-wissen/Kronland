@@ -47,7 +47,7 @@ class Tree:
         lo, hi = U0.min(0) - L * .3, U0.max(0) + L * .1; st = L * .52 / cover ** .5; g = np.stack(np.meshgrid(np.arange(lo[0], hi[0] + st, st), np.arange(lo[1], hi[1] + st, st)), -1).reshape(-1, 2); g = g + s.rng.uniform(-.42, .42, g.shape) * st
         f = np.zeros(2) if fan is None else np.asarray(fan, float); d = g - f; a = np.arctan2(d[:, 1], d[:, 0]) + s.rng.normal(0, spread, len(g)); q = np.hypot(*d.T); l = L * s.rng.uniform(.78, 1.2, len(g))
         return np.stack([g[:, 0], g[:, 1], np.cos(a), np.sin(a), l, l * Wd * s.rng.uniform(.85, 1.15, len(g)), -q + s.rng.uniform(0, L * .8, len(g))], 1)
-    def core(s, c, R, axis=(0, 1, 0), seg=(7, 6, 5), th=((0, 42, 78, 112), (0, 55, 105), (0, 80)), L=.2, Wd=.3, kind='leaf', rough=.12, crown=None, mixn=.35, low=True, dens=.8, open_=.3, spread=.45, **k):
+    def core(s, c, R, axis=(0, 1, 0), seg=(7, 6, 5), th=((0, 42, 78, 112), (0, 55, 105), (0, 80)), L=.2, Wd=.3, kind='leaf', rough=.12, crown=None, mixn=.35, low=True, dens=.8, open_=.3, spread=.45, scal=.09, needles=False, **k):
         """lumpy leaf mass: dome over an axis plus a dark underside"""
         c = np.asarray(c, float); R = np.asarray(R, float); w = N(axis); u, v = basis(w[None]); u, v = u[0], v[0]; sd = int(s.rng.integers(1e6)); cr = c if crown is None else np.asarray(crown, float); ph = s.r(0, 6.3)
         big_ = 1.
@@ -56,8 +56,10 @@ class Tree:
         s.cores.append((c, R * .86)); s.pt = pt; top = s.new(kind, dens=dens, **k); rm = R.mean(); allU = []
         bot = s.new(kind, dens=dens * .45, **k) if low else None
         for q, lv in enumerate(LV):
-            big_ = 1.3 if lv == 3 else 1.; m = seg[q]; T = np.radians(th[q]); an = lambda i, j: ph + (j + .5 * (i % 2)) * 2 * np.pi / m
-            uv = lambda i, j: (T[i] * rm * np.cos(an(i, j)), T[i] * rm * np.sin(an(i, j))); f3 = lambda i, j: pt(T[i], an(i, j))
+            big_ = 1.06 if lv == 3 else 1.; m = seg[q]; T = np.radians(th[q]); an = lambda i, j: ph + (j + .5 * (i % 2)) * 2 * np.pi / m
+            uv = lambda i, j: (T[i] * rm * np.cos(an(i, j)), T[i] * rm * np.sin(an(i, j)))
+            def f3(i, j):                                                                                # rim in rounded scallops
+                x, y = pt(T[i], an(i, j)); g_ = (scal if i == len(T) - 1 else scal * .45 if i == len(T) - 2 else 0) * (1 if j % 2 else -1); return x + (x - c) * [1, .4, 1] * g_ - w * abs(R[1]) * max(g_, 0) * .9, y
             for i in range(len(T) - 1):
                 for j in range(m):
                     if i == 0: tr = [((0, 0), (1, j), (1, j + 1))]
@@ -69,19 +71,28 @@ class Tree:
                 i = len(T) - 1; e, en = pt(np.pi, 0)
                 e = c + (e - c) * .55
                 for j in range(m): x, y = f3(i, j), f3(i, j + 1); a0, a1 = an(i, j), an(i, j + 1); rr = R.mean() * .9; bot.add(lv, [x[0], e, y[0]], [x[1] * .4 - w * .6, -w, y[1] * .4 - w * .6], [(rr * np.cos(a0), rr * np.sin(a0)), (0, 0), (rr * np.cos(a1), rr * np.sin(a1))])
-        top.leaves = s.scatter(np.array(allU), L, Wd, spread)
+        top.leaves = s.tufts(np.array(allU), L) if needles else s.scatter(np.array(allU), L, Wd, spread)
+        top.calm = 1; top.along = 0
         if low: bot.leaves = s.scatter(np.array([[-rm, -rm], [rm, rm]]), L, Wd, .8)
         return top
+    def tufts(s, U0, L, fan=(0, 0)):
+        """pine needles: small bursts of fine strokes, pointing away from the middle of the cushion"""
+        lo, hi = U0.min(0) - .1, U0.max(0) + .1; o = []; st = .085; g = np.stack(np.meshgrid(np.arange(lo[0], hi[0], st), np.arange(lo[1], hi[1], st)), -1).reshape(-1, 2); g = g + s.rng.uniform(-.45, .45, g.shape) * st
+        for x, y in g:                                                                                  # many small bursts of fine needles, leaning outwards
+            h = np.hypot(x - fan[0], y - fan[1]); a = np.arctan2(y - fan[1], x - fan[0]); p = -h * .6 + s.r(0, .10)
+            for q in np.linspace(-2.2, 2.2, 13): w = a + q + s.r(-.12, .12); o.append((x, y, np.cos(w), np.sin(w), L * s.r(.7, 1.1) * (1.1 - .2 * abs(q)), .0085, p + s.r(0, .03)))
+        return np.array(o)
     def paw(s, p, d, nrm, size, shape, L, Wd, kind='leaf', lift=.0, droop=.2, lv=(0, 2, 3), grow=(1, 1.45, 1.5), nk=.75, dens=1., spread=.3, tips=None, simple=False, **k):
         """leaf spray: lobed flat piece, base at p, along d. shape: outline (x along 0..1, y across) of base, tips and notches in order"""
-        d = N(d); nrm = N(np.asarray(nrm, float) - d * (np.asarray(nrm) @ d)); b = np.cross(nrm, d); c = s.new(kind, dens=dens, **k); sh = np.asarray(shape, float) * [1, s.r(.88, 1.12)]
+        d = N(d); nrm = N(np.asarray(nrm, float) - d * (np.asarray(nrm) @ d)); b = np.cross(nrm, d); fine_ = k.pop('fine', False); c = s.new(kind, dens=dens, **k); sh = np.asarray(shape, float) * [1, s.r(.88, 1.12)]
         sh = np.r_[sh[:1], sh[1:] * s.rng.uniform(.88, 1.12, (len(sh) - 1, 1))]
         def X(q, g): x, y = q * size * g; return p + d * x + b * y + nrm * (lift * size * q[0] - droop * size * g * q[0] ** 2 - .16 * size * g * abs(q[1]) * 1.2)
         for l, g in zip(LV, grow):
             if l not in lv: continue
             I = [0] + ([1, (len(sh)) // 2, len(sh) - 1] if l == 3 or simple else list(range(1, len(sh))))
             for i in range(1, len(I) - 1):
-                t = (I[0], I[i + 1], I[i]); P = [X(sh[j], g) for j in t]; NN = [nrm * nk + (d * (sh[j][0] - .35) * .55 + b * sh[j][1] * .9) for j in t]; c.add(l, P, NN, sh[list(t)] * size)
+                t = (I[0], I[i + 1], I[i]); P = [X(sh[j], g) for j in t]; NN = [nrm + (d * (sh[j][0] - .35) * .3 + b * sh[j][1] * .3) * (.6 if fine_ else 1.6) for j in t]; c.add(l, P, NN, sh[list(t)] * size)
+        if fine_: c.leaves = s.tufts(sh * size, L, (-.6 * size, 0)) if fine_ == 'needle' else s.scatter(sh * size, L, Wd, .5, fan=(-.6 * size, 0), cover=1.35); c.soft = .5; c.along = size; c.calm = 1; return c
         q = sh * size; rm = np.hypot(*q.T); tp = [i for i in range(1, len(q)) if rm[i] > rm[i - 1] and (i == len(q) - 1 or rm[i] >= rm[i + 1])] if not tips else tips; tp = sorted({*tp, int(np.argmax(rm))}); o = []
         # leaves of the spray grow towards the tips of the outline: long ones below, short ones on top
         def leaf(x, y, p, o0=0., w=1.):
@@ -98,12 +109,12 @@ class Tree:
             for d in (-1, 1): q = d * (.80 - .45 * x) + s.r(-.1, .1); o.append((x * sz, 0, np.cos(q), np.sin(q), sz * (.46 - .12 * x) * s.r(.85, 1.15), .040 * sz, x * .6 + s.r(0, .12)))
         for q in (-.2, 0, .2): o.append((.68 * sz, 0, np.cos(q), np.sin(q), .38 * sz, .036 * sz, 1.4))
         return np.array(o)
-    def tuft(s, c, R, n, size, shape, L, Wd, axis=(0, 1, 0), tmin=18, tmax=112, lift=.25, droop=.3, twist=.5, half=2, third=4, crown=None, out=.92, needles=False, **k):
+    def tuft(s, c, R, n, size, shape, L, Wd, axis=(0, 1, 0), tmin=18, tmax=112, lift=.25, droop=.3, twist=.5, half=2, third=4, crown=None, out=.92, needles=False, flat=0., **k):
         """sprays over a leaf mass, tips outwards and down"""
         c = np.asarray(c, float); R = np.asarray(R, float); w = N(axis); u, v = basis(w[None]); u, v = u[0], v[0]; ph = s.r(0, 6.3)
         for i in range(n):
             ct = np.cos(np.radians(tmin)) + (np.cos(np.radians(tmax)) - np.cos(np.radians(tmin))) * (i + .5) / n; t = np.arccos(np.clip(ct + s.r(-.06, .06), -1, 1)); a = ph + i * 2.39996 + s.r(-.25, .25)
-            e = np.cos(a) * u + np.sin(a) * v; d = np.cos(t) * w + np.sin(t) * e; p = c + d * R * out; tg = N(-np.sin(t) * w + np.cos(t) * e); sd = np.cross(d, tg); tw = s.r(-twist, twist); g = N(tg * np.cos(tw) + sd * np.sin(tw) + d * lift); nn = N(d / R); sz = size * s.r(.82, 1.2)
+            e = np.cos(a) * u + np.sin(a) * v; d = np.cos(t) * w + np.sin(t) * e; p = c + d * R * out; tg = N(-np.sin(t) * w + np.cos(t) * e); sd = np.cross(d, tg); tw = s.r(-twist, twist); tg = N(tg * (1 - flat) + e * flat + A(0, .12, 0) * flat); g = N(tg * np.cos(tw) + sd * np.sin(tw) + d * lift); nn = N(d / R); sz = size * s.r(.82, 1.2)
             if any(((p + g * sz * .55 - q) / r @ ((p + g * sz * .55 - q) / r)) < .8 for q, r in s.cores): continue
             nn = nn * .7 + .3 * N(p - (c if crown is None else np.asarray(crown)))
             kk = dict(k); kk['tone'] = s.r(*k['tone']) if isinstance(k.get('tone'), tuple) else k.get('tone', 0.)
@@ -173,7 +184,7 @@ def leaves(U, ci, st, Lf, ty, sx, sy):
         if sp > bp + 1e-6: sh[i] = 1.
     return I, aa, bb, sh
 LEAF = dict(oak=0, beech=1, birch=2, needle=3)
-def bake(T, lv, TX, SS, pal, bark, y1, winter=0., out='out', name='x', normal=True, leaf='oak', q=84, qn=70, nr=None, relief=1., share=(), lightk=1., node=None):
+def bake(T, lv, TX, SS, pal, bark, y1, winter=0., out='out', name='x', normal=True, leaf='oak', q=84, qn=70, nr=None, relief=1., share=(), lightk=1., node=None, rim=.14, leafk=.75):
     t0 = time.time(); ch = [c for c in T.ch if c.tri[lv]]; tr = [(i, t) for i, c in enumerate(ch) for t in c.tri[lv]]; ci = np.array([i for i, _ in tr]); P = np.array([t[0] for _, t in tr]); Nn = np.array([t[1] for _, t in tr]); U = np.array([t[2] for _, t in tr])
     # winding follows the normal (double sided material turns the normal of back faces)
     fl = (np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]) * Nn.sum(1)).sum(1) < 0; P[fl], Nn[fl], U[fl] = P[fl][:, ::-1], Nn[fl][:, ::-1], U[fl][:, ::-1]
@@ -198,12 +209,12 @@ def bake(T, lv, TX, SS, pal, bark, y1, winter=0., out='out', name='x', normal=Tr
     # --- leaves
     L = [x.leaves if x.leaves is not None else np.zeros((0, 7)) for x in ch]; Ls = np.concatenate(L); so = np.r_[0, np.cumsum([len(x) for x in L])]; ty = np.array([LEAF[getattr(x, 'leaf', leaf)] for x in ch])
     m = np.isin(kd, ['leaf']); li, la, lb, lsh = leaves(u[m], c[m], so, Ls, ty, .16, .12); rnd = np.random.default_rng(9).random((len(Ls) + 1, 3)); R = rnd[li]
-    dk, md, lt = [A(*x) for x in pal]; up = nn[m][:, 1]; base = .44 * sky[m] + .34 * (up * .5 + .5) + .16 * near[m] + .34 * ss(.25, 1, hy[m]) + .30 * big[m] + tone[m] - .22
-    al = np.array([getattr(x, 'along', 0.) for x in ch])[c[m]]; base = base + np.where(al > 0, .38 * (np.hypot(*u[m].T) / np.maximum(al, 1e-6) - .62), 0)
-    got = li >= 0; e = np.where(got, .26 * (la - .40) + .22 * (R[:, 0] - .5) + .08 * np.sign(lb) * (ty[c[m]] < 3) - .20 * lsh - .06 * ss(.7, 1, np.abs(lb)), -.30); t = np.clip(base * lightk + e, 0, 1)
+    wide = np.hypot(p[:, 0], p[:, 2]).max(); dk, md, lt = [A(*x) for x in pal]; up = nn[m][:, 1]; base = .40 * sky[m] + .50 * (up * .5 + .5) - .10 - rim * ss(.62, 1.02, np.hypot(p[m][:, 0], p[m][:, 2]) / wide) + .16 * near[m] + .34 * ss(.25, 1, hy[m]) + .30 * big[m] + tone[m] - .22
+    al = np.array([getattr(x, 'along', 0.) for x in ch])[c[m]]; calm = np.array([getattr(x, 'calm', 0) for x in ch])[c[m]]; base = base + np.where(al > 0, np.where(calm, .10, .38) * (np.hypot(*u[m].T) / np.maximum(al, 1e-6) - .62), 0)
+    got = li >= 0; e = np.where(got, .26 * (la - .40) + .22 * (R[:, 0] - .5) + .08 * np.sign(lb) * (ty[c[m]] < 3) - .20 * lsh - .06 * ss(.7, 1, np.abs(lb)), -.30); t = np.clip(base * lightk + e * leafk, 0, 1)
     x = mix(np.tile(dk, (len(t), 1)), md, ss(0, .5, t)); x = mix(x, lt, ss(.45, 1., t)); hue = (R[:, 1:2] - .5) * got[:, None]; x = x * (1 + hue * A(.20, .03, -.10)); x = x + (np.exp(-(lb / .13) ** 2) * got * (ty[c[m]] < 3) * ss(1, .5, la))[:, None] * A(16, 15, 6) * (.4 + t[:, None])
     if winter:
-        sn = snk[m] * (sky[m] * .75 + .45 * up + .25 * (vn(p[m], 5., 7) - .5) + np.where(al > 0, .30 * (np.hypot(*u[m].T) / np.maximum(al, 1e-6) - .4) + .12 * (R[:, 0] - .5) - .10 * ~got, np.where(got, .42 * (la - .5) + .35 * (R[:, 0] - .5), -.5))); a = ss(winter, winter + .12, sn); x = mix(x, snowcol(sky[m], near[m], up, fine[m]) - (lsh * 26)[:, None] * A(1.1, .9, .6) - (~got * 20)[:, None], a)
+        pad = np.array([getattr(x, 'pad', 0) for x in ch])[c[m]]; sn = snk[m] * (sky[m] * .75 + .45 * up + .25 * (vn(p[m], 5., 7) - .5) + np.where(al > 0, .30 * (np.hypot(*u[m].T) / np.maximum(al, 1e-6) - .4) + .12 * (R[:, 0] - .5) - .10 * ~got, np.where(got, .42 * (la - .5) + .35 * (R[:, 0] - .5), -.5))); a = np.where(pad, ss(.0, .16, snk[m] * (.75 * sky[m] + .62 * up - .72 + .55 * (vn(p[m], 4., 7) - .5) + .30 * (la - .5) * got)), ss(winter, winter + .12, sn)); x = mix(x, snowcol(sky[m], near[m], up, fine[m]) - (lsh * 26)[:, None] * A(1.1, .9, .6) - (~got * ~pad.astype(bool) * 20)[:, None], a)
     col[m] = x; hgt[m] = np.where(got, (.35 + .5 * la - .35 * lb ** 2 + .25 * R[:, 0]) * .016, 0) * relief
     # --- wood
     for kk, fn in bark.items():

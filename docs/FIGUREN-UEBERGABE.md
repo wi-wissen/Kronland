@@ -126,8 +126,9 @@ und halten Dach und Bodenplatte ein. Seedream 5.0 Flash ist verworfen. Weitere B
 ## Pflanzen
 Alle fünf Baumarten und der Busch, Sommer und Winter (auch das bisher fehlende `bush_winter`), sind im Code neu gebaut
 (`scripts/asset-gen/sculpt/flora/`, `build.sh`, `FLORA` = Arbeitsordner). Kein Modell hat mehr Dreiecke oder Punkte als vorher (`LIM` in
-`trees.py`), zusammen 2,3 statt 7,2 MB. Kosten rund 313.000 Token. Schwäche der ersten Fassung: von oben unruhig, Arten verschwimmen, Kronen
-der Buche doppelt so breit; zweite Fassung läuft. Beim Einbau `cross: true` in `src/render/treeModels.js` entfernen (sonst doppelte Dreiecke),
+`trees.py`), zusammen 2,5 statt 7,2 MB. Zweite Fassung (rund 533.000 Token für beide zusammen): Fichte mit Quirlen aus schmalen Ästen, Kiefer mit
+flachen Nadelpolstern, Laubkronen als wenige runde Massen. Schwächen: reiner Eichenwald verschmilzt, Fichtenäste ganz nah etwas federartig,
+Winter-Eiche als Impostor mit losen Stückchen am Stamm. Beim Einbau `cross: true` in `src/render/treeModels.js` entfernen (sonst doppelte Dreiecke),
 Wind-Biegehöhen senken (Kiefer 2,2, Buche 1,1, Birke 1,0), MODELLE.md und CREDITS.md anpassen.
 **Ergebnis Schmiede ohne Bild** (`buildings/new/smithy_text/`, rund 282.000 Token, 8.247 und 11.954 Dreiecke): eigenständige Form mit runder
 Glutschale, schwarzem Dach und schiefem Schornstein, in Spielgröße sofort erkennbar. Schwächen: Hof der Stufe 2 überladen, Rückseite schlicht,
