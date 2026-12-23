@@ -24,7 +24,7 @@ def solve(x,v,im,A,B,L,Kc,one,sub,it,G,damp,pins0,pins1,npin,gs,os,R0,R1,P0,P1,B
                 a,b=A[c],B[c]; w=im[a]+im[b]
                 if w==0: continue
                 d=x[a]-x[b]; l=np.sqrt((d*d).sum())+1e-9
-                if one[c] and l>=L[c]*.96 and l<=L[c]: continue
+                if one[c]>0 and l>=L[c]*one[c] and l<=L[c]: continue
                 cr=(l-L[c])/l/w*Kc[c]*d; x[a]-=cr*im[a]; x[b]+=cr*im[b]
             if q%3==2 or q==it-1:
                 for i in range(n):
@@ -37,6 +37,7 @@ def solve(x,v,im,A,B,L,Kc,one,sub,it,G,damp,pins0,pins1,npin,gs,os,R0,R1,P0,P1,B
                                 y=z.copy(); y[a]+=e; h1=tri(gs[b],os[b],H,y); y[a]-=2*e; g[a]=(h1-tri(gs[b],os[b],H,y))
                             g/=np.sqrt((g*g).sum())+1e-9; g=Rk[b]@g
                             if side!=0 and (g*push).sum()*1.<-.15: g=push.copy()
+                            if side<0: g=g+push*.8; g/=np.sqrt((g*g).sum())+1e-9          # a cape gives way to the back
                             x[i]+=g*min((m-d)*.9,14.)
                     if x[i,1]<ground: x[i,1]=ground
         for i in range(n):
@@ -52,8 +53,9 @@ class Panel(Base):
     pin: bind rule of the upper edge; cols x rows bones; side 'front'/'back': may only be pushed that way (apron / cape);
     margin = distance to the body (cloth thickness included); hits = bones it rests on; stiff 0..1; pinned(u,v)->bool more fixed points; blend = px over which it takes over;
     over = points (x>0,row,z) on the fixed part above it that may be pushed off the body too (shoulders of a cape), built for both sides"""
-    def __init__(s,name,rest,pin='hips',cols=5,rows=4,closed=False,side=None,margin=12.,hits=None,stiff=.5,damp=.22,fine=(4,4),pinned=None,blend=26.,wind=0.,over=()):
-        s.name,s.rest,s.pin,s.cols,s.rows,s.closed,s.side,s.margin,s.stiff,s.damp,s.fine,s.pinned,s.blend,s.wind=name,rest,pin,cols,rows,closed,side,margin,stiff,damp,fine,pinned,blend,wind; s.hits=hits or ('hips','thigh_R','thigh_L','shin_R','shin_L','foot_R','foot_L'); s.over=over
+    def __init__(s,name,rest,pin='hips',cols=5,rows=4,closed=False,side=None,margin=12.,hits=None,stiff=.5,damp=.22,fine=(4,4),pinned=None,blend=26.,wind=0.,over=(),narrow=0.):
+        """narrow: 0 = keeps its width; .7 = may close up sideways to 70 % of it, as a cape does when the arms come down"""
+        s.name,s.rest,s.pin,s.cols,s.rows,s.closed,s.side,s.margin,s.stiff,s.damp,s.fine,s.pinned,s.blend,s.wind=name,rest,pin,cols,rows,closed,side,margin,stiff,damp,fine,pinned,blend,wind; s.narrow=narrow; s.hits=hits or ('hips','thigh_R','thigh_L','shin_R','shin_L','foot_R','foot_L'); s.over=over
         s.nc=cols*fine[0]+(0 if closed else 1-fine[0]) ; s.nr=rows*fine[1]+1
     def grid(s,nu,nv):
         u=np.arange(nu)/nu if s.closed else np.linspace(-1,1,nu); v=np.linspace(0,1,nv); U,V=np.meshgrid(u,v); X=s.rest(U.ravel(),V.ravel()); return np.stack([X[:,0],GROUND-X[:,1],X[:,2]],1),U.ravel(),V.ravel()
@@ -89,14 +91,14 @@ class Panel(Base):
         return W,sh
     def cons(s):
         A=[];B=[];K=[];O=[]; nc,nr=s.nc,s.nr; I=np.arange(nc*nr).reshape(nr,nc)
-        def add(a,b,k,o): A.append(a.ravel());B.append(b.ravel());K.append(np.full(a.size,k));O.append(np.full(a.size,o))
+        def add(a,b,k,o): A.append(a.ravel());B.append(b.ravel());K.append(np.full(a.size,k));O.append(np.full(a.size,float(o)*.96 if isinstance(o,bool) else o))
         for st,k in((1,1.),(2,.25*s.stiff*2),(4,.12*s.stiff*2)):
-            o=st>1
+            o=st>1; e=s.narrow or o
             if s.closed: add(I,np.roll(I,-st,1),k,o)
-            else: add(I[:,:-st],I[:,st:],k,o)
+            else: add(I[:,:-st],I[:,st:],k,e)
             add(I[:-st],I[st:],k,o)
         if s.closed: J=np.roll(I,-1,1); add(I[:-1],J[1:],.7,False); add(J[:-1],I[1:],.7,False)
-        else: add(I[:-1,:-1],I[1:,1:],.7,False); add(I[:-1,1:],I[1:,:-1],.7,False)
+        else: add(I[:-1,:-1],I[1:,1:],.7,s.narrow and .5+.5*s.narrow); add(I[:-1,1:],I[1:,:-1],.7,s.narrow and .5+.5*s.narrow)
         A,B,K,O=map(np.concatenate,(A,B,K,O)); L=np.linalg.norm(s.X[A]-s.X[B],axis=1); k=L>1e-3; return A[k],B[k],L[k],K[k],O[k]
     def drape(s,rig,body,ps,cyc=None,sub=6,it=9,ground=4.):
         N=len(ps)-1; loop=ps[-1] is ps[0] or getattr(ps[0],'loops',True); X=s.X; pin=(s.V<1e-6)
@@ -135,6 +137,7 @@ class Panel(Base):
                 if not len(bad)+len(low): continue
                 e=3.; g=np.stack([body.dist(ps[n],X[bad]+e*k,hits)-body.dist(ps[n],X[bad]-e*k,hits) for k in np.eye(3)],1); g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-9
                 if s.side: h=ps[n].R[rig.ix['hips']][:,2]*(1 if s.side=='front' else -1); g[g@h<-.15]=h
+                if s.side=='back': g=g+.8*h; g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-9
                 m=np.minimum(np.r_[need[bad]-d[bad],2-X[low,1]],40); g=np.vstack([g,np.tile([0.,1.,0.],(len(low),1))]); tot=max(tot,float(m.max())); w=Wv[np.r_[bad,low]]; s2=(w**2).sum(1); dl=np.zeros((T,3))
                 for sw in range(8):
                     for j in np.argsort(-m):

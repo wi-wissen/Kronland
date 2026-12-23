@@ -3,6 +3,7 @@ import time,json,os,pickle,numpy as np
 from multiprocessing import get_context
 from .rig import *
 from . import motion as MO, asm
+from .cloth import Strand
 from .collide import Body
 from .figure import PROCS
 # clip -> settings for motion.play; a figure overrides single values with F.clips['walk']=dict(...)
@@ -26,7 +27,7 @@ def tracks(rig,ps):
 _G=None
 def job(name):
     F,w,rig,body=_G; t=time.time(); ps,info=make(rig,body,name,F.clips.get(name)); t1=time.time(); note=dict(info['note']); note['reach_miss_px']=round(max(p.miss for p in ps),1); note['speed_px_per_frame']=round(float(ps[0].speed),2)
-    for c in F.cloth: note['cloth_'+c.name]=c.drape(rig,body,ps); note['pushed_'+c.name]=c.clear(rig,body,ps)
+    for c in F.cloth: note['cloth_'+c.name]=c.drape(rig,body,ps,ground=c.margin+4. if isinstance(c,Strand) else 4.); note['pushed_'+c.name]=c.clear(rig,body,ps)
     c={s:[bool(v) for v in info['info'][s][0]] for s in 'RL'} if info.get('info') else None
     pickle.dump(tracks(rig,ps),open(f'{w}/clip_{name}.pkl','wb')); json.dump(dict(note=note,contact=c,speed=float(ps[0].speed),loops=bool(ps[0].loops),frames=len(ps)-1),open(f'{w}/clip_{name}.json','w'),default=str); return name,note,f'motion {t1-t:.0f} s, cloth {time.time()-t1:.0f} s'
 def run(F,w,names=()):

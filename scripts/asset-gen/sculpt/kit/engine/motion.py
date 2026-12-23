@@ -105,11 +105,25 @@ def seq(cost,D2,lam,closed=True):
     k=A.argmin(); path=[k]
     for b in B_[::-1]: k=b[k]; path.append(k)
     p=np.array(path[::-1]); return p[N:2*N] if closed else p
+def settle(rg,ps,ii):
+    """a lying body rests on two places on both sides of its middle: tips every frame of a fall so that head and feet both come down"""
+    from scipy.spatial import ConvexHull
+    A=np.zeros((len(ps),3)); C=[]
+    for i,p in enumerate(ps):
+        X=rg.skin(p,ii); C.append(X.mean(0)); up=p.at('head')[0]-(p.at('foot_R')[0]+p.at('foot_L')[0])/2; w=ss(.75,.35,abs(up[1])/np.linalg.norm(up))
+        if w<=0: continue
+        d=n_(up*[1,0,1]); Q=np.c_[(X-C[-1])@d,X[:,1]]; h=Q[ConvexHull(Q).vertices]; h=np.vstack([h,h[:1]]); g=0.
+        for a,b in zip(h[:-1],h[1:]):                                            # counter-clockwise: the lower side runs to the right
+            if a[0]<=0<b[0]: g=np.arctan2(b[1]-a[1],b[0]-a[0])
+        A[i]=np.cross(d,[0,1,0])*(-g*w)                                          # turn that brings this side level with the ground
+    A=gf(A,2.,axis=0,mode='nearest')
+    for p,a,c in zip(ps,A,C):
+        if np.abs(a).max()>1e-4: T=Rot.from_rotvec(a).as_matrix(); p.P=c+(p.P-c)@T.T; p.R=[T@r for r in p.R]
 def limb_d(X,a,b,ra,rb): u=np.clip((X-a)@(b-a)/((b-a)@(b-a)),0,1); return np.linalg.norm(X-a-u[:,None]*(b-a),axis=1)-(ra+(rb-ra)*u)
 TORSO=('head','neck','chest','spine','hips'); LEGS=('thigh_R','thigh_L','shin_R','shin_L')
-def play(rg,body,name,speed=0.,thr=.02,hip_dy=0.,legs_out=0.,lam=1.,grip=(1.,1.),loop=.3,amount=1.,press=4.,hang=None,mirror=False,lie=False,calm=1.,arms=None,hand='R',tool_lam=1.,arm_in=0.,loops=True,clip=None,plantfeet=True,lean=0.):
+def play(rg,body,name,speed=0.,thr=.02,hip_dy=0.,legs_out=0.,lam=1.,grip=(1.,1.),loop=.3,amount=1.,press=4.,hang=None,mirror=False,lie=False,calm=1.,arms=None,hand='R',tool_lam=1.,arm_in=0.,loops=True,clip=None,plantfeet=True,lean=0.,arm_back=None):
     """clip `name` on this figure. speed: ground px per frame. hang: tool -> direction (or function of u 0..1) in which its axis should point; 'blade': as the weapon of the source.
-    press: how far cloth may be squeezed by the arms. arms(p,u,i): replaces the arms (carrying). arm_in: degrees the arms are brought closer to the body. lie: the body touches the ground (falling)."""
+    press: how far cloth may be squeezed by the arms. arms(p,u,i): replaces the arms (carrying). arm_in: degrees the arms are brought closer to the body. arm_back: degrees an upper arm may swing behind the chest (with a cape: 10-15). lie: the body touches the ground (falling)."""
     r,P,Q,n,blade=load(name,loop,amount,mirror); N=n-1; F_=rg.F; o,k=feet(rg,r,P,Q,legs_out); info=None; smooth=dict(mode='wrap' if loops else 'nearest')
     if plantfeet: info=plant(rg,o,P,r,n,speed,thr); hip_dy+=0 if name=='run' else np.mean([info[s][1][info[s][0]][:,1].mean() for s in 'RL' if info[s][0].any()])
     hip=(P['Hips']-r['Hips'])*k+rg.jt('hips')+[0,hip_dy,0]; L_=E(lean,0,0)
@@ -131,7 +145,10 @@ def play(rg,body,name,speed=0.,thr=.02,hip_dy=0.,legs_out=0.,lam=1.,grip=(1.,1.)
     if plantfeet:
         e=np.array([max(max(0,np.linalg.norm(o[s][0][i]-base(i).pos('thigh_'+s))-LEGL[s]) for s in 'RL') for i in range(N)]); d=gf(mf(np.maximum(e-2,0),5,**smooth),2.5,**smooth); hip[:N,1]-=d; hip[N]=hip[0] if loops else hip[N]-[0,d[-1],0]
     BD=[base(i) for i in range(N if loops else n)]; NF=len(BD); dirs={}; note={}; jl=lambda a,b,s:np.linalg.norm(rg.jt(a,s)-rg.jt(b,s))
-    UF=lambda S,i:(n_(P[S+'ForeArm'][i]-P[S+'Arm'][i]),n_(P[S+'Hand'][i]-P[S+'ForeArm'][i]))
+    def UF(S,i):
+        U,F=n_(P[S+'ForeArm'][i]-P[S+'Arm'][i]),n_(P[S+'Hand'][i]-P[S+'ForeArm'][i])
+        if arm_back is not None: z=(L_@Q['Spine'][i])[:,2]; m=np.sin(np.radians(arm_back)); w=lambda v,m:n_(v+z*max(0,-(v@z)-m)); U,F=w(U,m),w(F,m+.15)
+        return U,F
     if arms is None:
         al=np.arange(-arm_in,61,5.); ST=np.array([(a,b) for a in al for b in al]); D2=((ST[:,None]-ST[None])**2).sum(-1)/144.
         for s,S,q in SD:                                                        # both arm bones turn outwards just as far as the body asks
@@ -175,7 +192,8 @@ def play(rg,body,name,speed=0.,thr=.02,hip_dy=0.,legs_out=0.,lam=1.,grip=(1.,1.)
         else: arms(p,i/N,i)
         p.finish(clip or name,grip); ps.append(p)
     if lie:                                                                     # falling: the lowest point of the body lies on the ground, never under it
-        keep=np.isin(rg.M['id'],[i for i,q in enumerate(F_.parts) if q.group not in('prop',) and not q.loose]); ii=np.where(keep)[0][::2]; lo=np.array([rg.skin(p,ii)[:,1].min() for p in ps]); lo=np.where(lo>0,gf(lo,1.5,mode='nearest'),lo)
+        keep=np.isin(rg.M['id'],[i for i,q in enumerate(F_.parts) if q.group not in('prop',) and not q.loose]); ii=np.where(keep)[0][::2]
+        settle(rg,ps,ii); lo=np.array([rg.skin(p,ii)[:,1].min() for p in ps]); lo=np.where(lo>0,gf(lo,1.5,mode='nearest'),lo)
         for p,y in zip(ps,lo): p.P=p.P+np.array([0,-y,0]); 
     if loops: ps.append(ps[0])
     ps[0].loops=loops; ps[0].speed=speed; return ps,dict(note=note,info=info,k=k)

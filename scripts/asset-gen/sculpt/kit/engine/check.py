@@ -37,7 +37,7 @@ def run(F,w,glb):
     for c_ in G['clips']:
         I=json.load(open(f'{w}/clip_{c_}.json')); tm,R,P,S=G['clips'][c_]; S=S[...,0]; n=len(tm)-1; Y=[asm.pose(G,c_,i)[0]/UNIT for i in range(n+1)]; print(f' {c_}: {tm[-1]:.2f} s',I['note'])
         if I['loops']: gap=max(np.abs(Y[0]-Y[n])[S[0,J[:,0]]>.5].max(),0); say(gap<.6,f'loop closes, gap {gap:.2f} px')
-        lo=min(y[np.isin(nm,sk)&(S[i][J[:,0]]>.5)][:,1].min() for i,y in enumerate(Y)); say(lo>-6,f'lowest point {lo:.1f} px')
+        lo=min((float(y[g,1].min()),n_,i) for i,y in enumerate(Y) for n_ in sk for g in [(nm==n_)&(S[i][J[:,0]]>.5)] if g.any()); say(lo[0]>-6,f'lowest point {lo[0]:.1f} px ({lo[1]}, frame {lo[2]})')
         if I['contact']:
             sl=[]
             for s,q in(('R',-1),('L',1)):

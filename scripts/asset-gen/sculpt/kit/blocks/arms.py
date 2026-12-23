@@ -28,8 +28,9 @@ class Arm:
             d=d-fold*7*(wr(lambda g:folds(t+.5*g,g-.3*t,.028,.010,11),w,u,66)-.5)*ss(-110,-40,t)*ss(end-6,40,t)-fold*4*(wr(lambda g:folds(t+.2*g,g,.05,.012,13),w,u,60)-.5)*ss(30,60,t)*ss(end-4,end-20,t); return smax(d,-smax(q-(r1+flare-9),end-26-t,4),5)
         return f
     def cut_body(s,f,torso,deep=62): return lambda P:torso.s(*P.T)>-deep
-    def sleeve(s,f,torso=None,mat=None,name='sleeves',elbow=(-22,18,.10),deep=62,**k):
-        return Part(name,f,mat or linen(),s.uv,('arm',elbow),mirror=True,tri=k.pop('tri',820),dens=k.pop('dens',1.1),vox=1.3,keep=(lambda P:torso.s(*P.T)>-deep) if torso else None,**k)
+    def sleeve(s,f,torso=None,mat=None,name='sleeves',elbow=(-22,18,.10),deep=62,cape=None,**k):
+        """cape = Cape over the shoulders: what it covers well is left out"""
+        return Part(name,f,mat or linen(),s.uv,('arm',elbow),mirror=True,tri=k.pop('tri',820),dens=k.pop('dens',1.1),vox=1.3,keep=(lambda P:(torso.s(*P.T)>-deep if torso else True)&(~cape.covers(P) if cape else True)) if torso or cape else None,**k)
     def forearm(s,color=SKIN,name='forearms',red=(236,116,80),**k):
         a,b=s.fo[0,1]+25,s.fo[-1,1]-25; return Part(name,s.fore_d,skinmat(color),bind='forearm',mirror=True,tri=k.pop('tri',150),dens=.9,vox=1.4,color=lambda c,P:mix(c,A(red),ss(a,b,P[:,1])*.5),**k)
     def band(s,t0,t1,r0,r1,th=5,edge=2.,name='bracers',mat=None,ovals=1.,**k):

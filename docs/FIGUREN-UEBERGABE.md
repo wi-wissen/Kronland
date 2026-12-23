@@ -42,9 +42,10 @@ Bewegungen immer am Bilderbogen über mehrere Zeitpunkte prüfen, von vorn und v
 ## Baukasten (`scripts/asset-gen/sculpt/kit/`)
 Gemeinsame Bauteile und ein Befehl für alle Figuren, Anleitung in `ANLEITUNG.md`, Einrichtung mit `setup.sh`, ohne Blender. Eine Figur wird
 in einer Datei beschrieben und in rund 5 min gerechnet (mit Umhang rund 9 min). Der Schmied kommt fast gleich heraus wie die 3. Fassung.
-Nelia als Probe für Frauenfiguren hat noch Mängel: Augen von der Seite schwarz, Gesicht zu kantig, Haar wie ein Helm, Umhangkante franst
-über dem Ärmel aus, beim Sterben sinkt sie etwas in den Boden. Hüte, Helm, langer Mantel, Speer, Axt, Schild, Bogen sind nur als Standbild
-geprüft; Reiter und Reittiere fehlen. Ergebnisse liegen in `kit/work/` (nicht in Git). Token: Baukasten samt erster Nelia rund 279.000.
+Nelia ist die Probe für Frauenfiguren: Kopf in `blocks/face.py` mit rund 35 offenen Werten (Tabelle in der Anleitung; ohne eigene Werte kommt
+immer Nelias Gesicht heraus). Offen: Umhang knittert und franst im Angriff, Lücke am Ärmelloch beim Jubeln, Stiefel schweben beim Sterben,
+Haar gröber als gezeichnet; Blinzeln und Sprechen (Knochen `Jaw`, `Lids`, `Brows`) fehlen bei allen neuen Figuren. Hüte, Helm, langer Mantel, Speer, Axt, Schild, Bogen sind nur als Standbild
+geprüft; Reiter und Reittiere fehlen. Ergebnisse liegen in `kit/work/` (nicht in Git). Token: Baukasten samt erster Nelia rund 279.000, ihre Überarbeitung rund 321.000.
 
 ## Rohdateien in der Cloud
 Für Figuren und Gebäude genügen die aktuellen Konzeptbilder und Textdateien. `python scripts/cloud-zip.py` packt genau das, ohne
@@ -72,7 +73,7 @@ eine Funktion). Ergebnisse lagen in `review/sculpt/buildings/` (nicht in Git). H
    Schläfe, Schärpe sticht beim Rennen durch den Hemdsaum, rechte Hand immer offen, Griffpunkt am Stock je Bewegung verschieden (rutscht beim
    Überblenden), Magenta ist (222, 3, 184). Kosten: rund 361.000 Token ohne Baukasten.
 2. Konzeptblätter aller Figuren holen (`scripts/cloud-zip.py`, liegen nur beim Maintainer).
-3. Baukasten fertigstellen: Nelias Kopf, Haar und Umhang überarbeiten (läuft), erst danach weitere Frauenfiguren.
+3. Augenlider und Mund für die neuen Figuren in den Baukasten aufnehmen, Orrins Kopf und Mantel übernehmen.
 4. Kleine erste Gruppe bauen und zeigen, dann die übrigen in Gruppen.
 5. Weitere Abläufe abnehmen: Bogen, Speer, Arbeiten, Reiten. Im Rennen stockt das letzte Fünftel des Originals, beim Schmied ersetzt durch
    den gespiegelten Schritt.

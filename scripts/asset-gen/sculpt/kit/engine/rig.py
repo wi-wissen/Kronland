@@ -61,7 +61,8 @@ class Rig:
             a,b=R('spine'),R('chest'); k=(a-b)/107.; hp=ss(a-50*k,a+8*k,row); ch=1-ss(b-75*k,b+57*k,row); ch=np.minimum(ch,1-hp); sh=s.jt('upperarm','L'); cl=.35*ss(.70*sh[0],1.06*sh[0],np.abs(x))*ss(GROUND-sh[1]+56,GROUND-sh[1]-24,row); W[:,ix['hips']]=hp; W[:,ix['spine']]=1-hp-ch; W[:,ix['chest']]=ch*(1-cl)
             for S,q,o in side: W[:,ix['clavicle_'+S]]=ch*cl*o
         elif bind=='drape':                                                     # cape on the shoulders: the outside goes with the upper arm like the sleeve below it
-            sh=s.jt('upperarm','L'); a=np.abs(x)-.42*sh[0]*ss(-15,45,z); u=.85*ss(.75*sh[0],1.4*sh[0],a)*ss(GROUND-sh[1]+200,GROUND-sh[1]+80,row)*ss(-150,-75,z); cl=.6*ss(.4*sh[0],1.1*sh[0],a)*(1-u/.85)*ss(GROUND-sh[1]+140,GROUND-sh[1]+20,row); W[:,ix['chest']]=1-u-cl*.5
+            sh,el=s.jt('upperarm','L'),s.jt('forearm','L'); ax=np.abs(x); X_=np.stack([ax,GROUND-row,z],1); t=np.clip((X_-sh)@(el-sh)/((el-sh)@(el-sh)),0,1); da=np.linalg.norm(X_-sh-t[:,None]*(el-sh),axis=1)-50; dt=ax-.95*sh[0]
+            u=.95/(1+np.exp((da-dt)/12.))*ss(.8*sh[0],1.1*sh[0],ax)*ss(-125,-60,z); cl=.6*ss(.4*sh[0],1.1*sh[0],ax)*(1-u/.95)*ss(GROUND-sh[1]+140,GROUND-sh[1]+20,row); W[:,ix['chest']]=1-u-cl*.5
             for S,q,o in side: W[:,ix['upperarm_'+S]]+=o*u; W[:,ix['clavicle_'+S]]+=o*cl*.5
             W[:,ix['chest']]+=1-W.sum(1)
         elif bind=='arm':                                                       # sleeve: par=(t0,t1,max share of the forearm)

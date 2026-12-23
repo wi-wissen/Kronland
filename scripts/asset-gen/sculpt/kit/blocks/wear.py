@@ -66,22 +66,27 @@ class Cape:
     def s(s,x,y,z): a=np.arctan2(x,-z+1e-6); return s.base(x,y,z)-s.fold(a,y)
     def edge(s,x,y,z):
         """border: hem, front opening above, free front edge below"""
-        a=np.abs(x); (r0,r1),(x0,x1)=s.sh; up=np.maximum((y-(r0+(a-x0)*(r1-r0)/(x1-x0)))*.9,(x0-4+np.clip(r0-y,0,99)*.45-a)); lo=z-s.zf(y); e=np.where(z>s.zf(np.clip(y,r1,None))-2,up,-60.); e=np.where(y>r1,lo,e); return np.maximum(e,y-s.low(x,z))
+        a=np.abs(x); (r0,r1),(x0,x1)=s.sh; up=np.maximum((y-(r0+(a-x0)*(r1-r0)/(x1-x0)))*.9,(x0-4+np.clip(r0-y,0,99)*.45-a)); return np.maximum(smin(up,(z-s.zf(y))*.9,36),y-s.low(x,z))
+    def covers(s,P,deep=42):
+        """what lies well under the cape around the shoulders: sleeves and vest leave it out (keep=), so that nothing pokes through"""
+        x,y,z=P.T; return (s.s(x,y,z)<-s.t)&(s.edge(x,y,z)<-deep)&(y<s.free+90)
     def low(s,x,z): return s.hem+s.drop*ss(.72,1.15,np.abs(np.arctan2(x,-z+1e-6)))                    # the front corners hang lower
     def f(s,x,y,z): d=np.abs(s.s(x,y,z))-s.t; d=smax(d,s.edge(x,y,z),4); return smax(d,s.top-y,4)
     def rest(s,u,v):
         y=s.free+(s.hem-s.free-3)*v; w,b=s.W(y),s.B(y); zf=np.minimum(s.zf(y),40.); c0=np.where(zf<0,np.arccos(np.clip((-zf/b),-1,1)),np.pi/2+np.arcsin(np.clip(zf/s.F(y.clip(None,600)),0,1)*.9)); a=u*(c0-.02); X,Z=np.sin(a),-np.cos(a); k=(np.abs(X)**s.n+np.abs(Z)**s.n)**(-1/s.n); a2=np.arctan2(X*w*k,b*k*np.cos(a)); g=s.fold(a2,y,0)*.8; return np.stack([(w+g)*X*k,y,np.where(Z<0,b+g,s.F(np.clip(y,None,600))+g)*Z*k],-1)
     def panel(s,name='cape',cols=7,rows=5,**k):
         from engine.cloth import Panel
-        k.setdefault('margin',11.); k.setdefault('hits',('chest','spine','hips','thigh_R','thigh_L','shin_R','shin_L','foot_R','foot_L','upperarm_R','upperarm_L','forearm_R','forearm_L')); k.setdefault('damp',.3); k.setdefault('stiff',.35); return Panel(name,s.rest,pin='drape',cols=cols,rows=rows,fine=(4,4),side='back',blend=26.,**k)
+        k.setdefault('margin',11.); k.setdefault('hits',('chest','spine','hips','thigh_R','thigh_L','shin_R','shin_L','foot_R','foot_L','upperarm_R','upperarm_L','forearm_R','forearm_L')); k.setdefault('damp',.3); k.setdefault('stiff',.35); k.setdefault('narrow',.68); return Panel(name,s.rest,pin='drape',cols=cols,rows=rows,fine=(4,4),side='back',blend=26.,**k)
     def part(s,name='cape',color=MAG,mat=None,tri=2600,**k): 
         def dark(c,P): x,y,z=P.T; g=s.fold(np.arctan2(x,-z+1e-6),y,0)/max(s.fo,1); return c*(.80+.2*ss(-.7,.7,g/np.maximum(ss(s.free-60,s.hem,y),.05)*ss(s.free-60,s.free+200,y)))[:,None]
         return Part(name,s.f,mat or team(color=color),lambda x,y,z:(np.arctan2(x,-z)*150,y),bind='drape+'+name,color=dark,tri=tri,dens=.8,vox=1.9,loose=True,**k)
 def hoodrolls(pts=((0,366,-112,20),(62,362,-88,24),(108,372,-40,26),(112,388,8,24),(82,408,50,20),(44,430,84,13)),bag=((0,424,-104),(116,84,54)),hole=((0,352,-70),(82,62,64)),color=MAG,name='hood',mat=None,tri=1500,k=1.,bind='chest'):
     """hood lying back on the shoulders: thick roll around the neck and the bag behind it"""
-    P=spline(np.array(pts,float),8)
+    P=spline(np.array(pts,float),8); w_=ss(.95,.6,np.linspace(0,1,len(P)))
     def f(x,y,z):
-        a=np.abs(x); d,t=chain(a,y,z,P); g=np.arctan2(x,-z)*110; b=ell(x,y,z,*bag); b=b-4*(folds(g*.6,y+.004*g*g,.012,.034,57)-.5)-2.5*np.exp(-((np.hypot(x,(y-bag[0][1]+90)*.9)-120)/7)**2); d=smin(d,b,22); d=smax(d,-ell(x,y,z,*hole),10); return d-2.4*(folds(y+.3*np.abs(g),g,.05,.010,59)-.5)
+        a=np.abs(x); d=chain(a,y+1.5*np.sin(z*.05+x*.02),z,P)[0]+3
+        for ox,oy,oz,q in((-.10,-15,.0,.62),(.13,9,-.04,.70),(.20,25,.02,.50)): d=smin(d,chain(a,y+2.5*np.sin(z*.043+x*.026+oy),z,np.c_[P[:,0]*(1+ox),P[:,1]+oy*w_,P[:,2]*(1+ox*.6)+oz*100,P[:,3]*(q*w_+.25*(1-w_))])[0],5)      # overlapping soft folds
+        g=np.arctan2(x,-z)*110; b=ell(x,y,z,*bag); b=b-4*(folds(g*.6,y+.004*g*g,.012,.034,57)-.5)-2.5*np.exp(-((np.hypot(x,(y-bag[0][1]+90)*.9)-120)/7)**2); d=smin(d,b,22); d=smax(d,-ell(x,y,z,*hole),10); return d-2.4*(folds(y+.3*np.abs(g),g,.05,.010,59)-.5)
     return Part(name,f,mat or team(color=color),lambda x,y,z:(np.arctan2(x,-z)*110,y),bind,tri=tri,dens=.95,vox=1.4,loose=True)
 def clasp(f,row=437,x=38,r=14,bar=True,name='clasp',bind='chest',mat=None):
     """two round fibulas with a bar between them on the surface f"""
