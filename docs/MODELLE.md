@@ -529,6 +529,9 @@ Behebt Fehler an vorhandenen Figuren ohne Bild-zu-3D-Generator. **Probestand:** 
   Amboss und Zange, Kopf als ein starres Stück.
 - `moves.py`: die Bewegungen beider Figuren (Stehen, Gehen, Rennen, Tragen, Jubeln, Schwerthieb), gerechnet statt aus dem Generator:
   Füße bleiben am Boden, Arme und Beine per IK. Nur `die` stammt noch aus dem alten Clip.
+- `fresh/`: **Schmied ganz neu nach dem Konzeptblatt** (`worker_smith`), ohne altes Netz. `head.py`/`body.py` sind die Formen als Volumen,
+  `headcol.py`/`bodycol.py` die gerechnete Bemalung, `bake.py` macht daraus ein Netz mit Textur (braucht zusätzlich `bpy`),
+  `rig.py` gibt ihm Gelenke, Gewichte, Amboss und dieselben Bewegungen aus `moves.py`.
 
 Fallen: Die Knochen der generierten Skelette liegen beim Schmied bis zu 10 cm neben dem Körper. Darum dreht alles um Gelenke, die am
 Netz gemessen sind (`J` in `smith.py`/`nelia.py`), und die Gewichte werden daran neu berechnet. Tangenten mitschreiben, sonst wirkt das Gesicht facettiert. Figuren immer in Nahaufnahme aus mehreren Winkeln neben der
@@ -541,6 +544,8 @@ python scripts/asset-gen/sculpt/repaint.py <arbeit> Smith <sheet.png>          #
 python scripts/asset-gen/sculpt/grade.py <arbeit> Smith                        # ... und sanft angleichen
 python scripts/asset-gen/sculpt/build.py smith <arbeit>                        # oder nelia
 node scripts/asset-gen/sculpt/pack.mjs <arbeit>/smith Smith review/sculpt/SmithPlus.glb
+python scripts/asset-gen/sculpt/fresh/bake.py <arbeit> && python scripts/asset-gen/sculpt/fresh/rig.py <arbeit>   # Schmied neu
+node scripts/asset-gen/sculpt/pack.mjs <arbeit>/fresh Smith review/sculpt/SmithFresh.glb
 ```
 
 ## Neue Figur einbauen
