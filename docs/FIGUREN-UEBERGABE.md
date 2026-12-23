@@ -50,12 +50,15 @@ geprüft; Reiter und Reittiere fehlen. Ergebnisse liegen in `kit/work/` (nicht i
 Für Figuren und Gebäude genügen die aktuellen Konzeptbilder und Textdateien. `python scripts/cloud-zip.py` packt genau das, ohne
 Zusatzpakete. Das Verkleinern läuft nur unter Windows und ist dort noch nicht erprobt; ohne es sind die Archive größer. Offen: wo das Paket dauerhaft liegt; Idee ist ein privates Repository, der Abruf aus der Cloud ist noch nicht geprüft.
 
-## Gebäude, erste Durchsicht
-60 Modelle von je einer Seite gerendert, noch nicht im Spiel und nicht aus der Nähe geprüft. Stil und Formen passen zusammen, deutlich weniger
-Fehler als bei den Figuren. Auffällig: Fahne der Gießerei schwebt über dem Dach, bei der Kanone ist sie von der Stange gelöst, am Lagerhaus
-fehlt sie; Fahnen stecken in den Fördertürmen von Lehm- und Eisenmine 3; Eisenmine 1 hat zwei Fahnen; dunkle Flicken im Dach von Hof 3 und
-Schmiede 2; Türme und Dächer teils verzogen. Weg: Befunde aus der Nähe bestätigen, einzeln beheben, dazu ein Gebäude als Probe neu bauen und
-vergleichen. `node checks/bld.mjs` rendert Gebäude passend zur Größe.
+## Gebäude
+66 Modelle ohne Bäume von mehreren Seiten und aus der Spielkamera geprüft (Vorschau, nicht im Spiel). 26 sind als Kopie mit allen Stufen
+repariert: `scripts/asset-gen/sculpt/buildings/` (`BWORK` = Arbeitsordner mit diesen Skripten, Aufruf aus dem Projektordner; `jobs.py` je Gebäude
+eine Funktion). Ergebnisse lagen in `review/sculpt/buildings/` (nicht in Git). Hauptmodell und Stufen immer gemeinsam übernehmen.
+- Behoben: schwebende oder fehlende Fahnen (Gießerei, Kanone, Burg 2/3, Schwefelmine 2), fehlende Spielerfarbe (Lagerhaus, Schießstand 2, Hof 2,
+  Universität 2, Dorf 3), doppelte Fahnen, dunkle Dachflicken Hof 3, Turm 2 stand 45° verdreht, Balkenstücke Haus 3, verstreute Farbflecken.
+- Nicht zu reparieren, neu bauen (in dieser Reihenfolge): Hof 2, Kaserne 2, Gießerei 2, Alchemist 2, Sägewerk 1.
+- Im Spielcode: Ausbaustufen wirken kleiner als die Vorstufe (Turm 4,85 → 3,6 → 3,1 Kacheln hoch, Burg 10,9 → 9,2 → 7,6), weil auf die
+  Grundfläche skaliert wird. Turm 2 löst das reparierte Modell; für Turm 3 und Burgen `OWN_BUILDING_FILL` in `src/render/assets.js` prüfen.
 
 ## Nächste Schritte
 1. Orrins Neubau (`fresh/orrin/`, Blatt über `SHEET=`, dazu `motions.json` in den Arbeitsordner) nacharbeiten: Haar grob mit harter Kante an der
@@ -66,6 +69,6 @@ vergleichen. `node checks/bld.mjs` rendert Gebäude passend zur Größe.
 4. Kleine erste Gruppe bauen und zeigen, dann die übrigen in Gruppen.
 5. Weitere Abläufe abnehmen: Bogen, Speer, Arbeiten, Reiten. Im Rennen stockt das letzte Fünftel des Originals, beim Schmied ersetzt durch
    den gespiegelten Schritt.
-6. Gebäude durchsehen.
+6. Hof 2 als Probe neu bauen (läuft), dann die übrigen vier; reparierte Kopien im Spiel prüfen.
 7. Vor der Übernahme ins Spiel: Freigabe, Spielauflösungen, Prüfung im Spiel, Tests.
 8. Weitere Punkte aus dem Plan: technische Lücken, Mission 5 als Probe, Dialogszene, Testvideo.
