@@ -1,0 +1,26 @@
+[
+ {
+  "x": -0.226,
+  "z": 0.234,
+  "yaw": 0.0,
+  "clip": "idle",
+  "what": "sells cheese behind the counter in the mouth of the hall",
+  "y": 0
+ },
+ {
+  "x": 0.871,
+  "z": -0.675,
+  "yaw": 1.571,
+  "clip": "idle",
+  "what": "sells cloth on the east side",
+  "y": 0
+ },
+ {
+  "x": -0.996,
+  "z": 0.708,
+  "yaw": 0.0,
+  "clip": "idle",
+  "what": "sells cabbages and apples at the front left stall",
+  "y": 0
+ }
+]

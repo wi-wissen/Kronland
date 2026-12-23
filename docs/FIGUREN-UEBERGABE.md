@@ -159,3 +159,4 @@ Basis und Anleitung: `buildings/new/_base/`, je Gebäude `buildings/new/<id>_tex
 | Gebäude | Dreiecke je Stufe | Token | Schwächen |
 |---|---|---|---|
 | Bank | 7.051 / 11.794 | 294.000 | Stufe 2: Waage und ein Arbeiter halb unter dem Vordach, Säule verdeckt den Rand der Tresortür |
+| Lager und Markt | 6.900 / 8.426 | 299.000 | Stufe 2: vorderer Stand verdeckt etwas vom Platz, Pfosten dünn, Halle schmaler als in Stufe 1 |
