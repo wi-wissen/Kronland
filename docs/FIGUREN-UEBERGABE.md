@@ -56,7 +56,10 @@ repariert: `scripts/asset-gen/sculpt/buildings/` (`BWORK` = Arbeitsordner mit di
 eine Funktion). Ergebnisse lagen in `review/sculpt/buildings/` (nicht in Git). Hauptmodell und Stufen immer gemeinsam übernehmen.
 - Behoben: schwebende oder fehlende Fahnen (Gießerei, Kanone, Burg 2/3, Schwefelmine 2), fehlende Spielerfarbe (Lagerhaus, Schießstand 2, Hof 2,
   Universität 2, Dorf 3), doppelte Fahnen, dunkle Dachflicken Hof 3, Turm 2 stand 45° verdreht, Balkenstücke Haus 3, verstreute Farbflecken.
-- Nicht zu reparieren, neu bauen (in dieser Reihenfolge): Hof 2, Kaserne 2, Gießerei 2, Alchemist 2, Sägewerk 1.
+- Hof 2 ist neu gebaut: `scripts/asset-gen/sculpt/buildings/new/` (`blib/` = Bauteile, `farm2.py` = Grundriss, `BWORK=<Kopie des Ordners> go.sh`
+  baut alle Stufen in rund 35 s). Größe, Namen und Flügeldrehung wie bisher, Vorschau geprüft, im Spiel noch nicht. Etwas zu regelmäßig, Flügel
+  schmal, weil `movingParts.js` die Schnittkästen vorgibt. Kosten rund 322.000 Token samt Bauteilen.
+- Noch neu zu bauen: Kaserne 2 und Sägewerk 1 (laufen), dann Gießerei 2, Alchemist 2.
 - Im Spielcode: Ausbaustufen wirken kleiner als die Vorstufe (Turm 4,85 → 3,6 → 3,1 Kacheln hoch, Burg 10,9 → 9,2 → 7,6), weil auf die
   Grundfläche skaliert wird. Turm 2 löst das reparierte Modell; für Turm 3 und Burgen `OWN_BUILDING_FILL` in `src/render/assets.js` prüfen.
 
@@ -69,6 +72,6 @@ eine Funktion). Ergebnisse lagen in `review/sculpt/buildings/` (nicht in Git). H
 4. Kleine erste Gruppe bauen und zeigen, dann die übrigen in Gruppen.
 5. Weitere Abläufe abnehmen: Bogen, Speer, Arbeiten, Reiten. Im Rennen stockt das letzte Fünftel des Originals, beim Schmied ersetzt durch
    den gespiegelten Schritt.
-6. Hof 2 als Probe neu bauen (läuft), dann die übrigen vier; reparierte Kopien im Spiel prüfen.
+6. Die übrigen vier Gebäude neu bauen; reparierte Kopien im Spiel prüfen.
 7. Vor der Übernahme ins Spiel: Freigabe, Spielauflösungen, Prüfung im Spiel, Tests.
 8. Weitere Punkte aus dem Plan: technische Lücken, Mission 5 als Probe, Dialogszene, Testvideo.
