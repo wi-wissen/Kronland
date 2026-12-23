@@ -328,7 +328,7 @@ export function ruinModel(w, d, type) {
   const file = RUIN_ASSETS[type];
   if (file) {
     if (ownAsset(file)) {
-      const own = fittedModel(`buildings/${file}`, w, d, 0.92);
+      const own = fittedModel(`buildings/${file}`, w, d, 0.92 * ownBuildingFill(file));
       own.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
       return own;
     }

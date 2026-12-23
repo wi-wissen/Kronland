@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { generateMap, MAP_SIZES } from '../../src/sim/mapgen.js';
 import { WATER, CLIFF } from '../../src/sim/map.js';
+import { BUILDINGS } from '../../src/sim/data/buildings.js';
 import { Sim } from '../../src/sim/sim.js';
+
+const VC = BUILDINGS.villageCenter;
 
 /** Walkable tiles reachable from (x,y) (8-neighbourhood like the pathfinding). */
 function reachable(map, x, y) {
@@ -132,7 +135,7 @@ describe('Map generator', () => {
         const trees = [...sim.entities.values()].filter((e) => e.kind === 'tree' && Math.abs(e.x - hqs[p].x) < 20 && Math.abs(e.y - hqs[p].y) < 20);
         expect(trees.length).toBeGreaterThanOrEqual(15);
       }
-      for (const s of sim.spots) expect(ringReached(m, seen, s.x, s.y, 4, 4)).toBe(true);
+      for (const s of sim.spots) expect(ringReached(m, seen, s.x, s.y, VC.w, VC.h)).toBe(true);
     });
   }
 });

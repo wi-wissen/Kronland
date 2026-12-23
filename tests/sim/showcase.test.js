@@ -65,9 +65,9 @@ describe('Showcase', () => {
   });
 
   it('shafts, settlement spots, piles of every kind, forest', () => {
-    const freeRect = (s, w) => { for (let j = s.y; j < s.y + w; j++) for (let i = s.x; i < s.x + w; i++) if (sim.map.flags[sim.map.idx(i, j)] & OCCUPIED) return false; return true; };
+    const freeRect = (s, w, h = w) => { for (let j = s.y; j < s.y + h; j++) for (let i = s.x; i < s.x + w; i++) if (sim.map.flags[sim.map.idx(i, j)] & OCCUPIED) return false; return true; };
     for (const res of ['clay', 'stone', 'iron', 'sulfur']) expect(sim.shafts.some((s) => s.res === res && freeRect(s, 3)), res).toBe(true);
-    expect(sim.spots.filter((s) => freeRect(s, 4)).length).toBeGreaterThanOrEqual(2);
+    expect(sim.spots.filter((s) => freeRect(s, BUILDINGS.villageCenter.w, BUILDINGS.villageCenter.h)).length).toBeGreaterThanOrEqual(2);
     for (const res of RESOURCES) expect(all(sim, (e) => e.kind === 'pile' && e.res === res).length, res).toBeGreaterThanOrEqual(1);
     const forest = st.refs.forestArea;
     expect(all(sim, (e) => e.kind === 'tree' && api.dist(e, forest) <= forest.r + 1).length).toBeGreaterThanOrEqual(30);

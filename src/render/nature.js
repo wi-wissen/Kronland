@@ -880,12 +880,13 @@ export function shaftMarker(res) {
   return g;
 }
 
-/** Settlement spot: corner stakes with rope, pennant mast. */
-export function spotMarker() {
+/** Settlement spot of w × d tiles: corner stakes with rope, pennant mast. */
+export function spotMarker(w, d) {
   const g = new THREE.Group();
   const parts = [];
   const wood = 0x7a5634;
-  const pts = [[-1.7, -1.7], [1.7, -1.7], [1.7, 1.7], [-1.7, 1.7]];
+  const sx = w / 2 - 0.3, sz = d / 2 - 0.3;
+  const pts = [[-sx, -sz], [sx, -sz], [sx, sz], [-sx, sz]];
   for (const [x, z] of pts) {
     parts.push(plank(0.1, 0.5, 0.1, wood, x, 0, z));
     const tip = new THREE.ConeGeometry(0.07, 0.12, 4); tip.translate(x, 0.56, z);
