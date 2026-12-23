@@ -14,8 +14,8 @@ describe('Own building models', () => {
     expect(assetPending('residence', 0)).toBe(true);
     expect(assetPending('bridge', 0)).toBe(false);
   });
-  it('enlarge mills whose sails extend beyond the footprint', () => {
-    expect(ownBuildingFill('buildings/farm3')).toBeGreaterThan(1);
+  it('only the village ruin is drawn smaller than its plot', () => {
+    expect(ownBuildingFill('buildings/village_ruin')).toBeLessThan(1);
     expect(ownBuildingFill('buildings/house')).toBe(1);
     expect(ownBuildingFill(null)).toBe(1);
   });

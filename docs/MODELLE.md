@@ -725,12 +725,11 @@ mit der Animationszeit – bei Pause und auf Baustellen stehen sie, bei zuletzt 
 |---|---|
 | `windwheel` | beide Windräder auf der Turmspitze (untere Hälfte aus der oberen, `half`) |
 | `weather_tower` | Wetterhahn (langsam), Schalenkreuz darunter (schnell) |
-| `farm2`, `farm3` | Mühlenflügel (Holzgerüst bzw. Steinturm) |
-| `sawmill2` | Wasserrad (seine Rückseite ist auf die Wand gemalt und bleibt stehen) |
-| `stonemason2` | Rad auf dem Gestell hinter dem Haus |
+
+Die neu gebauten Gebäude (Mühle, Sägewerk …) bringen ihre beweglichen Teile als eigene Knoten mit, siehe „Leben im Gebäude“.
 
 Bewusst ohne: Seilräder der Fördertürme (klein und mit dem Gerüst verwachsen) und die Uhr (Zeiger nur gemalt).
-Werte finden und prüfen: `node scripts/asset-gen/moving-parts.mjs out.png farm2 [--c x,y,z --zoom 3] [--p '<JSON>']
+Werte finden und prüfen: `node scripts/asset-gen/moving-parts.mjs out.png windwheel [--c x,y,z --zoom 3] [--p '<JSON>']
 [--show part|rest] [--turn 0.8 --az 1.2]` zeigt Vorder-, Seiten- und Draufsicht mit Raster in Modelleinheiten
 (Teil grün) und eine Schrägansicht mit gedrehtem Teil; `--show part|rest` zeigt nur eine Seite des Schnitts, so
 fallen mitgeschnittene Wandstücke und zurückgebliebene Flügelreste auf. Ein neu erzeugtes Modell braucht neue Werte.
@@ -740,9 +739,9 @@ fallen mitgeschnittene Wandstücke und zurückgebliebene Flügelreste auf. Ein n
 Eine Datei je Modell (Stufe): `src/render/buildingData/<name>.spots.json`, wichtigster Platz zuerst (`x`, `z` in Kacheln von
 der Mitte des Grundstücks, `y` über dem Boden, `yaw`, `clip`). Ein weiteres Gebäude braucht
 1. diese Dateien aus dem Gebäudebau (kein Eintrag im Code, `buildingData.js` liest den Ordner),
-2. Modelle in Kacheln: Mitte im Ursprung, Boden bei y = 0, 0,92 × Grundstück breit (sonst skaliert `fittedModel` und die
-   Plätze passen nicht mehr, `tests/render/workSpots.test.js` prüft das), und die Namen in `OWN_BUILDING_ZERO`
-   (`assets.js`): Boden ist y = 0, nicht der tiefste Punkt des Fundaments.
+2. Modelle in Kacheln: Mitte im Ursprung, Boden bei y = 0, rund 0,92 × Grundstück breit
+   (`tests/render/workSpots.test.js` prüft das), und die Namen in `OWN_BUILDING_ZERO` (`assets.js`): Solche Modelle zeichnet
+   `fittedModel` unverändert in eigener Größe, darum dürfen Fahnen und Flügel über das Grundstück ragen.
 
 Bringt das Gebäude das Werkzeug mit (Amboss), leitet das Manifest einen Clip ab, in dem die Knochen der Figur
 verschwinden: `"clips": { "forge": "forge" }` und `"clipHide": { "forge": { "from": "hammer", "bones": ["anvil", …] } }`.

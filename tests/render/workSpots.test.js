@@ -68,8 +68,8 @@ describe('Work places at buildings', () => {
   });
 
   it('buildings without an entry have no places', () => {
-    const b = { ...B(), type: 'bank' };
-    expect(workSpots('bank', 0)).toEqual([]);
+    const b = { ...B(), type: 'residence' };
+    expect(workSpots('residence', 0)).toEqual([]);
     expect(workSpots('smithy', 7)).toBe(workSpots('smithy', 1)); // like the model: the last entry applies to higher levels
     expect(new WorkPlaces().spotFor(W(5), b, () => null)).toBe(null);
   });
@@ -87,17 +87,17 @@ describe('Work places at buildings', () => {
       const def = BUILDINGS[type], levels = OWN_BUILDING_ASSETS[type].map((n) => SPOTS[n] ?? []);
       expect(levels.length, type).toBe(def.levels.length);
       levels.forEach((spots, l) => {
-        expect(spots.length).toBeLessThanOrEqual(def.levels[l].workers);
+        if (def.levels[l].workers) expect(spots.length, `${type} ${l}`).toBeLessThanOrEqual(def.levels[l].workers); // barracks and village centre have none: places stay empty
         for (const s of spots) {
-          expect(Math.abs(s.x)).toBeLessThan(def.w / 2); expect(Math.abs(s.z)).toBeLessThan(def.h / 2);
-          expect(CLIP_KEYS).toContain(s.clip);
+          expect(Math.abs(s.x), `${type} ${l}`).toBeLessThan(def.w / 2); expect(Math.abs(s.z), `${type} ${l}`).toBeLessThan(def.h / 2);
+          expect(CLIP_KEYS, `${type} ${l}`).toContain(s.clip);
         }
-        spots.forEach((a, i) => spots.forEach((c, j) => { if (j > i) expect(Math.hypot(a.x - c.x, a.z - c.z)).toBeGreaterThan(0.35); }));
+        spots.forEach((a, i) => spots.forEach((c, j) => { if (j > i) expect(Math.hypot(a.x - c.x, a.z - c.z), `${type} ${l}`).toBeGreaterThan(0.35); }));
       });
     }
   });
 
-  it('building models with places are drawn in their own scale and height, so the places fit', async () => {
+  it('building models with places are built in tiles around the centre of the plot, so the places fit', async () => {
     await MeshoptDecoder.ready;
     const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
     for (const type of TYPES) for (const n of OWN_BUILDING_ASSETS[type]) {
@@ -105,8 +105,11 @@ describe('Work places at buildings', () => {
       const { getBounds } = await import('@gltf-transform/core');
       const { min, max } = getBounds((await io.read(`public/models/buildings/${n}.glb`)).getRoot().listScenes()[0]);
       const { w, h } = BUILDINGS[type];
-      expect(Math.min((w * 0.92) / (max[0] - min[0]), (h * 0.92) / (max[2] - min[2])), n).toBeCloseTo(1, 2); // fit in fittedModel
-      expect((min[0] + max[0]) / 2, n).toBeCloseTo(0, 2); expect((min[2] + max[2]) / 2, n).toBeCloseTo(0, 2);
+      const reach = 0.75; // flags, sails and jibs may reach over the edge of the plot
+      expect(min[0], n).toBeGreaterThan(-w / 2 - reach); expect(max[0], n).toBeLessThan(w / 2 + reach);
+      expect(min[2], n).toBeGreaterThan(-h / 2 - reach); expect(max[2], n).toBeLessThan(h / 2 + reach);
+      expect(max[0] - min[0], n).toBeGreaterThan(w * 0.65); expect(max[2] - min[2], n).toBeGreaterThan(h * 0.65);
+      expect(min[1], n).toBeLessThanOrEqual(0.01); expect(min[1], n).toBeGreaterThan(-0.6);
     }
   });
 });

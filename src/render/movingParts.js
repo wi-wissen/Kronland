@@ -35,30 +35,6 @@ export const MOVING_PARTS = {
     { pivot: [-0.164, 0.585, 0.118], axis: [0, 1, 0], radius: 0.115, span: [0, 0.2], speed: 0.5 },
     { pivot: [-0.164, 0.485, 0.118], axis: [0, 1, 0], radius: 0.115, span: [0, 0.1], speed: 3 },
   ],
-  // farm level 2: sails on the wooden trestle (without its head, legs and the house roof)
-  farm2: [{
-    pivot: [-0.43, 0.405, -0.32], axis: [0.97, 0, -0.235], radius: 0.72, span: [-0.3, 0.1], speed: 1.2,
-    exclude: [
-      [-0.75, 0.3, -0.5, -0.56, 0.52, -0.1], [-0.75, -1, -0.41, -0.3, 0.3, -0.23], [-0.8, -1, -0.53, -0.505, 0.12, -0.12],
-      [-0.8, -1, -0.6, -0.49, 0, -0.05], [-0.8, -1, -0.45, -0.3, 0.06, -0.2], [-0.5, -1, -0.3, -0.2, -0.135, 0.25],
-      [-0.265, -1, -0.1, 1, 0.3, 1], [-0.36, -1, 0.17, 1, 0.3, 1],
-    ],
-  }],
-  // farm level 3: sails in front of the stone mill tower (without the tower wall below)
-  farm3: [{
-    pivot: [-0.05, 0.425, -0.83], axis: [0, 0, 1], radius: 0.82, span: [-0.08, 0.055], speed: 1.2,
-    exclude: [[-0.25, -1, -1, 0.1, 0.18, 1], [-0.35, -1, -1, -0.25, 0.06, 1]],
-  }],
-  // sawmill level 2: water wheel on the east wall (its back is painted onto the wall and stays)
-  sawmill2: [{
-    pivot: [0.66, -0.545, 0.235], axis: [1, 0, 0], radius: 0.4, span: [-0.11, 0.05], speed: 1,
-    exclude: [[0.4, -1, 0.5, 1, -0.8, 1], [0.4, -1, -1, 1, -0.8, -0.08], [0.4, -1, -1, 1, -0.915, 1]],
-  }],
-  // stonemason level 2: wheel on its stand behind the house
-  stonemason2: [{
-    pivot: [0.38, -0.505, -0.515], axis: [1, 0, 0], radius: 0.185, span: [-0.07, 0.07], speed: 1,
-    exclude: [[-1, -1, -0.365, 1, 1, 1], [-1, -1, -1, 1, -0.665, 1]],
-  }],
 };
 
 const v = new THREE.Vector3(), a = new THREE.Vector3(), p = new THREE.Vector3(), d = new THREE.Vector3();

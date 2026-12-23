@@ -1,8 +1,7 @@
 import { test, expect } from './fixtures.js';
 import { playUrl, SHOT_QUALITY } from './paths.js';
 
-// Moving building parts (src/render/movingParts.js): on the showcase the sails, wheels and the weather vane are cut
-// out of the models and turn while the game runs. Photos under test-results/moving-parts/. Desktop only, heavy group (playwright.config.js).
+// Moving building parts (src/render/movingParts.js): on the showcase the sails, wheels and the weather vane turn while the game runs. Photos under test-results/moving-parts/. Desktop only, heavy group (playwright.config.js).
 
 test.describe.configure({ timeout: 300_000 });
 
@@ -33,6 +32,13 @@ test('Sails, water wheel and weather vane turn', async ({ page }) => {
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${DIR}/${String(k + 1).padStart(2, '0')}-${TARGETS[k][0]}${TARGETS[k][1] + 1}.png` });
     // every part turns while in the picture (out of sight they rest): the angle differs between two moments
+    // (the treadwheel of the stonemason only turns while somebody works there: nobody does on the showcase)
+    if (TARGETS[k][0] === 'stonemason') {
+      const still = await angles(id);
+      await page.waitForTimeout(1500);
+      expect(await angles(id)).toEqual(still);
+      await page.evaluate(() => { window.__kronland.renderer.atWork = () => true; });
+    }
     const a = await angles(id);
     expect(a.length, TARGETS[k].join(' ')).toBeGreaterThan(0);
     await expect.poll(async () => (await angles(id)).every((q, i) => q.some((v, c) => Math.abs(v - a[i][c]) > 1e-3)), { message: TARGETS[k].join(' '), timeout: 20_000 }).toBe(true);

@@ -1,0 +1,18 @@
+[
+ {
+  "x": -0.874,
+  "z": 0.319,
+  "y": 0,
+  "yaw": 1.35,
+  "clip": "hammer",
+  "what": "carves the lion out of the block"
+ },
+ {
+  "x": 0.566,
+  "z": 0.619,
+  "y": 0,
+  "yaw": 1.571,
+  "clip": "hammer",
+  "what": "squares the block on the skids"
+ }
+]

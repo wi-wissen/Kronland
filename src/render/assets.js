@@ -70,13 +70,11 @@ const bareName = (asset) => asset.replace(/^buildings\//, '').replace(/_(blue|re
 export const isOwnBuildingModel = (asset) => !!asset && OWN_BUILDING_MODELS.has(bareName(asset));
 
 /**
- * Size correction of own models: enlarged where the outline extends beyond the footprint (mill sails). The village
- * centres and their ruin were modelled for 4×4 tiles; on 5×5 they would grow by a quarter next to figures and castle.
- * Drop their entries once they are replaced by models designed for 5×5.
+ * Size correction of own models. The ruin of the village centre was modelled for 4×4 tiles; on 5×5 it would grow by a
+ * quarter next to figures and castle.
+ * Drop the entry once it is replaced by a model designed for 5×5.
  */
-export const OWN_BUILDING_FILL = {
-  farm2: 1.3, farm3: 1.3, chapel2: 0.8, chapel3: 1.08, village: 0.9, village2: 0.9, village3: 0.9, village_ruin: 0.9,
-};
+export const OWN_BUILDING_FILL = { village_ruin: 0.9 };
 /**
  * Pits: ground = fraction of the model height below the ground disc – so far the model is sunk. The terrain
  * hides the sunken shaft; therefore a "foil" lies below the ground disc: the opening of the model, rasterised
@@ -93,10 +91,16 @@ export const OWN_BUILDING_PIT = {
 /** @param {string|null} asset @returns {{ground: number, shrink?: number, rim?: number[], gallows?: boolean}|null} */
 export const ownBuildingPit = (asset) => (asset ? OWN_BUILDING_PIT[bareName(asset)] ?? null : null);
 /**
- * Models whose own y = 0 is the ground: foundation and posts reach a little below it (no gap on uneven ground), and
- * work places (workSpots.js) refer to it. All others stand on their lowest point.
+ * Models built in tiles around the centre of their plot, with their own y = 0 as the ground: they are drawn as they are,
+ * so work places and effects (buildingData/) fit even where a flag or sail reaches beyond the plot. Foundation and posts
+ * reach a little below the ground (no gap on uneven ground). All others are fitted to the plot and stand on their lowest point.
  */
-export const OWN_BUILDING_ZERO = new Set(['smithy', 'smithy2']);
+export const OWN_BUILDING_ZERO = new Set([
+  'alchemist', 'alchemist2', 'archery', 'archery2', 'bank1', 'bank2', 'barracks', 'barracks2', 'brickworks',
+  'brickworks2', 'chapel', 'chapel2', 'chapel3', 'farm', 'farm2', 'farm3', 'foundry', 'foundry2',
+  'sawmill', 'sawmill2', 'smithy', 'smithy2', 'stable', 'stable2', 'stonemason', 'stonemason2', 'storehouse',
+  'storehouse2', 'university', 'university2', 'village', 'village2', 'village3',
+]);
 /** @param {string|null} asset */
 export const ownBuildingZero = (asset) => !!asset && OWN_BUILDING_ZERO.has(bareName(asset));
 /** @param {string|null} asset */
@@ -183,7 +187,7 @@ export async function loadAssets(players, onProgress = () => {}, baseUrl = siteU
  * @param {string} name @param {number} w @param {number} d @param {number} [fill]
  * @param {string} [fitTo] model whose dimensions determine the scaling (LOD levels thus fit the original exactly)
  * @param {{ground: number}|null} [pit] pit: sink, opening black (OWN_BUILDING_PIT)
- * @param {boolean} [zero] y = 0 of the model is the ground instead of its lowest point (OWN_BUILDING_ZERO)
+ * @param {boolean} [zero] the model is already in tiles around the centre of the plot (OWN_BUILDING_ZERO)
  */
 export function fittedModel(name, w, d, fill = 0.9, fitTo = name, pit = null, zero = false) {
   const a = cache.get(name);
@@ -194,10 +198,10 @@ export function fittedModel(name, w, d, fill = 0.9, fitTo = name, pit = null, ze
   const box = boxOf(fitTo);
   const size = box.getSize(new THREE.Vector3());
   // fit per axis (long buildings use the long side of the plot), for a square footprint as before
-  const s = Math.min((w * fill) / size.x, (d * fill) / size.z);
+  const s = zero ? 1 : Math.min((w * fill) / size.x, (d * fill) / size.z);
   obj.scale.setScalar(s);
   const c = box.getCenter(new THREE.Vector3());
-  obj.position.set(-c.x * s, zero ? 0 : -(box.min.y + (pit?.ground ?? 0) * size.y) * s, -c.z * s);
+  if (!zero) obj.position.set(-c.x * s, -(box.min.y + (pit?.ground ?? 0) * size.y) * s, -c.z * s);
   const g = new THREE.Group();
   g.add(obj);
   if (pit) {

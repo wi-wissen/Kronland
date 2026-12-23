@@ -15,6 +15,10 @@ nicht im Repository (siehe [docs/ROHDATEIEN.md](docs/ROHDATEIEN.md)).
   (Bild → 3D), Detailstufen mit `scripts/build-lods.mjs`. Eigene Erzeugnisse des Projekts; Prompts,
   Task-IDs und Konzepte unter `assets-src/buildings/<name>/`.
 
+- **Direkt in 3D gebaute Gebäude** (Dorfzentrum, Hof, Kapelle, Lager, Hochschule, Bank, Ziegelei, Sägewerk, Steinmetz, Schmiede,
+  Alchemist, Kaserne, Schießplatz, Stall, Gießerei; je alle Stufen): vollständig per Programm nach eigener Beschreibung modelliert und
+  bemalt, ohne Bild- oder 3D-Generator. Eigene Erzeugnisse des Projekts.
+
 - **Selbst generierte Figuren** (Leibeigener, Leibeigene, weitere folgen): Konzeptbilder mit ChatGPT bzw.
   OpenRouter-Bildmodellen (Google Gemini 3 Pro Image) erstellt und bearbeitet, 3D-Modell, Rig und Animationen
   mit [Meshy](https://www.meshy.ai) (Mehransichten → 3D, Auto-Rig, Animationsbibliothek, Text → Bewegung),

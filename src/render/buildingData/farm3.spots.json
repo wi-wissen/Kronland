@@ -1,0 +1,26 @@
+[
+ {
+  "x": -0.032,
+  "z": 1.121,
+  "y": 0,
+  "yaw": 1.571,
+  "clip": "hammer",
+  "what": "corn field"
+ },
+ {
+  "x": 0.749,
+  "z": 0.6,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "hay in the barn gate"
+ },
+ {
+  "x": 1.456,
+  "z": 0.572,
+  "y": 0,
+  "yaw": 0,
+  "clip": "hammer",
+  "what": "corn field, barn side"
+ }
+]

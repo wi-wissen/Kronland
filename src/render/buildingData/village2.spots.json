@@ -1,0 +1,26 @@
+[
+ {
+  "x": 0.769,
+  "z": 1.944,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "well"
+ },
+ {
+  "x": 1.769,
+  "z": 1.304,
+  "y": 0,
+  "yaw": 0,
+  "clip": "idle",
+  "what": "market table"
+ },
+ {
+  "x": -0.451,
+  "z": 0.784,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "idle",
+  "what": "notice board"
+ }
+]
