@@ -6,7 +6,7 @@ from scipy.ndimage import gaussian_filter, distance_transform_edt, binary_dilati
 from scipy.interpolate import RegularGridInterpolator as RGI
 from sdf import F, step, hexc, mix, noise, V, Part, box, cyl, ball, cone, loc, smin, smax
 from bake import vnormals, raster, norm
-import bake as bk, moves as mv
+import bake as bk, moves as mv, library as lib
 from moves import R, base, at, go
 from rig import Rig
 
@@ -105,9 +105,9 @@ def motion(sk, name, v, W, names):
     rest = lambda side, m, b=0: dict(up=R(-3 + b, 0, -m * 7), bend=15 - b)
     if name == 'idle': return *mv.idle(J, lambda b, s: {k: rest(k, m, b) for k, m in mv.SIDES}, dur=6., n=90, spread=.80), LOOSE
     if name == 'walk': return *mv.gait(J, 32, 1.05, .140, .60, .060, 18, 42, .018, .010, .016, 6, 2.5, 5, 2.5, (17, 0), (14, 11), 11, narrow=.52, out=5, cycles=4, look=3), LOOSE
-    if name == 'run': return *mv.gait(J, 20, .64, .185, .36, .13, 4, 44, .040, .024, .008, 8, 2, 8, 12, (36, 4), (72, 16), 4, narrow=.42, out=3, high=.43, cycles=2, kick=.13), dict(Right=(50, 60), Left=(50, 60))
-    if name == 'cheer': return *mv.cheer(J, lambda k: dict(wrist=V(-.25, 1.20 + .15 * k, .10), pole=(-1, -.5, -.1)), lambda k: dict(wrist=V(.33, 1.00 + .10 * k, .16), pole=(.6, -.8, -.1)), dur=2.0, n=60, hop=.045), FIST
-    if name == 'attack': return *mv.slash(J, GRIP, lambda b, e: base(b, e) @ base((0, 0, 1), CURL).T), FIST
+    if name == 'run': return *lib.play(J, 'run', floor=mv.floor_of(v, W, names)), dict(Right=(50, 60), Left=(50, 60))
+    if name == 'cheer': return *lib.play(J, 'cheer', floor=mv.floor_of(v, W, names)), LOOSE
+    if name == 'attack': return *lib.play(J, 'attack', hold=lambda b, e: base(b, e) @ base((0, 0, 1), CURL).T, floor=mv.floor_of(v, W, names)), FIST
     return *mv.retarget(sk, J, name, mv.floor_of(v, W, names)), LOOSE
 
 
@@ -192,7 +192,7 @@ def make(wd):
     ind = distance_transform_edt(~good, return_distances=False, return_indices=True); tex = tex.copy(); tex[fm] = tex[ind[0][fm], ind[1][fm]]; print('cleaned texels', int(fm.sum()))
 
     # ---- cape, sleeves with arms and the body become shells of their own: the generator had welded them together
-    kind = np.where(cloth & (cen[:, 1] < 1.21), 1, np.where((mean[:, 0] > .68) & (mean[:, 2] > .36) & (np.abs(cen[:, 0]) > .15) & (cen[:, 1] > .80) & (cen[:, 1] < 1.10), 2, 0)); linen = (kind == 2) & (mean[:, 2] > .56); old_ = (kind == 2) | (kind == 0) & (cen[:, 1] > .765) & (cen[:, 1] < 1.10) & (mean[:, 0] > .5) & (((np.abs(cen[:, 0]) > .13) & (mean[:, 2] > .56 * mean[:, 0])) | ((np.abs(cen[:, 0]) > .25) & (mean[:, 2] > .40 * mean[:, 0]) & (mean[:, 0] > .75))); bare = np.median(mean[(kind == 2) & ~linen & (cen[:, 1] < .92)], 0).astype(F); white = np.quantile(mean[linen], .6, axis=0).astype(F); print('sleeve', int(linen.sum()), white.round(2), bare.round(2)); f, kind, mean, cen, cloth = [a[~old_] for a in (f, kind, mean, cen, cloth)]
+    kind = np.where(cloth & (cen[:, 1] < 1.21), 1, np.where((mean[:, 0] > .68) & (mean[:, 2] > .36) & (np.abs(cen[:, 0]) > .15) & (cen[:, 1] > .80) & (cen[:, 1] < 1.10), 2, 0)); linen = (kind == 2) & (mean[:, 2] > .56); old_ = (kind == 2) | (kind == 0) & (cen[:, 1] > .92) & (cen[:, 1] < 1.09) & (np.abs(cen[:, 0]) > .085) & (cen[:, 2] < .09) & (mean[:, 0] > .45) & (mean[:, 2] > .56 * mean[:, 0]) | (kind == 0) & (cen[:, 1] > .765) & (cen[:, 1] < 1.10) & (mean[:, 0] > .5) & (((np.abs(cen[:, 0]) > .13) & (mean[:, 2] > .56 * mean[:, 0])) | ((np.abs(cen[:, 0]) > .25) & (mean[:, 2] > .40 * mean[:, 0]) & (mean[:, 0] > .75))); bare = np.median(mean[(kind == 2) & ~linen & (cen[:, 1] < .92)], 0).astype(F); white = np.quantile(mean[linen], .6, axis=0).astype(F); print('sleeve', int(linen.sum()), white.round(2), bare.round(2)); f, kind, mean, cen, cloth = [a[~old_] for a in (f, kind, mean, cen, cloth)]
     q, iv = np.unique(np.c_[f.ravel(), np.repeat(kind, 3)], axis=0, return_inverse=True); f = iv.reshape(-1, 3); shell = q[:, 1]; v, n, uv, W, tn = [a[q[:, 0]] for a in (v, n, uv, W, tn)]
 
     # ---- face: flood fill over the skin surface, from the nose tip
@@ -282,7 +282,8 @@ def make(wd):
         sh, el, wr = [J[side + b] for b in ('Arm', 'ForeArm', 'Hand')]; q = v[:, 0] * m > 0; a, b = unit(el - sh), unit(wr - el); e = step(-.040, .040, (v - el) @ unit(a + b)); h = step(-.016, .016, (v - wr - b * .035) @ b); g_ = CURL * [-m, 1, 1]; n_ = PALM * [-m, 1, 1]; kn = v - KNUCKLE * [-m, 1, 1]; c = step(-.008, .010, kn @ g_) * (kn @ n_ < .030); t = step(-.006, .008, (v - TIP * [-m, 1, 1]) @ g_)
         for k, z in (('Arm', 1 - e), ('ForeArm', e * (1 - h)), ('Hand', e * h * (1 - c)), ('Fingers', e * h * c * (1 - t)), ('Tips', e * h * c * t)): A[:, ix(side + k)] += arm * q * z
     skirt = np.zeros(len(v), bool); skirt[f[(cen[:, 1] > .60) & (cen[:, 1] < .80) & (np.abs(cen[:, 0]) < .27) & ((mean.min(1) > .5) | (np.abs(cen[:, 0]) > .165) | (cen[:, 1] > .69))].ravel()] = True; skirt = np.isin(key, np.unique(key[skirt])).astype(F)
-    n1 = step(1.16, 1.21, y_) * hd; W = A + mv.body_weights(rig.names, J, v, np.clip(1 - arm - hd, 0, 1), skirt, step, hem=.10); W[:, ix('Head')] += n1; W[:, ix('neck')] += hd - n1
+    hd = np.maximum(hd, step(1.125, 1.165, y_) * (shell != 1) * (1 - arm)); away = step(.050, .066, np.hypot(v[:, 0], v[:, 2] + .012)) * step(1.145, 1.165, y_) * (shell != 1); n1 = np.maximum(step(1.16, 1.21, y_), away) * hd;      # chin and jaw stay with the head
+    W = A + mv.body_weights(rig.names, J, v, np.clip(1 - arm - hd, 0, 1), skirt, step, hem=.10); W[:, ix('Head')] += n1; W[:, ix('neck')] += hd - n1
 
     # ---- old mesh: jaw below the chin, cape and braid on their own bones
     skinv = np.zeros(len(v), bool); skinv[f[(mean[:, 2] > .42) & (mean[:, 0] > .75) & ~cloth].ravel()] = True; j = jaw(v) * skinv * (v[:, 1] < 1.26) * step(1.165, 1.19, v[:, 1]); W *= (1 - j)[:, None]; W[:, ix('Jaw')] += j

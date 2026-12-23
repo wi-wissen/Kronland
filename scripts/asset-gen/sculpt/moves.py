@@ -28,7 +28,7 @@ def two_bones(S, end, l1, l2, pole):
 
 def pose(J, hips=np.eye(3), move=(0, 0, 0), chest=np.eye(3), head=np.eye(3), arms={}, legs={}):
     """hips, chest, head: turns in the world. arms: dict(up, bend, hand) forward, or dict(wrist, hand, pole) solved.
-    legs: (ankle, turn of the foot, bend of the toes)."""
+    legs: (ankle, turn of the foot, bend of the toes[, where the knee points])."""
     D = {'Armature': np.eye(4), 'Hips': at(hips, J['Hips'], J['Hips'] + move)}; p = 'Hips'
     for b, k in (('Spine02', .3), ('Spine01', .65), ('Spine', 1.)): D[b] = at(between(hips, chest, k), J[b], go(D[p], J[b])); p = b
     D['neck'] = at(between(chest, head, .5), J['neck'], go(D['Spine'], J['neck'])); D['Head'] = at(head, J['Head'], go(D['neck'], J['Head'])); D['head_end'] = D['headfront'] = D['Head']; miss = 0.
@@ -42,7 +42,7 @@ def pose(J, hips=np.eye(3), move=(0, 0, 0), chest=np.eye(3), head=np.eye(3), arm
         else:
             up = chest @ a['up']; fore = up @ Ro.from_rotvec(np.radians(a['bend']) * unit([-1, m * .15, 0])).as_matrix(); E = go(at(up, sh, S), el); w = go(at(fore, el, E), wr); hand = fore @ a.get('hand', np.eye(3))
         D[side + 'Arm'], D[side + 'ForeArm'], D[side + 'Hand'] = at(up, sh, S), at(fore, el, E), at(hand, wr, w)
-        hi, kn, an, to = [J[side + b] for b in ('UpLeg', 'Leg', 'Foot', 'ToeBase')]; A, F, toe = legs.get(side, (an, np.eye(3), 0)); H = go(D['Hips'], hi); K, A2, e = two_bones(H, A, np.linalg.norm(kn - hi), np.linalg.norm(an - kn), F @ [m * .12, 0, 1]); miss = max(miss, e)
+        hi, kn, an, to = [J[side + b] for b in ('UpLeg', 'Leg', 'Foot', 'ToeBase')]; A, F, toe, *kp = legs.get(side, (an, np.eye(3), 0)); H = go(D['Hips'], hi); K, A2, e = two_bones(H, A, np.linalg.norm(kn - hi), np.linalg.norm(an - kn), kp[0] if kp else F @ [m * .12, 0, 1]); miss = max(miss, e)
         x = F[:, 0]; D[side + 'UpLeg'] = at(base(K - H, x) @ base(kn - hi, [1, 0, 0]).T, hi, H); D[side + 'Leg'] = at(base(A2 - K, x) @ base(an - kn, [1, 0, 0]).T, kn, K); D[side + 'Foot'] = at(F, an, A2); D[side + 'ToeBase'] = at(F @ R(-toe), to, go(D[side + 'Foot'], to))
     D['miss'] = miss; return D
 
@@ -100,7 +100,7 @@ def tear(mesh, names, rest, runs, zone):
     E = lambda q: np.stack([np.linalg.norm(q[g[:, a]] - q[g[:, b]], axis=1) for a, b in ((0, 1), (1, 2), (2, 0))], 1); r = E(p[:, :3]); bad = np.zeros(len(g), bool); act = [i for i in range(len(names)) if ww[:, i].any()]
     for D in runs:
         for k in range(0, len(next(iter(D.values()))), 3): q = sum(ww[:, i:i + 1] * (p @ D[names[i]][k].T)[:, :3] for i in act if names[i] in D); bad |= (E(q) > 2.2 * r + .022).any(1)
-    f = np.delete(f, cand[bad], 0); key = np.unique(np.c_[np.round(v, 4), mesh['cloth']], axis=0, return_inverse=True)[1].reshape(-1); cc = trimesh.graph.connected_component_labels(key[f][:, [0, 1, 1, 2]].reshape(-1, 2), key.max() + 1)[key[f[:, 0]]]; loose = (np.bincount(cc)[cc] < 30) & zone(v[f].mean(1))
+    f = np.delete(f, cand[bad], 0); key = np.unique(np.c_[np.round(v, 4), mesh['cloth']], axis=0, return_inverse=True)[1].reshape(-1); cc = trimesh.graph.connected_component_labels(key[f][:, [0, 1, 1, 2]].reshape(-1, 2), key.max() + 1)[key[f[:, 0]]]; size = np.bincount(cc)[cc]; loose = (size < 30) & zone(v[f].mean(1)) | (size < 10) & mesh['cloth'][f].all(1)
     print('torn slivers', int(bad.sum()), 'loose bits', int(loose.sum())); mesh['idx'] = f[~loose]; del mesh['cloth']
 
 
@@ -169,11 +169,11 @@ def slash(J, grip, turn, n=42, dur=1.4):
 
 
 # ---- weights ------------------------------------------------------------------------------------------
-def body_weights(names, J, v, own, skirt, st, hem=.27):
+def body_weights(names, J, v, own, skirt, st, hem=.27, follow=.95):
     """Torso and legs along the measured joints. own: share of the body per vertex (without arms, head, cloth),
     skirt: 0..1 for tunic or apron, which follow both thighs smoothly instead of splitting in the middle."""
     y = v[:, 1]; x = v[:, 0] - J['cx']; W = np.zeros((len(v), len(names)), np.float32); ix = names.index; hy = J['LeftUpLeg'][1]
-    up = 1 - st(hy + .03, hy - .10, y); sk = st(hy + .03, hy - hem, y) * .95; leg = (1 - up) * (1 - skirt) + sk * skirt; left = st(-.025, .025, x) * (1 - skirt) + st(-.10, .10, x) * skirt
+    up = 1 - st(hy + .03, hy - .10, y); sk = st(hy + .03, hy - hem, y) * follow; leg = (1 - up) * (1 - skirt) + sk * skirt; left = st(-.025, .025, x) * (1 - skirt) + st(-.10, .10, x) * skirt
     rest = own * (1 - leg); C = ['Hips', 'Spine02', 'Spine01', 'Spine']
     for a, b in zip(C, C[1:] + [None]):
         if b: t = st(J[b][1] - .055, J[b][1] + .055, y); W[:, ix(a)] += rest * (1 - t); rest = rest * t
