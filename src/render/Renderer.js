@@ -61,8 +61,6 @@ import { withImpostor, impostorsOff, impostorBake } from './impostor.js';
 export const figureSync = (kind) => (kind === 'unit' || kind === 'worker' || kind === 'npc' ? 'unit' : 'fighter');
 /** Rotation per viewing direction from scripts (0 = north/−z, 1 = east/+x, 2 = south/+z, 3 = west). */
 /** No offset / intermediate value for jitter() (read immediately, never stored). */
-/** Footprint of the village centre = settlement spot */
-const VC = BUILDINGS.villageCenter;
 const NO_JITTER = Object.freeze({ dx: 0, dz: 0 }), JITTER_TMP = { dx: 0, dz: 0 }, OFFSET_TMP = { dx: 0, dz: 0 };
 const FACE_YAW = [Math.PI, Math.PI / 2, 0, -Math.PI / 2];
 
@@ -710,7 +708,7 @@ export class Renderer {
     for (const s of this.sim.spots) {
       const g = this.spotModel(s);
       this.scene.add(g);
-      this.markers.push({ g, x: s.x, y: s.y, cx: s.x + VC.w / 2, cz: s.y + VC.h / 2, free: true, spot: true });
+      this.markers.push({ g, x: s.x, y: s.y, cx: s.x + s.w / 2, cz: s.y + s.h / 2, free: true, spot: s });
     }
   }
 
@@ -719,10 +717,10 @@ export class Renderer {
    * model is reloaded, the staked-out area with pennant (userData.pending; frame() then swaps).
    */
   spotModel(s) {
-    const ruin = ownAsset(RUIN_ASSETS.villageCenter) ? ruinModel(VC.w, VC.h, 'villageCenter') : null;
-    const g = ruin ?? spotMarker(VC.w, VC.h);
+    const ruin = ownAsset(RUIN_ASSETS.villageCenter) ? ruinModel(s.w, s.h, 'villageCenter') : null;
+    const g = ruin ?? spotMarker(s.w, s.h);
     if (!ruin) g.userData.pending = true;
-    g.position.set(s.x + VC.w / 2, this.terrain.rectHeight(s.x, s.y, VC.w, VC.h) - (ruin ? 0 : 0.1), s.y + VC.h / 2);
+    g.position.set(s.x + s.w / 2, this.terrain.rectHeight(s.x, s.y, s.w, s.h) - (ruin ? 0 : 0.1), s.y + s.h / 2);
     if (ruin) snowObject(g);
     patchFogTree(g);
     return g;
@@ -1015,7 +1013,7 @@ export class Renderer {
       // settlement spot: ruin model has been reloaded → swap placeholder
       if (m.spot && m.g.userData.pending && hasAsset(`buildings/${RUIN_ASSETS.villageCenter}`)) {
         this.scene.remove(m.g);
-        m.g = this.spotModel({ x: m.x, y: m.y });
+        m.g = this.spotModel(m.spot);
         this.scene.add(m.g);
       }
       if (m.bridge) { if (fog.visibleAt(m.cx, m.cz)) m.free = !(sim.map.flags[sim.map.idx(m.x, m.y)] & (OCCUPIED | BRIDGE)); }

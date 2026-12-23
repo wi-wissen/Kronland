@@ -12,7 +12,7 @@ import { BUILDINGS } from '../data/buildings.js';
 import { RESOURCES } from '../data/resources.js';
 import { isqrt } from '../fixed.js';
 import { Sim } from '../sim.js';
-import { terrainOf } from '../world.js';
+import { terrainOf, newSpot } from '../world.js';
 import { playerSetupOf, scenarioToDef } from '../scripting/scenario.js';
 import { addItem, removeItem, itemAt, setTrack, clearGround, ITEM_KINDS } from '../systems/ground.js';
 
@@ -112,10 +112,17 @@ export function applyEdit(sim, op) {
         }
       }
       // Settlement spots and shafts under the brush
-      const hit = (s, w) => tiles.some((t) => t.x >= s.x && t.x < s.x + w && t.y >= s.y && t.y < s.y + w);
-      const unreserve = (s, w) => { for (let y = s.y; y < s.y + w; y++) for (let x = s.x; x < s.x + w; x++) m.flags[m.idx(x, y)] &= ~RESERVED; };
-      for (const s of sim.spots.filter((q) => hit(q, BUILDINGS.villageCenter.w) && !building(m.idx(q.x, q.y)))) { unreserve(s, BUILDINGS.villageCenter.w); sim.spots.splice(sim.spots.indexOf(s), 1); changed = true; events.push({ type: 'natureChanged' }); }
-      for (const s of sim.shafts.filter((q) => hit(q, 3) && !building(m.idx(q.x, q.y)))) { unreserve(s, 3); sim.shafts.splice(sim.shafts.indexOf(s), 1); changed = true; events.push({ type: 'natureChanged' }); }
+      const hit = (s, w, h) => tiles.some((t) => t.x >= s.x && t.x < s.x + w && t.y >= s.y && t.y < s.y + h);
+      const drop = (list, w, h) => {
+        for (const s of list.filter((q) => hit(q, q.w ?? w, q.h ?? h) && !building(m.idx(q.x, q.y)))) {
+          for (let y = s.y; y < s.y + (s.h ?? h); y++) for (let x = s.x; x < s.x + (s.w ?? w); x++) m.flags[m.idx(x, y)] &= ~RESERVED;
+          list.splice(list.indexOf(s), 1);
+          changed = true;
+          events.push({ type: 'natureChanged' });
+        }
+      };
+      drop(sim.spots, BUILDINGS.villageCenter.w, BUILDINGS.villageCenter.h);
+      drop(sim.shafts, 3, 3);
       if (changed) m.version++;
       return { events, changed };
     }
@@ -151,7 +158,7 @@ export function applyEdit(sim, op) {
       if (op.tool === 'spot' && m.slope(x, y, w, w) > BALANCE.maxSlope) return { events, changed };
       m.reserve(x, y, w, w);
       if (op.tool === 'shaft') sim.shafts.push({ x, y, res: ['stone', 'iron', 'clay', 'sulfur'].includes(op.res) ? op.res : 'stone' });
-      else sim.spots.push({ x, y });
+      else sim.spots.push(newSpot(x, y));
       events.push({ type: 'natureChanged' });
       return { events, changed: true };
     }

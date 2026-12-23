@@ -100,7 +100,7 @@ export default {
         if (ft.kind === 'tree') { ctx.fillStyle = 'rgba(31,90,42,0.85)'; ctx.fillRect(x - s / 2, y - s / 2, s, s); }
         else if (ft.kind === 'pile') { ctx.fillStyle = RES[ft.res] ?? '#e8b04a'; ctx.beginPath(); ctx.arc(x, y, s * 1.2, 0, 7); ctx.fill(); }
         else if (ft.kind === 'shaft') { ctx.fillStyle = '#fff'; ctx.strokeStyle = RES[ft.res] ?? '#222'; ctx.lineWidth = 2; ctx.fillRect(x - s * 1.5, y - s * 1.5, s * 3, s * 3); ctx.strokeRect(x - s * 1.5, y - s * 1.5, s * 3, s * 3); }
-        else if (ft.kind === 'spot') { ctx.strokeStyle = '#c03a3f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, s * 2.2, 0, 7); ctx.stroke(); }
+        else if (ft.kind === 'spot') { ctx.strokeStyle = '#c03a3f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc((ft.x + ft.w / 2) * s, (ft.y + ft.h / 2) * s, s * ft.w * 0.55, 0, 7); ctx.stroke(); }
       }
       g.hqs.forEach((h, i) => {
         ctx.fillStyle = PLAYER[i % 4]; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;

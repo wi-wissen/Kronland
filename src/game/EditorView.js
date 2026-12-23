@@ -227,7 +227,7 @@ export class EditorView {
       const b = sim.entities.get(sim.map.owner[sim.map.idx(x, y)]);
       return { kind: b?.type === 'headquarters' && b.owner === 0 ? 'hq' : 'building', x, y };
     }
-    if (sim.spots.some((s) => d2(s) <= 4)) return { kind: 'spot', x, y };
+    if (sim.spots.some((s) => x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h)) return { kind: 'spot', x, y };
     if (sim.shafts.some((s) => d2(s) <= 2)) return { kind: 'shaft', x, y };
     if (['tree', 'pile', 'coin', 'flower', 'track'].includes(info.kind)) return { kind: info.kind, x, y };
     return { kind: 'free', x, y };

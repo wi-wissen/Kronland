@@ -4,6 +4,7 @@
 import { Sim } from './sim.js';
 import { Rng } from './rng.js';
 import { TileMap } from './map.js';
+import { sizedSpot } from './world.js';
 import { MissionRuntime } from './missions/runtime.js';
 import { createMarket } from './systems/market.js';
 import { saveVision, loadVision } from './systems/vision.js';
@@ -101,7 +102,8 @@ export function loadGame(data) {
   for (const [k, kind] of data.map.items ?? []) map.items.set(k, kind);
   Object.assign(sim, {
     seed: data.seed, tick: data.tick, nextId: data.nextId, map, waterLevel: data.waterLevel,
-    starts: data.starts, spots: data.spots, shafts: data.shafts, weather: data.weather,
+    // Settlement spots: older save games have no size
+    starts: data.starts, spots: data.spots.map(sizedSpot), shafts: data.shafts, weather: data.weather,
     weatherCycle: data.weatherCycle, winner: data.winner, pending: data.pending ?? [], events: [],
     market: data.market ?? createMarket(),
     bridgeSites: data.bridgeSites ?? [],

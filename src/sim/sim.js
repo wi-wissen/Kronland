@@ -1,7 +1,7 @@
 // Simulation: state, commands, tick. Pure JavaScript, no DOM, deterministic.
 
 import { Rng } from './rng.js';
-import { buildWorld } from './world.js';
+import { buildWorld, sizedSpot } from './world.js';
 import { OCCUPIED, RESERVED, WATER, CLIFF, BRIDGE } from './map.js';
 import { BUILDINGS, UPGRADE_REQUIRES, buildersOf, isUpgrading } from './data/buildings.js';
 import { TECHS } from './data/technologies.js';
@@ -118,7 +118,7 @@ export class Sim {
     this.map = gen.map;
     this.waterLevel = gen.waterLevel;
     this.starts = gen.starts;
-    /** @type {{x:number,y:number}[]} */
+    /** Settlement spots with their own size (old ones are smaller, world.js) @type {{x:number,y:number,w:number,h:number}[]} */
     this.spots = [];
     /** @type {{x:number,y:number,res:string}[]} */
     this.shafts = [];
@@ -143,7 +143,7 @@ export class Sim {
     this.trackModeFixed = !!fixedTracks;
 
     for (const f of gen.features) {
-      if (f.kind === 'spot') this.spots.push({ x: f.x, y: f.y });
+      if (f.kind === 'spot') this.spots.push(sizedSpot(f));
       else if (f.kind === 'shaft') this.shafts.push({ x: f.x, y: f.y, res: f.res });
       else if (f.kind === 'tree') this.addNode('tree', f.x, f.y, 'wood', BALANCE.tree.wood);
       else if (f.kind === 'pile') this.addNode('pile', f.x, f.y, f.res, f.amount ?? BALANCE.pile.amount);
@@ -250,6 +250,7 @@ export class Sim {
     return h;
   }
 
+  /** Start settlement spot: directly left or right of the castle (left: 4 tiles gap + 5 tiles village centre). */
   isOwnStartSpot(spot, start) {
     return Math.abs(spot.x - start.x) <= 9 && Math.abs(spot.y - start.y) <= 3;
   }
@@ -265,15 +266,21 @@ export class Sim {
     return n;
   }
 
+  /** Footprint of a building at (x,y): bridges and village centres take the size of their site. @returns {{w:number,h:number}} */
+  siteSize(type, x, y) {
+    const def = BUILDINGS[type];
+    const site = def.placement === 'bridge' ? bridgeSiteAt(this, x, y) : def.placement === 'settlement' ? this.spots.find((s) => s.x === x && s.y === y) : null;
+    return { w: site?.w ?? def.w, h: site?.h ?? def.h };
+  }
+
   /** @returns {Building} */
   createBuilding(owner, type, x, y, done = false) {
     const def = BUILDINGS[type];
     const lvl = def.levels[0];
-    // Bridge: size from the bridge site
-    const site = def.placement === 'bridge' ? bridgeSiteAt(this, x, y) : null;
+    const size = this.siteSize(type, x, y);
     /** @type {Building} */
     const b = {
-      id: this.nextId++, kind: 'building', type, owner, x, y, w: site?.w ?? def.w, h: site?.h ?? def.h,
+      id: this.nextId++, kind: 'building', type, owner, x, y, w: size.w, h: size.h,
       level: 0, done, progress: 0, work: secondsToTicks(lvl.buildTime), // ticks with one serf
       hp: done ? lvl.hp : Math.max(1, Math.trunc(lvl.hp / 10)), builders: [], cooldown: 0,
       workers: [], residents: [], eaters: [], overtime: false, research: null, trade: null, burning: false,
@@ -498,8 +505,9 @@ export class Sim {
     if (def.requires && !this.players[owner].techs.has(def.requires)) return { code: 'err.techMissing', params: { tech: def.requires } };
     const m = this.map;
     if (def.placement === 'settlement') {
-      if (!this.spots.some((s) => s.x === x && s.y === y)) return 'err.settlementOnly';
-      if (!m.rectFree(x, y, def.w, def.h, WATER | OCCUPIED | CLIFF)) return 'err.spotTaken';
+      const s = this.spots.find((q) => q.x === x && q.y === y);
+      if (!s) return 'err.settlementOnly';
+      if (!m.rectFree(x, y, s.w, s.h, WATER | OCCUPIED | CLIFF)) return 'err.spotTaken';
     } else if (def.placement === 'bridge') {
       const e = checkBridgeSite(this, x, y);
       if (e) return e;
@@ -1055,6 +1063,7 @@ export class Sim {
       h.int(p.defeated ? 1 : 0);
       for (const l of Object.keys(p.unitTier ?? {})) h.int(p.unitTier[l]);
     }
+    for (const s of this.spots) h.int(s.x).int(s.y).int(s.w).int(s.h);
     for (const e of this.entities.values()) {
       h.int(e.id).str(e.kind).int(e.owner ?? -1);
       if (e.fearUntil !== undefined) h.int(e.fearUntil);

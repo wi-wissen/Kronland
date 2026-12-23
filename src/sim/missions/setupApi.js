@@ -7,6 +7,7 @@
 import { BUILDING_TECHS } from '../data/buildingTechs.js';
 import { OCCUPIED, RESERVED, WATER, CLIFF } from '../map.js';
 import { BUILDINGS } from '../data/buildings.js';
+import { newSpot } from '../world.js';
 import { BALANCE } from '../data/balance.js';
 import { UNITS, HEROES } from '../data/units.js';
 import { findPath } from '../pathfinding.js';
@@ -104,7 +105,7 @@ export function placeBuilding(sim, owner, type, near, o = {}) {
     let bd = Infinity;
     for (const s of list) {
       const d = (s.x - near.x) ** 2 + (s.y - near.y) ** 2;
-      if (d < bd && d <= radius * radius && sim.map.rectFree(s.x, s.y, def.w, def.h, WATER | OCCUPIED)) { bd = d; pos = s; }
+      if (d < bd && d <= radius * radius && sim.map.rectFree(s.x, s.y, s.w ?? def.w, s.h ?? def.h, WATER | OCCUPIED)) { bd = d; pos = s; }
     }
   } else {
     for (const p of rings(near.x - (def.w >> 1), near.y - (def.h >> 1), minR, radius)) {
@@ -166,7 +167,7 @@ export function addSpot(sim, near, o = {}) {
     if (!sim.map.rectFree(p.x - 1, p.y - 1, w + 2, h + 2)) continue;
     if (sim.map.slope(p.x, p.y, w, h) > BALANCE.maxSlope) continue;
     sim.map.reserve(p.x, p.y, w, h);
-    const s = { x: p.x, y: p.y };
+    const s = newSpot(p.x, p.y);
     sim.spots.push(s);
     return s;
   }

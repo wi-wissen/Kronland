@@ -76,6 +76,7 @@ export const MAP_SIZES = { small: 96, medium: 128, large: 160 };
  * @property {'tree'|'pile'|'shaft'|'spot'} kind
  * @property {number} x @property {number} y
  * @property {string} [res]
+ * @property {number} [w] @property {number} [h] size of a settlement spot in tiles
  * @property {number} [player] player for whom the spot is intended
  */
 
@@ -485,7 +486,7 @@ export function generateMap(seed, opts = {}) {
     claim(hq.x - 1, hq.y - 1, 7, 7);
     hqs.push(hq);
     const sx = dir > 0 ? s.x + SPOT_GAP + 1 : s.x - SPOT_GAP - VC.w;
-    features.push({ kind: 'spot', x: sx, y: s.y - 2, player: p });
+    features.push({ kind: 'spot', x: sx, y: s.y - 2, w: VC.w, h: VC.h, player: p });
     claim(sx, s.y - 2, VC.w, VC.h);
   }
   /** Find a free, level and reachable spot w×h near (cx,cy) (spiral, deterministic). */
@@ -505,7 +506,7 @@ export function generateMap(seed, opts = {}) {
   for (const e of expansions) {
     const pos = findPad(e.x - (VC.w >> 1), e.y - (VC.h >> 1), VC.w, VC.h, 14, 12);
     if (pos) {
-      features.push({ kind: 'spot', x: pos.x, y: pos.y, player: e.player });
+      features.push({ kind: 'spot', x: pos.x, y: pos.y, w: VC.w, h: VC.h, player: e.player });
       claim(pos.x, pos.y, VC.w, VC.h);
     }
   }

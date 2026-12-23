@@ -7,6 +7,7 @@
 // from the castle outwards in order (deterministic).
 
 import { BUILDINGS } from '../data/buildings.js';
+import { newSpot } from '../world.js';
 import { UNITS } from '../data/units.js';
 import { WORKER as W, PROFESSIONS, professionFor } from '../data/professions.js';
 import { RESOURCES } from '../data/resources.js';
@@ -88,7 +89,7 @@ function flatten(sim, R) {
     m.flags[k] = f;
   }
   const inside = (s, w, h, pad = 0) => s.x + w > R.x0 - pad && s.x < R.x1 + 1 + pad && s.y + h > R.y0 - pad && s.y < R.y1 + 1 + pad;
-  sim.spots = sim.spots.filter((s) => !inside(s, VC.w, VC.h));
+  sim.spots = sim.spots.filter((s) => !inside(s, s.w, s.h));
   sim.shafts = sim.shafts.filter((s) => !inside(s, 3, 3));
   sim.bridgeSites = (sim.bridgeSites ?? []).filter((s) => !inside(s, s.w, s.h, BAND + 2));
   m.version++; m.heightVersion++;
@@ -267,7 +268,7 @@ export default {
         shown[type] = [];
         for (let lv = 0; lv < n; lv++) {
           const x = p.x + lv * (def.w + 1);
-          if (def.placement === 'settlement') { sim.spots.push({ x, y: p.y }); m.reserve(x, p.y, def.w, def.h); }
+          if (def.placement === 'settlement') { sim.spots.push(newSpot(x, p.y)); m.reserve(x, p.y, def.w, def.h); }
           if (def.placement === 'shaft') { sim.shafts.push({ x, y: p.y, res: def.shaftResource }); m.reserve(x, p.y, def.w, def.h); }
           const b = sim.createBuilding(P, type, x, p.y, true);
           b.level = lv;
@@ -337,7 +338,7 @@ export default {
     for (const type of ['headquarters', 'villageCenter', 'sawmill', 'brickworks', 'barracks', 'tower']) {
       const def = BUILDINGS[type], p = F.take(def.w, def.h, 3);
       if (!p) { ctx.warn(`No space for ${type} (player 2)`); continue; }
-      if (def.placement === 'settlement') { sim.spots.push({ x: p.x, y: p.y }); m.reserve(p.x, p.y, def.w, def.h); }
+      if (def.placement === 'settlement') { sim.spots.push(newSpot(p.x, p.y)); m.reserve(p.x, p.y, def.w, def.h); }
       rival[type] = sim.createBuilding(P2, type, p.x, p.y, true);
       rivalBoxes.push({ ...p, w: def.w, h: def.h });
     }
@@ -365,7 +366,7 @@ export default {
     for (let i = 0; i < 2; i++) {
       const p = F.take(VC.w, VC.h, 2);
       if (!p) { ctx.warn('No space for settlement spot'); continue; }
-      sim.spots.push({ x: p.x, y: p.y }); m.reserve(p.x, p.y, VC.w, VC.h);
+      sim.spots.push(newSpot(p.x, p.y)); m.reserve(p.x, p.y, VC.w, VC.h);
       resBoxes.push({ ...p, w: VC.w, h: VC.h });
     }
     for (const res of RESOURCES) {

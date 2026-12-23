@@ -471,7 +471,10 @@ export class AiPlayer {
     if (!this.affordable(def.levels[0].cost)) return false;
     const near = at ?? (type.endsWith('Mine') || type === 'villageCenter' ? this.home : this.spotNear(type));
     // Only building sites the serfs can reach from the castle
-    const pos = sim.findPlacement(this.player, type, near.x, near.y, 26, (x, y) => this.reachableAfterBuild(x, y, def.w, def.h));
+    const pos = sim.findPlacement(this.player, type, near.x, near.y, 26, (x, y) => {
+      const { w, h } = sim.siteSize(type, x, y);
+      return this.reachableAfterBuild(x, y, w, h);
+    });
     if (!pos) return false;
     // Shafts and settlement spots: only within sensible proximity
     if (dist2(pos.x, pos.y, this.home.x, this.home.y) > (type === 'bridge' ? 60 * 60 : 38 * 38)) return false;
