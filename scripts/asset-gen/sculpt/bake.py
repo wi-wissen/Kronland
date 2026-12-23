@@ -117,6 +117,7 @@ def bake(parts, size=2048, level='tris', scale=1.0, log=print):
         col[ys, xs] = np.clip(c, 0, 1); nor[ys, xs] = np.stack([(dn * tt).sum(1), (dn * bb).sum(1), np.maximum((dn * qn).sum(1), .1)], 1); mask[ys, xs] = True
         out['pos'].append(v); out['nor'].append(n); out['tan'].append(t); out['uv'].append(uvn); out['w'].append(p.weights(v)); out['idx'].append(f + out['base']); out['base'] += len(v); out['part'] += [p.name] * len(f)
     m = {k: np.concatenate(out[k]).astype(F if k != 'idx' else np.uint32) for k in ('pos', 'nor', 'tan', 'uv', 'w', 'idx')}
+    m['part'] = out['part']                                          # name of the part per triangle
     log('triangles', len(m['idx']), 'vertices', len(m['pos']))
     return m, (fill(col, mask) * 255 + .5).astype(np.uint8), (norm(fill(nor, mask)) * 127.5 + 128).clip(0, 255).astype(np.uint8)
 
