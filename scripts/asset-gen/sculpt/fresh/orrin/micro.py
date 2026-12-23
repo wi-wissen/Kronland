@@ -14,16 +14,16 @@ def skin(x,v,z): return .8*grain(x+z*.5,v,.05,2)
 def eye(x,v,z): return 0*x
 def _st(L,k,a):
     def f(x,y,z):
-        psi,T,i,r,g=L(x,y,z,full=True); c,s=np.cos(psi),np.sin(psi); w=np.minimum(1,r/9)*ss(1.,.85,T); return k*w*(1.5*(vnoise(c*7+i*5+30,s*7+T*2+30,33)-.5)+1.*(vnoise(c*17+i*5+60,s*17+T*2+60,34)-.5))
+        psi,T,i,r,g=L(x,y,z,full=True); c,s=np.cos(psi),np.sin(psi); w=np.minimum(1,r/9)*ss(1.,.85,T); return k*w*(1.5*(vnoise(c*a+i*5+30,s*a+T*1.6+30,33)-.5)+1.*(vnoise(c*a*2.3+i*5+60,s*a*2.3+T*1.6+60,34)-.5))
     return f
-_hl,_ml=_st(H.HL,.8,0),_st(H.ML,1.2,0)
-def hair(x,y,z): u=ss(2,8,H.HL(x,y,z)); return _hl(x,y,z)*(1-u)+u*2.2*(vnoise(np.arctan2(x,z)*50+40,y*.015,36)-.5)
+_hl,_ml=_st(H.HL,.8,4.),_st(H.ML,1.2,7.)
+def hair(x,y,z): u=ss(2,8,H.HL(x,y,z)); return _hl(x,y,z)*(1-u)+u*1.5*(vnoise(np.arctan2(x,z)*26+40,y*.012,36)-.5)
 def beard(x,y,z):
     u=H.goats(x,y,z); g=1.6*(vnoise(u*12+20,y*.014+3,43)-.5)+1.1*(vnoise(u*26+20,y*.014+3,44)-.5); return np.where(H.moust(x,y,z)<H.goat(x,y,z),_ml(x,y,z),g)
 def brow(x,y,z): q=np.abs(x)*.55+y; w=(np.abs(x)-y*.3)*.03; return 1.5*(vnoise(q*.4,w,6)-.5)+1.1*(vnoise(q*.9,w,7)-.5)
 def felt(x,y,z): return .20*grain(x+z*.6,y,.55,51)+.35*grain(x-z*.4,y+z*.2,.22,52)+.5*grain(x+z*.3,y,.05,53)
 def band(x,y,z): return leather(x,y,z,1.)
-def feather(x,y,z): s,l,n=H.floc(x,y,z); b=s-np.abs(l)*1.05; return .45*(.8*(vnoise(b*.5+30,np.abs(l)*.02+np.sign(l),52)-.5)+.8*(vnoise(b*.13+30,np.abs(l)*.012+np.sign(l),51)-.5)+.12*np.sin(b*1.7))*ss(4,8,np.abs(l))
+def feather(x,y,z): s,l,n=H.floc(x,y,z); b=s-np.abs(l)*1.05; return .45*(.8*(vnoise(b*.5+30,np.abs(l)*.02+np.sign(l),52)-.5)+.8*(vnoise(b*.13+30,np.abs(l)*.012+np.sign(l),51)-.5)+.04*np.sin(b*1.7))*ss(4,8,np.abs(l))
 def linwv(u,v,k=1.): return k*(weave(u,v,3.4,.11)+.3*grain(u*.25,v*1.6,.5,31)+.25*grain(u*1.6,v*.25,.5,32))
 def ln(m,w=1.3): return np.exp(-(m/w)**2)
 def shirt(x,y,z): u=np.arctan2(x,z+1e-6)*140; m=B.SCM(np.abs(x),y); return linwv(u,y)-.7*ln(m+7)*(B.shirt_s(x,y,z)>0)-.7*ln(B.vneck(x,y)-6)*(y<530)*(z>30)-.7*ln(y-866-.07*np.abs(x))
@@ -66,10 +66,10 @@ def fs(f):
 def boots_(x,y,z): f,s=SBD.bl(x,z); q=SBD.toe(f,y,s); return leather(x,y,z,1.1)+stitch(q,s*1.2+y,-11)*(y>1165)*.6
 def sole_(x,y,z): f,s=SBD.bl(x,z); return .6*grain(f+s,y*2,.25,7)
 import smithbody as SBD
-FUN=dict(skin=skin,neck=skin,eye=eye,ear=eye,hair=hair,beard=beard,brow=brow,brim=felt,crown=felt,band=band,feather=feather,shirt=shirt,laces=laces,coat=coat,collar=collar,pockets=pockets,sleeve=sleeve,cuffs=cuffs,linen=linen,hands=hands,sash=sash,tails=tails,belt=belt,brass=brass,pouch=pouch,purse=purse,stick=stick,knob=brass,pants=pants,tcuff=tcuff,boots=fs(boots_),bstrap=fs(bstrap),sole=fs(sole_))
+FUN=dict(skin=skin,lids=eye,teeth=eye,neck=skin,eye=eye,ear=eye,hair=hair,beard=beard,brow=brow,brim=felt,crown=felt,band=band,feather=feather,shirt=shirt,laces=laces,coat=coat,collar=collar,pockets=pockets,sleeve=sleeve,cuffs=cuffs,linen=linen,hands=hands,sash=sash,tails=tails,belt=belt,brass=brass,pouch=pouch,purse=purse,stick=stick,knob=brass,pants=pants,tcuff=tcuff,boots=fs(boots_),bstrap=fs(bstrap),sole=fs(sole_))
 # roughness base, spread, metalness, edge wear, cavity depth
 _su,_le=(.74,.14,0,.3,.6),(.46,.18,0,.8,.9)
-MAT=dict(skin=(.48,.08,0,.0,.5),neck=(.55,.08,0,0,.4),eye=(.08,0,0,0,0),ear=(.5,.06,0,.0,.5),hair=(.46,.12,0,.3,.4),beard=(.46,.12,0,.3,.45),brow=(.52,.1,0,.4,.5),brim=(.86,.05,0,0,.35),crown=(.86,.05,0,0,.35),band=(.5,.16,0,.6,.8),feather=(.6,.08,0,.05,.25),
+MAT=dict(skin=(.48,.08,0,.0,.5),lids=(.5,.05,0,0,.2),teeth=(.3,.03,0,0,0),neck=(.55,.08,0,0,.4),eye=(.08,0,0,0,0),ear=(.5,.06,0,.0,.5),hair=(.46,.12,0,.2,.12),beard=(.46,.12,0,.3,.45),brow=(.52,.1,0,.4,.5),brim=(.86,.05,0,0,.35),crown=(.86,.05,0,0,.35),band=(.5,.16,0,.6,.8),feather=(.6,.08,0,.05,.25),
  shirt=(.9,.06,0,.1,.7),linen=(.9,.06,0,.1,.7),laces=(.6,.1,0,.3,.6),coat=_su,collar=_su,sleeve=_su,pockets=_su,cuffs=(.44,.18,0,.7,.9),hands=(.5,.08,0,0,.5),sash=(.62,.08,0,0,.4),tails=(.62,.08,0,0,.4),belt=_le,pouch=_le,purse=(.44,.18,0,.6,.9),
  brass=(.30,.14,.9,.4,.7),knob=(.28,.14,.9,.4,.7),stick=(.40,.14,0,.4,.7),pants=(.93,.04,0,.15,.8),tcuff=(.8,.1,0,.5,.7),boots=(.50,.14,0,.35,.7),bstrap=(.40,.16,0,.7,.9),sole=(.62,.12,0,.6,.8))
 def rough(n,x,y,z,k):

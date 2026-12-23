@@ -70,16 +70,21 @@ def studs():
     for g in(-1.35,-.45,.45,1.35): 
         gg=np.pi/2*0+g; u,w=np.cos(gg),np.sin(gg); t=70.; p=E_+AX*t+(EX*u+EZ*w)*(cr(t)+4.); L.append((p,N(EX*u+EZ*w+AX*.15),9.5,6.))
     return L
-SH=np.array([-25,36,10.])                                                                                             # from the smith's hand to this one
+HSC=.92; HP=np.array([302,740,-50.]); SH=np.array([-25,36,10.])                                                                                             # from the smith's hand to this one
 def wrist(a,y,z): return chain(a,y,z,[(296,712,-58,36),(305,742,-49,35)])[0]
+FJ=np.array([(350,773),(354.5,803),(345,831),(325,846)],float); THUMB=[(328,734,-14,19),(311,760,6,18.5),(302,786,11,16.5),(303,806,8,14.5)]      # joints of the fingers (x, row), hanging relaxed
+def _fing():
+    L=[]
+    for i,o in enumerate((33,11,-11,-31)):
+        q=1-.08*abs(i-1.2); le=(1.,1.09,1.02,.86)[i]; c=-36+o; J=FJ[0]+(FJ-FJ[0])*le; P=[(*J[0],c,17*q),(*J[1],c+1.5,17*q),(*J[2],c+3,15.8*q),(*J[3],c+3,13.8*q)]; L.append(spline([(a-3*i,b,c_,r) for a,b,c_,r in P],4))
+    return L
+FING=_fing()
+def hand2w(p): p=np.asarray(p,float); a=np.array([p[0]+SH[0],p[1]+SH[1],p[2]+SH[2]]); a=HP+(a-HP)*HSC; return a*[-1,1,1]
 def handR(x,y,z):
     X,Y,Z=-x-SH[0],y-SH[1],z-SH[2]; d=smin(wrist(-x,y,z),ell(X,Y,Z,(345,750,-38),(28,44,43)),22); fd=None
-    for i,o in enumerate((33,11,-11,-31)):
-        q=1-.08*abs(i-1.2); c=-36+o; dx=-3*i; k=(0,5,1,-9)[i]; L=[(351,772,c,17*q),(364+dx,802,c+2,17*q),(364+dx,834+k*.6,c+4,15.5*q),(353+dx,858+k,c+5,14*q)]
-        f,_=chain(X,Y,Z,spline(L,4)); fd=f if fd is None else smin(fd,f,4)
-    d=smin(d,fd,10); t,_=chain(X,Y,Z,spline([(328,734,-14,19),(312,760,5,18.5),(303,786,13,16.5),(301,806,13,14.5)],4)); return smin(d,t,13)
+    for i,L in enumerate(FING): f,_=chain(X,Y,Z,L); fd=f if fd is None else smin(fd,f,3)
+    d=smin(d,fd,9); t,_=chain(X,Y,Z,spline(THUMB,4)); return smin(d,t,13)
 def handL(x,y,z): X,Y,Z=-x+SH[0],y-SH[1],z-SH[2]; d=fist0(X,Y,Z); return smin(d,wrist(x,y,z),14)
-HSC=.92; HP=np.array([302,740,-50.])
 def hands(x,y,z):
     a=np.where(x<0,-1.,1.); X=a*x; R=handR(-(HP[0]+(X-HP[0])/HSC),HP[1]+(y-HP[1])/HSC,HP[2]+(z-HP[2])/HSC)*HSC; return np.where(x<0,R,handL(x,y,z))
 # ------------------------------------------------ stick in the left fist
@@ -95,9 +100,10 @@ def shirt_s(x,y,z): return loft(x,z,SW(y),SF(y),CB(np.clip(y,372,700))-14,2.15)*
 torso_s=shirt_s
 def vneck(x,y): return smax((np.abs(x)-np.interp(y,[372,400,430,470,524],[64,58,46,26,0]))*.9,y-524,3)
 def shirt(x,y,z):
-    s=shirt_s(x,y,z); d=smax(np.abs(s+3.6)-3.6,384-y,4); d=np.where(z>-10,smax(d,-vneck(x,y),5),d); a=np.abs(x)
+    s=shirt_s(x,y,z)+4.5*ss(740,752,y)*ss(822,806,y)*(z>40); d=smax(np.abs(s+3.6)-3.6,384-y,4); d=np.where(z>-10,smax(d,-vneck(x,y),5),d); a=np.abs(x)
     nt=np.where(y>790,a-(1.+.16*(y-795)),30.); d=smax(d,smax(y-876-.07*a,np.where(y>760,-nt,-50.),3),4); d=smax(d,np.where(y>770,a-125,-30.),4)
-    d=smin(d,smax(np.abs(s-6-3*ss(30,80,a)*0)-3.6,SCM(a,y),5),1.); return np.where(z>-60,d,smax(s,-s-6,1))
+    d=smin(d,smax(np.abs(s-6-3*ss(30,80,a)*0)-3.6,SCM(a,y),5),1.); d=np.where(z>-60,d,smax(s,-s-6,1)); sc=loft(x,z,KW(y),KF(y),KB(y),2.25)*.9; w=ss(-46,-14,z); m=COL(a,y)*w+np.maximum(y-409+.05*z,-60)*(1-w)
+    d=smax(d,sc+10-5*np.maximum(m-1,0)-60*ss(450,482,y),2); return d
 SCM=Mask([(60,372),(74,378),(74,410),(69,452),(64,482),(46,455),(30,474),(25,474),(43,430),(56,400)],smooth=False,pad=50,res=.5,blur=2.2)
 def laces(x,y,z):
     d=None

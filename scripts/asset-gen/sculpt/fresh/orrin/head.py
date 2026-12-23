@@ -10,13 +10,18 @@ def skull(x,y,z):
 def nose(x,y,z):
     a=np.abs(x); d=ell(x,y,z,(0,290,141),(32,28.5,37)); b,_=chain(x,y,z,[(0,222,110,12),(0,250,113,14),(0,270,124,20)]); d=smin(d,b,20)
     d=smin(d,ell(a,y,z,(27,295,121),(15.5,14.5,20)),7); return smax(d,-ell(a,y,z,(17,310,130),(8,6,11)),6)
-def skin_raw(x,y,z):
+MLY=lambda a:339-5*(a/40)**2
+MLZ=lambda a,z:MLY(a)-.8*np.clip(F(338.)*np.sqrt(np.clip(1-(a/106.)**2,0,1))+6-z,0,30)      # the slot climbs behind the upper lip, so nobody looks into it
+def mouth(a,y,z): return smax(smax((np.abs(y-MLZ(a,z))-.9)*.8-1.2*ss(112,100,z),a-29,4),92-z,5)
+def skin_raw0(x,y,z): return skin_raw(x,y,z,False)
+def skin_raw(x,y,z,cut=True):
     a=np.abs(x); d=skull(x,y,z)
     d=smin(d,ell(a,y,z,(62,293,74),(33,27,36)),24); d=smin(d,ell(a,y,z,(43,206,88),(34,13,30)),20)
     d=smax(d,-ell(a,y,z,(46,248,142),(36,19,29)),20); d=smin(d,np.sqrt((a-EYE[0])**2+(y-EYE[1])**2+(z-EYE[2])**2)-ER-2.6,12)
     d=smin(d,nose(x,y,z),12-5*ss(270,292,y)); d=smin(d,ell(x,y,z,(0,349,121),(25,7.5,15)),6); d=smin(d,ell(x,y,z,(0,322,122),(36,16,22)),10)
     d=smin(d,ell(x,y,z,(0,380,98),(40,24,30)),22)
-    ml=339-5*(a/40)**2; g=np.sqrt((y-ml)**2+(z-F(y)*np.sqrt(np.clip(1-(a/W(y))**2,0,1))-1)**2)-1.2; d=np.where(a<38,smax(d,-g,4),d)
+    if not cut: return d
+    ml=339-5*(a/40)**2; g=np.sqrt((y-ml)**2+(z-F(y)*np.sqrt(np.clip(1-(a/W(y))**2,0,1))-1)**2)-1.2; d=np.where(a<38,smax(d,-g,4),d); d=np.where((a<44)&(z>60),smax(d,-mouth(a,y,z),2.2),d)
     bag=np.exp(-((y-270-.004*(a-42)**2*-1)/1.6)**2)*ss(28,18,np.abs(a-44)); d=d+1.1*bag*(z>40)
     cr=np.abs(y-(301+.55*(a-35)-22*ss(38,62,a)*0)); return d+0*cr
 def skin(x,y,z):
@@ -27,7 +32,7 @@ def eyeball(x,y,z): a=np.abs(x); return np.sqrt((a-EYE[0])**2+(y-EYE[1])**2+(z-E
 def neck(x,y,z):
     d=ell2(x-0,z+18-.10*(y-380),68+.10*(y-380),64,2.1); a=np.abs(x)
     from body import torso_s
-    c=smax(torso_s(x,y,z)+4,-(z-0),6); c=smax(c,a-86,4); c=smax(c,y-540,4); return smax(smin(d,c,22),360-y,8)
+    c=smax(torso_s(x,y,z)+4,-(z-0),6); c=smax(c,a-86,4); c=smax(c,y-540,4); return smax(smin(d,c,22),328-y,8)
 # ear: outline in side view, relative to its centre
 EO=Mask([(-10,-152),(40,-145),(82,-110),(100,-50),(98,10),(92,60),(100,110),(88,140),(55,146),(15,128),(-30,90),(-75,35),(-108,-30),(-112,-85),(-80,-130)],n=10,pad=80,res=.5,blur=2)
 EB=Mask([(-5,-104),(45,-94),(66,-55),(60,-12),(48,18),(58,45),(50,70),(22,66),(-12,38),(-48,0),(-72,-45),(-58,-88)],n=10,pad=80,res=.5,blur=5)
@@ -64,26 +69,35 @@ class Locks:
         if full: return psi,T,s.I[jj],r,g
         return sm+gr*np.minimum(1,r/9)*2*(ss(.62,.3,g)-.25)*ss(1.,.84,T)
 M=lambda L:[[(x if i==0 else y,)+tuple(r) for (x,*r) in l] for i in(0,) for y in(0,) for l in L]
-SIDE=[[(76,132,84,12),(84,170,83,15),(93,200,74,19),(102,222,52,21),(110,241,20,18),(120,250,-6,12),(131,247,-20,7),(137,238,-26,2)],[(96,212,66,14),(102,240,52,17),(107,268,36,15),(106,292,27,10),(100,304,28,3)],[(100,226,40,18),(108,254,14,17),(113,266,-8,13),(116,274,-34,12),(118,288,-52,6)],
- [(102,240,-34,24),(112,282,-60,24),(108,318,-74,20),(119,342,-74,15),(140,344,-72,9.5),(154,333,-73,4.5),(157,320,-74,1.5)],[(102,290,-78,22),(112,328,-94,22),(105,358,-88,19),(112,380,-92,12),(122,384,-98,7),(127,374,-102,2)],[(100,310,-62,14),(108,340,-68,19),(101,366,-68,15),(106,386,-74,9),(114,389,-80,3)]]
+def sk_x(z,y): return W(y)*max(1-abs(z/(F(y) if z>0 else 112.))**2.05,.02)**(1/2.05)
+def onsk(L): return [(sk_x(z,min(y,340.))+o,y,z,r) for z,y,o,r in L]
+SIDE=[onsk(l) for l in(
+ [(74,186,-5,3),(64,196,-2,8),(44,208,2,13),(16,220,5,16),(-12,231,9,16),(-38,244,13,13),(-58,260,18,9),(-68,276,25,5),(-66,286,32,1.5)],
+ [(70,196,-6,2),(62,206,-3,7),(46,220,0,11),(24,235,3,13),(0,247,8,12),(-20,256,14,9),(-32,263,20,5.5),(-41,270,25,1.6)],
+ [(66,206,-6,2),(58,217,-3,7),(44,232,0,12),(28,249,3,13.5),(12,266,4,12.5),(1,284,4,11.5),(0,303,3,9),(7,318,2,5.5),(16,324,1,1.7)],
+ [(50,224,-6,2),(36,240,0,7),(18,256,5,10),(4,272,8,10),(-3,288,9,8.5),(0,303,7,5.5),(8,311,4,1.6)],
+ [(62,214,-6,2),(53,226,-3,6),(41,243,0,10),(30,262,3,12),(21,282,3,12),(19,302,2,9.5),(26,319,1,5.5),(37,325,-1,1.5)])]
+SIDE+=[[(100,236,-44,18),(112,268,-62,21),(118,298,-70,20),(118,324,-70,17),(126,345,-68,13),(141,354,-66,9),(155,348,-66,5),(162,335,-67,1.3)],
+ [(98,250,-70,19),(111,290,-86,21),(113,326,-92,20),(111,356,-90,17),(118,379,-88,12),(131,387,-87,8),(143,382,-87,4),(148,372,-88,1.3)],
+ [(96,290,-50,13),(104,322,-52,16),(102,350,-54,14),(98,371,-56,10),(103,386,-58,6.5),(112,391,-60,3),(118,386,-61,1.2)]]
 def _back():
-    """two rows of wavy locks round the back of the head"""
-    L=[]; R=np.random.RandomState(4)
-    for row,(n,y0,y1,rr,am) in enumerate(((6,300,396,25,8),(5,286,356,22,7))):
-        for i,ph in enumerate(np.linspace(-1.08,1.08,n)):
-            s=1 if (i+row)%2 else -1; P=[]; yy=y1+R.uniform(-9,7)
-            for j,t in enumerate((0,.25,.5,.72,.88,1.,1.02)):
-                y=y0+(yy-y0)*min(t,1)-(0,0,0,0,0,3,14)[j]; w=s*am*(0,.6,-.4,-.5,.5,1.6,2.3)[j]; out=(0,8,2,3,9,17,22)[j]+row*9; a=ph+w/125; R0=np.interp(y,[285,330,390],[112,120,112])+out
-                P.append((R0*np.sin(a)*.98,y,-20-R0*np.cos(a),rr*(1.,1.12,1.02,.8,.55,.28,.08)[j]))
+    """rows of slim wavy locks round the back of the head, wide in the middle, every end runs to a point and curls to one side"""
+    L=[]
+    for row,(n,y0,y1,rr,o0) in enumerate(((9,300,400,20,0),(8,272,378,22,7),(6,256,344,22,14))):
+        for i,ph in enumerate(np.linspace(-1.15,1.15,n)):
+            s=(1 if ph>0 else -1)*(-1 if (i+row)%3==1 and abs(ph)<.9 else 1); yy=y1+(3,-6,4,-8,5,-3,-7,2,-4)[i]-8*(abs(ph)>.8); P=[]
+            for t,sx,o,q in((0,0,-4,.85),(.22,.18,3,1.05),(.44,.2,7,1.16),(.64,-.05,8,1.1),(.8,-.2,8,.9),(.92,.05,10,.63),(1.,.6,14,.36),(1.01,1.15,18,.17),(.965,1.5,20,.05)):
+                y=y0+(yy-y0)*t; a=ph+s*sx*18/118; R0=np.interp(y,[270,330,392],[106,119,117])+o+o0; P.append((R0*np.sin(a)*.98,y,-20-R0*np.cos(a),rr*q))
             L.append(P)
     return L
-BACK=_back()+[[(70,320,-126,15),(74,344,-146,14),(76,350,-163,9),(77,340,-175,5),(77,327,-179,1.5)]]
+BACK=_back()
 HL=Locks(SIDE+[[(-a,b-2,c+3,r) for a,b,c,r in l] for l in SIDE]+BACK,6)
 def hairb(x,y,z):
-    d=ell2(x,z+18,np.interp(y,[180,250,330,370],[108,109,108,96]),np.interp(y,[180,250,300,340,370],[88,98,106,104,92]),2.1); d=smax(d,y-372,26); d=smax(d,140-y,8)
-    d=smin(d,smax(skull(x,y,z)-7,y-325,10),10); a=np.abs(x); f=z-np.interp(y,[180,215,250,275,300,340],[78,74,58,24,-18,-44]); return smax(d,f,16)
+    """thin cap under the locks; it runs out to nothing at the hair line instead of ending in a face"""
+    d=ell2(x,z+18,np.interp(y,[180,250,330,370],[108,109,108,96]),np.interp(y,[180,250,300,340,370],[88,98,106,104,92]),2.1); d=smax(d,y-372,26); d=smax(d,140-y,8); d=smax(d,z-np.interp(y,[255,300],[20,-42]),14)
+    e=np.interp(y,[180,205,225,250,275,300,315,340],[72,64,52,34,16,2,-50,-70])-z; d=smin(d,smax(skull(x,y,z)-(-4+11*ss(-2,34,e)),y-325,10),8); return d
 def hair(x,y,z):
-    a=np.abs(x); d=smin(HL(x,y,z,6.,gr=1.1),hairb(x,y,z),9); d=smax(d,-ell(a,y,z,(128,298,-20),(32,43,41)),5); X_,f_,h_=hf(x,y,z); return smax(d,h_-brims(X_,f_)[1]+2,4)
+    a=np.abs(x); d=smin(HL(x,y,z,3.5,gr=1.),hairb(x,y,z),9); d=smax(d,-ell(a,y,z,(128,300,-24),(32,42,35)),5); X_,f_,h_=hf(x,y,z); return smax(d,h_-brims(X_,f_)[1]+2,4)
 MU=[(4,313,141,11),(15,320,141,17),(33,328,135,18.5),(54,332,119,16),(73,327,103,11.5),(86,315,96,8),(88,302,97,5.8),(80,294,101,4.4),(72,297,104,3.2)]
 ML=Locks([MU,[(-a,b,c,r) for a,b,c,r in MU]],7)
 def moust(x,y,z): return ML(x,y,z,1.5,gr=1.5)
@@ -95,7 +109,7 @@ def goat(x,y,z):
     s=vnoise(u*3.4+20,y*.012+3,41); return d+2.6*(ss(.6,.3,s)-.3)*ss(436,415,y)+1.2*(vnoise(u*8+20,y*.02,42)-.5)
 def beard(x,y,z): return np.minimum(moust(x,y,z),goat(x,y,z))
 def brow(x,y,z):
-    a=np.abs(x); st=vnoise((a*.55+y)*.17,(a-y*.3)*.03,5); d=smax(np.abs(skin_raw(x,y,z))-(8.5-3*ss(45,80,a)),BROW(a,y),6)+1.7*(st-.5); return np.where(z>20,d,50.)
+    a=np.abs(x); st=vnoise((a*.55+y)*.17,(a-y*.3)*.03,5); d=smax(np.abs(skin_raw(x,y,z))-(7.8-3.4*ss(40,82,a)),BROW(a,y)+1.4,6)+1.1*(st-.5); return np.where(z>20,d,50.)
 # ------------------------------------------------ hat
 HC=np.array([15.,205.,-6.]); TI=np.radians(26); cT,sT=np.cos(TI),np.sin(TI)
 HY=np.radians(20); cY,sY=np.cos(HY),np.sin(HY)                     # the hat is highest over his right eye
@@ -126,8 +140,16 @@ def fw(s,l):
     u=s/FL; w=60*ss(-.03,.13,u)**.8*(1-ss(.80,1.03,u)**1.5)**.7*np.where(l>0,1.,.92); b=s-np.abs(l)*1.05                         # barbs lean to the tip
     n=0
     for k,(c,sg,dep) in enumerate([(.10,1,.5),(.27,-1,.62),(.22,1,.45),(.47,-1,.5),(.44,1,.5),(.63,1,.4),(.66,-1,.62),(.80,1,.45),(.83,-1,.5)]):
-        e=(b-c*FL)/9.; n=np.maximum(n,np.where(l*sg>0,dep*np.where(e>0,np.clip(1-e/2.6,0,1),np.clip(1+e/.35,0,1)),0))
+        e=(b-c*FL)/9.; n=np.maximum(n,np.where(l*sg>0,dep*np.where(e>0,np.clip(1-e/2.6,0,1),np.clip(1+e/.9,0,1)),0))
     return w*(1-n)
 def feather(x,y,z):
     s,l,n=floc(x,y,z); w=fw(s,l); cur=n-.0042*l*l*1.0+0*s; d=smax(np.abs(cur)*.93-2.7,(np.abs(l)-w)*.62,2.5); d=smax(d,smax(-s,s-FL,2),3)
     q=np.hypot(l,cur+1.5)-(5.2-3.8*np.clip(s/FL,0,1)); q=smax(q,smax(-14-s,s-FL*.97,2),2); return smin(d,q,2)
+# ------------------------------------------------ eyelids: a shell under the upper lid of the skin, turns down about the axis through both eyes
+def lids(x,y,z):
+    a=np.abs(x); X,Y,Z=a-EYE[0],EYE[1]-y,z-EYE[2]; r=np.sqrt(X*X+Y*Y+Z*Z); el=np.arctan2(Y,Z)-.10*(X/30)**2; h=np.hypot(Y,Z)
+    return smax(smax(np.abs(r-ER+2.)-3.4,(LID0-el)*h,1.),smax((el-1.52)*h,np.abs(X)-27.,2),1.)
+LID0=.40
+def teeth(x,y,z):
+    """upper row of teeth: hidden behind the lower lip while the mouth is closed"""
+    a=np.abs(x); c=115.5-.013*a*a; return smax(smax(np.abs(z-c)-3.2,a-25,2),smax(y-345.5+.006*a*a,322-y,1.5),1.5)

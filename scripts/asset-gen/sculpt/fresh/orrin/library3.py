@@ -20,13 +20,19 @@ def smooth_run(P,Q,n):
     return PP,QQ
 MIRR=('cheer','attack','die')
 def load(name,loop=.3,amount=1.):
-    m=json.load(open('motions.json'))[name]; r={k:np.array(v) for k,v in m['rest'].items()}; Q={k:Rot.from_quat(v).as_matrix() for k,v in m['turn'].items()}; P={k:np.array(v) for k,v in m['spot'].items()}; n=len(P['Hips']); e=max(2,round(loop*30)); u=ss(0,1,np.linspace(0,1,e)); BL=np.array(m.get('blade',[0,0,1.]))
+    talk=name=='talk'; m=json.load(open('motions.json'))['idle' if talk else name]; r={k:np.array(v) for k,v in m['rest'].items()}; Q={k:Rot.from_quat(v).as_matrix() for k,v in m['turn'].items()}; P={k:np.array(v) for k,v in m['spot'].items()}; n=len(P['Hips']); e=max(2,round(loop*30)); u=ss(0,1,np.linspace(0,1,e)); BL=np.array(m.get('blade',[0,0,1.]))
     if name in MIRR:                                                           # the stick is in the left hand: right and left change places
         sw=lambda b:b.replace('Left','#').replace('Right','Left').replace('#','Right'); D=np.diag([-1.,1,1]); r={sw(b):v*[-1,1,1] for b,v in r.items()}; P={sw(b):v*[-1,1,1] for b,v in P.items()}; Q={sw(b):D@v@D for b,v in Q.items()}; BL=BL*[-1,1,1]
     global BLADE; BLADE=BL
     if amount<1:                                                               # closer to the average pose
         for b in P: a=P[b].mean(0); P[b]=a+(P[b]-a)*amount
         for b in Q: a=Rot.from_matrix(Q[b]).mean().as_matrix(); Q[b]=np.stack([slerp(a,q_,amount) for q_ in Q[b]])
+    if talk:                                                                   # calm stand, the head underlines the words, the free hand helps a little
+        n=97; tt=np.arange(n)/(n-1.)*2*np.pi; P={b:np.repeat(v.mean(0)[None],n,0) for b,v in P.items()}; Q={b:np.repeat(Rot.from_matrix(v).mean().as_matrix()[None],n,0) for b,v in Q.items()}
+        nod=2.2*np.sin(2*tt+.4)+1.6*np.sin(5*tt)+1.; trn=4.*np.sin(tt)+1.5*np.sin(3*tt+1); tl=2.*np.sin(tt+2.); gs=(.5-.5*np.cos(tt))**1.5*(.8+.2*np.sin(4*tt))
+        for i in range(n):
+            Q['Head'][i]=E(nod[i],trn[i],tl[i])@Q['Head'][i]; Q['Spine'][i]=E(.7*np.sin(tt[i]),1.2*np.sin(tt[i]),0)@Q['Spine'][i]; G=axis((1,0,0),-46*gs[i])@axis((0,1,0),-10*gs[i]); A_,B_,C_=(P['Right'+k][i].copy() for k in('Arm','ForeArm','Hand')); U=axis((1,0,0),-12*gs[i]); P['RightForeArm'][i]=A_+U@(B_-A_); P['RightHand'][i]=P['RightForeArm'][i]+G@(C_-B_); Q['RightHand'][i]=G@Q['RightHand'][i]
+        loop=0
     if name=='walk':                                                           # even pace: the ground runs back at one speed, moments move by a few hundredths of a second
         from scipy.spatial.transform import Slerp
         N=n-1; w=[];sp=[]
@@ -144,8 +150,8 @@ def low_return(P,Q,a=21,b=36):
     for i in range(a+1,b):
         t=ss(0,1,(i-a)/(b-a)); s=np.sin(np.pi*t); U=n_(n_(U0)*(1-t)+n_(U1)*t+s*np.array([.1,-.15,1.3])); F=n_(n_(F0)*(1-t)+n_(F1)*t+s*np.array([.25,-.15,1.7])); H[i]=n_(n_(H[a])*(1-t)+n_(H[b])*t+s*np.array([.7,.7,.9])); B_[i]=A_[i]+U*lu; C_[i]=B_[i]+F*lf; Q['LeftHand'][i]=slerp(H0,H1,t)
     BDIR=H
-def play(name,speed=0.,slide=0.,bend=35,thr=.02,hip_dy=0.,legs_out=0.,wa=1.,prefer=None,lam=1.,grip=1.,loop=.3,amount=1.,press=4.,hands=None,pw=3.,sm=1.,hipadd=None,headfix=None,shield=0):
-    global SHIELD; SHIELD=shield
+def play(name,speed=0.,slide=None,fist=1.,bend=35,thr=.02,hip_dy=0.,legs_out=0.,wa=1.,prefer=None,lam=1.,grip=1.,loop=.3,amount=1.,press=4.,hands=None,pw=3.,sm=1.,hipadd=None,headfix=None,shield=0):
+    global SHIELD; SHIELD=shield; import rig; slide=rig.SLIDE if slide is None else slide
     cyc=name!='die'; r,P,Q,n=load(name,loop,amount); N=n-1 if cyc else n; low_return(P,Q) if name=='attack' else None; o,k=feet(name,r,P,Q,n,legs_out,speed); info=plant(o,P,r,n,speed,thr) if cyc else lay(o,n); hip_dy+=0 if name=='run' or not cyc else np.mean([info[s][1][info[s][0]][:,1].mean() for s in 'RL']); hip=(P['Hips']-r['Hips'])*k+BP[ix['hips']]+[0,hip_dy,0]; dirs={}
     if hipadd is not None: hip=hip+hipadd
     if headfix is not None: Q['Head']=np.stack([a@b for a,b in zip(headfix,Q['Head'])])
@@ -207,6 +213,6 @@ def play(name,speed=0.,slide=0.,bend=35,thr=.02,hip_dy=0.,legs_out=0.,wa=1.,pref
     path=np.array(path[::-1]); path=path[N:2*N] if cyc else path; md='wrap' if cyc else 'nearest'; note['stick_clear']=np.array([NB_[i][2][path[i]] for i in range(N)]); z=np.exp(1j*np.radians(X[path,0])); z=gf(z.real,1.2,mode=md)+1j*gf(z.imag,1.2,mode=md); th=np.degrees(np.angle(z)); ph=gf(X[path,1],1.2,mode=md); note['stick_turn']=np.stack([th,ph],1)
     ps=[]
     for i in range(N):
-        p=base(i); U,F=dirs['L'][i]; b0=NB_[i][0]; RH=b0@axis(f0,th[i])@axis(bx,ph[i]); arm_dirs(p,'L',U,F,RH); U,F=dirs['R'][i]; arm_dirs(p,'R',U,F,hand('R','Right',i)); ps.append(finish(p,slide))
+        p=base(i); U,F=dirs['L'][i]; b0=NB_[i][0]; RH=b0@axis(f0,th[i])@axis(bx,ph[i]); arm_dirs(p,'L',U,F,RH); U,F=dirs['R'][i]; arm_dirs(p,'R',U,F,hand('R','Right',i)); ps.append(finish(p,slide,fist))
     if cyc: ps.append(ps[0])
     return ps,dict(note=note,info=info,k=k,hip=hip,o=o)
