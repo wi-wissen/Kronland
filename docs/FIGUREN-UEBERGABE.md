@@ -21,7 +21,7 @@ Stand: 23.12.2026, Entwurfs-PR 91, Zweig `claude/dreamy-thompson-7s465r`. **Im S
 | Schmied, repariert | Schmieden gefällt. Gehen und Jubeln gefielen nicht, noch nicht auf `library.py` umgestellt |
 | Schmied, neu gebaut | 1. Fassung (`fresh/`) wirkte wie Spielzeug. 3. Fassung (`fresh/v3/`, ersetzt die 2.) mit Bewegungen aus `motions.json`, gerechneter Schürze, weitem Ausholen und Faust. Hammertreffer jetzt in Bild 29 statt 24 bei 1,4 s, ein Ton müsste angepasst werden. Offen: Hose dehnt sich beim Rennen, Schürzenkanten zackig, Handschuhe drücken beim Tragen und Schmieden in den Bauch |
 | Orrin, repariert | `mend.py`, am Bilderbogen und in Nahaufnahmen geprüft. Der rechte Ärmel hat schon im Original Löcher, darum sind Ärmel, Manschetten, Futter und Stock neu gebaut. Offen: ausgefranste rechte Schulter, unscharfe Manschettenknöpfe, Stock beim Hieb nah am Gesicht (17 cm zur Kopfmitte) |
-| Orrin, neu gebaut | In Arbeit |
+| Orrin, neu gebaut | Vom Maintainer gewählt. Wird nachgebessert: Haar, Schärpe beim Rennen, rechte Hand, Griffpunkt des Stocks, Blinzeln und Sprechen |
 
 Der Neubau des Schmieds kostete rund 320.000 Token für die 1. Fassung und 309.000 für die 2. Fassung, die 3. noch einmal rund 221.000.
 
@@ -49,9 +49,14 @@ immer Nelias Gesicht heraus). Offen: Umhang knittert und franst im Angriff, Lüc
 Haar gröber als gezeichnet; Blinzeln und Sprechen (Knochen `Jaw`, `Lids`, `Brows`) fehlen bei allen neuen Figuren. Hüte, Helm, langer Mantel, Speer, Axt, Schild, Bogen sind nur als Standbild
 geprüft; Reiter und Reittiere fehlen. Ergebnisse liegen in `kit/work/` (nicht in Git). Token: Baukasten samt erster Nelia rund 279.000, ihre Überarbeitung rund 321.000.
 
+## Aufteilung
+Die übrigen 43 Figuren und das Pferd sind in sechs Gruppen für weitere Sitzungen beschrieben: [AUFTRAG-FIGUREN.md](AUFTRAG-FIGUREN.md).
+Frauen sind auf zwei Arten gezeichnet: sieben schlanke mit eigenem Körper wie Nelia (Gruppe F), die übrigen mit dem kräftigen Körper ihres
+männlichen Gegenstücks. Nur bei den schlanken ist offen, ob Reparatur oder Neubau besser wirkt.
+
 ## Rohdateien in der Cloud
 Für Figuren und Gebäude genügen die aktuellen Konzeptbilder und Textdateien. `python scripts/cloud-zip.py` packt genau das, ohne
-Zusatzpakete. Das Verkleinern läuft nur unter Windows und ist dort noch nicht erprobt; ohne es sind die Archive größer. Offen: wo das Paket dauerhaft liegt; Idee ist ein privates Repository, der Abruf aus der Cloud ist noch nicht geprüft.
+Zusatzpakete. Das Verkleinern läuft nur unter Windows; ohne es sind die Archive größer. Am 23.12.2026 erprobt: zwei Zips mit 45 MB, alle Konzeptblätter vollständig. Je Sitzung dort hochladen.
 
 ## Gebäude
 66 Modelle ohne Bäume von mehreren Seiten und aus der Spielkamera geprüft (Vorschau, nicht im Spiel). 26 sind als Kopie mit allen Stufen
@@ -85,3 +90,9 @@ eine Funktion). Ergebnisse lagen in `review/sculpt/buildings/` (nicht in Git). H
 6. Reparierte und neue Gebäude im Spiel prüfen.
 7. Vor der Übernahme ins Spiel: Freigabe, Spielauflösungen, Prüfung im Spiel, Tests.
 8. Weitere Punkte aus dem Plan: technische Lücken, Mission 5 als Probe, Dialogszene, Testvideo.
+
+## Gebäude: Ausbaustufen und Unterscheidbarkeit
+Alle Gebäude im Spielmaßstab verglichen (23.12.2026). Burg (10,9 → 9,2 → 7,3 Felder hoch) und Turm (4,8 → 5,0 → 3,1) schrumpfen und werden neu
+gebaut, ebenso alle Bäume. Neu zu bauen: Schmiede 2 (gleicht Lager 1), Bank 2 (gleiche Form und Höhe wie Stufe 1). Anzupassen: Hof 3,
+Schießplatz 2, Gießerei 2 (füllen das Feld nicht), Marktplatz ohne Markt, vier Minen Stufe 3 (fast gleich), Uhr (7 Felder, zu hoch).
+Aus Spielhöhe sieht man fast nur rote Dächer. Vorschlag: je Betrieb eigenes Dachmaterial und Umriss, Freigabe steht aus.
