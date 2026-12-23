@@ -1,7 +1,8 @@
 # Symbole aus dem Bildmodell
 
 Die bunten Symbole (Rohstoffe, Gebäude, Einheiten, Helden, Fähigkeiten, Wetter, Status) kommen aus einem
-**Sprite-Atlas**, den ein Bildmodell in einem einzigen Durchgang gemalt hat. Die 34 einfarbigen
+**Sprite-Atlas**, den ein Bildmodell in einem einzigen Durchgang gemalt hat. Ausnahme: Die **Gebäude** darin werden aus den
+Spielmodellen gerendert, siehe [unten](#gebäude-aus-den-spielmodellen). Die 34 einfarbigen
 Bediensymbole (Pause, Menü, Schließen …) bleiben Vektoren, weil sie die Textfarbe übernehmen. Wenige Symbole ohne
 Atlasfeld (Brunnen, Denkmal, Brücke, drei Heldenfähigkeiten, zwei Menüsymbole, Rubrik „Helden“) sind Einzelbilder, siehe [unten](#einzelbilder-fähigkeiten-herold-menükulissen).
 
@@ -21,6 +22,13 @@ oder einen anderen Stil.
   (`globPatterns` in `vite.config.js`), danach funktioniert es offline.
 - **Neue Symbole:** Ein neues Symbol in `index.js` erscheint sofort als SVG. Es kommt in den Atlas, sobald
   der Bogen neu erzeugt ist (Ablauf unten).
+
+## Gebäude aus den Spielmodellen
+
+`node scripts/icons/building-icons.mjs [--preview datei.png] [--dry]` rendert jedes Gebäude (meist Stufe 2, blaue Fahne, durchsichtiger
+Grund, dünner dunkler Rand) und ersetzt die Felder `b-…` im Atlas sowie `b-fountain.webp`, `b-statue.webp` und `b-bridge.webp`. Dauer rund 10 s,
+keine Kosten. Bekommt ein Gebäude ein neues Modell, das Skript erneut starten, ebenso nach `slice.mjs`. Modell und Drehung je Gebäude stehen
+oben im Skript (`ICON`). Der Atlas wird dabei neu verdichtet, darum nur bei Bedarf laufen lassen. In der Cloud-Umgebung findet Playwright den Browser selbst, sonst `PW_CHROMIUM` setzen.
 
 ## Einzelbilder: Fähigkeiten, Herold, Menükulissen
 

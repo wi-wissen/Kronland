@@ -65,6 +65,8 @@ denselben Skripten. Prompts, Kosten und Kandidaten: `assets-src/nature/`, Ablauf
 Die bunten Symbole (`public/icons/symbols.webp`) hat das Bildmodell `openai/gpt-5.4-image-2` (über
 OpenRouter) für dieses Projekt erzeugt. Vorlage waren die eigenen SVG-Symbole und die eigenen, mit ChatGPT
 erstellten Figurenbögen (`assets-src/icons/style-*.webp`). Ablauf und Prompts: [docs/SYMBOLE.md](docs/SYMBOLE.md).
+Die Gebäudesymbole darin sowie Brunnen, Denkmal und Brücke sind aus den eigenen 3D-Modellen gerendert
+(`scripts/icons/building-icons.mjs`).
 Favicon und App-Icons (`public/favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) sind die
 Krone aus diesem Bogen, freigestellt von `scripts/icons/favicon.py`.
 
