@@ -103,8 +103,8 @@ def sleeves(r, white, skin):
 FIST = {'Right': (66, 84), 'Left': (72, 88)}; LOOSE = {'Right': (16, 20), 'Left': (16, 20)}
 def motion(sk, name, v, W, names):
     rest = lambda side, m, b=0: dict(up=R(-3 + b, 0, -m * 7), bend=15 - b)
-    if name == 'idle': return *mv.idle(J, lambda b, s: {k: rest(k, m, b) for k, m in mv.SIDES}, dur=6., n=90, spread=.80), LOOSE
-    if name == 'walk': return *mv.gait(J, 32, 1.05, .140, .60, .060, 18, 42, .018, .010, .016, 6, 2.5, 5, 2.5, (17, 0), (14, 11), 11, narrow=.52, out=5, cycles=4, look=3), LOOSE
+    if name == 'idle': return *lib.play(J, 'idle', floor=mv.floor_of(v, W, names), loop=1., amount=.4), LOOSE
+    if name == 'walk': return *lib.play(J, 'walk', floor=mv.floor_of(v, W, names), calm=1.), LOOSE
     if name == 'run': return *lib.play(J, 'run', floor=mv.floor_of(v, W, names)), dict(Right=(50, 60), Left=(50, 60))
     if name == 'cheer': return *lib.play(J, 'cheer', floor=mv.floor_of(v, W, names)), LOOSE
     if name == 'attack': return *lib.play(J, 'attack', hold=lambda b, e: base(b, e) @ base((0, 0, 1), CURL).T, floor=mv.floor_of(v, W, names)), FIST

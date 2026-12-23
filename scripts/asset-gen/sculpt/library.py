@@ -12,7 +12,7 @@ import moves as mv
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'motions.json')
 TURN = ['Hips', 'Spine', 'Head', 'LeftHand', 'RightHand', 'LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase']
 SPOT = ['Hips'] + [s + b for s in ('Left', 'Right') for b in ('Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot', 'ToeBase')]
-CLIPS = {'run': ('Serf', None), 'cheer': ('Serf', (0, 6.9)), 'attack': ('Swordsman', None)}           # clip: figure, part of it
+CLIPS = {'walk': ('Serf', None), 'idle': ('Serf', None), 'run': ('Serf', None), 'cheer': ('Serf', (0, 6.9)), 'attack': ('Swordsman', None)}           # clip: figure, part of it
 
 
 def blade(wd, model, sk):
@@ -35,11 +35,15 @@ def swing(a, b):
     a, b = mv.unit(a), mv.unit(b); v = np.cross(a, b); n = np.linalg.norm(v); return np.eye(3) if n < 1e-7 else Ro.from_rotvec(v / n * np.arctan2(n, a @ b)).as_matrix()
 
 
-def play(J, name, hold=None, floor=None, loop=.3, arms_out=0., legs_out=0., calm=.65):
+def play(J, name, hold=None, floor=None, loop=.3, arms_out=0., legs_out=0., calm=.65, amount=1.):
     """Clip `name` for the figure with joints J. hold(blade, edge) -> turn of the right hand that carries a weapon.
-    floor(pose) -> lowest point of the body. calm: share of the nodding against the chest, big heads need less. Returns times and poses for moves.world."""
+    floor(pose) -> lowest point of the body. calm: share of the nodding against the chest, big heads need less.
+    amount: below 1 the clip stays closer to its average pose. Returns times and poses for moves.world."""
     m = json.load(open(FILE))[name]; r = {k: np.array(v) for k, v in m['rest'].items()}; Q = {k: Ro.from_quat(v).as_matrix() for k, v in m['turn'].items()}; P = {k: np.array(v) for k, v in m['spot'].items()}; n = len(P['Hips']); T = np.linspace(0, m['dur'], n); out = []
     leg = lambda q, s: sum(np.linalg.norm(q[s + a] - q[s + b]) for a, b in (('UpLeg', 'Leg'), ('Leg', 'Foot'))); k = np.mean([leg(J, s) / leg(r, s) for s in ('Left', 'Right')]); dirs = {b: Q[b] for b in Q}
+    if amount < 1:
+        for b in P: a = P[b].mean(0); P[b] = a + (P[b] - a) * amount
+        for b in Q: a = Ro.from_matrix(Q[b]).mean().as_matrix(); Q[b] = np.stack([mv.between(a, q, amount) for q in Q[b]])
     if loop:                                                                          # the end runs back into the beginning
         e = max(2, round(loop * 30)); u = mv.ease(np.linspace(0, 1, e))
         for b in P: P[b][-e:] = P[b][-e:] * (1 - u[:, None]) + P[b][0] * u[:, None]
