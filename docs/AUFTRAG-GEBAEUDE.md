@@ -9,6 +9,7 @@ Lager, Ziegelei, Steinmetz, Hof, Kapelle, Lehmgrube, Burg und Turm 3, dort nicht
 2. `scripts/asset-gen/sculpt/buildings/new/_base/start.sh <Arbeitsordner> sawmill alchemist barracks foundry archery stable university stonemine
    ironmine sulfurmine` legt je Gebäude einen fertigen Arbeitsordner an, außerhalb beider Repos.
 3. Zur Probe das Beispiel bauen: in einem Arbeitsordner `source env.sh; cp $BWORK/example/smithy.py $BWORK/; $BWORK/run.sh smithy`.
+   Die Tests laufen mit Playwright; fehlt Chromium: `npx playwright install --with-deps chromium`.
 4. `BRIEF.md` im Arbeitsordner ganz lesen. Sie gilt für jedes Gebäude: Stil, Maße, Dreiecke, Arbeitsplätze, Abgabe.
 
 ## Ablauf

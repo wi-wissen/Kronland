@@ -3,15 +3,14 @@
 Ziel: Die Figuren des Spiels nach ihren Konzeptblättern neu bauen, in der Art des neuen Schmieds (3. Fassung). Jede Sitzung übernimmt **eine
 Gruppe**. Gebäude, Pflanzen, Nelia, Orrin und der Schmied laufen in einer anderen Sitzung (Entwurfs-PR 91), dort nichts ändern.
 
-**Noch nicht starten:** Erst läuft hier der Probedurchlauf (Schmied arbeitet im Spiel in seiner Schmiede) bis zum Ende.
+**Noch nicht starten:** Erst läuft hier der Probedurchlauf (Schmied arbeitet im Spiel in seiner Schmiede) bis zum Ende. Die Freigabe steht in `STATUS.md` im Ablage-Repo.
 
 ## Start
 1. Den Stand nur lesend holen, in einen Ordner neben dem eigenen Ablage-Repo:
    `git clone --depth 1 --branch claude/dreamy-thompson-7s465r https://github.com/wi-wissen/kronland.git`
 2. Lesen: `CLAUDE.md`, `docs/FIGUREN-UEBERGABE.md`, `scripts/asset-gen/sculpt/kit/ANLEITUNG.md`, `docs/STIL.md`.
-3. Die hochgeladenen `cloud-*.zip` in einen neuen leeren Ordner außerhalb des Projekts entpacken. Konzeptblatt je Figur:
-   `characters/<id>/sheet.jpg` (vier Ansichten), dazu `spec.json` und `characters/casting.md` (Haar, Bart, Alter). Die Bilder und Zips
-   **nie** ins Projekt übernehmen, es ist öffentlich.
+3. Konzeptblatt je Figur im Ablage-Repo unter `konzepte/<id>/sheet.jpg` (vier Ansichten), dazu `spec.json` und `konzepte/casting.md` (Haar, Bart,
+   Alter). Die Bilder **nie** in dieses Projekt übernehmen, es ist öffentlich.
 4. `scripts/asset-gen/sculpt/kit/setup.sh` ausführen und zur Probe den Schmied bauen.
 
 ## Gruppen
