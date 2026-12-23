@@ -5,6 +5,8 @@ Stand: 23.12.2026, Entwurfs-PR 91, Zweig `claude/dreamy-thompson-7s465r`. **Im S
 
 ## Vorgaben des Maintainers
 - **Keine neuen Bilder per Bild-KI** (23.12.2026, bis zur ausdrücklichen Freigabe). `buildings/ideas.mjs` nicht ausführen.
+- **Entscheidung vom 23.12.2026: Alle Gebäude entstehen direkt in 3D aus einer Beschreibung, ohne gezeichneten Entwurf.** Gemeinsame Vorgabe mit
+  Maßtabelle, Signaturen und Arbeitsplätzen: `scripts/asset-gen/sculpt/buildings/BRIEF.md`.
 - **Kein Meshy** (keine Erzeugung, keine Credits).
 - **Entscheidung vom 23.12.2026: Nelia kommt in der reparierten Fassung ins Spiel (`nelia.py`), Orrin in der neu gebauten (`fresh/orrin/`).**
   Beide werden noch nachgebessert. Der Neubau von Nelia bleibt Vorlage für andere Frauenfiguren.
@@ -127,7 +129,17 @@ Alle fünf Baumarten und der Busch, Sommer und Winter (auch das bisher fehlende 
 `trees.py`), zusammen 2,3 statt 7,2 MB. Kosten rund 313.000 Token. Schwäche der ersten Fassung: von oben unruhig, Arten verschwimmen, Kronen
 der Buche doppelt so breit; zweite Fassung läuft. Beim Einbau `cross: true` in `src/render/treeModels.js` entfernen (sonst doppelte Dreiecke),
 Wind-Biegehöhen senken (Kiefer 2,2, Buche 1,1, Birke 1,0), MODELLE.md und CREDITS.md anpassen.
-**Entscheidung Gebäudeentwürfe:** ChatGPT-Modell zeichnet die übrigen, aber erst nach dem Vergleich mit den 3D-Versuchen ohne Bild.
 **Ergebnis Schmiede ohne Bild** (`buildings/new/smithy_text/`, rund 282.000 Token, 8.247 und 11.954 Dreiecke): eigenständige Form mit runder
 Glutschale, schwarzem Dach und schiefem Schornstein, in Spielgröße sofort erkennbar. Schwächen: Hof der Stufe 2 überladen, Rückseite schlicht,
 Steine feiner als beim Wohnhaus. Zum Vergleich wird die Schmiede auch nach dem ChatGPT-Bild gebaut.
+
+**Lehmgrube ohne Bild** (`buildings/new/claypit_text/`, rund 318.000 Token): 3.234, 5.691 und 6.984 Dreiecke, halb so viele wie heute. Echtes Loch im
+Boden. Empfohlener Einbau: das Geländenetz im 3×3-Bauplatz mit dem Umriss (`*.pit.json`) neu vernetzen, unter 0,3 ms, kein Shader-Eingriff.
+Stencil ist zweite Wahl, `discard` im Geländeshader zu teuer fürs Handy. Offen: Grasrand im Winter, Glanzflecken, Tretrad dreht sich nicht.
+
+**Arbeiter am Arbeitsplatz** (Idee des Maintainers): Die Simulation blendet Arbeiter über `inside` aus, das bleibt so. Nur die Darstellung zeigt sie
+bei `state === 'working'` an den Plätzen aus `<name>.spots.json` (Ort, Blickrichtung, Bewegung), Eingriff in `Renderer.syncUnit`. Figuren haben alle
+schon die Bewegung `hammer`. Bergwerke haben 5 bis 7 Arbeiter, dort nur so viele zeigen, wie es Plätze gibt. Bildrate auf dem Handy prüfen.
+
+**Wellen:** 1. Lager, Bank, Ziegelei, Steinmetz, Hof, Kapelle, Schmiede fertigstellen. 2. Sägewerk, Alchemist, Kaserne, Gießerei, Schießplatz, Stall,
+Dorfzentrum, Hochschule, Steinbruch, Eisenmine, Schwefelmine. Burg und Turm laufen getrennt. Wohnhaus bleibt.
