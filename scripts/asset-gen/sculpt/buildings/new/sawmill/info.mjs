@@ -1,4 +1,4 @@
-import { createRequire } from 'module'; import fs from 'fs'; const R = createRequire(process.cwd() + '/x.js'); const imp = (m) => import(R.resolve(m));
+import { createRequire } from 'module'; import fs from 'fs'; const R = createRequire((process.env.REPO || process.cwd()) + '/x.js'); const imp = (m) => import(R.resolve(m));
 const { NodeIO } = await imp('@gltf-transform/core'), { ALL_EXTENSIONS } = await imp('@gltf-transform/extensions'), { MeshoptEncoder, MeshoptDecoder } = await imp('meshoptimizer');
 await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 for (const f of process.argv.slice(2)) { const d = await io.read(f), r = d.getRoot(); console.log(f.split('/').slice(-2).join('/'), fs.statSync(f).size, 'asset', r.getAsset().generator, r.listExtensionsUsed().map(e=>e.extensionName).join());

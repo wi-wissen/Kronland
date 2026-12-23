@@ -1,11 +1,11 @@
 // node sheet.mjs outdir job...   job = name=url[=az,el[,tx,ty,tz,dist]][;view...]  default views
 const S0 = process.env.BWORK + '/';
 import { createRequire } from 'module'; import fs from 'fs';
-const R = createRequire(process.cwd() + '/x.js'); const { chromium } = R('@playwright/test'); const { createServer } = await import(process.cwd() + '/node_modules/vite/dist/node/index.js');
+const R = createRequire((process.env.REPO || process.cwd()) + '/x.js'); const { chromium } = R('@playwright/test'); const { createServer } = await import((process.env.REPO || process.cwd()) + '/node_modules/vite/dist/node/index.js');
 const [out0, ...jobs] = process.argv.slice(2); const out = out0.startsWith('/') ? out0 : S0 + out0; const W = +(process.env.TW || 700), H = +(process.env.TH || 520), COLS = +(process.env.COLS || 3);
 fs.mkdirSync(out, { recursive: true });
 const S = process.env.BWORK;
-const s = await createServer({ root: process.cwd(), configFile: false, cacheDir: S + '/vc', server: { port: 4500 + Math.floor(Math.random() * 300), fs: { strict: false }, watch: null, hmr: false }, logLevel: 'error', optimizeDeps: { include: ['three'], entries: [] },
+const s = await createServer({ root: (process.env.REPO || process.cwd()), configFile: false, cacheDir: S + '/vc', server: { port: 4500 + Math.floor(Math.random() * 300), fs: { strict: false }, watch: null, hmr: false }, logLevel: 'error', optimizeDeps: { include: ['three'], entries: [] },
   plugins: [{ name: 'pg', configureServer(sv) { sv.middlewares.use(async (q, r, n) => { if (!q.url.startsWith('/sheetpage')) return n(); r.setHeader('content-type', 'text/html'); r.end(await sv.transformIndexHtml('/sheetpage.html', fs.readFileSync(S + '/sheet.html', 'utf8'))); }); } }] });
 await s.listen();
 const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
