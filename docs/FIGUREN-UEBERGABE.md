@@ -142,4 +142,5 @@ bei `state === 'working'` an den Plätzen aus `<name>.spots.json` (Ort, Blickric
 schon die Bewegung `hammer`. Bergwerke haben 5 bis 7 Arbeiter, dort nur so viele zeigen, wie es Plätze gibt. Bildrate auf dem Handy prüfen.
 
 **Wellen:** 1. Lager, Bank, Ziegelei, Steinmetz, Hof, Kapelle, Schmiede fertigstellen. 2. Sägewerk, Alchemist, Kaserne, Gießerei, Schießplatz, Stall,
-Dorfzentrum, Hochschule, Steinbruch, Eisenmine, Schwefelmine. Burg und Turm laufen getrennt. Wohnhaus bleibt.
+Dorfzentrum, Hochschule, Steinbruch, Eisenmine, Schwefelmine. **Welle 2 erst starten, wenn die Schmiede samt Schmied am
+Amboss fertig ist und der Maintainer sie gesehen hat**; sie ist das Muster. Danach im Spiel erproben (sichtbare Arbeiter, Bildrate). Burg und Turm laufen getrennt. Wohnhaus bleibt.
