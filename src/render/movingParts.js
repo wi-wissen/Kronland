@@ -1,10 +1,12 @@
 // Moving parts of own building models (windmill sails, water wheels, weather vanes).
-// Meshy delivers every building as ONE mesh. When a model is loaded, the triangles inside a cylinder around the
+// New models have a node of their own per part, its `extras` say how it moves (moveParts). Older ones from
+// Meshy are ONE mesh. When a model is loaded, the triangles inside a cylinder around the
 // part's axis are cut out into their own mesh below a pivot group, which the renderer turns (Renderer.syncBuilding).
 // Coordinates are in model space of the original GLB; the detail levels (<name>.lod1/2) share it.
 // Find and check the values with tools/moving-parts.html (node scripts/asset-gen/moving-parts.mjs <model>).
 
 import * as THREE from 'three';
+import { setWave } from './wave.js';
 
 /**
  * @typedef {object} MovingPart
@@ -33,30 +35,6 @@ export const MOVING_PARTS = {
     { pivot: [-0.164, 0.585, 0.118], axis: [0, 1, 0], radius: 0.115, span: [0, 0.2], speed: 0.5 },
     { pivot: [-0.164, 0.485, 0.118], axis: [0, 1, 0], radius: 0.115, span: [0, 0.1], speed: 3 },
   ],
-  // farm level 2: sails on the wooden trestle (without its head, legs and the house roof)
-  farm2: [{
-    pivot: [-0.43, 0.405, -0.32], axis: [0.97, 0, -0.235], radius: 0.72, span: [-0.3, 0.1], speed: 1.2,
-    exclude: [
-      [-0.75, 0.3, -0.5, -0.56, 0.52, -0.1], [-0.75, -1, -0.41, -0.3, 0.3, -0.23], [-0.8, -1, -0.53, -0.505, 0.12, -0.12],
-      [-0.8, -1, -0.6, -0.49, 0, -0.05], [-0.8, -1, -0.45, -0.3, 0.06, -0.2], [-0.5, -1, -0.3, -0.2, -0.135, 0.25],
-      [-0.265, -1, -0.1, 1, 0.3, 1], [-0.36, -1, 0.17, 1, 0.3, 1],
-    ],
-  }],
-  // farm level 3: sails in front of the stone mill tower (without the tower wall below)
-  farm3: [{
-    pivot: [-0.05, 0.425, -0.83], axis: [0, 0, 1], radius: 0.82, span: [-0.08, 0.055], speed: 1.2,
-    exclude: [[-0.25, -1, -1, 0.1, 0.18, 1], [-0.35, -1, -1, -0.25, 0.06, 1]],
-  }],
-  // sawmill level 2: water wheel on the east wall (its back is painted onto the wall and stays)
-  sawmill2: [{
-    pivot: [0.66, -0.545, 0.235], axis: [1, 0, 0], radius: 0.4, span: [-0.11, 0.05], speed: 1,
-    exclude: [[0.4, -1, 0.5, 1, -0.8, 1], [0.4, -1, -1, 1, -0.8, -0.08], [0.4, -1, -1, 1, -0.915, 1]],
-  }],
-  // stonemason level 2: wheel on its stand behind the house
-  stonemason2: [{
-    pivot: [0.38, -0.505, -0.515], axis: [1, 0, 0], radius: 0.185, span: [-0.07, 0.07], speed: 1,
-    exclude: [[-1, -1, -0.365, 1, 1, 1], [-1, -1, -1, 1, -0.665, 1]],
-  }],
 };
 
 const v = new THREE.Vector3(), a = new THREE.Vector3(), p = new THREE.Vector3(), d = new THREE.Vector3();
@@ -193,7 +171,7 @@ function floatGeometry(src) {
  */
 export function splitMovingParts(name, scene) {
   const parts = MOVING_PARTS[name.replace(/^buildings\//, '').replace(/\.lod\d$/, '')];
-  if (!parts) return 0;
+  if (!parts || findParts(scene).length) return 0; // new models bring their moving parts as nodes of their own
   scene.updateMatrixWorld(true);
   const meshes = [];
   scene.traverse((m) => { if (m.isMesh) meshes.push(m); });
@@ -225,16 +203,40 @@ export function splitMovingParts(name, scene) {
 }
 
 /**
- * Turns the moving parts to the given time (seconds).
- * @param {THREE.Object3D[]} spinners groups with userData.turn @param {number} time
+ * What a node of a model may carry in its glTF `extras` (docs/MODELLE.md): `turn` {axis, speed} keeps turning, `swing`
+ * {axis, angle, speed} goes to and fro, `wave` {dir, amount} is cloth (vertex shader, wave.js). With `when: 'work'`
+ * a part only moves while somebody works in the building; it starts and stops softly.
  */
-export function turnParts(spinners, time) {
-  for (const g of spinners) g.quaternion.setFromAxisAngle(g.userData.turn.axis, time * g.userData.turn.speed);
+const EASE_S = 0.6; // seconds from standstill to full motion
+
+/** Share of the full motion (0…1) after `dt` seconds. */
+export const easeOn = (on, active, dt) => (active ? Math.min(1, on + dt / EASE_S) : Math.max(0, on - dt / EASE_S));
+
+/**
+ * Moves the parts of one building.
+ * @param {THREE.Object3D[]} parts from findParts
+ * @param {{ time: number, dt?: number, work?: boolean, seed?: number }} o animation time and step in seconds (0 while paused),
+ *   is the building at work, seed: swinging parts of several buildings do not run in step
+ */
+export function moveParts(parts, { time, dt = 0, work = false, seed = 0 }) {
+  for (const g of parts) {
+    const u = g.userData, def = u.turn ?? u.swing ?? u.wave;
+    let on = 1, t = time;
+    if (def.when === 'work') {
+      // own clock that only runs while working: no jump when the work starts
+      const st = (u.motion ??= { on: work ? 1 : 0, t: 0 });
+      on = st.on = easeOn(st.on, work, dt);
+      t = st.t += dt * on;
+    }
+    if (u.wave) { if (def.when === 'work') setWave(g, on); continue; }
+    const angle = u.turn ? t * def.speed : def.angle * on * Math.sin(t * def.speed + (seed % 7));
+    g.quaternion.setFromAxisAngle(v.copy(def.axis).normalize(), angle);
+  }
 }
 
-/** Moving part groups below an object (cut-out parts and the procedural placeholders). @param {THREE.Object3D} root */
-export function findSpinners(root) {
+/** Moving nodes below an object (cut-out parts, nodes with extras, procedural placeholders). @param {THREE.Object3D} root */
+export function findParts(root) {
   const out = [];
-  root.traverse((o) => { if (o.userData.turn) out.push(o); });
+  root.traverse((o) => { if (o.userData.turn || o.userData.swing || o.userData.wave) out.push(o); });
   return out;
 }

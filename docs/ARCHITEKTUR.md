@@ -106,6 +106,8 @@ docs/         Spielregeln und Architektur
 | `jitter.js` | Darstellungs-Versatz: Figuren am selben Sim-Punkt werden je ID fest um bis zu 0,16 Kacheln versetzt gezeichnet (siehe unten) |
 | `separation.js` | Ausweichen nur in der Darstellung: Figuren, die sich näher als 0,42 Kacheln kommen, treten seitlich zur Seite (siehe unten) |
 | `workSpots.js` | Sichtbare Arbeiter: feste Arbeitsplätze je Gebäude und Stufe, an denen Arbeitende gezeichnet werden (siehe unten) |
+| `buildingData/`, `buildingData.js` | Dateien je Gebäudemodell: Arbeitsplätze (`*.spots.json`), Feuer-, Rauch- und Funkenorte (`*.effects.json`) |
+| `buildingEffects.js`, `wave.js` | Leben im Gebäude: Partikel an festen Orten, Tuch im Wind; Drehen und Pendeln in `movingParts.js` ([MODELLE.md](MODELLE.md#leben-im-gebäude)) |
 | `devHook` | Haken des Entwicklermodus (`src/dev/`, [ENTWICKLERMODUS.md](ENTWICKLERMODUS.md)): vor/nach dem Zeichnen, sonst `null` |
 
 Pro Bild: Kamera → Sichtprüfung (Frustum) → Entities abgleichen → Detailstufen wählen → Instanzdaten

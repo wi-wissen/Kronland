@@ -1,0 +1,26 @@
+[
+ {
+  "x": 0.119,
+  "z": 1.032,
+  "y": 0,
+  "yaw": -1.571,
+  "clip": "hammer",
+  "what": "loads the mine cart"
+ },
+ {
+  "x": 0.949,
+  "z": 1.282,
+  "y": 0,
+  "yaw": -2.78,
+  "clip": "hammer",
+  "what": "sorts ore in the cart below the chute"
+ },
+ {
+  "x": -1.081,
+  "z": 0.592,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "cuts ore from the rock face"
+ }
+]

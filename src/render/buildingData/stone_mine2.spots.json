@@ -1,0 +1,26 @@
+[
+ {
+  "x": -0.356,
+  "z": 0.284,
+  "y": 0.0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "wedges in the first step"
+ },
+ {
+  "x": 0.893,
+  "z": -0.092,
+  "y": 0.0,
+  "yaw": 0,
+  "clip": "hammer",
+  "what": "block being split"
+ },
+ {
+  "x": 0.1,
+  "z": 1.057,
+  "y": 0.0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "block on the crane"
+ }
+]

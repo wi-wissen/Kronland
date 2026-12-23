@@ -23,10 +23,8 @@ Die Freigabe steht in `STATUS.md` im Ablage-Repo. Maßstab ist der Schmied: Vorl
 | E Reiter und Gegner | horse, rider_light, rider_light_f, rider_heavy, rider_heavy_f, taran, malvor | Pferd und Sitz zuerst |
 | F Schlanke Frauen | serf_f, worker_sawyer_f, worker_alchemist_f, worker_trader_f, worker_priest_f, bandit_f, bandit_bow_f | gezeichnet wie Nelia, siehe unten: erst beide Wege an einer Figur zeigen |
 
-**Gruppe F, offene Frage:** Bei Nelia gefiel dem Maintainer die reparierte alte Figur besser als der Neubau. Ob das für alle schlanken Frauen gilt, ist
-nicht bewiesen. Darum zuerst **nur `serf_f`**, und zwar zweimal: neu gebaut und repariert (`mend.py`, Gesicht mit `face.py`, Bewegungen wie bei den
-anderen). Beide neben Original und Konzeptblatt zeigen, dann auf die Entscheidung warten und die übrigen auf dem gewählten Weg bauen. In den Gruppen B
-bis E ebenso verfahren, wenn eine schlanke Frau als Neubau nicht überzeugt.
+**Frauenfiguren (`…_f`, alle Gruppen) warten.** Weder der Neubau noch die Reparatur mit neuem Kopf hat bei `serf_f` überzeugt. Der Maintainer möchte Kopf
+und Statur der heutigen Figuren behalten; repariert werden sollen nur Gelenke, Bewegungen, Werkzeuge und offene Risse. Das Muster entsteht gerade.
 
 ## Ablauf
 1. **Erst eine Figur** fertig bauen und zeigen (alt neben neu neben Konzeptblatt, alle Bewegungen als Bilderbogen und als drehbare Seite).

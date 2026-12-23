@@ -1,0 +1,18 @@
+[
+ {
+  "x": -0.347,
+  "z": 0.353,
+  "y": 0.0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "wedges in the first step"
+ },
+ {
+  "x": 0.789,
+  "z": 0.034,
+  "y": 0.0,
+  "yaw": 0,
+  "clip": "hammer",
+  "what": "block being split"
+ }
+]

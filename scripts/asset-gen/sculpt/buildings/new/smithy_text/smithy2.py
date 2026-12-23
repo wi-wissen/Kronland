@@ -10,6 +10,7 @@ R0,R1=-.735,.500
 def prof(y):
     """hood and stack: half sizes and centre at height y"""
     t=np.clip((y-.745)/.43,0,1); k=(1-t)**1.55; u=np.clip((y-1.175)/1.0,0,1); return np.array([.155-.018*u+(BX-.155)*k,.150-.016*u+(BZ-.150)*k]),np.array([CX+.035*u+.02*np.sin(u*3),ZC-.03*(1-k)-.02*u])
+X_=np.array([1.,0,0]); Z_=np.array([0,0,1.])
 def build(seed=5):
     b=SB(seed); house(b); roofs(b); hearth(b); shed(b); yard(b); return b
 def house(b):
@@ -71,7 +72,7 @@ def hearth(b):
     b.round_course(c,r0+.016,r0+.012,.165,.232,n=9,t=.075,ph=.3,open=(np.pi,1.05),mat='cap')
     b.lathe((c[0],G,c[1]),Y,[(0,r0-.024),(.17,r0-.024),(.171,.004)],12,'mortar',group='core',dens=.4); b.lathe((c[0],.10,c[1]),Y,[(0,r0-.03),(.10,r0-.03),(.105,.004)],12,'soot',group='core',dens=.4)
     b.bed((CX,.190,c[1]-.02),r0-.045,.075,lumps=10); b.bed((CX,.195,.22),.20,.10,lumps=1,hot=.9)
-    for x,z,h,q in ((-.105,.20,.21,.050),(.0,.17,.29,.066),(.10,.21,.22,.052),(-.05,.30,.17,.044),(.055,.32,.19,.046),(-.01,.44,.115,.034),(.08,.46,.08,.027)): b.flames((CX+x,.225 if z<.35 else .235,z),h,q,lean=(b.r(.02),.02))
+    b.fx('fire',(CX,.27,.24),.40); b.fx('fire',(CX,.262,.45),.22); b.fx('smoke',prof(2.29)[1][0]*X_+prof(2.29)[1][1]*Z_+2.31*Y-.055*X_-.02*Z_,.24)
     b.lights+=[((CX,.42,.42),.52,(255,122,28)),((CX,.30,.62),.34,(255,122,28))]
 def shed(b):
     """the timber shed of level 1 leans against the smithy now"""
@@ -89,9 +90,11 @@ SA=(.100,.540,-.35); SB_=(.525,.550,.12); SP=(.640,.240,-np.pi/2)               
 def yard(b):
     # great bellows with a long handle on the lid
     top=b.bellows((-.115,.150,.280),(.360,.150,.290),W=.34,H=.265,y=.150); d=N([.475,0,.01]); e=top+d*.125-Y*.012
+    i0=len(b.parts)
     b.beam(top-d*.16+Y*.012,e+d*.012,.046,.040,mat='board',capch=.006,mid=False,group='lever'); g=e-Y*.155
     for sd in (-1,1): b.beam(e+[0,0,sd*.018],g+[0,0,sd*.055],.012,.012,up=(1,0,0),mat='rope',ch=0.,mid=False,group='lever')
     b.beam(g-[0,0,.085],g+[0,0,.085],.030,.030,mat='honey',capch=.004,mid=False,group='lever')
+    for p in b.parts[i0:]: p.move=True; p.node='bellows'                        # the lever moves with the lid
     b.work_anvil(*SA,K,stump=.150); b.work_anvil(*SB_,K,stump=.142)
     # quenching barrel
     c=np.array([-.705,0,.470]); b.barrel(c,.092,.22); b.parts.pop(); b.lathe(c+Y*.192,Y,[(0,.078),(.003,.035),(.004,.002)],8,'water',group='water'); b.beam(c+H_(.02,.14,.0),c+H_(.065,.33,.05),.016,.016,mat='iron',ch=0.,mid=False,group='tool')

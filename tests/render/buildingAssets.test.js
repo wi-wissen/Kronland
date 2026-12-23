@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BUILDING_ASSETS, OWN_BUILDING_ASSETS, isOwnBuildingModel, ownBuildingFill, ownBuildingUnit, ownBuildingZero, buildingAssetName, assetPending } from '../../src/render/assets.js';
+import { BUILDING_ASSETS, OWN_BUILDING_ASSETS, isOwnBuildingModel, ownBuildingFill, ownBuildingZero, buildingAssetName, assetPending } from '../../src/render/assets.js';
 
 describe('Own building models', () => {
   it('have their own model per upgrade level and no stone base', () => {
@@ -14,8 +14,8 @@ describe('Own building models', () => {
     expect(assetPending('residence', 0)).toBe(true);
     expect(assetPending('bridge', 0)).toBe(false);
   });
-  it('enlarge mills whose sails extend beyond the footprint', () => {
-    expect(ownBuildingFill('buildings/farm3')).toBeGreaterThan(1);
+  it('only the village ruin is drawn smaller than its plot', () => {
+    expect(ownBuildingFill('buildings/village_ruin')).toBeLessThan(1);
     expect(ownBuildingFill('buildings/house')).toBe(1);
     expect(ownBuildingFill(null)).toBe(1);
   });
@@ -26,11 +26,9 @@ describe('Own building models', () => {
       expect(OWN_BUILDING_ASSETS[type], type).toHaveLength(b.levels.length);
     }
   });
-  it('mines are drawn in their own scale, with y = 0 as ground', () => {
+  it('mines are built in tiles, with y = 0 as ground', () => {
     for (const t of ['clayMine', 'stoneMine', 'ironMine', 'sulfurMine']) for (const n of OWN_BUILDING_ASSETS[t]) {
-      expect(ownBuildingUnit(`buildings/${n}`), n).toBeGreaterThan(0);
       expect(ownBuildingZero(`buildings/${n}`), n).toBe(true);
     }
-    expect(ownBuildingUnit('buildings/house')).toBe(0);
   });
 });

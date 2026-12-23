@@ -1,9 +1,9 @@
-import sys,time,numpy as np
+import os,sys,time,numpy as np
 from sdf import mesh,lin
 import parts as A, scene as SC
 from PIL import Image
 t=time.time(); out=sys.argv[1]; q=float(sys.argv[2]); views=sys.argv[3].split(',')
-sheet=Image.open(__import__('os').environ['SHEET']).convert('RGB')
+sheet=Image.open(os.environ['SHEET']).convert('RGB')
 VW={'f':(0,(20,55,900,1265),509),'s':(-90,(950,55,1550,1265),1338),'b':(180,(1580,55,2450,1265),1930),'q':(38,None,800),'r':(-40,None,900)}
 def shots(out,H=1000,views=views,win=None):
     rows=[]

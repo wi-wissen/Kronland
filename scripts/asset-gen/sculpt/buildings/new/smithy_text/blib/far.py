@@ -28,7 +28,9 @@ def far(P,proxy,S0,u0,S1,v1,u1,img,G,out,name,TX,material,T2=256,keep=lambda p:T
     vi=uv.any((1,2)); g=collections.Counter(AP[i].group for i in al['I'][vi]); print('  far',dict(g))
 def export(b,G,name,material,proxy,keep,quick=False,TX=1024,out='out',q=90,qn=88,noblock=('deck','core'),low=-.12,lights=()):
     """all three levels of building b; writes raw files for save.mjs"""
-    t=time.time(); P=b.parts; os.makedirs(out,exist_ok=True); S0,S1=K.soup(P,0),K.soup(P,1,lambda p:p.lod1); v0=K.visible(P,S0,G,low=low); v1=K.visible(P,S1,G,low=low)
+    t=time.time(); P=b.parts; os.makedirs(out,exist_ok=True); K.NODES=getattr(b,'nodes',{}); K.IDS={p.id:p.node for p in P if getattr(p,'node',None)}
+    json.dump([dict(kind=k,**{a:round(float(x),3) for a,x in zip('xyz',(p+K.SHIFT)*K.SCALE)},size=s,**(dict(when=w) if w else {})) for k,p,s,w in getattr(b,'effects',[])],open(f'{out}/{name}.effects.json','w'),indent=1)
+    S0,S1=K.soup(P,0),K.soup(P,1,lambda p:p.lod1); v0=K.visible(P,S0,G,low=low); v1=K.visible(P,S1,G,low=low)
     for S,v in ((S0,v0),(S1,v1)): v|=np.isin(S['I'],[p.id for p in P if p.group in noblock and p.group!='core'])&(S['N'][:,0,1]>-.1)
     src=np.array([p.id if p.like is None else p.like for p in P]); own=np.array([p.like is None for p in P])
     for S,v in ((S0,v0),(S1,v1)):                                           # shared texture: the first copy needs every triangle that any copy shows

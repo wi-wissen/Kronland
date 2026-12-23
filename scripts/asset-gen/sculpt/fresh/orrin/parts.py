@@ -1,8 +1,8 @@
 import numpy as np, head as H, headcol as C, body as B, col as BC
 U=1.55/1174/4; P=[]                                               # 1174 px from the sole to the top of the hat
 b=lambda n,f,c,lo,hi,q=1.1,r=.7,sp=.25,s=0:P.append((n,f,c,lo,hi,q,r,sp,s,'b'))
-b('skin',H.skin,C.skin,(-125,135,-130),(125,420,190),1.0,.5,.35,.15); b('neck',H.neck,C.neck,(-125,345,-110),(125,548,160),1.6,.5,.4,.15)
-b('eye',H.eyeball,C.eye,(-80,214,48),(80,286,120),.8,.12,.4); b('ear',H.ear,C.ear,(-150,250,-65),(150,350,30),.8,.45,.4,.15)
+b('skin',H.skin,C.skin,(-125,135,-130),(125,420,190),1.0,.5,.35,.15); b('neck',H.neck,C.neck,(-125,320,-110),(125,548,160),1.6,.5,.4,.15)
+b('eye',H.eyeball,C.eye,(-80,214,48),(80,286,120),.8,.12,.4); b('lids',H.lids,C.lids,(-80,210,60),(80,252,122),.6,.5,.35,.15); b('teeth',H.teeth,C.teeth,(-32,316,85),(32,352,125),.6,.3,.4); b('ear',H.ear,C.ear,(-150,250,-65),(150,350,30),.8,.45,.4,.15)
 b('hair',H.hair,C.hair,(-170,180,-190),(170,415,85),1.0,.5,.35); b('beard',H.beard,C.beard,(-110,290,60),(110,445,185),.8,.5,.35); b('brow',H.brow,C.brow,(-92,178,40),(92,236,160),.8,.5,.35)
 b('brim',H.brim,C.brim,(-205,60,-215),(235,330,215),1.2,.85,.05); b('crown',H.crown,C.crown,(-170,60,-215),(185,285,130),1.3,.85,.05); b('band',H.band,C.band,(-135,85,-150),(165,290,130),1.1,.6,.2); b('feather',H.feather,C.feather,(-350,0,-330),(-60,300,70),.9,.7,.2)
 b('shirt',B.shirt,BC.shirt,(-165,370,-20),(165,890,195),1.3,.9,.05); b('laces',B.laces,BC.laces,(-32,484,90),(32,520,150),.7,.6,.2)
@@ -16,4 +16,4 @@ b('boots',B.boots,BC.boots,(-265,1060,-135),(265,1232,130),1.2,.5,.25); b('bstra
 MIRROR=('ear','brow','cuffs','linen','pockets','tcuff','boots','bstrap','sole')
 def toM(V,s=None): return np.stack([V[:,0]*4*U,(1250-V[:,1])*4*U,V[:,2]*4*U],1)
 def fromM(M,s=None): return np.stack([M[:,0]/U/4,1250-M[:,1]/U/4,M[:,2]/U/4],1)
-HEAD=('skin','neck','eye','ear','hair','beard','brow','brim','crown','band','feather')
+HEAD=('skin','lids','teeth','neck','eye','ear','hair','beard','brow','brim','crown','band','feather')

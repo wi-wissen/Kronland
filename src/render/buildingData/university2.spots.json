@@ -1,0 +1,26 @@
+[
+ {
+  "x": 1.46,
+  "z": 0.528,
+  "y": 0.293,
+  "yaw": -0.555,
+  "clip": "hammer",
+  "what": "adjusts the celestial globe on the terrace"
+ },
+ {
+  "x": -1.207,
+  "z": 1.241,
+  "y": 0.0,
+  "yaw": 0.0,
+  "clip": "idle",
+  "what": "writes at the desk in front of the old house"
+ },
+ {
+  "x": 0.17,
+  "z": -0.371,
+  "y": 0.0,
+  "yaw": 0.0,
+  "clip": "hammer",
+  "what": "tends the herb bed in the cloister garden"
+ }
+]

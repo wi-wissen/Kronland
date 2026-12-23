@@ -169,6 +169,12 @@ def bake(parts,S,uv,y0,TX,SS=2,rays=(20,36),near=.07,far=.7,pad=5,out='out',name
     for _ in range(9): fg=fg|np.roll(fg,1,0)|np.roll(fg,-1,0)|np.roll(fg,1,1)|np.roll(fg,-1,1)
     im[...,2]=np.where(fg,im[...,2],np.minimum(im[...,2],im[...,1]*1.03+2))          # nothing but the flag may come near magenta
     sv=lambda a,s:Image.fromarray(np.clip(a+.5,0,255).astype(np.uint8)).save(f'{out}/{name}_{s}.png'); sv(im,'color'); sv(n1*127.5+127.5,'normal') if normal else None; print('  baked',len(f),'texels',round(time.time()-t0,1),'s',flush=True); return im
-SCALE=1.; SHIFT=np.zeros(3)                                                 # model units -> tiles, plot centre at the origin
+NODES={}; IDS={}; SCALE=1.; SHIFT=np.zeros(3)                                                 # model units -> tiles, plot centre at the origin
 def write(out,name,S,uv,TX,**meta):
-    v=np.where(uv.any((1,2)))[0]; P=((S['P'][v].reshape(-1,3)+SHIFT)*SCALE).astype('<f4'); n=S['N'][v].reshape(-1,3).astype('<f4'); u=(uv[v]/TX).reshape(-1,2).astype('<f4'); open(f'{out}/{name}.bin','wb').write(np.concatenate([P.ravel(),n.ravel(),u.ravel()]).tobytes()); json.dump(dict(n=len(P),**meta),open(f'{out}/{name}.json','w')); print(' ',name,'triangles',len(v))
+    """raw arrays in tiles; moving parts (NODES of the building) go last, each into a node of its own (not in the far level)"""
+    v=np.where(uv.any((1,2)))[0]; mv=[] if name.endswith('.lod2') else list(NODES); w=np.array([mv.index(IDS[i]) if IDS.get(i) in mv else -1 for i in S['I'][v]]); v=v[np.argsort(w,kind='stable')]; w=np.sort(w); P=(S['P'][v].reshape(-1,3)+SHIFT)*SCALE; n=S['N'][v].reshape(-1,3).copy(); meta['moves']=[]
+    for i,m in enumerate(mv):
+        a,b=np.searchsorted(w,[i,i+1])*3
+        if a==b: continue
+        q=NODES[m]; y=q['yaw']; R=np.array([[np.cos(y),0,-np.sin(y)],[0,1,0],[np.sin(y),0,np.cos(y)]]); c=(q['pos']+SHIFT)*SCALE; P[a:b]=(P[a:b]-c)@R.T; n[a:b]=n[a:b]@R.T; meta['moves'].append(dict(name=m,start=int(a),end=int(b),pos=c.tolist(),yaw=y,extras=q['extras']))
+    P=P.astype('<f4'); n=n.astype('<f4'); u=(uv[v]/TX).reshape(-1,2).astype('<f4'); open(f'{out}/{name}.bin','wb').write(np.concatenate([P.ravel(),n.ravel(),u.ravel()]).tobytes()); json.dump(dict(n=len(P),**meta),open(f'{out}/{name}.json','w')); print(' ',name,'triangles',len(v))

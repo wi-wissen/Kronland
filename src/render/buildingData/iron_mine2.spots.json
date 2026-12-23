@@ -1,0 +1,26 @@
+[
+ {
+  "x": 0.118,
+  "z": 0.946,
+  "y": 0,
+  "yaw": -1.571,
+  "clip": "hammer",
+  "what": "loads the mine cart"
+ },
+ {
+  "x": 1.038,
+  "z": 1.146,
+  "y": 0,
+  "yaw": -1.571,
+  "clip": "hammer",
+  "what": "breaks ore on the stone block"
+ },
+ {
+  "x": -1.082,
+  "z": 0.666,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "cuts ore from the rock face"
+ }
+]

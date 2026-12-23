@@ -1,0 +1,18 @@
+[
+ {
+  "x": -1.113,
+  "z": 0.832,
+  "y": 0.0,
+  "yaw": 0.0,
+  "clip": "idle",
+  "what": "writes at the desk under the open sky"
+ },
+ {
+  "x": 0.937,
+  "z": 0.272,
+  "y": 0.0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "tends the herb bed"
+ }
+]

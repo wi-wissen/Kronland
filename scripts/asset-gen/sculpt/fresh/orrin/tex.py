@@ -2,16 +2,16 @@
 import sys,time,numpy as np
 from multiprocessing import Pool
 from scipy.spatial import cKDTree
-import parts as A, micro as M
+import parts as A, micro as M, variant as VR
 from sdf import ss,mix
-TX=2048; SK=('skin','ear','neck','hands'); MAG=('brim','crown','sash','tails')
+TX=VR.TX; SK=('skin','lids','ear','neck','hands'); MAG=('brim','crown','sash','tails')
 TE=np.array([[1,-1,-1],[-1,-1,1],[-1,1,-1],[1,1,1.]])
 def grad(f,p,e):
     g=0
     for t in TE: q=p+t*e; g=g+f(*q.T)[:,None]*t
     return g/(4*e)
 def job(i):
-    n,f,c,lo,h,vx,r,sp,s_,s=A.P[i]; D=np.load('low.npz'); p,nn,uv,T,fi=(D[n+'_'+k] for k in('p','n','uv','t','f')); uv=uv*TX
+    n,f,c,lo,h,vx,r,sp,s_,s=A.P[i]; D=np.load(VR.LOW); p,nn,uv,T,fi=(D[n+'_'+k] for k in('p','n','uv','t','f')); uv=uv*TX
     H=np.load('cache/%s.npz'%n); O=np.load('cache/%s_ao.npz'%n); V,N=H['V'].astype(float),H['N'].astype(float); tr=cKDTree(V)
     PX=[];FI=[];WW=[];IN=[]
     for j,t in enumerate(fi):
@@ -28,7 +28,10 @@ def job(i):
     I=lambda a:np.einsum('ij,ijk->ik',W,a[fi[J]]); P=I(p);NN=I(nn);NN/=np.linalg.norm(NN,axis=1,keepdims=True)+1e-9; TT=I(T[:,:3]);TT-=NN*(TT*NN).sum(1,keepdims=True);TT/=np.linalg.norm(TT,axis=1,keepdims=True)+1e-9; w=T[fi[J[:]],3][:,0:1]; BB=np.cross(NN,TT)*w
     out=[]
     for a in range(0,len(P),200000):
-        sl=slice(a,a+200000); pp,nq=P[sl],NN[sl]; dd,k=tr.query(pp,k=4); wt=1/(dd+1e-6);wt/=wt.sum(1,keepdims=True); av=lambda q:(q[k]*wt.reshape(wt.shape+(1,)*(q.ndim-1))).sum(1)
+        sl=slice(a,a+200000); pp,nq=P[sl],NN[sl]; dd,k=tr.query(pp,k=4)
+        if VR.VAR:                                                                 # reduced model: thin shells must not pick up the colour and shade of their other side
+            dd,k=tr.query(pp,k=40); pe=dd+np.where((N[k]*nq[:,None]).sum(-1)>.15,0,.02); o_=np.argsort(pe,1)[:,:4]; k=np.take_along_axis(k,o_,1); dd=np.take_along_axis(pe,o_,1)
+        wt=1/(dd+1e-6);wt/=wt.sum(1,keepdims=True); av=lambda q:(q[k]*wt.reshape(wt.shape+(1,)*(q.ndim-1))).sum(1)
         hn=av(N); hn/=np.linalg.norm(hn,axis=1,keepdims=True)+1e-9; hp=pp+nq*np.einsum('ij,ij->i',av(V)-pp,nq)[:,None]; ao=av(O['ao'].astype(float)); cu=av(O['cu'].astype(float))
         q=A.fromM(hp,s); u=4. if s=='h' else 1.
         d0=f(*q.T); g0=grad(f,q,.9*u); q=q-g0*np.clip(d0,-3*u,3*u)[:,None]/np.maximum((g0*g0).sum(1,keepdims=True),.2)      # exactly onto the surface
@@ -50,10 +53,10 @@ def job(i):
     return n,PX,np.vstack(out).astype(np.float32)
 if __name__=='__main__':
     t=time.time(); B=np.zeros((TX,TX,8),np.float32); cov=np.zeros((TX,TX),bool)
-    od=sorted(range(len(A.P)),key=lambda i:-len(np.load('cache/%s.npz'%A.P[i][0])['F']))
+    _k=np.load(VR.LOW).files; od=sorted([i for i in range(len(A.P)) if A.P[i][0]+'_p' in _k],key=lambda i:-len(np.load('cache/%s.npz'%A.P[i][0])['F']))
     with Pool(2) as p:
         for n,PX,o in p.imap_unordered(job,od,1): B[PX[:,0],PX[:,1]]=o; cov[PX[:,0],PX[:,1]]=True; print(n,len(PX),round(time.time()-t,1),flush=True)
     from scipy.ndimage import distance_transform_edt
     ix=distance_transform_edt(~cov,return_distances=False,return_indices=True); B=B[ix[0],ix[1]]; from PIL import Image
     im=lambda a:Image.fromarray(np.clip(a+.5,0,255).astype(np.uint8))
-    im(B[...,:3]).save('tex_color.png'); im(B[...,3:6]*127.5+127.5).save('tex_normal.png'); im(np.stack([np.full((TX,TX),255.),B[...,6]*255,B[...,7]*255],-1)).save('tex_orm.png'); print('coverage',cov.mean(),round(time.time()-t,1))
+    im(B[...,:3]).save(VR.TEXN+'color.png'); im(B[...,3:6]*127.5+127.5).save(VR.TEXN+'normal.png'); im(np.stack([np.full((TX,TX),255.),B[...,6]*255,B[...,7]*255],-1)).save(VR.TEXN+'orm.png'); print('coverage',cov.mean(),round(time.time()-t,1))

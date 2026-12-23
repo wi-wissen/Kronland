@@ -1,0 +1,26 @@
+[
+ {
+  "x": 0.787,
+  "z": 1.922,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "well"
+ },
+ {
+  "x": 1.787,
+  "z": 1.282,
+  "y": 0,
+  "yaw": 0,
+  "clip": "idle",
+  "what": "market table"
+ },
+ {
+  "x": -0.558,
+  "z": 2.169,
+  "y": 0,
+  "yaw": 2.722,
+  "clip": "idle",
+  "what": "swing under the linden"
+ }
+]

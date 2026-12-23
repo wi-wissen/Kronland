@@ -639,7 +639,7 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
 - **Ohne Wimpel** (`spec.banner: false`): Ruinen und neutrale Objekte. **Ohne Symbol** (kein `spec.icon`): Bild 1 bleibt
   leer, die Beschreibung trägt allein (Brücke, Lagerfeuer).
 - **Einpassen im Spiel:** je Achse auf die Grundfläche (`OWN_BUILDING_FILL` vergrößert oder verkleinert einzelne Modelle),
-  Bergwerke ohne Einpassung in eigenem Maßstab (`OWN_BUILDING_UNIT`), siehe unten.
+  Bergwerke siehe unten.
 - **Baustelle und Trümmer** (Gerüst, Bauphasen stage_A–C, `destroyed` aus dem KayKit-Paket): gemalte Bretter und
   Mauerwerk triplanar darübergelegt (`src/render/painted.js`, Texturen `planks`/`masonry` aus `ground.mjs`); bläuliche
   Steine werden warm grau. Vergleich mit `?nature=off`, auf Stufe „niedrig“ aus.
@@ -651,8 +651,7 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
 ### Bergwerke in der Landschaft
 
 Nur Darstellung (`src/render/mineGround.js`, Form in `hillShape.js`); Simulation, Begehbarkeit und Kartenhöhen bleiben unberührt.
-- **Gruben** (Lehm, Schwefel): echtes Loch im Gelände. `src/render/buildingData/<modell>.pit.json` enthält `unit` (Felder je
-  Modelleinheit) und `outline` (Umriss des Lochs in Feldern ab Platzmitte, höchstens 1,45 weit, unter der Kante des Modells).
+- **Gruben** (Lehm, Schwefel): echtes Loch im Gelände. `src/render/buildingData/<modell>.pit.json` enthält `outline` (Umriss des Lochs in Feldern ab Platzmitte, höchstens 1,45 weit, unter der Kante des Modells).
   Boden des Modells bei y = 0, Schacht darunter. Offen, sobald der Baukörper steht; neuer Umriss beim Ausbau, zu nach dem Abriss.
 - **Hänge** (Steinbruch, Eisenmine): Hinter und neben jedem Schacht steigt ein Hügel an (`HILLS`: Höhe an der Rückkante, Anteil
   und Reichweite links/rechts), vorn (+z) bleibt es offen. Er ist für leeren Schacht, Baustelle und alle Stufen gleich, damit
@@ -729,30 +728,55 @@ mit der Animationszeit – bei Pause und auf Baustellen stehen sie, bei zuletzt 
 |---|---|
 | `windwheel` | beide Windräder auf der Turmspitze (untere Hälfte aus der oberen, `half`) |
 | `weather_tower` | Wetterhahn (langsam), Schalenkreuz darunter (schnell) |
-| `farm2`, `farm3` | Mühlenflügel (Holzgerüst bzw. Steinturm) |
-| `sawmill2` | Wasserrad (seine Rückseite ist auf die Wand gemalt und bleibt stehen) |
-| `stonemason2` | Rad auf dem Gestell hinter dem Haus |
+
+Die neu gebauten Gebäude (Mühle, Sägewerk …) bringen ihre beweglichen Teile als eigene Knoten mit, siehe „Leben im Gebäude“.
 
 Bewusst ohne: Seilräder der Fördertürme (klein und mit dem Gerüst verwachsen) und die Uhr (Zeiger nur gemalt).
-Werte finden und prüfen: `node scripts/asset-gen/moving-parts.mjs out.png farm2 [--c x,y,z --zoom 3] [--p '<JSON>']
+Werte finden und prüfen: `node scripts/asset-gen/moving-parts.mjs out.png windwheel [--c x,y,z --zoom 3] [--p '<JSON>']
 [--show part|rest] [--turn 0.8 --az 1.2]` zeigt Vorder-, Seiten- und Draufsicht mit Raster in Modelleinheiten
 (Teil grün) und eine Schrägansicht mit gedrehtem Teil; `--show part|rest` zeigt nur eine Seite des Schnitts, so
 fallen mitgeschnittene Wandstücke und zurückgebliebene Flügelreste auf. Ein neu erzeugtes Modell braucht neue Werte.
 
 ### Arbeitsplätze am Gebäude
 
-`WORK_SPOTS` in `src/render/workSpots.js`: je Gebäudetyp eine Liste pro Stufe, wichtigster Platz zuerst
-(`x`, `z` in Kacheln von der Mitte des Grundstücks, `y` über dem Boden, `yaw`, `clip`). Ein weiteres Gebäude braucht
-1. seinen Eintrag dort (Werte aus `<name>.spots.json` des Gebäudebaus),
-2. Modelle in Kacheln: Mitte im Ursprung, Boden bei y = 0, 0,92 × Grundstück breit (sonst skaliert `fittedModel` und die
-   Plätze passen nicht mehr, `tests/render/workSpots.test.js` prüft das), und die Namen in `OWN_BUILDING_ZERO`
-   (`assets.js`): Boden ist y = 0, nicht der tiefste Punkt des Fundaments.
+Eine Datei je Modell (Stufe): `src/render/buildingData/<name>.spots.json`, wichtigster Platz zuerst (`x`, `z` in Kacheln von
+der Mitte des Grundstücks, `y` über dem Boden, `yaw`, `clip`). Ein weiteres Gebäude braucht
+1. diese Dateien aus dem Gebäudebau (kein Eintrag im Code, `buildingData.js` liest den Ordner),
+2. Modelle in Kacheln: Mitte im Ursprung, Boden bei y = 0, rund 0,92 × Grundstück breit
+   (`tests/render/workSpots.test.js` prüft das), und die Namen in `OWN_BUILDING_ZERO` (`assets.js`): Solche Modelle zeichnet
+   `fittedModel` unverändert in eigener Größe, darum dürfen Fahnen und Flügel über das Grundstück ragen.
 
 Bringt das Gebäude das Werkzeug mit (Amboss), leitet das Manifest einen Clip ab, in dem die Knochen der Figur
 verschwinden: `"clips": { "forge": "forge" }` und `"clipHide": { "forge": { "from": "hammer", "bones": ["anvil", …] } }`.
 Er wird beim Backen erzeugt und kostet nur Zeilen in der Knochentextur. Plätze mit einem solchen Clip bekommen nur Figuren, die ihn haben. Bisher kann
 das nur der neue Schmied; die Schmiedin schlägt weiter vorn und tiefer, sie steht darum nur an den übrigen Plätzen.
-Arbeiten in einer Schmiede nur Frauen, bleibt der Amboss frei, bis es auch sie neu gibt.
+Arbeiten in einer Schmiede nur Frauen, bleibt der Amboss frei, bis es auch sie neu gibt. Am Amboss der Schmiede steht in der
+Datei darum `forge`, nicht `hammer`.
+
+### Leben im Gebäude
+
+Neue Modelle liefern bewegliche Teile als eigene Knoten (Ursprung im Drehpunkt), das glTF-Feld `extras` sagt, wie sie sich
+bewegen. Muster: die Schmiede (`scripts/asset-gen/sculpt/buildings/new/smithy_text/`).
+
+| `extras` | Wirkung |
+|---|---|
+| `wave: { dir, amount }` | Fahne, Tuch: weht im Vertex-Shader (`wave.js`), auch im Schatten. `dir` zeigt zum freien Ende, `amount` in Kacheln |
+| `turn: { axis, speed }` | dreht stetig (Bogenmaß je Sekunde): Flügel, Räder |
+| `swing: { axis, angle, speed }` | pendelt um ± `angle`: Blasebalg, Glocke, Schild |
+
+Mit `"when": "work"` läuft ein Teil nur, solange jemand im Gebäude arbeitet, mit weichem An- und Auslauf. Achsen gelten im
+eigenen Raum des Knotens. Hat ein Modell solche Knoten, gilt die alte Schneidetabelle `MOVING_PARTS` für es nicht mehr.
+Komprimiert wird das Netz in einem Kindknoten (`<teil>_mesh`), sonst landet die Skalierung der Komprimierung im bewegten Knoten.
+
+Feuer, Rauch, Dampf, Funken und Glühen kommen aus `src/render/buildingData/<name>.effects.json` (Achsen und Maße wie bei den
+Arbeitsplätzen, `size` in Kacheln, `when` wahlfrei) über die vorhandenen Partikel (`buildingEffects.js`, `effects.js`); im Modell
+liegt nur die Glut. Funken an einem Arbeitsplatz sprühen genau beim Hammerschlag der Figur dort, ohne Figur in Abständen.
+Ein `smoke`-Ort ersetzt den Eintrag in `CHIMNEY` (`Renderer.js`).
+
+Alles folgt der Spielzeit und steht in der Pause still. Außerhalb des Bildes, im Bau und bei nur erinnerten Feindgebäuden bewegt sich
+nichts, in der Fernstufe bleibt nur der Rauch. Die Grafikstufe dünnt die Partikel aus, „Niedrig“ lässt `glow` weg. Beschädigte
+Gebäude unter 50 % zeigen nur noch Rauch und Brand des Schadens. Jeder bewegte Knoten kostet je
+sichtbarem Gebäude einen Zeichenaufruf, mit Schatten zwei (große Schmiede mit Fahne und Blasebalg: vier). Darum sparsam: ein bis drei Knoten.
 
 ## Pferd (Reittier)
 

@@ -50,6 +50,11 @@ test('Smiths work visibly at their smithy', async ({ page }) => {
   }), { timeout: 60_000 }).toEqual([true, false, true, true]);
   await page.screenshot({ path: 'test-results/work-spots/smithy.png' });
 
+  // the fire burns while somebody works, the flag waves (buildingEffects.js, wave.js)
+  await expect.poll(() => page.evaluate(() => window.__kronland.renderer.fx.tongues.alive), { timeout: 30_000 }).toBeGreaterThan(0);
+  // (the far level, loaded first, has no moving parts: wait for the full model)
+  await expect.poll(() => page.evaluate(() => window.__kronland.renderer.buildings.get(window.t.b).userData.parts.some((g) => g.userData.wave)), { timeout: 60_000 }).toBe(true);
+
   // a click on the smith means the smithy
   const picked = await page.evaluate(() => {
     const R = window.__kronland.renderer, p = R.chars.records.get(window.t.w[0]).position, q = R.project(p.x, p.y + 0.4, p.z);
@@ -60,6 +65,9 @@ test('Smiths work visibly at their smithy', async ({ page }) => {
   // he goes to eat: gone from the anvil, nobody else moves
   await page.evaluate(() => { window.__kronland.sim.entities.get(window.t.w[0]).state = 'eating'; window.__kronland.sim.entities.get(window.t.w[0]).timer = 1e6; });
   await expect.poll(shown).toEqual([null, 'idle -1.20 0.97', null]);
+  // nobody works any more: the fire goes out
+  await page.evaluate(() => { const s = window.__kronland.sim; for (const i of window.t.w) { s.entities.get(i).state = 'eating'; s.entities.get(i).timer = 1e6; } });
+  await expect.poll(() => page.evaluate(() => window.__kronland.renderer.fx.tongues.alive), { timeout: 30_000 }).toBe(0);
   // smithy destroyed: nobody is left standing there
   await page.evaluate(() => { const s = window.__kronland.sim; s.removeEntity(s.entities.get(window.t.b)); });
   await expect.poll(shown).toEqual([null, null, null]);

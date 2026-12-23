@@ -24,7 +24,8 @@ Stand: 23.12.2026, Entwurfs-PR 91, Zweig `claude/dreamy-thompson-7s465r`. **Im S
 | Schmied, repariert | Schmieden gefällt. Gehen und Jubeln gefielen nicht, noch nicht auf `library.py` umgestellt |
 | Schmied, neu gebaut | 1. Fassung (`fresh/`) wirkte wie Spielzeug. 3. Fassung (`fresh/v3/`, ersetzt die 2.) mit Bewegungen aus `motions.json`, gerechneter Schürze, weitem Ausholen und Faust. Hammertreffer jetzt in Bild 29 statt 24 bei 1,4 s, ein Ton müsste angepasst werden. Offen: Hose dehnt sich beim Rennen, Schürzenkanten zackig, Handschuhe drücken beim Tragen und Schmieden in den Bauch |
 | Orrin, repariert | `mend.py`, am Bilderbogen und in Nahaufnahmen geprüft. Der rechte Ärmel hat schon im Original Löcher, darum sind Ärmel, Manschetten, Futter und Stock neu gebaut. Offen: ausgefranste rechte Schulter, unscharfe Manschettenknöpfe, Stock beim Hieb nah am Gesicht (17 cm zur Kopfmitte) |
-| Orrin, neu gebaut | Vom Maintainer gewählt. Wird nachgebessert: Haar, Schärpe beim Rennen, rechte Hand, Griffpunkt des Stocks, Blinzeln und Sprechen |
+| Orrin, neu gebaut | Vom Maintainer gewählt. Fertig mit Mimik und Clip `talk`: fein 33.637, nah 15.975, fern 2.089 Dreiecke. **Fernfassung mit vollem Skelett nehmen** (53 Knochen wie nah), weil das Spiel fehlende Knochen sonst dem ersten Knochen zuordnet. Texturdateien noch rund doppelt so groß wie heute, stärker packen. Offen: Hemd beim Rennen steif, Stock verdeckt im Angriff das Gesicht (Bild 17 bis 18), dunkler Ring bei geschlossenen Augen, `motions.json` aus `kit/data/` in den Arbeitsordner legen |
+| Siedlerin (`SerfF`) | Neubau und Reparatur mit neuem Kopf verworfen: Kopf und Statur von heute gefallen. Schonende Reparatur läuft |
 
 Der Neubau des Schmieds kostete rund 320.000 Token für die 1. Fassung und 309.000 für die 2. Fassung, die 3. noch einmal rund 221.000.
 

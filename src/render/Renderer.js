@@ -14,7 +14,7 @@ import {
   screenHeightPx, pixelMetric,
 } from './lod.js';
 import { CharacterSystem, sharedCharacterRoots, cavalryGait } from './characters.js';
-import { Effects, HealthBars, GroundMarks, sharedPuffTexture } from './effects.js';
+import { Effects, HealthBars, GroundMarks, sharedPuffTexture, sharedTongueTexture } from './effects.js';
 import { OrderMarkers } from './orderMarker.js';
 import { CameraRig, nearFactor, buildingTop } from './CameraRig.js';
 import { BUILDINGS } from '../sim/data/buildings.js';
@@ -51,7 +51,9 @@ import { updateSeparation } from './separation.js';
 import { COMBAT } from '../sim/data/combat.js';
 import { wrapAngle } from './angle.js';
 import { pickFigure, inDepth } from './pick.js';
-import { findSpinners, turnParts } from './movingParts.js';
+import { findParts, moveParts } from './movingParts.js';
+import { waveObject, waveUniforms } from './wave.js';
+import { buildingEffects, runEffects } from './buildingEffects.js';
 import { withImpostor, impostorsOff, impostorBake } from './impostor.js';
 
 /** Player colour; figures without owner (conversation figures) in neutral brown. */
@@ -214,7 +216,7 @@ export class Renderer {
     });
     if (successor) {
       // Keep what other worlds use as well: shared models/materials/textures and everything the successor holds
-      const keep = new Set([...sharedModelMaterials(), ...snowMaterials, ...sharedMarkerMaterials(), ...sharedTerrainTextures(), ...sharedNatureTextures(), sharedPuffTexture(), this.arrowMat, this.ballGeo, this.arrowGeo, this.boomGeo]);
+      const keep = new Set([...sharedModelMaterials(), ...snowMaterials, ...sharedMarkerMaterials(), ...sharedTerrainTextures(), ...sharedNatureTextures(), sharedPuffTexture(), sharedTongueTexture(), this.arrowMat, this.ballGeo, this.arrowGeo, this.boomGeo]);
       collectHeld([...sharedAssetRoots(), ...sharedCharacterRoots(), successor.scene], keep);
       for (const x of keep) seen.add(x);
       freeTree(this.scene);
@@ -234,7 +236,7 @@ export class Renderer {
     // cache holds on to the old renderer including context, canvas, UI and simulation.
     for (const root of [...sharedAssetRoots(), ...sharedCharacterRoots(), this.ghost]) freeTree(root);
     for (const m of [...sharedModelMaterials(), ...snowMaterials, ...sharedMarkerMaterials(), this.arrowMat].filter(Boolean)) freeMaterial(m);
-    for (const x of [...sharedTerrainTextures(), ...sharedNatureTextures(), sharedPuffTexture(), this.ballGeo, this.arrowGeo, this.boomGeo]) free(x);
+    for (const x of [...sharedTerrainTextures(), ...sharedNatureTextures(), sharedPuffTexture(), sharedTongueTexture(), this.ballGeo, this.arrowGeo, this.boomGeo]) free(x);
     this.env?.dispose?.();
     this.fog?.dispose();
     this.tracks?.dispose();
@@ -944,6 +946,7 @@ export class Renderer {
     if (view.paused) dt = 0;
     this.frameDt = dt;
     this.time = (this.time ?? 0) + dt;
+    waveUniforms.uWaveTime.value = this.time;
     // camera first: LOD levels and visibility check refer to the current frame
     this.rig.update(realDt);
     this.camera.updateMatrixWorld();
@@ -1163,7 +1166,7 @@ export class Renderer {
   /** Numbers for the debug display and measurements. */
   debugStats() {
     const info = this.renderer.info;
-    const particles = this.fx.smoke.alive + this.fx.fire.alive + this.fx.flames.alive;
+    const particles = this.fx.smoke.alive + this.fx.fire.alive + this.fx.flames.alive + this.fx.tongues.alive;
     return {
       tier: this.quality.tier, calls: info.render.calls, triangles: info.render.triangles, geometries: info.memory.geometries,
       chars: this.chars.info(), particles, projectiles: this.projectiles?.length ?? 0, lod: this.lodCounter.groups,
@@ -1223,11 +1226,12 @@ export class Renderer {
       const bb = new THREE.Box3().setFromObject(body);
       g.userData.height = Number.isFinite(bb.max.y) ? Math.max(0.6, bb.max.y) : 2;
       // chimneys: smoke while working (position relative to half the footprint, height relative to house size)
-      const cl = CHIMNEY[e.type], cp = Array.isArray(cl?.[0]) ? cl[Math.min(e.level, cl.length - 1)] : cl;
+      const cp = buildingEffects(e.type, e.level).some((f) => f.kind === 'smoke') ? null : CHIMNEY[e.type];
       g.userData.chimney = cp ? new THREE.Vector3(cp[0] * e.w / 2, cp[1] * g.userData.height, cp[2] * e.h / 2) : null;
       g.traverse((m) => { m.userData.entity = e.id; });
       snowObject(g);
       patchFogTree(g);
+      waveObject(g);
       this.scene.add(g);
       this.buildings.set(e.id, g);
       if (old) {
@@ -1236,12 +1240,13 @@ export class Renderer {
         if (!e.done && !ghost) this.fx.dust(g.position.x, g.position.y, g.position.z, 10, 0.5);
       }
     }
-    // sails, water wheels, weather vanes (src/render/movingParts.js); still while being built or out of sight
-    if (e.done && !ghost) turnParts(g.userData.turning ??= findSpinners(g), this.time);
     const flame = g.getObjectByName('flame');
     if (flame) flame.scale.y = 0.8 + Math.sin(this.time * 12 + e.id) * 0.2;
     g.userData.ghost = ghost;
     const near = sphereVisible(this.frustum, g.position.x, g.position.y + 1, g.position.z, Math.max(e.w, e.h));
+    // sails, wheels, bellows, cloth (movingParts.js); still while being built, seen from memory or out of the picture
+    const parts = (g.userData.parts ??= findParts(g)), work = e.done && !ghost && near && this.atWork(e);
+    if (e.done && !ghost && near && parts.length) moveParts(parts, { time: this.time, dt: this.frameDt ?? 0, work, seed: e.id });
     if (ghost) {
       if (!e.done && (stage === 3 || stage < 0)) g.getObjectByName('body').scale.y = 0.08 + 0.92 * (stage === 3 ? Math.min(1, (p - 0.68) / 0.32 * 0.85 + 0.15) : p);
       return;
@@ -1294,10 +1299,19 @@ export class Renderer {
     // chimney smoke when the building works (workers inside) or castle/village centre
     const ch = g.userData.chimney;
     if (ch && e.done && frac >= 0.5 && Math.random() < dt * 2.2 * this.fx.density) {
-      const working = e.type === 'headquarters' || e.type === 'villageCenter' || e.workers?.some((id) => this.sim.entities.get(id)?.state === 'working');
-      if (working) this.fx.smokePuff(g.position.x + ch.x, g.position.y + ch.y, g.position.z + ch.z, 0, 0.22);
+      if (e.type === 'headquarters' || e.type === 'villageCenter' || work) this.fx.smokePuff(g.position.x + ch.x, g.position.y + ch.y, g.position.z + ch.z, 0, 0.22);
+    }
+    // fire, smoke and sparks at the places of the model (buildingEffects.js), not in a ruinous or burning house
+    if (e.done && frac >= 0.5 && !burning && assetState(e.type, e.level)) {
+      runEffects(this.fx, e, g.position, g.rotation.y, {
+        dt, work, far: g.userData.lodLevel > 1, low: this.quality.tier === 'low',
+        beat: (i) => { const id = this.workPlaces.held.get(e.id)?.who[i], w = id && this.sim.entities.get(id); return w?.inside && w.state === 'working' ? this.chars.beat(id) : null; },
+      });
     }
   }
+
+  /** Is somebody working in this building right now? */
+  atWork(e) { return !!e.workers?.some((id) => this.sim.entities.get(id)?.state === 'working'); }
 
   /** Ground height of a building surface: the plane from the simulation, otherwise (older save games) from the mesh. */
   footY(x, y, w, h) {
@@ -1890,9 +1904,9 @@ function shownInScene(o) { for (let p = o; p; p = p.parent) if (!p.visible) retu
 /** Time after which a ruin (without simulation ruin) begins to fade (seconds). */
 const RUIN_TIME = 14;
 
-/** Chimney positions per building type: x/z relative to half the footprint, y relative to house height; a list has one per level. */
+/** Chimney positions per building type: x/z relative to half the footprint, y relative to house height (models without own places, buildingEffects.js). */
 const CHIMNEY = {
-  smithy: [[-0.64, 1, 0.025], [-0.455, 1, 0.055]], brickworks: [0.45, 0.95, 0.4], alchemist: [0.35, 0.95, -0.4], residence: [0.12, 1.0, -0.05],
+  brickworks: [0.45, 0.95, 0.4], alchemist: [0.35, 0.95, -0.4], residence: [0.12, 1.0, -0.05],
   bank: [-0.3, 0.95, -0.3], villageCenter: [0.3, 0.9, -0.4], foundry: [0.5, 0.95, -0.4], headquarters: [0.15, 0.85, 0.1],
   sawmill: [-0.3, 0.9, -0.4], stonemason: [0.3, 0.95, -0.3], university: [-0.3, 0.95, -0.2], farm: [-0.45, 0.9, -0.2],
 };

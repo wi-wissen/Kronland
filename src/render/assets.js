@@ -14,6 +14,7 @@ import { playerColorIndex } from './playerColors.js';
 import { SUMMER_NATURE_MODELS, NATURE_MODEL_LODS } from './treeModels.js';
 import { trackLoad } from './lazyLoads.js';
 import { splitMovingParts } from './movingParts.js';
+import { prepareWaves } from './wave.js';
 
 /** Colour versions of the models in palette order (player → colour: playerColorIndex in playerColors.js). */
 export const ASSET_COLORS = ['blue', 'red', 'green', 'yellow'];
@@ -58,6 +59,9 @@ export const OWN_BUILDING_ASSETS = {
 export const KAYKIT_BUILDING_ASSETS = {};
 export const BUILDING_ASSETS = { ...KAYKIT_BUILDING_ASSETS, ...OWN_BUILDING_ASSETS };
 
+/** File name (without folder) of a building's own model at a level, or null. */
+export const ownModelName = (type, level) => { const l = OWN_BUILDING_ASSETS[type]; return l ? l[Math.min(level, l.length - 1)] : null; };
+
 /** Own building models: foundation in the model (no stone base from the game), team colour from magenta. */
 export const OWN_BUILDING_MODELS = new Set(Object.values(OWN_BUILDING_ASSETS).flat());
 const bareName = (asset) => asset.replace(/^buildings\//, '').replace(/_(blue|red|green|yellow)$/, '').replace(/\.lod\d$/, '');
@@ -65,34 +69,29 @@ const bareName = (asset) => asset.replace(/^buildings\//, '').replace(/_(blue|re
 export const isOwnBuildingModel = (asset) => !!asset && OWN_BUILDING_MODELS.has(bareName(asset));
 
 /**
- * Size correction of own models: enlarged where the outline extends beyond the footprint (mill sails). The village
- * centres and their ruin were modelled for 4×4 tiles; on 5×5 they would grow by a quarter next to figures and castle.
- * Drop their entries once they are replaced by models designed for 5×5.
+ * Size correction of own models. The ruin of the village centre was modelled for 4×4 tiles; on 5×5 it would grow by a
+ * quarter next to figures and castle.
+ * Drop the entry once it is replaced by a model designed for 5×5.
  */
-export const OWN_BUILDING_FILL = {
-  farm2: 1.3, farm3: 1.3, chapel2: 0.8, chapel3: 1.08, village: 0.9, village2: 0.9, village3: 0.9, village_ruin: 0.9,
-};
-/** Scale (tiles per model unit) and outline of the hole (tiles from the centre of the plot) of a pit model: mineGround.js cuts the terrain open there. */
-const PITS = Object.fromEntries(Object.entries(import.meta.glob('./buildingData/*.pit.json', { import: 'default', eager: true }))
+export const OWN_BUILDING_FILL = { village_ruin: 0.9 };
+/** Outline of the hole (tiles from the centre of the plot) of a pit model: mineGround.js cuts the terrain open there. */
+const PITS = Object.fromEntries(Object.entries(import.meta.glob('./buildingData/*.pit.json', { import: 'outline', eager: true }))
   .map(([k, v]) => [k.replace(/^.*\//, '').replace('.pit.json', ''), v]));
 /** @param {string|null} asset @returns {number[][]|null} */
-export const ownBuildingPit = (asset) => (asset ? PITS[bareName(asset)]?.outline ?? null : null);
+export const ownBuildingPit = (asset) => (asset ? PITS[bareName(asset)] ?? null : null);
 /**
- * Models whose own y = 0 is the ground: foundation and posts reach a little below it (no gap on uneven ground), and
- * work places (workSpots.js) refer to it. All others stand on their lowest point.
+ * Models built in tiles around the centre of their plot, with their own y = 0 as the ground: they are drawn as they are,
+ * so work places and effects (buildingData/) fit even where a flag or sail reaches beyond the plot. Foundation and posts
+ * reach a little below the ground (no gap on uneven ground). All others are fitted to the plot and stand on their lowest point.
  */
-export const OWN_BUILDING_ZERO = new Set(['smithy', 'smithy2',
-  ...['clay_mine', 'stone_mine', 'iron_mine', 'sulfur_mine'].flatMap((n) => [n, `${n}2`, `${n}3`])]);
-/**
- * Models with a fixed scale (tiles per model unit): their hole or the hill behind them has to match exactly, therefore
- * they are not fitted to the footprint. Pits bring the value with their outline.
- */
-const OWN_BUILDING_UNIT = {
-  ...Object.fromEntries(['stone_mine', 'iron_mine'].flatMap((n) => [n, `${n}2`, `${n}3`]).map((n) => [n, 1])),
-  ...Object.fromEntries(Object.entries(PITS).map(([n, p]) => [n, p.unit])),
-};
-/** @param {string|null} asset */
-export const ownBuildingUnit = (asset) => (asset ? OWN_BUILDING_UNIT[bareName(asset)] ?? 0 : 0);
+export const OWN_BUILDING_ZERO = new Set([
+  'alchemist', 'alchemist2', 'archery', 'archery2', 'bank1', 'bank2', 'barracks', 'barracks2', 'brickworks',
+  'brickworks2', 'chapel', 'chapel2', 'chapel3', 'farm', 'farm2', 'farm3', 'foundry', 'foundry2',
+  'clay_mine', 'clay_mine2', 'clay_mine3', 'iron_mine', 'iron_mine2', 'iron_mine3',
+  'sawmill', 'sawmill2', 'smithy', 'smithy2', 'stable', 'stable2', 'stone_mine', 'stone_mine2', 'stone_mine3',
+  'stonemason', 'stonemason2', 'storehouse', 'storehouse2', 'sulfur_mine', 'sulfur_mine2', 'sulfur_mine3',
+  'university', 'university2', 'village', 'village2', 'village3',
+]);
 /** @param {string|null} asset */
 export const ownBuildingZero = (asset) => !!asset && OWN_BUILDING_ZERO.has(bareName(asset));
 /** @param {string|null} asset */
@@ -120,6 +119,7 @@ export const hasAsset = (name) => cache.has(name);
 function store(name, g) {
   g.scene.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   splitMovingParts(name, g.scene);
+  prepareWaves(g.scene);
   cache.set(name, { scene: g.scene, animations: g.animations });
 }
 /** Cached models (for Renderer.dispose: free GPU data, models stay loaded). */
@@ -177,10 +177,9 @@ export async function loadAssets(players, onProgress = () => {}, baseUrl = siteU
  * Copy of a loaded model, scaled to a footprint (width × depth in tiles).
  * @param {string} name @param {number} w @param {number} d @param {number} [fill]
  * @param {string} [fitTo] model whose dimensions determine the scaling (LOD levels thus fit the original exactly)
- * @param {boolean} [zero] y = 0 of the model is the ground instead of its lowest point (OWN_BUILDING_ZERO)
- * @param {number} [unit] fixed scale in tiles per model unit, without fitting (OWN_BUILDING_UNIT); 1 = also already centred
+ * @param {boolean} [zero] the model is already in tiles around the centre of the plot (OWN_BUILDING_ZERO)
  */
-export function fittedModel(name, w, d, fill = 0.9, fitTo = name, zero = false, unit = 0) {
+export function fittedModel(name, w, d, fill = 0.9, fitTo = name, zero = false) {
   const a = cache.get(name);
   if (!a) return null;
   const obj = a.scene.clone(true);
@@ -189,11 +188,10 @@ export function fittedModel(name, w, d, fill = 0.9, fitTo = name, zero = false, 
   const box = boxOf(fitTo);
   const size = box.getSize(new THREE.Vector3());
   // fit per axis (long buildings use the long side of the plot), for a square footprint as before
-  const s = unit || Math.min((w * fill) / size.x, (d * fill) / size.z);
+  const s = zero ? 1 : Math.min((w * fill) / size.x, (d * fill) / size.z);
   obj.scale.setScalar(s);
   const c = box.getCenter(new THREE.Vector3());
-  if (unit === 1) c.x = c.z = 0;
-  obj.position.set(-c.x * s, zero ? 0 : -box.min.y * s, -c.z * s);
+  if (!zero) obj.position.set(-c.x * s, -box.min.y * s, -c.z * s);
   const g = new THREE.Group();
   g.add(obj);
   return g;

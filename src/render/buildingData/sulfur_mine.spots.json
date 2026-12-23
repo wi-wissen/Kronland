@@ -1,0 +1,18 @@
+[
+ {
+  "x": -0.698,
+  "z": 0.707,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "dreht die Kurbel der Winde"
+ },
+ {
+  "x": 1.062,
+  "z": -1.053,
+  "y": 0,
+  "yaw": 0.05,
+  "clip": "hammer",
+  "what": "zerschlägt Schwefelbrocken auf dem Stein"
+ }
+]

@@ -1,0 +1,26 @@
+[
+ {
+  "x": -1.493,
+  "z": 1.082,
+  "y": 0,
+  "yaw": 2.3,
+  "clip": "hammer",
+  "what": "schürt die Glut im Ofenmund"
+ },
+ {
+  "x": -0.003,
+  "z": 0.412,
+  "y": 0,
+  "yaw": 0.0,
+  "clip": "hammer",
+  "what": "streicht das Sandbett der glühenden Kanone ab"
+ },
+ {
+  "x": 1.147,
+  "z": 0.232,
+  "y": 0,
+  "yaw": -0.67,
+  "clip": "hammer",
+  "what": "putzt das Rohr der fertigen Kanone"
+ }
+]
