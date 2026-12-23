@@ -1,0 +1,4 @@
+work/
+.venv/
+sheet.png
+__pycache__/

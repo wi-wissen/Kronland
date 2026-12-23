@@ -39,6 +39,13 @@ nachgesehen. Außerdem sind manche Netze selbst kaputt (Orrins Ärmel); vor der 
 
 Bewegungen immer am Bilderbogen über mehrere Zeitpunkte prüfen, von vorn und von der Seite.
 
+## Baukasten (`scripts/asset-gen/sculpt/kit/`)
+Gemeinsame Bauteile und ein Befehl für alle Figuren, Anleitung in `ANLEITUNG.md`, Einrichtung mit `setup.sh`, ohne Blender. Eine Figur wird
+in einer Datei beschrieben und in rund 5 min gerechnet (mit Umhang rund 9 min). Der Schmied kommt fast gleich heraus wie die 3. Fassung.
+Nelia als Probe für Frauenfiguren hat noch Mängel: Augen von der Seite schwarz, Gesicht zu kantig, Haar wie ein Helm, Umhangkante franst
+über dem Ärmel aus, beim Sterben sinkt sie etwas in den Boden. Hüte, Helm, langer Mantel, Speer, Axt, Schild, Bogen sind nur als Standbild
+geprüft; Reiter und Reittiere fehlen. Ergebnisse liegen in `kit/work/` (nicht in Git). Token: Baukasten samt erster Nelia rund 279.000.
+
 ## Rohdateien in der Cloud
 Für Figuren und Gebäude genügen die aktuellen Konzeptbilder und Textdateien. `python scripts/cloud-zip.py` packt genau das, ohne
 Zusatzpakete. Das Verkleinern läuft nur unter Windows und ist dort noch nicht erprobt; ohne es sind die Archive größer. Offen: wo das Paket dauerhaft liegt; Idee ist ein privates Repository, der Abruf aus der Cloud ist noch nicht geprüft.
@@ -53,7 +60,7 @@ vergleichen. `node checks/bld.mjs` rendert Gebäude passend zur Größe.
 ## Nächste Schritte
 1. Orrins Neubau prüfen, Code unter `fresh/orrin/` sichern, neben die Reparatur stellen. Er zeigt auch, was eine weitere Figur wirklich kostet.
 2. Konzeptblätter aller Figuren holen (`scripts/cloud-zip.py`, liegen nur beim Maintainer).
-3. Aus Schmied und Orrin einen gemeinsamen Baukasten machen (Körper, Hände, Stiefel, Stoffe, Bewegungen), damit nicht jede Figur von null beginnt.
+3. Baukasten fertigstellen: Nelias Kopf, Haar und Umhang überarbeiten (läuft), erst danach weitere Frauenfiguren.
 4. Kleine erste Gruppe bauen und zeigen, dann die übrigen in Gruppen.
 5. Weitere Abläufe abnehmen: Bogen, Speer, Arbeiten, Reiten. Im Rennen stockt das letzte Fünftel des Originals, beim Schmied ersetzt durch
    den gespiegelten Schritt.
