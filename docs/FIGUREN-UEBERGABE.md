@@ -120,3 +120,11 @@ heutige Modelle oder Entwürfe. Je nach Ergebnis entstehen so auch die übrigen 
 **Bildmodelle verglichen** (23.12.2026, je zwei Bilder, `buildings/ideas2.mjs`): `openai/gpt-image-2.6-sunburst` (rund 0,03 $ je Bild) trifft den
 Spielstil am besten, `google/gemini-nano-banana-3` (0,05 $) zeichnet feiner, eher wie eine Illustration. Beide zeigen die Lehmgrube als echtes Loch
 und halten Dach und Bodenplatte ein. Seedream 5.0 Flash ist verworfen. Weitere Bilder erst nach Freigabe.
+
+## Pflanzen
+Alle fünf Baumarten und der Busch, Sommer und Winter (auch das bisher fehlende `bush_winter`), sind im Code neu gebaut
+(`scripts/asset-gen/sculpt/flora/`, `build.sh`, `FLORA` = Arbeitsordner). Kein Modell hat mehr Dreiecke oder Punkte als vorher (`LIM` in
+`trees.py`), zusammen 2,3 statt 7,2 MB. Kosten rund 313.000 Token. Schwäche der ersten Fassung: von oben unruhig, Arten verschwimmen, Kronen
+der Buche doppelt so breit; zweite Fassung läuft. Beim Einbau `cross: true` in `src/render/treeModels.js` entfernen (sonst doppelte Dreiecke),
+Wind-Biegehöhen senken (Kiefer 2,2, Buche 1,1, Birke 1,0), MODELLE.md und CREDITS.md anpassen.
+**Entscheidung Gebäudeentwürfe:** ChatGPT-Modell zeichnet die übrigen, aber erst nach dem Vergleich mit den 3D-Versuchen ohne Bild.
