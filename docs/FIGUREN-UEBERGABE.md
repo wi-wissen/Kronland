@@ -128,3 +128,6 @@ Alle fünf Baumarten und der Busch, Sommer und Winter (auch das bisher fehlende 
 der Buche doppelt so breit; zweite Fassung läuft. Beim Einbau `cross: true` in `src/render/treeModels.js` entfernen (sonst doppelte Dreiecke),
 Wind-Biegehöhen senken (Kiefer 2,2, Buche 1,1, Birke 1,0), MODELLE.md und CREDITS.md anpassen.
 **Entscheidung Gebäudeentwürfe:** ChatGPT-Modell zeichnet die übrigen, aber erst nach dem Vergleich mit den 3D-Versuchen ohne Bild.
+**Ergebnis Schmiede ohne Bild** (`buildings/new/smithy_text/`, rund 282.000 Token, 8.247 und 11.954 Dreiecke): eigenständige Form mit runder
+Glutschale, schwarzem Dach und schiefem Schornstein, in Spielgröße sofort erkennbar. Schwächen: Hof der Stufe 2 überladen, Rückseite schlicht,
+Steine feiner als beim Wohnhaus. Zum Vergleich wird die Schmiede auch nach dem ChatGPT-Bild gebaut.
