@@ -894,7 +894,8 @@ Startmenü → Programmier-Abenteuer → **Welteneditor**. Die Vorschau-Simulati
   danach geht es zurück in den Editor.
 - Gespeichert wird die Karte als `world.terrain` (Höhen und Flags Base64, Bäume/Haufen/Plätze/Schächte, Gegenstände
   `{kind: "coin"|"flower", x, y}` und Spuren `{kind: "track", x, y, strength}` in `features`, Startplätze); beim
-  Testspielen und Öffnen kommt alles zurück.
+  Testspielen und Öffnen kommt alles zurück. Siedlungsplätze stehen mit ihrer Größe darin
+  (`{kind: "spot", x, y, w, h}`); ohne `w`/`h` ist es ein alter Platz mit 4×4 Kacheln, der so bleibt.
 
 ## Tests
 

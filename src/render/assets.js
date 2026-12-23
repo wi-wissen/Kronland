@@ -65,8 +65,14 @@ const bareName = (asset) => asset.replace(/^buildings\//, '').replace(/_(blue|re
 /** @param {string|null} asset e.g. 'buildings/house' */
 export const isOwnBuildingModel = (asset) => !!asset && OWN_BUILDING_MODELS.has(bareName(asset));
 
-/** Enlargement of own models whose outline extends beyond the footprint (mill sails). */
-export const OWN_BUILDING_FILL = { farm2: 1.3, farm3: 1.3, chapel2: 0.8, chapel3: 1.08 };
+/**
+ * Size correction of own models: enlarged where the outline extends beyond the footprint (mill sails). The village
+ * centres and their ruin were modelled for 4×4 tiles; on 5×5 they would grow by a quarter next to figures and castle.
+ * Drop their entries once they are replaced by models designed for 5×5.
+ */
+export const OWN_BUILDING_FILL = {
+  farm2: 1.3, farm3: 1.3, chapel2: 0.8, chapel3: 1.08, village: 0.9, village2: 0.9, village3: 0.9, village_ruin: 0.9,
+};
 /**
  * Pits: ground = fraction of the model height below the ground disc – so far the model is sunk. The terrain
  * hides the sunken shaft; therefore a "foil" lies below the ground disc: the opening of the model, rasterised

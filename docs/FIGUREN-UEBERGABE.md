@@ -143,7 +143,7 @@ bei `state === 'working'` an den Plätzen aus `<name>.spots.json` (Ort, Blickric
 schon die Bewegung `hammer`. Bergwerke haben 5 bis 7 Arbeiter, dort nur so viele zeigen, wie es Plätze gibt. Bildrate auf dem Handy prüfen.
 
 **Wellen:** 1. Lager, Bank, Ziegelei, Steinmetz, Hof, Kapelle, Schmiede fertigstellen. 2. Sägewerk, Alchemist, Kaserne, Gießerei, Schießplatz, Stall,
-Dorfzentrum, Hochschule, Steinbruch, Eisenmine, Schwefelmine. **Welle 2 ist freigegeben** (Schmiede abgenommen) und läuft nach `docs/AUFTRAG-GEBAEUDE.md` in weiteren Sitzungen, das Dorfzentrum erst nach der Prüfung der Grundfläche. Danach im Spiel erproben (sichtbare Arbeiter, Bildrate). Burg und Turm laufen getrennt. Wohnhaus bleibt.
+Dorfzentrum, Hochschule, Steinbruch, Eisenmine, Schwefelmine. **Welle 2 ist freigegeben** (Schmiede abgenommen) und läuft nach `docs/AUFTRAG-GEBAEUDE.md` in weiteren Sitzungen, das Dorfzentrum mit 5×5 Kacheln (`docs/GRUNDFLAECHEN.md`). Danach im Spiel erproben (sichtbare Arbeiter, Bildrate). Burg und Turm laufen getrennt. Wohnhaus bleibt.
 
 **Burg 1–3 und Kanonenturm** (`buildings/new/keep3/`, `go.sh castle|castle2|castle3|tower3`): Höhe 6,4 / 8,4 / 10,3 und 6,0 Kacheln, alle Stufen unter
 den heutigen Dreieckszahlen, ohne Bodenplatte. Beim Einbau um 0,1 Kacheln einsenken (nicht über `OWN_BUILDING_PIT`, das zeichnet eine Grube).

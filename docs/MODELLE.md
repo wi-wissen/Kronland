@@ -637,7 +637,7 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
   Passt die Rückansicht nicht zur Vorderansicht (anderes Seitenverhältnis), nur aus der Vorderansicht bauen.
 - **Ohne Wimpel** (`spec.banner: false`): Ruinen und neutrale Objekte. **Ohne Symbol** (kein `spec.icon`): Bild 1 bleibt
   leer, die Beschreibung trägt allein (Brücke, Lagerfeuer).
-- **Einpassen im Spiel:** je Achse auf die Grundfläche (`OWN_BUILDING_FILL` vergrößert einzelne Modelle),
+- **Einpassen im Spiel:** je Achse auf die Grundfläche (`OWN_BUILDING_FILL` vergrößert oder verkleinert einzelne Modelle),
   Gruben versenkt mit dunkler Öffnung (`OWN_BUILDING_PIT`: `ground` = Anteil unter der Bodenscheibe, das Modell liegt
   3 cm über dem Gelände). Darunter liegt eine „Folie“ (`src/render/pit.js`, einmal je Modell gerechnet): Draufsicht
   gerastert (höchste Fläche je Zelle bis knapp über der Bodenscheibe), tiefe Zellen ohne Verbindung nach außen

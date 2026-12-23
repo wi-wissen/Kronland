@@ -14,6 +14,8 @@ sie sind Balancing-Stellschrauben und stehen gebündelt in `src/sim/data/`.
   beim Bauen eingeebnet (§6a). Trampelpfade und Fußspuren sind nur Optik (§14).
 - Rohstoffe werden beim Abbau sofort dem Spieler gutgeschrieben.
 - Ausnahmen beim Bauen: Dorfzentren nur auf **Siedlungsplätzen**, Minen nur auf **Schächten**.
+- Das Dorfzentrum belegt **5×5** Kacheln wie die Burg, ebenso jeder neue Siedlungsplatz. Plätze aus älteren
+  Spielständen und Editor-Karten bleiben 4×4 groß, ein Dorfzentrum dort auch (`sizedSpot` in `src/sim/world.js`).
 - Spielzeit läuft in festen Takten (10 Takte pro Sekunde).
 
 ## 2. Rohstoffe

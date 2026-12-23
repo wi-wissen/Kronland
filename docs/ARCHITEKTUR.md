@@ -304,7 +304,7 @@ Drei Schichten, jede einzeln getestet (`tests/save/`):
 
 | Datei | Aufgabe |
 |---|---|
-| `sim/serialize.js` | `saveGame(sim, extra)` → reiner JSON-Zustand der Simulation, `loadGame(state)` → `Sim`. Karte als Base64 (Int32/Uint8), Nebel als Bitfelder, KI-Gedächtnis (`ai`) als Teil der Simulation; Kamera und Etappe in `extra` (ältere Stände mit `extra.ais` werden übernommen). |
+| `sim/serialize.js` | `saveGame(sim, extra)` → reiner JSON-Zustand der Simulation, `loadGame(state)` → `Sim`. Karte als Base64 (Int32/Uint8), Nebel als Bitfelder, KI-Gedächtnis (`ai`) als Teil der Simulation; Kamera und Etappe in `extra` (ältere Stände mit `extra.ais` werden übernommen). Siedlungsplätze ohne Größe (ältere Stände) bleiben 4×4 (`sizedSpot`). |
 | `save/format.js` | Umschlag mit Kennzeichen und Versionen, Metadaten, Prüfung (`parseSaveText`), Migration, Dateiname. Fehler als `SaveError` mit i18n-Code `saves.err.*`. |
 | `save/store.js`, `backends.js`, `codec.js` | Mehrere Plätze: `index` (Liste mit Vorschaubild) + `slot:<id>` (komprimierter Umschlag). Schreibvorgänge in einer Warteschlange; Platz und Liste werden gemeinsam geschrieben (`backend.atomic`). |
 
