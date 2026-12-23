@@ -58,7 +58,9 @@ Schmiede 2; Türme und Dächer teils verzogen. Weg: Befunde aus der Nähe bestä
 vergleichen. `node checks/bld.mjs` rendert Gebäude passend zur Größe.
 
 ## Nächste Schritte
-1. Orrins Neubau prüfen, Code unter `fresh/orrin/` sichern, neben die Reparatur stellen. Er zeigt auch, was eine weitere Figur wirklich kostet.
+1. Orrins Neubau (`fresh/orrin/`, Blatt über `SHEET=`, dazu `motions.json` in den Arbeitsordner) nacharbeiten: Haar grob mit harter Kante an der
+   Schläfe, Schärpe sticht beim Rennen durch den Hemdsaum, rechte Hand immer offen, Griffpunkt am Stock je Bewegung verschieden (rutscht beim
+   Überblenden), Magenta ist (222, 3, 184). Kosten: rund 361.000 Token ohne Baukasten.
 2. Konzeptblätter aller Figuren holen (`scripts/cloud-zip.py`, liegen nur beim Maintainer).
 3. Baukasten fertigstellen: Nelias Kopf, Haar und Umhang überarbeiten (läuft), erst danach weitere Frauenfiguren.
 4. Kleine erste Gruppe bauen und zeigen, dann die übrigen in Gruppen.
