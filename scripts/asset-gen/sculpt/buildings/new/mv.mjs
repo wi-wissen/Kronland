@@ -1,6 +1,6 @@
 // checks that the game's own cut (src/render/movingParts.js, entry farm2) takes exactly the sails
-import { createRequire } from 'module'; import fs from 'fs'; const R = createRequire('/home/user/Kronland/x.js');
-const T = await import('/home/user/Kronland/node_modules/three/build/three.module.js'); const { MOVING_PARTS, partAt, splitGeometry } = await import('/home/user/Kronland/src/render/movingParts.js');
+import { createRequire } from 'module'; import fs from 'fs'; const R = createRequire(process.cwd() + '/x.js');
+const T = await import(process.cwd() + '/node_modules/three/build/three.module.js'); const { MOVING_PARTS, partAt, splitGeometry } = await import(process.cwd() + '/src/render/movingParts.js');
 for (const l of ['', '.lod1', '.lod2']) {
   const b = fs.readFileSync(`out/farm2${l}.bin`), P = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), mv = JSON.parse(fs.readFileSync(`out/farm2${l}.mv`)); const parts = MOVING_PARTS.farm2; const bad = {}; let drop = 0, wrong = 0; const ex = [];
   mv.forEach((m, t) => { const c = [0, 1, 2].map((k) => new T.Vector3(P[t * 9 + k * 3], P[t * 9 + k * 3 + 1], P[t * 9 + k * 3 + 2])), v = c[0].clone().add(c[1]).add(c[2]).divideScalar(3), o = partAt(parts, v); let w = (o === 0) !== !!m; const e = Math.max(c[0].distanceTo(c[1]), c[1].distanceTo(c[2]), c[2].distanceTo(c[0])); const d = e > .08 && c.some((q) => partAt(parts, q) !== o); if (d) drop++; else if (w) wrong++; if (d || w) ex.push([m, ...v.toArray().map((x) => +x.toFixed(2)), d ? 'drop' : 'wrong', +e.toFixed(2)].join(' ')); });

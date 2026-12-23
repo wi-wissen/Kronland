@@ -1,5 +1,5 @@
 // node save.mjs out/farm2 … : raw arrays + PNGs -> GLB like the game files (weld, meshopt medium, mozjpeg)
-import { createRequire } from 'module'; import fs from 'fs'; const R = createRequire('/home/user/Kronland/x.js'); const imp = (m) => import(R.resolve(m));
+import { createRequire } from 'module'; import fs from 'fs'; const R = createRequire(process.cwd() + '/x.js'); const imp = (m) => import(R.resolve(m));
 const { Document, NodeIO } = await imp('@gltf-transform/core'), { ALL_EXTENSIONS } = await imp('@gltf-transform/extensions'), { weld, meshopt } = await imp('@gltf-transform/functions'), { MeshoptEncoder, MeshoptDecoder } = await imp('meshoptimizer'), sharp = (await imp('sharp')).default;
 await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 for (const s of process.argv.slice(2)) {
