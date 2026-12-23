@@ -523,11 +523,15 @@ Behebt Fehler an vorhandenen Figuren ohne Bild-zu-3D-Generator. **Probestand:** 
   das Modell, `grade.py` misst daran nur, wie weit jedes Material danebenliegt, und verschiebt es als Ganzes. Die Projektion selbst
   wird nicht verwendet, sie hinterlässt Kanten und Flecken.
 - `nelia`: verfeinert die Gesichtsdreiecke an Ort und Stelle (Nase glatt, Strähne aus dem Auge, Mund zu öffnen, Lider), gibt Umhang
-  und Zopf eigene Knochen und trennt Umhang und Ärmel.
+  und Zopf eigene Knochen, trennt Umhang, Arme und Rumpf in eigene Schalen, ersetzt die Ärmel und ergänzt Finger-Knochen, Schwert
+  und Scheide (`Sword` nur im Angriff sichtbar, `Hilt` sonst).
 - `smith`: Ellbogen und Handgelenke dort, wo man sie sieht, Hammer starr in der Faust, Schürze am Rumpf, Schmiede-Clip mit
-  Amboss und Zange, tiefere Arme beim Tragen.
+  Amboss und Zange, Kopf als ein starres Stück.
+- `moves.py`: die Bewegungen beider Figuren (Stehen, Gehen, Rennen, Tragen, Jubeln, Schwerthieb), gerechnet statt aus dem Generator:
+  Füße bleiben am Boden, Arme und Beine per IK. Nur `die` stammt noch aus dem alten Clip.
 
-Fallen: Tangenten mitschreiben, sonst wirkt das Gesicht facettiert. Figuren immer in Nahaufnahme aus mehreren Winkeln neben der
+Fallen: Die Knochen der generierten Skelette liegen beim Schmied bis zu 10 cm neben dem Körper. Darum dreht alles um Gelenke, die am
+Netz gemessen sind (`J` in `smith.py`/`nelia.py`), und die Gewichte werden daran neu berechnet. Tangenten mitschreiben, sonst wirkt das Gesicht facettiert. Figuren immer in Nahaufnahme aus mehreren Winkeln neben der
 heutigen Fassung prüfen.
 
 ```bash

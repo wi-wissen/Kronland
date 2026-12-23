@@ -7,7 +7,7 @@ from anim import *
 
 what, wd = sys.argv[1], sys.argv[2]
 LEGS = lambda r: [(a + 'UpLeg', a + 'Leg', r) for a in ('Left', 'Right')] + [(a + 'Leg', a + 'Foot', r * .85) for a in ('Left', 'Right')]
-WIND = {'walk': 1.6, 'run': 5.5}; LOOPS = {'idle', 'walk', 'run', 'cheer', 'carry', 'hammer', 'attack'}
+WIND = {'walk': 1.6, 'run': 3.2}; LOOPS = {'idle', 'walk', 'run', 'cheer', 'carry', 'hammer', 'attack'}
 
 
 def blinks(T, name):
@@ -15,17 +15,17 @@ def blinks(T, name):
 
 
 def clip_job(a):
-    name, sk, rig, sets, lid = a; T, loc = sk.local(sk.clips[name]); W = sk.world(loc); d = {}
+    import nelia, moves as mv; name, sk, rig, sets, lid, body = a; T, poses, curl = nelia.motion(sk, name, *body, rig.names); W = mv.world(sk, poses); d = nelia.fingers({b: np.stack([f[b] for f in poses]) for b in ('LeftHand', 'RightHand')}, curl)
     for s in sets: d.update(chains(sk, W, T, rig, wind=WIND.get(name, 0) * s.get('wind', 1), loop=name in LOOPS, **{k: v for k, v in s.items() if k != 'wind'}))
     b = blinks(T, name)
     if b.any(): d['Lids'] = on_parent(sk, W, rig, 'Lids', lid_move(lid, b))
-    tracks = channels(sk, W, rig, d)
+    tracks = mv.tracks(sk, W) + channels(sk, W, rig, d)
     if b.any(): tracks.append(dict(node='Lids', path='scale', values=np.repeat(np.where(b > .01, 1., .001), 3).tolist()))          # open lids shrink away inside the head
-    return name, dict(times=np.round(T, 4).tolist(), tracks=tracks)
+    return name, dict(times=np.round(T, 4).tolist(), tracks=tracks, replace=True, hide=['Hilt'] if name == 'attack' else ['Sword']), {**{b: np.stack([f[b] for f in poses]) for b in sk.order}, **{k: x for k, x in d.items() if k != 'Lids'}}
 
 
-def all_clips(sk, rig, sets, lid, names=None):
-    with ProcessPoolExecutor(4) as ex: return dict(ex.map(clip_job, [(n, sk, rig, sets, lid) for n in (names or sk.clips)]))
+def all_clips(sk, rig, sets, lid, body, names=None):
+    with ProcessPoolExecutor(4) as ex: return list(ex.map(clip_job, [(n, sk, rig, sets, lid, body) for n in (names or sk.clips)]))
 
 
 def eyelid(center, deg): return ('rot', np.asarray(center, float), deg)
@@ -33,14 +33,15 @@ def lid_move(l, b): return rotx(b * l[2], l[1]) if l[0] == 'rot' else shift(b, l
 
 
 CAPE_SETS = [dict(chain_list=[[f'Cape{i}{j}' for j in range(4)] for i in 'LCR'], coll=LEGS(.095) + [('Hips', 'Spine01', .125)], stiff=.05, tail={f'Cape{i}0': np.array([0, -.20, -.03]) for i in 'LCR'}),
-             dict(chain_list=[['Braid0', 'Braid1', 'Braid2']], stiff=.08, wind=.4, coll=[('Spine01', 'neck', .165)], tail={'Braid0': np.array([0, -.16, -.004])})]
+             dict(chain_list=[['Braid0', 'Braid1', 'Braid2']], stiff=.08, wind=1.2, coll=[('Spine01', 'neck', .165)], tail={'Braid0': np.array([0, -.16, -.004])})]
 
 
 if __name__ == '__main__':
     import bake as bk
     name = what
     if what == 'smith':
-        import smith as m; sk = Skel(f'{wd}/Smith.skel.json'); mesh, col, nor, rig, ham = m.make(wd); clips = {k: m.clip(sk, k) for k in ('idle', 'walk', 'run', 'carry', 'cheer', 'die')}; clips['hammer'] = m.forge(sk, ham)
+        import smith as m; sk = Skel(f'{wd}/Smith.skel.json'); mesh, col, nor, rig, ham = m.make(wd); clips = {k: m.clip(sk, k, ham) for k in ('idle', 'walk', 'run', 'carry', 'cheer', 'die')}; clips['hammer'] = m.forge(sk, ham)
     else:
-        import nelia as m; sk = Skel(f'{wd}/Nelia.skel.json'); mesh, col, nor, rig, lid = m.make(wd); clips = all_clips(sk, rig, CAPE_SETS, lid)
+        import nelia as m; sk = Skel(f'{wd}/Nelia.skel.json'); mesh, col, nor, rig, lid, body = m.make(wd); done = all_clips(sk, rig, CAPE_SETS, lid, body); clips = {k: c for k, c, _ in done}
+        m.mv.tear(mesh, rig.names, sk.rest, [d for _, _, d in done], lambda c: (c[:, 1] > .72) & (c[:, 1] < 1.10) & ((np.abs(c[:, 0]) > .12) | (c[:, 2] < -.10)))
     bk.save(f'{wd}/{name}', mesh, col, nor, rig, clips); print('saved', name)
