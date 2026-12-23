@@ -129,10 +129,23 @@ describe('Figures: baked animation = three.js skinning', () => {
       action.stop();
       mixer.uncacheAction(clip);
       expect(worst / height, part).toBeLessThan(0.01);
-      // game model: the same tool at the same place (centroid; own, coarser mesh)
+      // game model: the same tool at the same place (centroid of the surface; own, coarser mesh)
       if (game) {
         const gGeo = mergeCharacterGeometry(game.scene, bake, { include }, [8, 4]);
-        const centroid = (g, from, n, frame) => { const c = new THREE.Vector3(); for (let i = 0; i < n; i++) c.add(bakedPosition(g, bake, frame, from + i)); return c.divideScalar(n); };
+// weighted by triangle area: the plain mean of the vertices depends on how they are spread over the mesh
+        const centroid = (g, from, n, frame) => {
+          const c = new THREE.Vector3(), tri = new THREE.Triangle(), mid = new THREE.Vector3(), idx = g.index;
+          let area = 0;
+          for (let t = 0; t < (idx ? idx.count : g.attributes.position.count); t += 3) {
+            const [i, j, k] = [t, t + 1, t + 2].map((x) => (idx ? idx.getX(x) : x));
+            if (i < from || i >= from + n) continue;
+            tri.set(bakedPosition(g, bake, frame, i), bakedPosition(g, bake, frame, j), bakedPosition(g, bake, frame, k));
+            const w = tri.getArea();
+            area += w;
+            c.addScaledVector(tri.getMidpoint(mid), w);
+          }
+          return c.divideScalar(area);
+        };
         const gm = [];
         game.scene.traverse((o) => { if (o.isMesh && (o.isSkinnedMesh || include.includes(partName(o)))) gm.push(o); });
         const gFlat = !gm.every((o) => o.geometry.index);

@@ -54,6 +54,9 @@
           "hammer",
           "build"
         ],
+        "Load": [
+          "carry"
+        ],
         "Pickaxe": [
           "mine"
         ]
@@ -603,7 +606,14 @@
         "walk": "walk"
       },
       "clipHide": {
-        "forge": { "from": "hammer", "bones": ["anvil", "block", "workpiece"] }
+        "forge": {
+          "from": "hammer",
+          "bones": [
+            "anvil",
+            "block",
+            "workpiece"
+          ]
+        }
       }
     },
     "SmithF": {

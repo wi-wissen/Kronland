@@ -1511,7 +1511,7 @@ export class Renderer {
         // waiting workers on their ring slot look towards the building
         const b = this.sim.entities.get(e.target);
         if (b) yaw = Math.atan2(b.x + (b.w ?? 1) / 2 - x, b.y + (b.h ?? 1) / 2 - z);
-      }
+      } else if (moving && e.carry && e.intent === 'work' && this.chars.hasLoad(this.roleOf(e), e.id)) clip = 'carry'; // raw goods from the store
     } else {
       const working = !moving && e.job && e.path.length === 0;
       if (working) {

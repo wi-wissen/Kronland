@@ -1,0 +1,57 @@
+// Install a finished figure (near + far file) into the game: animations only stay in the far file, clips and
+// tools are entered in the manifest.
+//
+//   node scripts/asset-gen/install-figure.mjs <folder with <Model>.glb and <Model>.lod1.glb> <Model>
+//
+// Tools are separate meshes without a skin; each shows only in the clips of TOOL_CLIPS. An unknown tool is an error,
+// so that nothing is carried around in every clip by accident.
+import fs from 'node:fs';
+import path from 'node:path';
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { prune } from '@gltf-transform/functions';
+import { CLIP_KEYS } from '../../src/render/characters.js';
+import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+
+const TOOL_CLIPS = { Axe: ['chop'], Pickaxe: ['mine'], Load: ['carry'], Hammer: ['hammer', 'build'], Tool: ['hammer', 'build'] };
+const DIR = 'public/models/characters';
+
+const [src, model] = process.argv.slice(2);
+if (!src || !model) { console.error('usage: install-figure.mjs <folder> <Model>'); process.exit(1); }
+await MeshoptDecoder.ready; await MeshoptEncoder.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
+  .registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+
+/** Names of the separate tools: the node itself or its parent carries the name, the mesh is called <Tool>_mesh. */
+const toolsOf = (doc) => doc.getRoot().listNodes().filter((n) => n.getMesh() && !n.getSkin())
+  .map((n) => n.getParentNode()?.getName() && n.getName().startsWith(n.getParentNode().getName()) ? n.getParentNode().getName() : n.getName());
+
+const near = await io.read(path.join(src, `${model}.glb`));
+const far = await io.read(path.join(src, `${model}.lod1.glb`));
+const clips = far.getRoot().listAnimations().map((a) => a.getName()).sort();
+if (!clips.includes('idle') || !clips.includes('walk')) throw new Error(`${model}: far file has no idle/walk`);
+const known = new Set([...CLIP_KEYS, ...Object.values(JSON.parse(fs.readFileSync(`${DIR}/manifest.json`, 'utf8')).models).flatMap((m) => Object.keys(m.clips ?? {}))]);
+const tools = [...new Set(toolsOf(far))].sort();
+const missing = tools.filter((t) => !toolsOf(near).includes(t));
+if (missing.length) throw new Error(`${model}: only in the far file: ${missing}`);
+
+for (const a of near.getRoot().listAnimations()) {
+  a.listChannels().forEach((c) => c.dispose());
+  a.listSamplers().forEach((s) => s.dispose());
+  a.dispose();
+}
+await near.transform(prune({ keepLeaves: true, keepAttributes: true }));
+
+const file = `${DIR}/manifest.json`, manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+const def = manifest.models[model] ??= { lods: 1, height: 0.81, teamMarker: true };
+def.clips = Object.fromEntries(clips.filter((c) => known.has(c)).map((c) => [c, c]));
+delete def.props;
+for (const t of tools) {
+  const on = TOOL_CLIPS[t]?.filter((c) => clips.includes(c) || c === 'build');
+  if (!on) throw new Error(`${model}: unknown tool ${t}, add it to TOOL_CLIPS`);
+  (def.props ??= {})[t] = on;
+}
+await io.write(`${DIR}/${model}.glb`, near);
+fs.copyFileSync(path.join(src, `${model}.lod1.glb`), `${DIR}/${model}.lod1.glb`);
+fs.writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n');
+console.log(model, `${(fs.statSync(`${DIR}/${model}.glb`).size / 1e6).toFixed(2)} MB near`, 'clips:', clips.join(' '), '| tools:', tools.join(' ') || 'none');

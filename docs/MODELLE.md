@@ -231,6 +231,10 @@ erscheinen. Beim Backen bekommt jedes Werkzeug einen eigenen „Knochen“: die 
 (darf eigene Animation haben, z. B. zwischen beiden Händen ausgerichtet). In anderen Clips wird er auf
 einen Punkt zusammengezogen. Kein Shader-Zweig, keine zusätzlichen Zeichenaufrufe.
 
+**Fertige Figur einbauen:** `node scripts/asset-gen/install-figure.mjs <Ordner> <Modell>` übernimmt Nah- und Ferndatei
+(Skelett und Bewegungen nur in der Ferndatei) und trägt Clips und Werkzeuge ins Manifest ein. Das Netz `Load` ist die Last
+und nur beim Tragen (`carry`) zu sehen; Arbeiter mit eigener Last tragen den Rohstoff damit sichtbar vom Lager zur Werkstatt.
+
 **Bögen und Armbrüste** sind dagegen Teil des Meshy-Netzes (kein `props`-Teil, an die Hand gewichtet): Form und Lage
 in der Hand kommen aus Konzept und Meshy-Modell. Der Bogen der Bogenschützen und Bogenräuber ist ein flaches, geknicktes
 Band ohne Sehne, der Griff sitzt im oberen Drittel. Im Spielmodell (lod1) ist er mit Hand und Körper zu einem Netz
