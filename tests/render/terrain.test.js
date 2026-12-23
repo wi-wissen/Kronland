@@ -33,6 +33,9 @@ describe('Terrain.updateArea', () => {
     const sim = new Sim({ seed: 42 });
     const t = new Terrain(sim.map, sim.waterLevel, Q);
     const site = slopeSite(sim);
+    // Creating the game already levels under the start buildings; those events are in the mesh of `t` and must not be
+    // taken for the one of this site
+    sim.events = [];
     expect(levelSite(sim, site.x, site.y, 3, 3)).toBe(true);
     const ev = sim.events.find((e) => e.type === 'terrainChanged');
     t.updateArea(ev.x, ev.y, ev.w, ev.h);
@@ -41,6 +44,26 @@ describe('Terrain.updateArea', () => {
     expect(maxDiff(t.geometry.attributes.position.array, fresh.geometry.attributes.position.array)).toBeLessThan(1e-6);
     expect(maxDiff(t.geometry.attributes.normal.array, fresh.geometry.attributes.normal.array)).toBeLessThan(1e-4);
     expect(maxDiff(t.splatA, fresh.splatA)).toBeLessThan(1e-4);
+  });
+
+  it('stays equal to a rebuild after many sites, also at the map edges', () => {
+    const sim = new Sim({ seed: 7 }), m = sim.map;
+    const t = new Terrain(m, sim.waterLevel, Q);
+    const sites = [[0, 0], [m.width - 5, m.height - 5], [0, 40], [40, m.height - 5]];
+    for (let i = 0; i < 24; i++) sites.push([1 + ((i * 37) % 90), 1 + ((i * 53) % 90)]);
+    let levelled = 0;
+    sites.forEach(([x, y], i) => {
+      sim.events = [];
+      const w = 3 + (i % 3);
+      if (levelSite(sim, x, y, w, w)) levelled++;
+      for (const e of sim.events) t.updateArea(e.x, e.y, e.w, e.h);
+    });
+    expect(levelled).toBeGreaterThan(15);
+    const fresh = new Terrain(m, sim.waterLevel, Q);
+    expect(maxDiff(t.grid, fresh.grid)).toBeLessThan(1e-6);
+    expect(maxDiff(t.geometry.attributes.normal.array, fresh.geometry.attributes.normal.array)).toBeLessThan(1e-4);
+    expect(maxDiff(t.splatA, fresh.splatA)).toBeLessThan(1e-4);
+    expect(maxDiff(t.splatB, fresh.splatB)).toBeLessThan(1e-4);
   });
 
   it('building area (setPad) is exactly flat in the mesh at the sim height', () => {
