@@ -109,3 +109,7 @@ weil Meshy es nicht anders konnte.
 Kartenerzeugung legt Schächte schon auf 3×3-Absätze an den Flanken der Erzberge (`mineHills` in `mapgen.js`), Missionen setzen sie teils ins
 Flache (`addShaft`); der Fels muss also auch frei stehend wirken. Gebäude haben in der Darstellung bisher keine Drehung: das Bergwerk
 bräuchte eine nach dem Hang (nur Darstellung, Grundfläche ist quadratisch).
+
+**Versuch vom 23.12.2026:** Die Entwürfe der Bild-KI überzeugen den Maintainer nicht, am wenigsten die Lehmgrube (Klotz statt Loch). Darum bauen
+Unteragenten Schmiede (2 Stufen) und Lehmgrube (3 Stufen) direkt aus der Beschreibung, nur mit dem Wohnhaus als Stilvorbild und ohne Blick auf
+heutige Modelle oder Entwürfe. Je nach Ergebnis entstehen so auch die übrigen Gebäude.
