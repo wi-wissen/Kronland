@@ -5,7 +5,8 @@ Stand: 23.12.2026, Entwurfs-PR 91, Zweig `claude/dreamy-thompson-7s465r`. **Im S
 
 ## Vorgaben des Maintainers
 - **Kein Meshy** (keine Erzeugung, keine Credits).
-- Die vorhandenen Figuren reparieren statt ersetzen; Gesicht und Bemalung sollen bleiben. Ein Neubau nach dem Konzeptblatt entsteht zum Vergleich.
+- **Entscheidung vom 23.12.2026: Der neu gebaute Schmied, 3. Fassung (`fresh/v3/`), ist das Vorbild. In dieser Art sollen die übrigen Figuren
+  nach ihrem Konzeptblatt neu entstehen.** Die Reparatur (`mend.py`) bleibt Rückfallweg.
 - Größte Schwäche waren die Bewegungen. Die Abläufe sind bei fast allen Figuren gleich, also einmal abnehmen und auf alle übertragen.
 - Gehen wie im Original, der Kopf bewegt sich mit. Stehen ruhiger als im Original, Arme nah am Körper.
 - Helden und normale Figuren gehen denselben Weg.
@@ -44,12 +45,12 @@ wurden aus 6,5 MB 0,4 MB, für rund 50 Figuren also geschätzt 20 bis 25 MB stat
 vollständigen Ordner. Offen: wo das Paket dauerhaft liegt; Idee ist ein privates Repository, der Abruf aus der Cloud ist noch nicht geprüft.
 
 ## Nächste Schritte
-1. Orrins Neubau nach dem Konzeptblatt prüfen, Code unter `fresh/orrin/` sichern, neben die Reparatur stellen.
-2. Orrins Reststellen glätten. Prüfen mit `checks/or.sh` und `checks/orc.sh`.
-3. Rennen in `library.py` glätten: Das letzte Fünftel stockt im Original, beim Schmied ersetzt durch den gespiegelten Schritt.
-4. Reparierten Schmied auf `library.py` umstellen.
-5. Klappt der gemeinsame Weg bei Orrin: Gelenkmessung möglichst automatisieren, auf die übrigen Figuren übertragen. Bogen-, Speer- und
-   Arbeitsabläufe nach demselben Muster abnehmen.
+1. Orrins Neubau prüfen, Code unter `fresh/orrin/` sichern, neben die Reparatur stellen. Er zeigt auch, was eine weitere Figur wirklich kostet.
+2. Konzeptblätter aller Figuren holen (`scripts/figure-zip.py`, liegen nur beim Maintainer).
+3. Aus Schmied und Orrin einen gemeinsamen Baukasten machen (Körper, Hände, Stiefel, Stoffe, Bewegungen), damit nicht jede Figur von null beginnt.
+4. Kleine erste Gruppe bauen und zeigen, dann die übrigen in Gruppen.
+5. Weitere Abläufe abnehmen: Bogen, Speer, Arbeiten, Reiten. Im Rennen stockt das letzte Fünftel des Originals, beim Schmied ersetzt durch
+   den gespiegelten Schritt.
 6. Gebäude durchsehen.
-7. Nach Freigabe: Spielauflösungen bauen, im Spiel prüfen, Tests laufen lassen.
+7. Vor der Übernahme ins Spiel: Freigabe, Spielauflösungen, Prüfung im Spiel, Tests.
 8. Weitere Punkte aus dem Plan: technische Lücken, Mission 5 als Probe, Dialogszene, Testvideo.
