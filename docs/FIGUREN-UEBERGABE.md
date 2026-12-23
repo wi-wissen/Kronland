@@ -96,3 +96,4 @@ Alle Gebäude im Spielmaßstab verglichen (23.12.2026). Burg (10,9 → 9,2 → 7
 gebaut, ebenso alle Bäume. Neu zu bauen: Schmiede 2 (gleicht Lager 1), Bank 2 (gleiche Form und Höhe wie Stufe 1). Anzupassen: Hof 3,
 Schießplatz 2, Gießerei 2 (füllen das Feld nicht), Marktplatz ohne Markt, vier Minen Stufe 3 (fast gleich), Uhr (7 Felder, zu hoch).
 Aus Spielhöhe sieht man fast nur rote Dächer. Vorschlag: je Betrieb eigenes Dachmaterial und Umriss, Freigabe steht aus.
+Übersicht mit Urteil und Erkennungszeichen je Gebäude: https://claude.ai/artifact/A96d9n4kSP5XQymEk2Fekz (privat).
