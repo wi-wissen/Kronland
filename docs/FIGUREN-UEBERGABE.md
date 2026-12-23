@@ -167,6 +167,7 @@ Basis und Anleitung: `buildings/new/_base/`, je Gebäude `buildings/new/<id>_tex
 | Schmiede | 7.441 / 10.857 | 261.000 | Mann am Blasebalg steht nur (keine Pumpbewegung), Tür in Stufe 2 kaum zu sehen |
 | Ziegelei | 7.464 / 11.857 | 274.000 | Stufe 2: Hof eng, Arbeiter verdecken sich teils, lod2 etwas unscharf |
 | Kapelle, Kirche, Kathedrale | 6.548 / 11.764 / 13.683 | 339.000 | Glocke oben vom Dach verdeckt, in Stufe 2 Kerzenständer halb hinter dem Turm, Arbeitsplätze in Stufe 3 liegen auf y = 0,30 |
+| Steinmetz | 3.917 / 8.761 | 307.000 | Löwe in Stufe 1 aus der Nähe eher Bär, Kran überstrahlt die Segel, in lod2 schwebt der Block ohne Seile |
 
 **Schmied am Amboss** (`smithy_text/`, `check.py` rechnet alle 43 Bilder gegen das Gebäude): Schlag bei Bild 29, Hammer 0,001 Kacheln über dem Eisen.
 Ambosshöhe 0,294 (0,318 mit Eisen), weil der Clip dort trifft. Im Spiel an diesen Plätzen die eigenen Knochen `anvil`, `block`, `workpiece` des
