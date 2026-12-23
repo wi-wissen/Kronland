@@ -153,3 +153,9 @@ Offen: Turm 1 und 2 stehen noch auf einer Steinplatte, die Kanonen drehen sich n
 **Dreiecke der Figuren, nachgemessen:** Heute Nahmodell rund 11.300 und Fernmodell 2.070. Orrin repariert 16.709, neu gebaut 29.887 (60 statt 24
 Knochen), Schmied neu 29.645, Nelia repariert 36.030, im Zwischenstand der Nachbesserung 51.188. Das ist zu schwer. Darum gibt es künftig drei
 Fassungen: Vorlage, Nahfassung ≤ 16.000, Fernfassung ≤ 2.100. Für keine neue Figur gibt es bisher eine Fernfassung; beim Schmied steht das noch aus.
+
+## Direkt gebaute Gebäude, Ergebnisse
+Basis und Anleitung: `buildings/new/_base/`, je Gebäude `buildings/new/<id>_text/` mit Arbeitsplätzen (`*.spots.json`).
+| Gebäude | Dreiecke je Stufe | Token | Schwächen |
+|---|---|---|---|
+| Bank | 7.051 / 11.794 | 294.000 | Stufe 2: Waage und ein Arbeiter halb unter dem Vordach, Säule verdeckt den Rand der Tresortür |

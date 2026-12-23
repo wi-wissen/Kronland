@@ -1,0 +1,26 @@
+[
+ {
+  "x": 0.614,
+  "z": 0.64,
+  "y": 0.24,
+  "yaw": 0.74,
+  "clip": "hammer",
+  "what": "counts and stamps coins at the counting table in the open corner of the porch"
+ },
+ {
+  "x": 1.091,
+  "z": -0.06,
+  "y": 0.24,
+  "yaw": -1.571,
+  "clip": "idle",
+  "what": "weighs money at the scales between the columns"
+ },
+ {
+  "x": -0.349,
+  "z": 0.73,
+  "y": 0.24,
+  "yaw": 3.142,
+  "clip": "carry",
+  "what": "brings a chest to the strongroom door"
+ }
+]

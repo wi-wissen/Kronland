@@ -1,0 +1,4 @@
+#!/bin/bash
+# heavy <command...>: run with one of three machine-wide slots so that parallel jobs do not overload the 4 cores
+L=${TMPDIR:-/tmp}/.kronland-slot
+while :; do for i in 1 2 3; do exec 9>$L$i; if flock -n 9; then "$@"; exit $?; fi; done; sleep 1; done
