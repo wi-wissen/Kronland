@@ -1,0 +1,26 @@
+[
+ {
+  "x": 0.12,
+  "z": 0.12,
+  "y": 0,
+  "yaw": 3.542,
+  "clip": "hammer",
+  "what": "tends the fire in the first arch of the ring kiln"
+ },
+ {
+  "x": 0.43,
+  "z": 0.73,
+  "y": 0,
+  "yaw": 0.0,
+  "clip": "hammer",
+  "what": "fills the brick mould on the table"
+ },
+ {
+  "x": 1.1,
+  "z": 0.35,
+  "y": 0,
+  "yaw": 0.0,
+  "clip": "carry",
+  "what": "lifts finished bricks off the big stack"
+ }
+]

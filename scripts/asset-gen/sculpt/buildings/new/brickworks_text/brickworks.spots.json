@@ -1,0 +1,18 @@
+[
+ {
+  "x": 0.16,
+  "z": 0.94,
+  "y": 0,
+  "yaw": 3.762,
+  "clip": "hammer",
+  "what": "stokes the fire hole of the beehive kiln"
+ },
+ {
+  "x": 0.87,
+  "z": 0.04,
+  "y": 0,
+  "yaw": 0.0,
+  "clip": "hammer",
+  "what": "fills the brick mould on the table"
+ }
+]
