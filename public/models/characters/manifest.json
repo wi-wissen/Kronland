@@ -474,6 +474,17 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Hoe": [
+          "hammer"
+        ],
+        "Load": [
+          "carry"
+        ],
+        "Soil": [
+          "hammer"
+        ]
       }
     },
     "Mason": {
@@ -517,6 +528,21 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Chisel": [
+          "hammer"
+        ],
+        "Hammer": [
+          "hammer",
+          "build"
+        ],
+        "Load": [
+          "carry"
+        ],
+        "Work": [
+          "hammer"
+        ]
       }
     },
     "Miner": {
@@ -531,6 +557,17 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Load": [
+          "carry"
+        ],
+        "Pickaxe": [
+          "hammer"
+        ],
+        "Rock": [
+          "hammer"
+        ]
       }
     },
     "MinerF": {

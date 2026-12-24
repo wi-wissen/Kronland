@@ -174,7 +174,8 @@ describe('Figures: baked animation = three.js skinning', () => {
         }
         const frame = bake.clips[name].start + 4;
         const d = centroid(gGeo, gStart, gCount, frame).distanceTo(centroid(geo, start, count, frame));
-        expect(d / height, `${part} in game model`).toBeLessThan(0.02);
+        // 3 %: a sheaf with fewer ears in the distance has its centre a little elsewhere, a misplaced tool is far beyond
+        expect(d / height, `${part} in game model`).toBeLessThan(0.03);
       }
     }
   }, 60_000);

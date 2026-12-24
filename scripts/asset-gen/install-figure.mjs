@@ -14,7 +14,7 @@ import { CLIP_KEYS } from '../../src/render/characters.js';
 import sharp from 'sharp';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 
-const TOOL_CLIPS = { Axe: ['chop'], Pickaxe: ['mine'], Load: ['carry'], Hammer: ['hammer', 'build'], Hoe: ['hammer'], Soil: ['hammer'], Sword: ['attack'], Hilt: ['cheer', 'die', 'idle', 'run', 'walk'], Saw: ['hammer'], Work: ['hammer'], Chisel: ['hammer'], Tool: ['hammer', 'build'] };
+const TOOL_CLIPS = { Axe: ['chop'], Pickaxe: ['mine'], Load: ['carry'], Hammer: ['hammer', 'build'], Hoe: ['hammer'], Soil: ['hammer'], Sword: ['attack'], Hilt: ['cheer', 'die', 'idle', 'run', 'walk'], Saw: ['hammer'], Work: ['hammer'], Rock: ['hammer'], Chisel: ['hammer'], Tool: ['hammer', 'build'] };
 const BUDGET = { near: 1.2e6, far: 0.35e6 }; // bytes per texture
 const DIR = 'public/models/characters';
 
@@ -71,7 +71,8 @@ def.clips = Object.fromEntries(clips.filter((c) => known.has(c)).map((c) => [c, 
 for (const c of Object.keys(def.clipHide ?? {})) def.clips[c] = c; // derived clips are not in the file
 delete def.props;
 for (const t of tools) {
-  const on = TOOL_CLIPS[t]?.filter((c) => clips.includes(c) || c === 'build');
+  let on = TOOL_CLIPS[t]?.filter((c) => clips.includes(c) || c === 'build');
+  if (on && !on.length) on = ['hammer']; // the miner swings the pickaxe in the common work clip, he has no `mine`
   if (!on) throw new Error(`${model}: unknown tool ${t}, add it to TOOL_CLIPS`);
   (def.props ??= {})[t] = on;
 }
