@@ -17,26 +17,6 @@ export const HEIGHT_SCALE = 360;
 
 const fbm2 = (x, y, seed) => vnoise(x, y, seed) * 0.6 + vnoise(x * 2.1, y * 2.1, seed + 1) * 0.3 + vnoise(x * 4.3, y * 4.3, seed + 2) * 0.1;
 
-/** Width of the trodden earth around a building (tiles from the edge of its plot until it has faded out). */
-export const APRON = 1.4;
-
-/**
- * Trodden earth around buildings: 1 on the plot, fading to 0 at APRON tiles from its edge. The ragged outline comes from the
- * noise in the shader. Pits have none (their hole is cut into the mesh, setPad with soil = false).
- * @param {Iterable<{x:number,y:number,w:number,h:number,soil?:boolean}>} pads @param {number} x @param {number} z
- */
-export function apronAt(pads, x, z) {
-  let top = 0;
-  for (const r of pads) {
-    if (!r.soil) continue;
-    const dx = Math.max(r.x - x, 0, x - r.x - r.w), dz = Math.max(r.y - z, 0, z - r.y - r.h);
-    if (dx >= APRON || dz >= APRON) continue;
-    const v = 1 - Math.sqrt(dx * dx + dz * dz) / APRON;
-    if (v > top) top = v;
-  }
-  return top;
-}
-
 /**
  * How deep in the woods a tile lies (0 open … 1 dense): share of trees within two tiles. Buildings occupy several tiles with
  * the same owner and do not count.
@@ -318,7 +298,6 @@ export class Terrain {
       this.splatB[k * 4] = snow;
       this.splatB[k * 4 + 1] = Math.max(0, Math.min(1, -above * 1.2 + 0.1)); // wet/under water
       this.splatB[k * 4 + 2] = forest;
-      this.splatB[k * 4 + 3] = apronAt(this.pads.values(), x, z) * (1 - sand);
     }
     this.geometry.attributes.splatA.needsUpdate = true;
     this.geometry.attributes.splatB.needsUpdate = true;
@@ -328,11 +307,10 @@ export class Terrain {
 
   /**
    * Remember a building surface: its edge corners lie exactly on the plane. Returns true if new.
-   * @param {boolean} [soil] trodden earth on and around it (apronAt; not for pits)
    */
-  setPad(id, x, y, w, h, soil = false) {
+  setPad(id, x, y, w, h) {
     if (this.pads.has(id)) return false;
-    this.pads.set(id, { x, y, w, h, soil });
+    this.pads.set(id, { x, y, w, h });
     this.updateArea(x, y, w, h);
     return true;
   }
@@ -595,15 +573,10 @@ wRock *= 1.0 - (1.0 - smoothstep(0.1, 0.24, kSteep)) * smoothstep(0.5, 0.66, kN2
 // Scree and earth between rock and grass, bare spots in the woods
 wDirt = max(wDirt, smoothstep(0.08, 0.4, wRock) * (1.0 - smoothstep(0.45, 0.85, wRock)) * 0.6);
 wDirt = max(wDirt, kWood * smoothstep(0.5, 0.75, kN2.r) * 0.6);
-// Trodden earth around buildings: soft, ragged, fading into worn grass
-float kApr = smoothstep(0.36, 0.86, vSplatB.w + (kEdge * 0.5 + (kN1.b - 0.5) * 0.3) * step(0.001, vSplatB.w));
-float kWorn = smoothstep(0.02, 0.5, vSplatB.w + kEdge * 0.2 * step(0.001, vSplatB.w)) * (1.0 - kWinter);
-wDirt = max(wDirt, kApr * 0.95 * (1.0 - wRock));
-wMeadow *= 1.0 - kWorn;
 // Winter: snow on flat ground, rock on steep slopes and cliffs stays visible, paths shimmer through
 float flatness = 1.0 - smoothstep(0.18, 0.42, 1.0 - normalize(vWNrm).y);
-// bare rock keeps snow on its gentle parts; around buildings it is trodden down, here and there dead grass looks out
-float kThin = kApr * 0.67 + smoothstep(0.66, 0.84, kN2.g * 0.6 + kN1.r * 0.4) * 0.32;
+// bare rock keeps snow on its gentle parts; here and there dead grass looks out
+float kThin = smoothstep(0.66, 0.84, kN2.g * 0.6 + kN1.r * 0.4) * 0.32;
 float wSnow = max(vSplatB.x, uSnow * flatness * (1.0 - wRock * mix(0.3, 0.6, smoothstep(0.06, 0.2, kSteep))) * (1.0 - kThin) * smoothstep(0.0, 0.1, vWPos.y - uWaterY));
 // Tracks (stages: ground.js TRACK_SHADE 16/96/176/255 → 0.06/0.38/0.69/1). Organic, never tile-shaped (the simulation
 // stays per tile): the smoothed channel B is looked up bicubically (round bends, diagonals as diagonals), shifted by
@@ -671,7 +644,7 @@ float bSum = bA.x + bA.y + bA.z + bA.w + bG + 1e-4;
 vec3 albedo = (cGrass * bG + cMeadow * bA.x + cDirt * bA.y + cSand * bA.z + cRock * bA.w) / bSum;
 kH = (hG * bG + dot(hA, bA)) / bSum;
 // Grass next to bare earth is short and dry: the edge of a path or yard fades instead of being cut out
-float kDry = max(smoothstep(0.05, 0.45, wDirt), kWorn * 0.8) * (bG + bA.x) / bSum * (1.0 - kWinter);
+float kDry = smoothstep(0.05, 0.45, wDirt) * (bG + bA.x) / bSum * (1.0 - kWinter);
 albedo = mix(albedo, albedo * vec3(1.4, 1.04, 1.0), kDry * 0.65);
 // Flattened grass: stalks lie down along the path – lighter, straw-coloured streaks, smoother (only on grass/meadow)
 float kGr = kFlat * (1.0 - kPath) * (bG + bA.x) / bSum;
@@ -683,8 +656,7 @@ albedo = mix(albedo, albedo * vec3(0.66, 0.62, 0.58), kScuff * 0.9);
 kH = mix(kH, kH * 0.7, kScuff);
 // Snow lies on top
 float sMask = smoothstep(0.3, 0.6, wSnow + (kLum(cSnow) - 0.8) * 0.6 + (1.0 - kH) * 0.25 * wSnow);
-// Snow around buildings is packed and a little dirty
-albedo = mix(albedo, mix(cSnow, cSnow * vec3(0.7, 0.69, 0.7), kApr * 0.75), sMask);
+albedo = mix(albedo, cSnow, sMask);
 kH = mix(kH, kLum(cSnow) * 0.3, sMask);
 // Winter: one walker's footprints from the first step; with more strength more walkers, each a layer of prints
 // turned and shifted a little, until they overlap into a trodden lane (packed snow between them, greyer, flat)

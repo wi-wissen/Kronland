@@ -7,7 +7,7 @@ vi.mock('../../src/render/textures.js', () => ({
   terrainTextures: () => new Proxy({}, { get: () => new THREE.Texture() }),
 }));
 
-const { Terrain, APRON, apronAt, forestCover } = await import('../../src/render/terrain.js');
+const { Terrain, forestCover } = await import('../../src/render/terrain.js');
 const { QUALITY_PRESETS } = await import('../../src/render/quality.js');
 const { ChunkedInstances } = await import('../../src/render/lod.js');
 const { Sim } = await import('../../src/sim/sim.js');
@@ -103,27 +103,16 @@ describe('ChunkedInstances.shiftY', () => {
 });
 
 describe('Ground around buildings and in the woods', () => {
-  it('trodden earth: full on the plot, faded out after APRON tiles, none for pits', () => {
-    const house = { x: 10, y: 10, w: 3, h: 3, soil: true };
-    expect(apronAt([house], 11, 12)).toBe(1);
-    expect(apronAt([house], 13, 11)).toBe(1);
-    expect(apronAt([house], 13 + APRON / 2, 11)).toBeCloseTo(0.5, 5);
-    expect(apronAt([house], 13 + APRON, 11)).toBe(0);
-    expect(apronAt([{ ...house, soil: false }], 11, 11)).toBe(0);
-  });
-
-  it('comes with the building and goes with it, the rest of the weights is the ground as before', () => {
+  it('a building does not change the ground around it: bare earth comes from the tracks only', () => {
     const sim = new Sim({ seed: 42 });
     const t = new Terrain(sim.map, sim.waterLevel, Q);
-    const site = slopeSite(sim);
-    const at = () => t.splatB[(((site.y + 1 + t.M) * t.R) * t.GW + (site.x + 1 + t.M) * t.R) * 4 + 3];
-    levelSite(sim, site.x, site.y, 3, 3);
-    t.setPad(7, site.x, site.y, 3, 3, true);
-    expect(at()).toBeGreaterThan(0.9);
-    t.clearPad(7);
-    expect(at()).toBe(0);
-    t.setPad(8, site.x, site.y, 3, 3);
-    expect(at()).toBe(0);
+    const hq = sim.findBuilding(0, 'headquarters');
+    const a = t.splatA.slice(), b = t.splatB.slice();
+    t.setPad(7, hq.x, hq.y, hq.w, hq.h);
+    // the castle stands on level ground: same weights with and without its plot
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff = Math.max(diff, Math.abs(a[i] - t.splatA[i]), Math.abs(b[i] - t.splatB[i]));
+    expect(diff).toBeLessThan(0.05);
   });
 
   it('forest cover counts trees, not the tiles of a building', () => {

@@ -769,8 +769,8 @@ export class Renderer {
   }
 
   /**
-   * Adjust building surfaces (exactly flat edge corners) to the current buildings. Each stands on a soft patch of trodden
-   * earth (terrain.js apronAt), except pits, whose hole is cut into the ground.
+   * Adjust building surfaces (exactly flat edge corners) to the current buildings. No earth is painted around them:
+   * bare ground comes only from the tracks of the simulation, so a building nobody visits stays in the grass.
    */
   syncGround() {
     const ids = this.buildings;
@@ -778,12 +778,11 @@ export class Renderer {
     if (!changed) for (const id of ids.keys()) if (!this.padIds.has(id)) { changed = true; break; }
     if (!changed) return;
     for (const id of this.padIds) if (!ids.has(id)) { const r = this.terrain.pads.get(id); if (r) this.reshapeGround(r, () => this.terrain.clearPad(id)); }
-    const pit = (e) => this.sim.shafts.some((s) => s.x === e.x && s.y === e.y);
     for (const [id, g] of ids) {
       // rectangle from the rendering (also last seen buildings in the fog that no longer exist)
       const e = g.userData.rect;
       if (!e || g.userData.noPad) continue;
-      if (!this.padIds.has(id)) { this.reshapeGround(e, () => this.terrain.setPad(id, e.x, e.y, e.w, e.h, !pit(e))); this.hideScatter(e.x, e.y, e.w, e.h); }
+      if (!this.padIds.has(id)) { this.reshapeGround(e, () => this.terrain.setPad(id, e.x, e.y, e.w, e.h)); this.hideScatter(e.x, e.y, e.w, e.h); }
     }
     this.padIds = new Set(ids.keys());
   }

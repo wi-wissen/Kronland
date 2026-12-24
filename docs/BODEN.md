@@ -18,7 +18,7 @@ Fehlt eine Datei, malt das Spiel die Art wie früher im Code (`src/render/textur
 | Fels | warmgrau, an steilen Flächen geschichtet (dunkle Fugen, helle Bänke), auf flachen Stellen Grasflecken, am Rand Geröll und Erde. Nur wo die Karte eine Klippe hat; kurze steile Stufen in der Wiese sind Böschungen aus Erde und Gras |
 | Kachelung | eine Textur deckt 6 Kacheln ab (Fels 9); ab Stufe „mittel“ zweimal gegeneinander gedreht abgetastet, auf „niedrig“ dient die zweite, gröbere Abtastung nur als Hell-Dunkel |
 | Rückfall | ohne Datei (oder offline ohne Cache) die im Code gemalte Textur; `texture.userData.painted` zeigt, woher sie kommt |
-| Gebäude | stehen auf einem weichen, unregelmäßigen Fleck festgetretener Erde (`apronAt`, läuft über 1,4 Kacheln ins Gras aus; im Winter dünner, schmutziger Schnee), kommt und geht mit dem Gebäude. Gruben (Lehm, Schwefel) haben keinen. Gras und Blumen auf und direkt neben der Grundfläche werden ausgeblendet |
+| Gebäude | stehen direkt im Gras bzw. Schnee, ohne aufgemalten Erdfleck. Blanke Erde entsteht nur durch die Spuren der Simulation (SPIELREGELN.md, Spuren): Vielbesuchte Gebäude bekommen einen Trampelpfad zur Tür, selten besuchte bleiben grün. Gras und Blumen auf und direkt neben der Grundfläche werden ausgeblendet |
 | Kosten | auf „niedrig“ 10 statt 12 Texturzugriffe je Bildpunkt |
 | Offline | nicht vorab im Cache der PWA (je Gerät nur eine Größe), sondern beim ersten Laden (`textures`) |
 
