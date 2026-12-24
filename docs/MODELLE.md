@@ -881,3 +881,17 @@ hinten gleitet (Median über alle Bildpaare). Abspieltempo = tatsächliche Gesch
 Schritten fast auf der Stelle (~0,3 Kacheln/s); volles Schritthalten wäre ×7, darum ist das Tempo auf 0,6–2,2
 begrenzt. Ein Clip mit echter Schrittlänge (Meshy „Walking“ ohne „in place“-Dämpfung) bräuchte keine Grenze.
 
+## Leben im Gebäude
+Jedes Gebäude hat mindestens die wehende Fahne und, wo es passt, ein bis zwei weitere Bewegungen. Das Spiel bewegt die Teile selbst, die Modelle
+liefern nur getrennte Teile und Orte:
+- **Eigener Knoten je Teil**, Ursprung im Drehpunkt, in Nah- und `lod1`-Fassung (in `lod2` darf es fest sein). In `extras` steht genau eins davon,
+  `axis` immer als `{"x":0,"y":0,"z":1}` im eigenen Raum des Knotens:
+  - `wave: { "dir": {"x":1,"y":0,"z":0}, "amount": 0.05 }` für Fahnen, Wimpel, Wäsche, Zeltbahnen. Ursprung an der Stange, `dir` zeigt zum freien Ende,
+    `amount` in Kacheln. Das Tuch braucht mindestens 6 × 2 Felder, sonst knickt es.
+  - `turn: { "axis": …, "speed": 1.2 }` für Mühlenflügel, Wasserrad, Tretrad, Wetterhahn (Bogenmaß je Sekunde). Muster: `new/farm_text/`.
+  - `swing: { "axis": …, "angle": 0.15, "speed": 1.5 }` für Glocke, Schild, Laterne, Kranhaken, Blasebalg. Alle drei dürfen `"when": "work"` haben,
+    dann laufen sie nur, solange gearbeitet wird.
+- **Feuer, Rauch, Funken** kommen vom Spiel, nicht aus dem Modell: Glut und Holzscheite modellieren, **keine festen Flammen**. Die Orte stehen in
+  `<name>.effects.json`: `[{ "kind": "fire", "x": 0.4, "y": 0.5, "z": 0.3, "size": 0.25, "when": "work" }]`, in Kacheln, Achsen wie `spots.json`.
+  Arten: `fire` (Esse, Ofen, Feuerstelle), `smoke` (Schornstein), `steam` (Kessel), `sparks` (Amboss, Guss), `glow` (Fenster, Kristall, Schmelze).
+- Nichts darf beim Bewegen in Wand, Dach oder Arbeiter stoßen: die Endstellungen mit ansehen.

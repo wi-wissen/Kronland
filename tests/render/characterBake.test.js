@@ -146,22 +146,17 @@ describe('Figures: baked animation = three.js skinning', () => {
       action.stop();
       mixer.uncacheAction(clip);
       expect(worst / height, part).toBeLessThan(0.01);
-      // game model: the same tool at the same place (centroid of the surface; own, coarser mesh)
+      // game model: the same tool at the same place (middle of its extent; own, coarser mesh)
       if (game) {
         const gGeo = mergeCharacterGeometry(game.scene, bake, { include }, [8, 4]);
-// weighted by triangle area: the plain mean of the vertices depends on how they are spread over the mesh
-        const centroid = (g, from, n, frame) => {
-          const c = new THREE.Vector3(), tri = new THREE.Triangle(), mid = new THREE.Vector3(), idx = g.index;
-          let area = 0;
-          for (let t = 0; t < (idx ? idx.count : g.attributes.position.count); t += 3) {
-            const [i, j, k] = [t, t + 1, t + 2].map((x) => (idx ? idx.getX(x) : x));
-            if (i < from || i >= from + n) continue;
-            tri.set(bakedPosition(g, bake, frame, i), bakedPosition(g, bake, frame, j), bakedPosition(g, bake, frame, k));
-            const w = tri.getArea();
-            area += w;
-            c.addScaledVector(tri.getMidpoint(mid), w);
+        // Middle of the extent: the centre of area moves with every edge the far shaft has fewer
+        const middle = (g, from, n, frame) => {
+          const box = new THREE.Box3(), idx = g.index;
+          for (let t = 0; t < (idx ? idx.count : g.attributes.position.count); t++) {
+            const i = idx ? idx.getX(t) : t;
+            if (i >= from && i < from + n) box.expandByPoint(bakedPosition(g, bake, frame, i));
           }
-          return c.divideScalar(area);
+          return box.getCenter(new THREE.Vector3());
         };
         const gm = [];
         game.scene.traverse((o) => { if (o.isMesh && (o.isSkinnedMesh || include.includes(partName(o)))) gm.push(o); });
@@ -173,7 +168,7 @@ describe('Figures: baked animation = three.js skinning', () => {
           gOff += n;
         }
         const frame = bake.clips[name].start + 4;
-        const d = centroid(gGeo, gStart, gCount, frame).distanceTo(centroid(geo, start, count, frame));
+        const d = middle(gGeo, gStart, gCount, frame).distanceTo(middle(geo, start, count, frame));
         // 3 %: a sheaf with fewer ears in the distance has its centre a little elsewhere, a misplaced tool is far beyond
         expect(d / height, `${part} in game model`).toBeLessThan(0.03);
       }
