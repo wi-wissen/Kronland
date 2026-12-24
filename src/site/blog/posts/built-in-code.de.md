@@ -1,7 +1,7 @@
 ---
 title: Ein Dorf aus Formeln, Szenen statt Sätze, Karten zum Selberbauen
 date: 2026-12-24T18:00:00+01:00
-teaser: Gebäude, Bäume und Felsen entstehen jetzt als Code aus einer Beschreibung, 23 Figuren haben neue Körper unter dem alten Gesicht, Dialoge sind als ganze Gespräche aufgenommen, und jeder kann eigene Karten bauen. Wie man mit Abstandsfunktionen modelliert, wo man ein Gespräch zerschneidet und wie ein Editor weiß, ob eine Karte spielbar ist.
+teaser: Gebäude, Bäume und Felsen entstehen jetzt als Code aus einer Beschreibung, 25 Figuren haben neue Körper unter dem alten Gesicht, Dialoge sind als ganze Gespräche aufgenommen, und jeder kann eigene Karten bauen. Wie man mit Abstandsfunktionen modelliert, wo man ein Gespräch zerschneidet und wie ein Editor weiß, ob eine Karte spielbar ist.
 ---
 
 ## Worum es geht {#what}
