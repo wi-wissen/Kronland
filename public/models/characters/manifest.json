@@ -761,6 +761,19 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Book": [
+          "hammer",
+          "build"
+        ],
+        "Load": [
+          "carry"
+        ],
+        "Quill": [
+          "hammer",
+          "build"
+        ]
       }
     },
     "Smith": {
