@@ -134,6 +134,16 @@ describe('Mission 6: the turning point on the island', () => {
     return sim;
   };
 
+  it('the camera shows the island and Malvor\'s weather plant while they are talked about', () => {
+    const sim = createMissionSim('c6', { ai: false });
+    until(sim, () => sim.mission.state.messages.some((m) => m.speaker === 'taran'), 1500);
+    const at = (who) => sim.mission.state.messages.find((m) => m.speaker === who).look;
+    const isle = ref(sim, 'isle'), works = ref(sim, 'worksIsle');
+    expect(at('malvor')).toEqual({ x: isle.x, y: isle.y, r: isle.r });
+    expect(at('taran')).toEqual({ x: works.x, y: works.y, r: works.r });
+    expect(at('orrin')).toBeUndefined();
+  });
+
   it('Malvor sends his reserve, Orrin breaks through the ice; whoever reaches him saves him', () => {
     const sim = land();
     const st = sim.mission.state;
@@ -143,6 +153,8 @@ describe('Mission 6: the turning point on the island', () => {
     expect(objective(sim, 'rescue').status).toBe('active');
     const n = sim.entities.get(st.npcs.orrinIce.entity), t = tileOf(n);
     expect(sim.map.flags[sim.map.idx(t.x, t.y)] & 1).toBe(1); // in the water
+    // ... with ice all around: a tile at the edge of the lake already shows the slope of the bank
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) expect(sim.map.flags[sim.map.idx(t.x + dx, t.y + dy)] & 1).toBe(1);
     const serf = [...sim.entities.values()].find((e) => e.kind === 'unit' && e.owner === 0);
     serf.job = null; put(serf, t, 700);
     // the save game in the middle of it goes on identically

@@ -50,6 +50,8 @@ const FIGURE_KINDS = new Set(['unit', 'worker', 'soldier', 'leader', 'hero', 'np
 const figureLook = (role) => (role === 'bandit.bow' ? 'banditBow' : role === 'bandit' ? 'bandit' : role.replace(/^soldier\./, '').replace(/\.leader$/, ''));
 
 /** Dialogue camera: distance close to the figure, duration of the move, pause before the return move (ms) */
+// A line that shows a place (say(…, look=…)): distance for a spot of radius 0, more for larger places
+const LOOK_DIST = 13, LOOK_MAX = 34;
 const DIALOG_DIST = 8, DIALOG_FLY_MS = 1100, DIALOG_BACK_MS = 1200;
 /** Figures checked for the clear view of a scripted camera move: kinds, search radius (tiles), at most this many. */
 const VIEW_FIGURES = new Set(['unit', 'worker', 'soldier', 'leader', 'hero', 'npc']);
@@ -1486,20 +1488,21 @@ export class Engine {
   /**
    * Dialogue camera: if a figure speaks that can be seen (hero, conversation figure), the camera moves close to it;
    * when the dialogue is over, back to the old spot. If the player moves the camera themselves, it stays
-   * where they put it. Pure rendering (setting "Kamera bei Dialogen").
-   * @param {{ speaker?: string|null }|null} msg the currently shown message (null: no dialogue any more)
+   * where they put it. A line with `look` shows that place instead of the speaker. Pure rendering (setting "Kamera bei Dialogen").
+   * @param {{ speaker?: string|null, look?: {x:number, y:number, r:number} }|null} msg the currently shown message (null: no dialogue any more)
    */
   dialogFocus(msg) {
     clearTimeout(this.dialogCamBack);
     if (!this.renderer || !setting('dialogCamera')) return;
     const rig = this.renderer.rig;
-    const pos = msg?.speaker ? this.speakerPos(msg.speaker) : null;
+    const look = msg?.look, want = look ? Math.min(LOOK_MAX, LOOK_DIST + look.r * 1.4) : DIALOG_DIST;
+    const pos = look ? { x: look.x + 0.5, z: look.y + 0.5 } : msg?.speaker ? this.speakerPos(msg.speaker) : null;
     if (pos) {
       if (!this.dialogCam || this.dialogCam.taken) this.dialogCam = { x: rig.target.x, z: rig.target.z, dist: rig.dist, yaw: rig.yaw, pitch: rig.pitch, taken: false };
       // already close (same speaker, conversation partner next door): do not approach again
-      if (Math.hypot(rig.target.x - pos.x, rig.target.z - pos.z) < 1.5 && Math.abs(rig.dist - DIALOG_DIST) < 0.5) return;
-      const td = Math.min(rig.dist, DIALOG_DIST);
-      this.camFly = { fx: rig.target.x, fz: rig.target.z, tx: pos.x, tz: pos.z, fd: rig.dist, td, view: this.viewTurn(pos.x, pos.z, td, [pos]), t0: performance.now(), ms: DIALOG_FLY_MS };
+      if (Math.hypot(rig.target.x - pos.x, rig.target.z - pos.z) < 1.5 && Math.abs(rig.dist - want) < 0.5) return;
+      const td = look ? want : Math.min(rig.dist, want);
+      this.camFly = { fx: rig.target.x, fz: rig.target.z, tx: pos.x, tz: pos.z, fd: rig.dist, td, view: look ? null : this.viewTurn(pos.x, pos.z, td, [pos]), t0: performance.now(), ms: DIALOG_FLY_MS };
       return;
     }
     // no (visible) speaker any more: back after a short pause – if the next sentence follows right away, it stays

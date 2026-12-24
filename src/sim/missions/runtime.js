@@ -535,7 +535,7 @@ export class MissionRuntime {
     const st = this.state;
     if (Object.hasOwn(st.npcs, id) && st.npcs[id].state !== 'gone') return null;
     const q = api.findOpen(sim, o.at.x, o.at.y, { maxR: 6, ...(o.onIce ? { clear: 0, allowWater: true } : {}) }) ?? o.at;
-    const e = { id: sim.nextId++, kind: 'npc', npc: id, look: o.look, owner: o.owner ?? -1, px: tileCenter(q.x), py: tileCenter(q.y), path: [], talk: o.talk !== false, hp: 1 };
+    const e = { id: sim.nextId++, kind: 'npc', npc: id, look: o.look, owner: o.owner ?? -1, px: tileCenter(q.x), py: tileCenter(q.y), path: [], talk: o.talk !== false, hp: 1, ...(o.sunk ? { sunk: true } : {}) };
     sim.entities.set(e.id, e);
     // speaker: who speaks for the figure (the dialogue camera looks at it when that speaker talks)
     st.npcs[id] = { entity: e.id, state: e.talk ? 'open' : 'closed', hint: -1000, script: true, ...(e.talk ? {} : { auto: true }), ...(o.name ? { name: o.name } : {}), ...(o.speaker ? { speaker: o.speaker } : {}) };

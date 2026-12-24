@@ -73,13 +73,15 @@ offer("scholars", {"gold": 1500 if remembered("c2", "clay") else 1800, "sulfur":
       de="Wissen der Gelehrten kaufen: Wettervorhersage und Meteorologie",
       en="Buy the scholars’ knowledge: Weather Forecast and Meteorology")
 reveal(isle, seconds=40)
+reveal(place("worksIsle"), radius=9, seconds=60)
 camera.jump_to(isle)
 
 
 @on_start
 def arrival():
     say("malvor", de="Nelia aus Lindgrund. Vier Zacken, ein Händler, ein Hauptmann. Ich habe mitgezählt. Komm gern herüber, der See ist tief.",
-                  en="Nelia of Lindgrund. Four shards, one merchant, one captain. I have kept count. Do come over, the lake is deep.")
+                  en="Nelia of Lindgrund. Four shards, one merchant, one captain. I have kept count. Do come over, the lake is deep.",
+                  look=isle)
     say("nelia", de="Ich hol meinen Vater ab.",
                  en="I’m here to pick up my father.")
     say("malvor", de="Der hat zu tun.",
@@ -87,7 +89,8 @@ def arrival():
     say("orrin", de="Hrimgars Pläne! Wir bauen auch so ein Wetterkraftwerk und frieren ihm den See zu. Selbst forschen dauert, kaufen kostet. Ich kenne Gelehrte in Beaucroix.",
                  en="Hrimgar’s plans! We build a weather plant too and freeze his lake for him. Researching takes time, buying takes money. I know some scholars in Beaucroix.")
     say("taran", de="Seins steht auf der kleinen Insel davor. Ist es geladen, taut er, sobald wir aufs Eis gehen. Bogenschützen und Kanonen treffen es vom Ufer aus.",
-                 en="His is on the small island in front. Once it’s charged, he thaws as soon as we step on the ice. Archers and cannons can hit it from the shore.")
+                 en="His is on the small island in front. Once it’s charged, he thaws as soon as we step on the ice. Archers and cannons can hit it from the shore.",
+                 look=place("worksIsle"))
 
 
 @on_event("tribute", id="scholars")
@@ -235,12 +238,14 @@ def lake_frozen():
     # Taran only warns of Malvor's plant while it still stands
     if plant_up():
         say("taran", de="Der See trägt. Aber sein Kraftwerk steht noch. Ist es voll, taut er, sobald wir auf dem Eis sind.",
-                     en="The lake holds. But his plant’s still up. Once it’s full, he thaws as soon as we’re on the ice.")
+                     en="The lake holds. But his plant’s still up. Once it’s full, he thaws as soon as we’re on the ice.",
+                     look=place("worksIsle"))
         say("nelia", de="Dann schießen wir es vom Ufer aus kaputt. Oder einer läuft vor und ärgert ihn.",
                      en="Then we shoot it to bits from the shore. Or somebody runs ahead and annoys him.")
     else:
         say("taran", de="Der See trägt. Sein Kraftwerk ist Schutt. Los.",
-                     en="The lake holds. His plant is rubble. Go.")
+                     en="The lake holds. His plant is rubble. Go.",
+                     look=isle)
 
 
 # ---------- The assault: Malvor's reserve, and Orrin on the ice ----------
@@ -275,7 +280,7 @@ def orrin_falls():
         if best is None or near > best:
             best = near
             make_place("crack", spot.x, spot.y, 2)
-    orrin_ice = npc("orrinIce", look="hero.orrin", at=place("crack"), speaker="orrin", on_ice=True)
+    orrin_ice = npc("orrinIce", look="hero.orrin", at=place("crack"), speaker="orrin", in_water=True)
     orrin_state = "ice"
     reveal(place("crack"), radius=6, seconds=RESCUE)
     camera.jump_to(place("crack"))

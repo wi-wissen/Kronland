@@ -106,7 +106,8 @@ def first_trade(give, take, amount):
     if merchant is not None:
         reveal(place("townArea"), seconds=40)
         say("orrin", de="Und der Kaufmann da drüben winkt. Nicht hinsehen! … Zu spät. Ich geh besser mal rüber, ich schulde ihm eine Kleinigkeit.",
-                     en="And that merchant over there is waving. Don’t look! … Too late. I’d better go over, I owe him a trifle.")
+                     en="And that merchant over there is waving. Don’t look! … Too late. I’d better go over, I owe him a trifle.",
+                     look=place("townArea"))
 
 
 # ---------- The merchant: Orrin sold him clay he never had ----------

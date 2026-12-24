@@ -196,10 +196,10 @@ export const API_DOC = [
   { name: 'building.upgrade', sig: 'building.upgrade()', level: 'player', group: 'village' },
   { name: 'building.change_weather', sig: 'building.change_weather(state) · building.can_change_weather(state)', level: 'player', group: 'village', also: ['building.can_change_weather'] },
   // Staging (missions only)
-  { name: 'say', sig: 'say(speaker, text=None, de=None, en=None, seconds=None, voice=None, wait=True)', level: 'mission', group: 'story' },
+  { name: 'say', sig: 'say(speaker, text=None, de=None, en=None, seconds=None, voice=None, wait=True, look=None)', level: 'mission', group: 'story' },
   { name: 'quiet', sig: 'quiet()', level: 'mission', group: 'story', query: true },
   { name: 'message', sig: 'message(text=None, de=None, en=None)', level: 'mission', group: 'story' },
-  { name: 'npc', sig: 'npc(id, look="serf", at=…, name=None, speaker=None, owner=None, on_ice=False)', level: 'mission', group: 'story' },
+  { name: 'npc', sig: 'npc(id, look="serf", at=…, name=None, speaker=None, owner=None, on_ice=False, in_water=False)', level: 'mission', group: 'story' },
   { name: 'npc.stop_talking', sig: 'npc.stop_talking() · npc.start_talking()', level: 'mission', group: 'story' },
   { name: 'camera.jump_to', sig: 'camera.jump_to(target)', level: 'mission', group: 'story' },
   { name: 'camera.fly_to', sig: 'camera.fly_to(target, seconds=2)', level: 'mission', group: 'story' },
@@ -788,10 +788,11 @@ export function makeApi(host, level) {
   /**
    * say(): one line of a conversation. It waits until the line is over; lines of another conversation (another task)
    * wait for their turn, so conversations never mix. wait=False only queues the line (the dialogue box shows it after
-   * the lines before, as long as reading or the recording takes) and goes on at once.
+   * the lines before, as long as reading or the recording takes) and goes on at once. look: the place the camera shows
+   * during the line instead of the speaker.
    */
   def('say', (ctx, a, kw) => {
-    const [speaker, text, seconds, voice, de, en, wait = true] = args('say', a, kw, ['speaker', '?text', '?seconds', '?voice', '?de', '?en', '?wait']);
+    const [speaker, text, seconds, voice, de, en, wait = true, look] = args('say', a, kw, ['speaker', '?text', '?seconds', '?voice', '?de', '?en', '?wait', '?look']);
     const words = textArg('say', text, de, en);
     let path = null;
     if (voice !== undefined && voice !== null) {
@@ -800,9 +801,11 @@ export function makeApi(host, level) {
     }
     const who = speaker === null ? null : strArg(speaker, 'speaker');
     const ticks = seconds === undefined || seconds === null ? null : secondsArg(seconds);
-    if (!truthy(wait)) { host.say(who, words, 0, path); return null; }
-    if (!ctx.task || !host.mayTalk(ctx.task)) return new Suspend({ k: 'say', speaker: who, text: words, ticks, voice: path });
-    const dur = host.sayLine(ctx.task, who, words, ticks, path);
+    let at = null;
+    if (look !== undefined && look !== null) { const p = pt(look); at = { x: p.x, y: p.y, r: p.r ?? 0 }; }
+    if (!truthy(wait)) { host.say(who, words, 0, path, false, false, at); return null; }
+    if (!ctx.task || !host.mayTalk(ctx.task)) return new Suspend({ k: 'say', speaker: who, text: words, ticks, voice: path, ...(at ? { look: at } : {}) });
+    const dur = host.sayLine(ctx.task, who, words, ticks, path, at);
     return dur ? new Suspend({ k: 'dialog', until: sim().tick + dur }) : null;
   }, true);
   /** quiet(): whole seconds since the last line of dialogue (since the start of the map if nobody has spoken yet). */
@@ -1593,7 +1596,7 @@ export function makeApi(host, level) {
    * A hero sent to it by tapping starts @on_talk(id) on arrival – the mission decides what happens.
    */
   def('npc', (ctx, a, kw) => {
-    const [n, lookV = 'serf', at, nameV, de, en, spk, ow, onIce = false] = args('npc', a, kw, ['id', '?look', '?at', '?name', '?de', '?en', '?speaker', '?owner', '?on_ice']);
+    const [n, lookV = 'serf', at, nameV, de, en, spk, ow, onIce = false, inWater = false] = args('npc', a, kw, ['id', '?look', '?at', '?name', '?de', '?en', '?speaker', '?owner', '?on_ice', '?in_water']);
     const id = nameArg(n, 'id');
     if (at === undefined || at === null) throw new ScriptError('argMissing', { name: 'npc', arg: 'at' });
     const look = strArg(lookV, 'look');
@@ -1604,7 +1607,7 @@ export function makeApi(host, level) {
     const speaker = spk === undefined || spk === null ? null : nameArg(spk, 'speaker');
     const owner = ow === undefined || ow === null ? -1 : playerOf(ow);
     // The exclamation mark only where a talk can happen: a handler for the figure (@on_talk) or start_talking()
-    const e = host.runtime.addNpc(sim(), id, { look, at: pt(at), name: name === null ? null : host.text(name), speaker, owner, onIce: truthy(onIce), talk: host.hasTalkHandler(id) });
+    const e = host.runtime.addNpc(sim(), id, { look, at: pt(at), name: name === null ? null : host.text(name), speaker, owner, onIce: truthy(onIce) || truthy(inWater), sunk: truthy(inWater), talk: host.hasTalkHandler(id) });
     if (!e) throw gameErr('npcExists', { id });
     return handle(e);
   }, true);

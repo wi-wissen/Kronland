@@ -59,7 +59,8 @@ if "town" in places():
 @on_start
 def arrival():
     say("orrin", de="Eisenhain. Eisen, Schwefel und eine Armee davor. In Beaucroix gab es wenigstens Fisch.",
-                 en="Eisenhain. Iron, sulphur, and an army outside. At least Beaucroix had fish.")
+                 en="Eisenhain. Iron, sulphur, and an army outside. At least Beaucroix had fish.",
+                 look=place("town") if "town" in places() else None)
     say("nelia", de="So viele Soldaten? Gegen ein paar Bergleute?",
                  en="That many soldiers? Against a few miners?")
     say("orrin", de="Im tiefsten Stollen soll eine Zacke liegen. Die Bergleute sagen, sie wissen von nichts.",

@@ -125,6 +125,7 @@ diplomacy(HUMAN, ENEMY)            # "allied", "neutral" oder "hostile"
 # Mission (zusätzlich)
 say("nelia", de="Da hinten!", en="Over there!")   # zweisprachig oder ein Text; wartet, bis die Zeile vorbei ist
 say("orrin", de="…", en="…", wait=False)          # nur einreihen, sofort weiter
+say("taran", de="Dort!", en="There!", look=place("camp"))   # Kamera zeigt während der Zeile den Ort statt den Sprecher
 step("farm", until=lambda: count("farm", placed=True) >= 1, de=…, en=…, hint={"ui": "build-farm"})   # Tutorial-Schritt
 camera.fly_to(place("camp"), seconds=3)   camera.jump_to(nelia)   reveal(ort)   message(de=…, en=…)
 objective("homes", lambda: (count("residence"), 2), de="Baue 2 Wohnhäuser", en="Build 2 residences")
@@ -301,6 +302,7 @@ vorhanden); bis es geladen ist oder wenn es fehlt, steht die normale Figur da. M
 scenario.json bekommt die Figur einen Namen im Dialogfenster; `speaker` lässt sie für jemand anderen sprechen (der Fremde auf dem
 Dorfplatz ist Orrin: `speaker="orrin"`, die Dialogkamera schaut zu ihr), `owner` gibt sie einem Spieler (einem
 Dorf). `on_ice=True` lässt sie auf zugefrorenem Wasser stehen.
+`in_water=True` lässt die Figur im Eis einbrechen: Sie steckt bis zur Brust in einem Loch und winkt (`src/render/iceHole.js`).
 
 **Das Spielerprogramm lesen:** `program.status` (`"idle"`, `"running"`, `"paused"`, `"done"`, `"error"`,
 `"stopped"`), `program.runs` und `program.get(name, default)` – eine Kopie der Variablen (Zahlen, Texte, Listen,

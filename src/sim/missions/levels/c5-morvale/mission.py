@@ -263,7 +263,8 @@ def at_the_gate():
     hint("taran", entity=deserter)
     reveal(place("campGate"), seconds=30)
     say("orrin", de="Nelia? Vor dem Lager steht Taran. Er hat angeklopft. Wir haben gar keine Tür.",
-                 en="Nelia? Taran’s outside the camp. He knocked. We don’t even have a door.")
+                 en="Nelia? Taran’s outside the camp. He knocked. We don’t even have a door.",
+                 look=place("campGate"))
 
 
 @on_talk("deserter")
@@ -324,7 +325,8 @@ def first_fire():
         return
     reveal(place("moorbrookArea"), seconds=40)
     say("villager", de="Nelia! Die zünden unsere Scheune an! Wir haben nur die eine!",
-                    en="Nelia! They’re setting fire to our barn! It’s the only one we’ve got!")
+                    en="Nelia! They’re setting fire to our barn! It’s the only one we’ve got!",
+                    look=place("moorbrookArea"))
 
 
 def reinforce():

@@ -109,7 +109,8 @@ if "prisonSight" in places():
         reveal(place("prison"), seconds=30)
         show_objective("prisoners")
         say("nelia", de="Da sitzen Leute hinter einem Zaun. Wenn wir die Wachen verjagen, kommen die bestimmt mit.",
-                     en="There are people sitting behind a fence. If we chase off the guards, I bet they’ll come with us.")
+                     en="There are people sitting behind a fence. If we chase off the guards, I bet they’ll come with us.",
+                     look=place("prison"))
 
 
 @on_objective("prisoners", "done")
@@ -131,7 +132,8 @@ def valley_seen(who):
     if first_time("valley"):
         reveal(place("isle"), seconds=30)
         say("nelia", de="Da, mitten im See. Hörst du, wie das brummt? Und das Eis geht bis hin.",
-                     en="There, in the middle of the lake. Can you hear it humming? And the ice goes all the way.")
+                     en="There, in the middle of the lake. Can you hear it humming? And the ice goes all the way.",
+                     look=place("isle"))
 
 
 # At the works the gate guard is called to the lake

@@ -16,6 +16,7 @@ import {
 import { CharacterSystem, sharedCharacterRoots, cavalryGait } from './characters.js';
 import { Effects, HealthBars, GroundMarks, sharedPuffTexture, sharedTongueTexture } from './effects.js';
 import { OrderMarkers } from './orderMarker.js';
+import { iceHole, SUNK } from './iceHole.js';
 import { CameraRig, nearFactor, buildingTop } from './CameraRig.js';
 import { BUILDINGS } from '../sim/data/buildings.js';
 import { UNIT, TICKS_PER_SECOND } from '../sim/fixed.js';
@@ -167,6 +168,8 @@ export class Renderer {
     this.bars = new HealthBars(this.scene);
     this.marks = new GroundMarks(this.scene);
     this.orderMarks = new OrderMarkers();
+    /** Holes in the ice around figures that have broken through, by entity ID. @type {Map<number, THREE.Group>} */
+    this.iceHoles = new Map();
     /** Destroyed buildings as ruins (rendering only) */
     this.ruins = [];
     /** Construction values from the last frame (dust clouds on progress) */
@@ -1037,6 +1040,7 @@ export class Renderer {
     }
     for (const [id, g] of this.buildings) if (!seen.has(id)) { this.scene.remove(g); this.buildings.delete(id); this.buildProgress.delete(id); }
     for (const [id, g] of this.units) if (!seen.has(id)) { this.scene.remove(g); this.units.delete(id); }
+    for (const [id, g] of this.iceHoles) if (!seen.has(id)) { this.scene.remove(g); g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); this.iceHoles.delete(id); }
     this.levelModels?.prune(seen);
     for (const [id, g] of this.simRuins ?? []) if (!seen.has(id)) { this.scene.remove(g); this.simRuins.delete(id); }
     for (const [id, g] of this.camps ?? []) if (!seen.has(id)) { this.scene.remove(g); this.camps.delete(id); }
@@ -1530,7 +1534,16 @@ export class Renderer {
       this.levelModels ??= new LevelModels(this.scene, patchFogTree);
       if (this.levelModels.sync(e, x, this.groundY(x, z), z, yaw, dt ?? 0)) visible = false;
     }
-    this.chars.set(e.id, this.roleOf(e), { x, y: this.groundY(x, z), z, yaw, clip, team: playerHex(e.owner), tint, visible, speed: 1, ground: this.groundSpeed(e, prev) });
+    let y = this.groundY(x, z);
+    // Broken through the ice: up to the chest in a hole, waving for help
+    if (e.sunk) {
+      let hole = this.iceHoles.get(e.id);
+      if (!hole) { hole = iceHole(); this.scene.add(hole); this.iceHoles.set(e.id, hole); }
+      hole.position.set(x, y, z);
+      y -= SUNK; clip = 'cheer';
+      yaw = Math.atan2(this.camera.position.x - x, this.camera.position.z - z); // he calls the player
+    }
+    this.chars.set(e.id, this.roleOf(e), { x, y, z, yaw, clip, team: playerHex(e.owner), tint, visible, speed: 1, ground: this.groundSpeed(e, prev) });
   }
 
   /** Captains, soldiers, heroes, traps and siege weapons. */

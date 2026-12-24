@@ -479,7 +479,7 @@ export class ScriptHost {
       case 'say':
         // Waiting for its turn in the dialogue: then the line, then waiting for its end
         if (this.mayTalk(task)) {
-          const dur = this.sayLine(task, w.speaker, w.text, w.ticks, w.voice);
+          const dur = this.sayLine(task, w.speaker, w.text, w.ticks, w.voice, w.look);
           task.wait = { k: 'dialog', until: sim.tick + dur };
         }
         break;
@@ -646,26 +646,26 @@ export class ScriptHost {
    * into the log at once, marked as skipped (the dialogue box does not show it).
    * @returns {number} ticks to wait (0: go on at once)
    */
-  sayLine(task, speaker, textV, ticks, voice) {
+  sayLine(task, speaker, textV, ticks, voice, look = null) {
     const sk = this.state.skip;
     // Check games („Prüfen“) have nobody listening: lines do not hold the program up
     if (this.runtime.state.check || (sk && sk.task === task.id && sk.tick === this.sim.tick)) {
-      this.say(speaker, textV, 0, voice, false, true);
+      this.say(speaker, textV, 0, voice, false, true, look);
       return 0;
     }
-    const dur = this.say(speaker, textV, ticks, voice);
+    const dur = this.say(speaker, textV, ticks, voice, false, false, look);
     this.state.talk = { task: task.id, until: this.sim.tick + dur + 1 };
     return dur;
   }
 
   /** Message of a figure. @returns {number} duration in ticks (deterministic, language-independent) */
-  say(speaker, textV, ticks, voice, bubble = false, skipped = false) {
+  say(speaker, textV, ticks, voice, bubble = false, skipped = false, look = null) {
     const st = this.runtime.state;
     const text = this.text(textV);
     const de = typeof text === 'string' ? text : text.de ?? text.en ?? '';
     const dur = ticks ?? Math.min(150, Math.max(30, 25 + Math.ceil(de.length * 0.55)));
     const v = voice ?? null;
-    st.messages.push({ seq: ++st.seq, tick: this.sim.tick, speaker, text, voice: v, dur, bubble, ...(skipped ? { skipped: true } : {}) });
+    st.messages.push({ seq: ++st.seq, tick: this.sim.tick, speaker, text, voice: v, dur, bubble, ...(skipped ? { skipped: true } : {}), ...(look ? { look } : {}) });
     if (st.messages.length > 30) st.messages.shift();
     this.sim.events.push({ type: 'dialog', seq: st.seq, player: st.human });
     return dur;
