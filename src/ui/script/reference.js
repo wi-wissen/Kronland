@@ -255,6 +255,7 @@ export const EXAMPLES = {
   attack: 'wave = spawn(BANDITS, "sword1", place("gate"), count=3)\nattack(wave, hq())',
   move: 'move(troops(), place("gate"))',
   alive: 'wave = spawn(BANDITS, "sword1", place("gate"), count=3)\nattack(wave, hq())\nwait_until(lambda: alive(wave) == 0)\nmessage("Angriff abgewehrt!")',
+  thing: 'fort = thing("fort")  # im Welteneditor so benannt\nprint(fort, fort.hp)\nwait_until(lambda: thing("fort") is None)\nvictory("fort", de="Der Turm ist gefallen!", en="The tower has fallen!")',
   hero_of: 'o = hero_of(HUMAN, "orrin")\nif o is None:\n    print("Orrin ist nicht dabei.")\nenemy = hero_of(ENEMY)\nprint(enemy)',
   set_weather: 'set_weather("winter", seconds=90)',
   ai: 'ai(ENEMY, difficulty="hard", aggression="passive", start_in=120, forbid=["weatherPlant"])',

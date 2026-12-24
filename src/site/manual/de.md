@@ -501,6 +501,16 @@ Browser gemerkt – du kannst jederzeit weitermachen.
 
 ![Code-Panel in Mission I.4: oben die Welten mit dem Ergebnis von „Prüfen“ (✓ im Normalfall, ✗ in den Randfällen), darunter das Programm am Haltepunkt (grüne Zeile) mit den Variablen](site/programming.webp)
 
+### Karteneditor
+
+Im Startmenü öffnet **Karteneditor** eine leere Karte mit zwei Burgen. Forme das Gelände (auch mit Fluss, Ufer, Kamm und
+Rampe), setze Rohstoffe, Siedlungsplätze, Brückenstellen, Gebäude und Figuren. **Räuber** sind ein Besitzer wie jeder
+Spieler. Mit **Auswahl** verschiebst, änderst und löschst du, was schon steht; **Bereich** kopiert ein Stück Karte. Was
+rot erscheint, kann dort nicht stehen. **Prüfen** nennt Stellen, an denen es im Spiel hakt, und springt hin. **Faire
+Karte** überträgt eine Hälfte auf die andere, damit alle gleich beginnen. **Speichern** legt die Karte in deinem Browser ab:
+Du findest sie im Startmenü unter **Freies Spiel → Eigene Karte**. Zum Weitergeben sicherst du sie unter **Karten** als Datei.
+Dort öffnest du auch die Karten der Kampagne als Vorlage.
+
 ### Welteneditor
 
 Unter **Programmier-Abenteuer → Welteneditor** baust du eigene Karten: Gelände heben und senken, Wasser, Wald,

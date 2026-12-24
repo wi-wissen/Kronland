@@ -19,7 +19,8 @@ function sandbox(sections) {
   return createScenarioSim({
     format: 'kronland-scenario', version: 2, end: 'script', id: 'reference', kind: 'adventure',
     world: { base: 'flat', width: 48, height: 48, fog: false, starts: [{ x: 12, y: 12 }, { x: 38, y: 38 }],
-      places: { goal: { x: 18, y: 14, r: 1 }, camp: { x: 34, y: 14, r: 5 }, gate: { x: 26, y: 14, r: 3 } } },
+      places: { goal: { x: 18, y: 14, r: 1 }, camp: { x: 34, y: 14, r: 5 }, gate: { x: 26, y: 14, r: 3 } },
+      things: [{ kind: 'building', type: 'tower', x: 30, y: 20, owner: 'bandits', name: 'fort' }] },
     players: [
       { kind: 'human', hero: 'nelia', hq: true, serfs: 2, techs: ['conscription', 'construction'], stock: { gold: 1500, clay: 1500, wood: 1500, stone: 1500, iron: 500, sulfur: 200 } },
       { kind: 'ai', hero: 'malvor' }, { kind: 'bandits' },

@@ -4,9 +4,10 @@
 // Saved map (scenario JSON, world.terrain):
 //   { w, h, waterLevel, heights: Base64(Int32Array), flags: Base64(Uint8Array, without OCCUPIED),
 //     features: [{ kind: 'tree'|'pile'|'spot'|'shaft'|'coin'|'flower'|'track', x, y, res?, amount?, strength?, w?, h? }], starts: [{x,y}], hqs: [{x,y}] }
+//     Optional: bridges: [{x,y,w,h}] bridge sites, leveled: true (sites of castles are level already, the heights are final)
 //   w/h: size of a settlement spot; without it the spot is an old one (LEGACY_SPOT)
 
-import { TileMap, OCCUPIED, RESERVED } from './map.js';
+import { TileMap, OCCUPIED, RESERVED, BRIDGE } from './map.js';
 import { generateMap } from './mapgen.js';
 import { itemList } from './systems/ground.js';
 import { BUILDINGS } from './data/buildings.js';
@@ -87,17 +88,17 @@ export function fromTerrain(t, players) {
     if (f.kind === 'spot') map.reserve(f.x, f.y, f.w, f.h);
     else if (f.kind === 'shaft') map.reserve(f.x, f.y, 3, 3);
   }
-  return { map, features, starts, hqs, waterLevel: t.waterLevel ?? 0 };
+  return { map, features, starts, hqs, waterLevel: t.waterLevel ?? 0, bridges: (t.bridges ?? []).map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h })), leveled: !!t.leveled };
 }
 
 /**
- * Current map of a simulation as editor data (without buildings and figures).
+ * Current map of a simulation as editor data (buildings and figures: thingsOf() in things.js).
  * @param {import('../sim.js').Sim} sim
  */
 export function terrainOf(sim) {
   const m = sim.map;
   const flags = new Uint8Array(m.flags.length);
-  for (let k = 0; k < flags.length; k++) flags[k] = m.flags[k] & ~(OCCUPIED | RESERVED);
+  for (let k = 0; k < flags.length; k++) flags[k] = m.flags[k] & ~(OCCUPIED | RESERVED | BRIDGE);
   const features = [];
   for (const e of sim.entities.values()) {
     if (e.kind === 'tree') features.push({ kind: 'tree', x: e.x, y: e.y });
@@ -112,6 +113,7 @@ export function terrainOf(sim) {
   return {
     w: m.width, h: m.height, waterLevel: sim.waterLevel,
     heights: toB64(m.heights), flags: toB64(flags), features,
-    starts: sim.starts.map((s) => ({ x: s.x, y: s.y })),
+    starts: sim.starts.map((s) => ({ x: s.x, y: s.y })), leveled: true,
+    ...(sim.bridgeSites?.length ? { bridges: sim.bridgeSites.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h })) } : {}),
   };
 }

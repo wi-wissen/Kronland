@@ -249,6 +249,15 @@ export class AiPlayer {
     }
   }
 
+  /**
+   * Free game on a map where only bridge sites lead to the opponents (own maps of the editor; generated maps connect
+   * all castles on land): the bridge then comes before luxury. Missions decide for themselves.
+   */
+  needsBridge() {
+    return !this.sim.mission && !!this.sim.bridgeSites?.length && (this.has('barracks') || this.has('archery'))
+      && !this.buildings.some((b) => b.type === 'bridge' && !b.done) && !!this.enemyHome(true) && !this.enemyHome();
+  }
+
   has(type, n = 1) { return (this.count[type] ?? 0) >= n; }
 
   // ---------- Reachability ----------
@@ -330,6 +339,8 @@ export class AiPlayer {
 
   economy() {
     this.replan();
+    this.saving = null;
+    if (this.needsBridge()) this.planBridge();
     this.buySerfs();
     this.research();
     this.researchBuildings();
@@ -435,8 +446,28 @@ export class AiPlayer {
 
   /** Can one afford this and still keep some reserve? */
   affordable(cost, factor = 1.2) {
-    for (const [r, n] of Object.entries(cost)) if (this.sim.available(this.player, r) < n * factor + (r === 'gold' ? this.cfg.reserve : 0)) return false;
+    for (const [r, n] of Object.entries(cost)) if (this.sim.available(this.player, r) < n * factor + (r === 'gold' ? this.cfg.reserve : 0) + (this.saving?.[r] ?? 0)) return false;
     return true;
+  }
+
+  /** Next step towards a bridge: stonemason, bridge building, bridge. What it costs is put aside until it is paid. */
+  planBridge() {
+    const step = (cost, go) => { if (!this.affordable(cost, 1) || !go()) this.saving = cost; };
+    if (!this.me.techs.has('mathematics')) {
+      const hut = this.buildings.find((b) => b.type === 'stonemason');
+      if (!hut) {
+        const def = BUILDINGS.stonemason;
+        if (!def.requires || this.me.techs.has(def.requires)) step(def.levels[0].cost, () => this.tryBuild('stonemason'));
+      } else if (hut.done && !hut.research) {
+        step(BUILDING_TECHS.mathematics.cost, () => !checkBuildingResearch(this.sim, this.player, hut, 'mathematics')
+          && (this.issue({ type: 'research', building: hut.id, tech: 'mathematics' }), true));
+      }
+      return;
+    }
+    // Nearest site first; one on the far shore is refused by the check of the way there
+    const from = (s) => dist2(s.x, s.y, this.home.x, this.home.y);
+    const sites = [...this.sim.bridgeSites].sort((a, b) => from(a) - from(b) || a.y - b.y || a.x - b.x);
+    step(BUILDINGS.bridge.levels[0].cost, () => sites.some((s) => this.tryBuild('bridge', s)));
   }
 
   planBuildings() {
@@ -476,8 +507,10 @@ export class AiPlayer {
       return this.reachableAfterBuild(x, y, w, h);
     });
     if (!pos) return false;
+    // The only way to the opponents: planBridge() chose the site
+    const chosen = type === 'bridge' && !!at;
     // Shafts and settlement spots: only within sensible proximity
-    if (dist2(pos.x, pos.y, this.home.x, this.home.y) > (type === 'bridge' ? 60 * 60 : 38 * 38)) return false;
+    if (!chosen && dist2(pos.x, pos.y, this.home.x, this.home.y) > (type === 'bridge' ? 60 * 60 : 38 * 38)) return false;
     // Bridge only as a shortcut: spot near the middle between own and (known) enemy castle
     if (type === 'bridge' && dist2(pos.x, pos.y, near.x, near.y) > 20 * 20) return false;
     const builders = this.idleSerfs().slice(0, 4).map((u) => u.id);

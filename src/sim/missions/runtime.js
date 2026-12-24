@@ -11,6 +11,7 @@
 import { Sim } from '../sim.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { emptyStock } from '../data/resources.js';
+import { BANDIT_TEAM, addSideSlot, placeThings, ownerResolver, campsOf } from '../things.js';
 import { TICKS_PER_SECOND, UNIT, tileCenter } from '../fixed.js';
 import * as api from './setupApi.js';
 import { getMission } from './registry.js';
@@ -22,14 +23,13 @@ const T = TICKS_PER_SECOND;
 const MAX_MESSAGES = 30;
 /** A hero this close to a talk figure (milli-tiles, per axis) talks to it: two tiles and a half. */
 const TALK_REACH = 2 * UNIT + 500;
-export const BANDIT_TEAM = 99;
+export { BANDIT_TEAM };
 
 /**
  * Start options of a mission game besides the definition (part of the mission state, saved and hashed).
  * `past`: what the player did in earlier campaign chapters (chapter id → keys of remember(), src/ui/mission/progress.js).
  * @typedef {{ seed?: number, world?: string|null, stage?: string|null, check?: boolean, ai?: boolean, tracks?: string, past?: Record<string, string[]> }} StartOptions
  */
-const VILLAGE_TEAM = 100;
 
 /** Text of a table for a reason ('hq', 'gold' …), only own entries. */
 const byReason = (table, reason) => (table && Object.hasOwn(table, reason) ? table[reason] : undefined);
@@ -178,25 +178,13 @@ export class MissionRuntime {
       }
     });
     // Bandits: own player slot without a castle, never builds
-    if (def.players.some((p) => p.kind === 'bandits')) {
-      const id = sim.players.length;
-      sim.players.push({
-        id, stock: emptyStock(), raw: emptyStock(), taxLevel: 0, techs: new Set(), defeated: false, faith: 0, weatherEnergy: 0, weatherReadyAt: 0,
-        unitTier: { sword: 1, spear: 1, bow: 1, lightCav: 1, heavyCav: 1, cannon: 1 }, team: BANDIT_TEAM, neutral: true,
-        // look: 'soldiers' – troops of an opponent without own castle (e.g. outposts), look like soldiers
-        ...(def.players.find((q) => q.kind === 'bandits').look === 'soldiers' ? { soldierLook: true } : {}),
-      });
-      st.bandits = id;
-    }
+    const start = sim.players.length, things = def.scenario?.world?.things ?? [];
+    const bandits = def.players.find((q) => q.kind === 'bandits') ?? (things.some((t) => t.owner === 'bandits') ? { kind: 'bandits' } : null);
+    if (bandits) st.bandits = addSideSlot(sim, bandits);
     // Villages: own player slots without a castle and without AI, neutral to everyone by default (as in the model)
     for (const p of def.players.filter((q) => q.kind === 'village')) {
-      const id = sim.players.length;
-      sim.players.push({
-        id, stock: emptyStock(), raw: emptyStock(), taxLevel: 0, techs: new Set(), defeated: false, faith: 0, weatherEnergy: 0, weatherReadyAt: 0,
-        unitTier: { sword: 1, spear: 1, bow: 1, lightCav: 1, heavyCav: 1, cannon: 1 }, team: VILLAGE_TEAM + id, neutral: true, village: p.name,
-      });
+      const id = addSideSlot(sim, p);
       st.villages[p.name] = id;
-      for (const q of sim.players) if (q.id !== id) sim.setDiplomacy(id, q.id, 'neutral');
       for (const [other, state] of Object.entries(p.diplomacy ?? {})) sim.setDiplomacy(id, this.playerOf(other), state);
     }
     if (def.weatherCycle) {
@@ -204,12 +192,33 @@ export class MissionRuntime {
       sim.weather = { state: def.weatherCycle[0][0], index: 0, until: def.weatherCycle[0][1] };
       sim.map.frozen = !!WEATHER_EFFECTS[sim.weather.state]?.freezesWater;
     }
+    if (things.length) this.placeMapThings(sim, things, start);
     // Shaft sites only for the raw materials the mission needs (shafts: ['clay', 'stone'] …)
     if (def.shafts) api.keepShafts(sim, def.shafts);
     // Developer maps (JS in the repo only): their own setup
     def.setup?.(this.devContext(sim));
     // Python mission program: world building, register handlers
     this.script?.setup(sim);
+  }
+
+  /**
+   * Things of the map (world.things, src/sim/things.js), before the mission program runs: it finds them by name –
+   * thing("gate"), place("gate"), talk figures by @on_talk("elder").
+   */
+  placeMapThings(sim, things, start) {
+    const st = this.state;
+    const npc = (t) => this.addNpc(sim, t.name, { at: t, exact: true, look: t.look, talk: false, name: t.title ?? null, speaker: t.speaker ?? null });
+    const placed = placeThings(sim, things, { ownerOf: ownerResolver(sim, start), npc });
+    st.camps.push(...campsOf(things, placed));
+    const named = {};
+    things.forEach((t, i) => { if (t.name && placed[i]) named[t.name] = placed[i].id; });
+    if (Object.keys(named).length) st.named = named;
+  }
+
+  /** Entity of a named thing of the map, null once it is gone. */
+  namedThing(sim, name) {
+    const id = Object.hasOwn(this.state.named ?? {}, name) ? this.state.named[name] : 0;
+    return id ? sim.entities.get(id) ?? null : null;
   }
 
   /**
@@ -376,7 +385,7 @@ export class MissionRuntime {
     // Developer maps: circles and figures in state.refs
     const v = Object.hasOwn(this.state.refs, ref) ? this.state.refs[ref] : undefined;
     if (v && typeof v === 'object' && !Array.isArray(v)) return v;
-    const e = typeof v === 'number' ? sim.entities.get(v) : null;
+    const e = typeof v === 'number' ? sim.entities.get(v) : this.namedThing(sim, ref);
     return e ? { ...api.tileOf(e), r: e.kind === 'building' ? Math.max(e.w, e.h) : 2 } : null;
   }
 
@@ -534,7 +543,8 @@ export class MissionRuntime {
   addNpc(sim, id, o) {
     const st = this.state;
     if (Object.hasOwn(st.npcs, id) && st.npcs[id].state !== 'gone') return null;
-    const q = api.findOpen(sim, o.at.x, o.at.y, { maxR: 6, ...(o.onIce ? { clear: 0, allowWater: true } : {}) }) ?? o.at;
+    // exact: a figure of the map (world.things) stands on its own tile
+    const q = (o.exact ? o.at : null) ?? api.findOpen(sim, o.at.x, o.at.y, { maxR: 6, ...(o.onIce ? { clear: 0, allowWater: true } : {}) }) ?? o.at;
     const e = { id: sim.nextId++, kind: 'npc', npc: id, look: o.look, owner: o.owner ?? -1, px: tileCenter(q.x), py: tileCenter(q.y), path: [], talk: o.talk !== false, hp: 1, ...(o.sunk ? { sunk: true } : {}) };
     sim.entities.set(e.id, e);
     // speaker: who speaks for the figure (the dialogue camera looks at it when that speaker talks)
@@ -697,6 +707,7 @@ export class MissionRuntime {
     for (const id of Object.keys(st.past ?? {})) h.str(id).str(st.past[id].join(','));
     if (st.tutorial) h.int(st.tutorial.index).str(st.tutorial.step?.result ?? '');
     for (const k of Object.keys(st.tributes ?? {})) h.str(k).str(st.tributes[k]);
+    if (st.named) h.str(JSON.stringify(st.named));
     if (Object.keys(st.tributeDefs ?? {}).length) h.str(JSON.stringify(st.tributeDefs));
     for (const k of Object.keys(st.npcs ?? {})) h.str(k).str(st.npcs[k].state);
     if (st.available) for (const kind of ['buildings', 'techs']) h.int(st.available[kind].length).str(st.available[kind].join(','));
@@ -833,17 +844,19 @@ export function createDefSim(def, opts = {}) {
   const w = (def.worlds ?? []).find((x) => x.id === runtime.state.world);
   const seed = opts.seed ?? w?.seed;
   const real = def.players.filter((p) => p.kind !== 'bandits' && p.kind !== 'village');
+  // The things of the map are the whole start layout: castles and heroes come from them (src/sim/things.js)
+  const ownStart = def.world?.startLayout === 'things';
   return new Sim({
     seed: seed ?? def.seed ?? 1,
     size: def.size ?? 96,
     players: real.length,
-    heroes: real.map((p) => p.heroes ?? p.hero ?? null),
+    heroes: real.map((p) => (ownStart ? null : p.heroes ?? p.hero ?? null)),
     teams: real.map((p, i) => p.team ?? i),
     mission: runtime,
     tracks: opts.tracks,
     world: def.world ? { ...def.world, size: def.world.size ?? def.size, seed: seed ?? def.world.seed ?? def.seed } : undefined,
     // Without castle (hq: false): coding adventures and command missions
-    playerSetup: def.scenario ? playerSetupOf(def) : real.map((p) => ({ hq: p.hq !== false })),
+    playerSetup: def.scenario ? playerSetupOf(def, ownStart) : real.map((p) => ({ hq: p.hq !== false })),
     // Computer opponents (index as in def.players)
     ai: opts.ai === false ? [] : def.players.map((p) => (p.kind === 'ai' ? p.difficulty ?? 'normal' : null)),
   });

@@ -5,12 +5,15 @@ import { levels } from './util.js';
 import extras from './extras.en.js';
 import { devEn } from './dev.js';
 import { scriptEn } from './script.js';
+import { mapEditorEn } from './mapEditor.js';
 
 export default {
   // Developer mode (own namespace dev.*, src/i18n/dev.js)
   ...devEn,
   // Script language, code editor, adventures, world editor (src/i18n/script.js)
   ...scriptEn,
+  // Map editor and own maps (src/i18n/mapEditor.js)
+  ...mapEditorEn,
   // ---------- General ----------
   'app.title': 'Kronland',
   'app.tagline': 'Build your village, provide for your settlers, defend your castle.',

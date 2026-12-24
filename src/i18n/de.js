@@ -6,12 +6,15 @@ import { levels } from './util.js';
 import extras from './extras.de.js';
 import { devDe } from './dev.js';
 import { scriptDe } from './script.js';
+import { mapEditorDe } from './mapEditor.js';
 
 export default {
   // Developer mode (own namespace dev.*, src/i18n/dev.js)
   ...devDe,
   // Script language, code editor, adventures, world editor (src/i18n/script.js)
   ...scriptDe,
+  // Map editor and own maps (src/i18n/mapEditor.js)
+  ...mapEditorDe,
   // ---------- General ----------
   'app.title': 'Kronland',
   'app.tagline': 'Baue dein Dorf, versorge deine Siedler, verteidige deine Burg.',
