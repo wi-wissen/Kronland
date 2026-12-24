@@ -211,15 +211,8 @@ node scripts/troop-duels.js 6   # Anzahl Seeds je Duell
 
 ## Modelle neu erzeugen
 
-Die verwendeten Modelle liegen fertig in `public/models/`. Von KayKit kommen nur noch Felsen und
-Felsgipfel; zum Neuerzeugen das Paket `KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0`
-von GitHub holen und dann:
-
-```bash
-scripts/build-assets.sh <Pfad Hexagon-Paket>
-```
-
-Das Skript optimiert die Modelle.
+Die verwendeten Modelle liegen fertig in `public/models/`, alle sind eigene. Felsen und Rohstoffhaufen baut
+`scripts/asset-gen/sculpt/rocks/build.sh`, Bäume und Busch `scripts/asset-gen/sculpt/flora/build.sh` (nur Python und Node).
 Eigene Gebäude und Bäume bekommen ihre Fernstufen mit gebackener Textur aus `scripts/asset-gen/lodbake/`, die Spielmodelle
 der Figuren aus `scripts/asset-gen/gamemesh/` (beide brauchen Blender, [docs/MODELLE.md](docs/MODELLE.md)).
 Bäume und Büsche sind eigene Meshy-Modelle (`public/models/buildings/tree_*.glb`, `bush*.glb`, mit Winterfassung,

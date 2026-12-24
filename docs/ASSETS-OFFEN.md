@@ -1,6 +1,6 @@
 # Offene Punkte der 3D-Erzeugung
 
-Stand: alle Gebäudetypen und Figuren haben eigene Modelle; KayKit liefert nur noch Felsen und Felsgipfel.
+Stand: alle Gebäudetypen und Figuren haben eigene Modelle, seit Dezember 2026 auch Felsen, Felsgipfel und Rohstoffhaufen; vom KayKit-Paket ist nichts mehr im Spiel.
 
 ## Gebäude
 
@@ -34,4 +34,4 @@ Stand: alle Gebäudetypen und Figuren haben eigene Modelle; KayKit liefert nur n
 - Gebäude und Figuren werden bei Bedarf nachgeladen; Bewegungsdateien sind auf reine Bewegungsdaten gekürzt.
 - **Rohdateien:** `assets-src/` (auch die Meshy-Rohmodelle `raw*.glb`, `rigged*.glb`, `remeshed.glb`) liegt nur lokal
   beim Maintainer und gehört nicht ins Repository; Sicherung siehe [ROHDATEIEN.md](ROHDATEIEN.md).
-- KayKit-Gebäude in Spielerfarben entfernt (7 MB); KayKit bleibt für Felsen und Felsgipfel.
+- KayKit-Modelle vollständig entfernt (Gebäude in Spielerfarben 7 MB, zuletzt Felsen und Felsgipfel).

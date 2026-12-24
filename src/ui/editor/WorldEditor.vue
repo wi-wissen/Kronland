@@ -350,7 +350,7 @@ export default {
     };
     document.addEventListener('selectionchange', this.onSel);
     applyPlayerColor();
-    try { await loadAssets(Math.max(1, this.realPlayers.length), () => {}); } catch { /* placeholder models */ }
+    try { await loadAssets(); } catch { /* placeholder models */ }
     this.view = markRaw(new EditorView(this.$refs.canvas, this.plainScenario(), {
       onUi: (ui) => { this.ui = ui; },
       onPick: (tool, x, y) => this.pick(tool, x, y),

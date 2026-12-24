@@ -1,7 +1,7 @@
-// Painted texture for nature objects: foliage, needles, bark and boulders (public/textures/nature/<kind>-512.webp,
+// Painted texture for nature objects: foliage, needles and bark (public/textures/nature/<kind>-512.webp,
 // generated with scripts/asset-gen/ground.mjs, see docs/BODEN.md). In the game only the light-dark texture counts:
 // per kind the brightness is brought to mean 0.5 and equal spread and packed into one colour channel of a
-// shared texture (R = crown or rock, G = bark). The shader samples it triplanar (3 lookups for
+// shared texture (R = crown, G = bark). The shader samples it triplanar (3 lookups for
 // both kinds) and brightens or darkens the vertex colour; the hue stays that of the model.
 // If the files are missing (or level "low"), there is no texture – as before.
 
@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { assetUrl } from '../paths.js';
 
 /** Nature kinds with a painted image file. */
-export const NATURE_IMAGE_KINDS = ['leaves', 'needles', 'bark', 'boulder'];
+export const NATURE_IMAGE_KINDS = ['leaves', 'needles', 'bark'];
 /** Edge length of the packed texture (the texture sits on small objects, 512 is enough even up close). */
 export const NATURE_TEX_SIZE = 512;
 /** Target spread of the brightness per channel (0…255): same strength for all kinds, independent of the image. */

@@ -8,8 +8,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
-    "assets": "echo Aufruf: scripts/build-assets.sh <KayKit-Medieval-Hexagon-Pack-1.0>"
+    "test:e2e": "playwright test"
   },
   "author": "Julian Dorn",
   "license": "UNLICENSED",

@@ -160,8 +160,8 @@ Kosten: ein Texturzugriff und zwei Rauschwerte je Pixel; die Textur (≤ 160×16
 sie überblendet.
 
 Spielerfarben (`playerColors.js`, ohne Three.js): Alles, was eine Spielerfarbe zeigt – Teamflächen der Figuren
-(`playerHex`), prozedurale Modelle und Teamfarben-Shader (`teamMaterial`, zwischengespeichert je Farbe), Farbfassungen
-der KayKit-Gebäude (`ASSET_COLORS[playerColorIndex(p)]`), Minikarte, Auswahlkarte und Spielstand-Vorschau
+(`playerHex`), prozedurale Modelle und Teamfarben-Shader (`teamMaterial`, zwischengespeichert je Farbe),
+Minikarte, Auswahlkarte und Spielstand-Vorschau
 (`playerColor` = `playerCss`) – fragt hier. Standard: Spieler 0–3 Blau, Rot, Grün, Ocker. Der Mensch wählt seine
 Farbe unter Einstellungen → „Spielerfarbe“ (`playerColor` 0–3 in `kronland-settings`); wer sonst diese Farbe hätte,
 tauscht mit ihm. Spieler ab Nummer 4 (Räuber, Dörfer) bekommen reihum die drei übrigen Farben, nie die des

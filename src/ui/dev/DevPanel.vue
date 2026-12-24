@@ -231,7 +231,7 @@ export default {
   computed: {
     lodGroups() {
       const lod = this.stats?.lod ?? {};
-      return ['building', 'tree', 'character', 'scatterLarge', 'scatterSmall'].filter((k) => lod[k]).map((k) => [k, lod[k]]);
+      return ['building', 'tree', 'character', 'rock', 'scatterLarge', 'scatterSmall'].filter((k) => lod[k]).map((k) => [k, lod[k]]);
     },
     legend() {
       return (LEGENDS[this.s.grid] ?? []).map(([c, key]) => ({ key, color: css(COLORS[c]) }));

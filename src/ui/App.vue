@@ -366,7 +366,7 @@ export default {
       this.tipNo = 1 + Math.floor(Math.random() * 6);
       const players = opts.load ? opts.load.players.length : opts.players;
       applyPlayerColor(); // set the player colour before the models are loaded (colour variants per player)
-      if (!opts.noAssets) await loadAssets(players, (d, t) => { this.progress = Math.round((d / t) * 100); });
+      if (!opts.noAssets) await loadAssets((d, t) => { this.progress = Math.round((d / t) * 100); });
       this.progress = 100;
       await this.$nextTick();
       this.crash = null;

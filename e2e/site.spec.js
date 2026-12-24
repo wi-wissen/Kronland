@@ -98,7 +98,7 @@ test('Home page loads with title image, features, gallery and footer', async ({ 
   await shot.scrollIntoViewIfNeeded();
   await shot.hover();
   expect(await shot.evaluate((el) => getComputedStyle(el).transform)).toBe('none');
-  await expect(page.getByTestId('credits')).toContainText('KayKit');
+  await expect(page.getByTestId('credits')).toContainText('Meshy');
   expect(problems).toEqual([]);
 });
 

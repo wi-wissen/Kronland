@@ -65,7 +65,7 @@ export default {
   'menu.roll': 'Roll',
   'menu.start': 'Start new game',
   'menu.settings': 'Settings',
-  'menu.credits': 'Buildings, characters, icons and art: original work (self-generated) · Rocks from KayKit by Kay Lousberg (CC0)',
+  'menu.credits': 'Buildings, characters, icons and art: original work (self-generated)',
   'menu.language': 'Language',
   // Website (namespace site.*)
   'site.links': 'Website',

@@ -34,7 +34,7 @@
       <div class="sf-credits" data-testid="credits">
         <h2 class="h-label">{{ $s('footer.credits') }}</h2>
         <ul>
-          <li>{{ $s('footer.models') }} – <a href="https://www.kaylousberg.com" rel="noopener">kaylousberg.com</a></li>
+          <li>{{ $s('footer.models') }}</li>
           <li>{{ $s('footer.sound') }}</li>
           <li>{{ $s('footer.ui') }}</li>
           <li>{{ $s('footer.fonts') }}</li>
