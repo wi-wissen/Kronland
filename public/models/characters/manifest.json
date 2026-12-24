@@ -558,6 +558,17 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Load": [
+          "carry"
+        ],
+        "Saw": [
+          "hammer"
+        ],
+        "Work": [
+          "hammer"
+        ]
       }
     },
     "SawyerF": {
