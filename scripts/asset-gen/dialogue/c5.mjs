@@ -80,6 +80,8 @@ export default {
       ['taran', 'Ja.', 'flat'],
       ['orrin', 'Und wann?', 'curious'],
       ['taran', 'Dienstags.', 'deadpan'],
+    ] },
+    { id: 'smalltalk2', lines: [
       ['nelia', 'Was hast du für das Korn bekommen? Damals?', 'quiet'],
       ['orrin', 'Knöpfe.', 'ashamed, very quiet'],
       ['taran', 'Die Suppe ist gut.', 'content, flat'],
