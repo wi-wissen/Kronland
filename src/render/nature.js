@@ -8,6 +8,7 @@ import { instancedParts } from './assets.js';
 import { getQuality } from './quality.js';
 import { natureDetailTexture } from './naturetex.js';
 import { terrainTextures } from './textures.js';
+import { injectPeek } from './peek.js';
 import { GRASS_BASE, GRASS_TONE_GLSL } from './meadow.js';
 import { ROCK_FILE, BOULDERS, PEAKS, SMALL_ROCKS, PEBBLES, pileName, swatchUv } from './rockModels.js';
 import { TREE_MODELS, BUSH_MODEL, TREE_LOD_FILES, BUSH_LOD_FILES, seasonLevels } from './treeModels.js';
@@ -310,6 +311,7 @@ ${normalSnow ? '' : 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 1
     // blades: visible on both sides, but always lit like the ground (do not flip the back side)
     if (upNormal) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
 normal = normalize(vNormal);`);
+    if (!meadow && !upNormal) injectPeek(s);
   };
   m.customProgramCacheKey = () => 'kr-nature' + (upNormal ? '-up' : '') + (fade ? '-fade' : '') + (detail ? `-d${detail.mask}` : '') + (tintMix !== null ? '-tm' : '') + (meadow ? '-mw' : '') + (normalSnow ? '-ns' : '');
   return m;

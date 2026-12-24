@@ -11,7 +11,7 @@ game is new:
 
 - **All buildings** are rebuilt, each with its own roof, its own colour and one landmark.
 - **Trees, bushes, rocks and resource piles** come from code; water and meadow are painted anew.
-- **23 of the 46 figures** are renewed. Every craftsman now works with the tool of his trade.
+- **25 of the 46 figures** are renewed. Every craftsman now works with the tool of his trade.
 - **The campaign** is rewritten and recorded in German and English as whole conversations.
 - **A map editor** is in the start menu, and you can play free games on your own maps.
 

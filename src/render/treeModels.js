@@ -204,3 +204,6 @@ export function applySeason(groups, winter) {
   }
   return { missing, materials: [...materials] };
 }
+
+/** Trees on the small maps of programming missions: a crown stays on its own tile, the ways between the trees remain visible. */
+export const PUZZLE_TREE_SCALE = 0.5;

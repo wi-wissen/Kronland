@@ -11,7 +11,7 @@ und hört, ist neu:
 
 - **Alle Gebäude** sind neu gebaut, jedes mit eigenem Dach, eigener Farbe und einem Erkennungszeichen.
 - **Bäume, Büsche, Felsen und Rohstoffhaufen** kommen aus Code, Wasser und Wiese sind neu gemalt.
-- **23 der 46 Figuren** sind erneuert. Jeder Handwerker arbeitet jetzt mit dem Werkzeug seines Berufs.
+- **25 der 46 Figuren** sind erneuert. Jeder Handwerker arbeitet jetzt mit dem Werkzeug seines Berufs.
 - **Die Kampagne** ist neu geschrieben und auf Deutsch und Englisch in ganzen Gesprächen aufgenommen.
 - **Ein Karteneditor** steht im Startmenü, und auf eigenen Karten kann man frei spielen.
 

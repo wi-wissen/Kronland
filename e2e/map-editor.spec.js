@@ -124,10 +124,13 @@ test('Build a map with river, bridge, deposits and bandits, check it, save it an
 
   // Overview map: a tap jumps there
   if (phone(page)) await page.getByTestId('editor-overview-open').click();
-  const box = await page.getByTestId('editor-overview-canvas').boundingBox();
-  await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.8);
-  await page.waitForTimeout(700);
-  expect(await page.evaluate(() => window.__kronlandEditor.renderer.rig.target.x)).toBeGreaterThan(60);
+  // the map may still be unfolding on a slow machine: measure again before every tap
+  await expect(async () => {
+    const box = await page.getByTestId('editor-overview-canvas').boundingBox();
+    await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.8);
+    await page.waitForTimeout(700);
+    expect(await page.evaluate(() => window.__kronlandEditor.renderer.rig.target.x)).toBeGreaterThan(60);
+  }).toPass(SLOW);
   await shot(page, 'overview');
   if (phone(page)) await page.getByTestId('editor-overview-open').click();
 

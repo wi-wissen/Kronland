@@ -31,11 +31,12 @@ import { UNITS, HEROES, HERO_IDS } from '../sim/data/units.js';
 import { figureRole } from './variants.js';
 import { LevelModels } from './levelModels.js';
 import { cloneMaterial, sharedModelMaterials } from './models.js';
+import { setPeek } from './peek.js';
 import { playerHex } from './playerColors.js';
 import { WorkPlaces, placeSpot } from './workSpots.js';
 import { BOULDERS, PEAKS, PEBBLES, BOULDER_SLOPE, peakSeat, rockSeat } from './rockModels.js';
 import { sharedAssetRoots, assetState, hasAsset, ownAsset, loadNatureModels } from './assets.js';
-import { pickTreeVariant, neighborCount, forestType, treeHash, treeTint, applySeason, WINTER_NATURE_MODELS, MODEL_STUMP_SCALE, TREE_LOD_HEIGHT } from './treeModels.js';
+import { pickTreeVariant, neighborCount, forestType, treeHash, treeTint, applySeason, WINTER_NATURE_MODELS, MODEL_STUMP_SCALE, TREE_LOD_HEIGHT, PUZZLE_TREE_SCALE } from './treeModels.js';
 import { sharedMarkerMaterials } from './nature.js';
 import { sharedTerrainTextures } from './textures.js';
 import { sharedNatureTextures } from './naturetex.js';
@@ -443,7 +444,7 @@ export class Renderer {
     for (const t of trees) {
       const h = treeHash(t.id, t.x, t.y);
       const x = t.x + 0.5 + ((h >>> 4) % 36 - 18) / 100, z = t.y + 0.5 + ((h >>> 12) % 36 - 18) / 100;
-      items.push({ x, z, v: pickVariant(x, z, h), s: 0.78 + (h % 45) / 100, rot: (h % 628) / 100, h, id: t.id });
+      items.push({ x, z, v: pickVariant(x, z, h), s: (0.78 + (h % 45) / 100) * (this.puzzleMap ? PUZZLE_TREE_SCALE : 1), rot: (h % 628) / 100, h, id: t.id });
     }
     // ornamental trees: map edge (outside) and walkable slopes without game value stay empty; cliff ledges get conifers
     const deco = this.decorTreeSpots();
@@ -667,7 +668,7 @@ export class Renderer {
         if (roll < 0.62) { const dry = r() < 0.2, s = 0.75 + r() * 0.7; r(); tuft(px, pz, s, k, dry); }
         else if (meadow > 0.4 && roll < 0.82) { r(); const s = 0.8 + r() * 0.5; r(); flower(px, pz, s, k); }
         // bush model (larger, one type): only half of the spots ('bushB' does not exist then)
-        else if (roll < 0.86 && near(x, y, OCCUPIED) && !occupied) add(r() < 0.5 ? 'bush' : 'bushB', px, pz, 0.7 + r() * 0.6, k);
+        else if (roll < 0.86 && near(x, y, OCCUPIED) && !occupied && !this.puzzleMap) add(r() < 0.5 ? 'bush' : 'bushB', px, pz, 0.7 + r() * 0.6, k);
         else if (roll < 0.868) add('pebbles', px, pz, 0.5 + r() * 0.4, k);
         else if (roll < 0.88) add('rock', px, pz, 0.35 + r() * 0.3, k);
       }
@@ -1157,7 +1158,9 @@ export class Renderer {
     this.env.follow(this.rig.target, this.rig.dist, nearFactor(this.rig.dist), this.rig.yaw);
     this.env.tick();
     this.devHook?.beforeRender();
+    this.syncPeek();
     this.renderer.render(this.scene, this.camera);
+    setPeek(null, this.camera, 0, 0); // impostor pictures and the like are rendered without it
     this.devHook?.afterRender();
   }
 
@@ -1212,6 +1215,22 @@ export class Renderer {
       out.push({ type: 'box', x0: r.x, z0: r.y, x1: r.x + r.w, z1: r.y + r.h, y0: g.position.y - 1, y1: g.position.y + h });
     }
     return out;
+  }
+
+  /** Programming mission: the player's program steers a figure. */
+  get steered() { return !!this.sim.mission?.def?.scenario?.sections?.some((s) => s.level === 'player'); }
+  /** Small map of a programming mission: a tree marks a blocked tile, the player counts tiles and must see the ways. */
+  get puzzleMap() { return this.steered && Math.min(this.sim.map.width, this.sim.map.height) < 48; }
+
+  /** Trees in front of the figure steered by the program open up (peek.js). */
+  syncPeek() {
+    const sim = this.sim;
+    if (!this.steered) return;
+    let hero = null;
+    for (const e of sim.entities.values()) if (e.kind === 'hero' && e.owner === 0) { hero = e; break; }
+    const g = hero && this.chars.records.get(hero.id)?.position;
+    const el = this.renderer.domElement;
+    setPeek(g ? { x: g.x, y: g.y + 0.6, z: g.z } : null, this.camera, el.width, el.height);
   }
 
   /** Choose LOD levels of trees, decoration and buildings by camera. */

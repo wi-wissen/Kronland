@@ -220,6 +220,11 @@ aller Kapitel vertont ist (außer den Hinweisen für den falschen Helden).
 **Dialogkamera** (`Engine.dialogFocus`, Einstellung „Kamera bei Dialogen“): Spricht eine sichtbare Figur (Held
 oder Gesprächsfigur), fährt die Kamera in 1,1 s auf Abstand 8 an sie heran (Nahansicht mit flachem Blick); nach
 dem letzten Satz fährt sie zurück. Bewegt der Spieler die Kamera selbst, bleibt sie dort.
+
+**Wald in Programmier-Missionen** (`Renderer.puzzleMap`, `src/render/peek.js`): Auf den kleinen Lernkarten (unter 48
+Kacheln) werden Bäume halb so groß und Büsche gar nicht gezeichnet, damit jeder Baum nur seine Kachel verdeckt und die Wege
+sichtbar bleiben. Was dennoch zwischen Kamera und gesteuerter Figur steht, wird um sie herum durchscheinend.
+
 **Freie Sicht** (`src/render/sightline.js`, `Engine.viewTurn`): Skriptkamera (`camera.jump_to`/`fly_to`, Tutorial-
 Kamerasprünge) und Dialogkamera prüfen, ob Baumkronen, große Felsen, Rohstoffhaufen, Häuser oder Gelände zwischen
 Kamera und den Figuren am Ziel stehen (bis 6 sichtbare Figuren im Umkreis von 2,5 Feldern, sonst der Zielpunkt;
