@@ -82,6 +82,11 @@ Die Mauszeiger (Ritterhandschuh, Axt, Spitzhacke, Hammer, Schwert; `public/icons
 freigestellt und gespiegelt mit `scripts/art/finish.mjs`. Prompt, Modell, Kosten und Rohbilder:
 `assets-src/art/cursors/`, `assets-src/art/gauntlet/`.
 
+## Wildtiere
+
+`public/models/nature/wildlife.glb` (Rehe, Hasen, Tauben, Enten, Schmetterlinge) ist für dieses Projekt im Code modelliert und bemalt
+(`scripts/asset-gen/sculpt/animals.py`), ohne fremde Vorlagen, Bilder oder KI-Modelldienste.
+
 ## Titelbild und Ladebild
 
 `public/art/title.webp` (Kulisse von Start-, Kampagnen- und Abenteuermenü und Welteditor) und `public/art/loading.webp`

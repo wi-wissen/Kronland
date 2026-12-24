@@ -826,6 +826,21 @@ node scripts/asset-gen/horse.mjs --preview out.glb  # nur Rig + Clips (für rend
 - **Prüfen:** `tests/tools/gait.test.js` (Hufbahnen, Fußfolge, IK), `tests/render/mount.test.js` (Sattel, Tempo, Hufe der
   Datei rutschen nicht), `e2e/cavalry.spec.js`; Spielfotos: `node scripts/asset-gen/ingame.mjs <ordner> --army lightCav1 --march`.
 
+## Wildtiere
+
+Alle Tiere stecken in einer Datei, `public/models/nature/wildlife.glb` (180 KB, ein Atlas 1024×512). Sie sind nicht generiert, sondern im
+Code modelliert (Distanzfelder aus `sculpt/sdf.py`), reduziert, abgewickelt und bemalt:
+
+```bash
+<python> scripts/asset-gen/sculpt/animals.py [aus.glb]   # numpy, scipy, scikit-image, xatlas, fast_simplification, pillow; rund 15 s
+```
+
+- **Netze:** `deer` (1350 Dreiecke) und `deer.far` (368), `hare` (554), `bird` (348), `duck` (352), `butterfly` (20).
+- **Fell und Gefieder:** `skins` in den `extras` verschiebt die Texturkoordinaten: Hirsch/Ricke, braun/weiß (Hase, Winter),
+  graue/weiße Taube, Erpel/Ente, vier Schmetterlinge. Ricken und Kitze sind dasselbe Netz: Geweihknochen auf null, andere Größe.
+- **Knochen:** Ruhelage in `extras.bones`, Sohlen in `extras.feet`; kein glTF-Skin und keine Clips. Die Bewegung rechnet
+  `src/render/wildlifePose.js` (Gangarten in `GAITS`, Haltungen in `POSTURES`).
+
 ## Lauftempo
 
 Die Beine laufen mit der Bodengeschwindigkeit mit (`strideSpeed`/`strideRate` in `src/render/characters.js`):

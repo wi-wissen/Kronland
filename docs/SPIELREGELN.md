@@ -406,6 +406,7 @@ schlechter. Winter: Wasser friert und wird begehbar, Einheiten langsamer, Sicht 
 
 ## 9b. Nicht umgesetzt (bewusst)
 
+- Wildtiere (Rehe, Hasen, Tauben, Enten, Schmetterlinge) sind reine Zierde: nicht jagbar, nicht anklickbar, ohne jede Wirkung auf das Spiel.
 - Wirtshaus, Dieb, Kundschafter, verborgene Lagerstätten, Büchsenschützen (Erweiterung; wieder entfernt, siehe
   [ADDON.md](ADDON.md)).
 - Diplomatie und Tribute gibt es nur in Missionen (Skript-Aktionen `diplomacy`, `tribute`), nicht im freien Spiel.

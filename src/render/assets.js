@@ -326,6 +326,18 @@ export function floatGeometry(src) {
   return g;
 }
 
+/**
+ * Load a model on demand (null: missing or models switched off).
+ * @param {string} name file without extension below models/ @returns {Promise<{ scene: THREE.Object3D }|null>}
+ */
+export async function loadModel(name) {
+  if (!cache.has(name)) {
+    if (!lazy) return null;
+    try { store(name, await lazy.loader.loadAsync(assetUrl(`${base}${name}${lazy.ext}`))); } catch { return null; }
+  }
+  return cache.get(name) ?? null;
+}
+
 /** Geometry and material of a model for instancing (all sub-meshes in model coordinates). */
 export function instancedParts(name) {
   const a = cache.get(name);
