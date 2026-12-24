@@ -4,7 +4,7 @@
   "z": 0.501,
   "y": 0,
   "yaw": 0,
-  "clip": "hammer",
+  "clip": "forge",
   "what": "log on the saw horse"
  },
  {
@@ -12,7 +12,7 @@
   "z": 0.691,
   "y": 0,
   "yaw": 0,
-  "clip": "hammer",
+  "clip": "forge",
   "what": "hewing a trunk"
  }
 ]

@@ -4,7 +4,7 @@
   "z": 0.66,
   "y": 0.24,
   "yaw": 0.28,
-  "clip": "hammer",
+  "clip": "forge",
   "what": "counts and stamps coins at the counting table on the open terrace"
  },
  {
@@ -12,7 +12,7 @@
   "z": 0.27,
   "y": 0.24,
   "yaw": 1.22,
-  "clip": "hammer",
+  "clip": "forge",
   "what": "puts weights on the big scales at the corner of the terrace"
  },
  {

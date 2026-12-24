@@ -155,6 +155,24 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Shield": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "run",
+          "walk"
+        ],
+        "Spear": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "run",
+          "walk"
+        ]
       }
     },
     "Archer": {
@@ -206,6 +224,19 @@
           "release": 0.8,
           "yaw": -1.627
         }
+      },
+      "props": {
+        "Arrow": [
+          "attack"
+        ],
+        "Bow": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "run",
+          "walk"
+        ]
       }
     },
     "Gunner": {
@@ -274,6 +305,19 @@
           "release": 0.8,
           "yaw": -1.715
         }
+      },
+      "props": {
+        "Arrow": [
+          "attack"
+        ],
+        "Bow": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "run",
+          "walk"
+        ]
       }
     },
     "BanditArcherF": {
@@ -293,6 +337,19 @@
           "release": 0.783,
           "yaw": -1.671
         }
+      },
+      "props": {
+        "Arrow": [
+          "attack"
+        ],
+        "Bow": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "run",
+          "walk"
+        ]
       }
     },
     "BanditF": {
@@ -306,6 +363,16 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Axe": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "run",
+          "walk"
+        ]
       }
     },
     "Malvor": {
@@ -319,6 +386,16 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Cane": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "run",
+          "walk"
+        ]
       }
     },
     "Nelia": {
@@ -372,6 +449,28 @@
         "rideAttack": "rideAttack",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Shield": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "ride",
+          "rideAttack",
+          "run",
+          "walk"
+        ],
+        "Sword": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "ride",
+          "rideAttack",
+          "run",
+          "walk"
+        ]
       }
     },
     "HeavyRiderF": {
@@ -387,6 +486,28 @@
         "rideAttack": "rideAttack",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Shield": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "ride",
+          "rideAttack",
+          "run",
+          "walk"
+        ],
+        "Sword": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "ride",
+          "rideAttack",
+          "run",
+          "walk"
+        ]
       }
     },
     "LightRider": {
@@ -430,19 +551,33 @@
       "teamMarker": true,
       "clips": {
         "attack": "attack",
+        "cheer": "cheer",
         "die": "die",
         "idle": "idle",
         "ride": "ride",
         "rideAttack": "rideAttack",
+        "rideShoot": "rideShoot",
         "run": "run",
-        "walk": "walk",
-        "rideShoot": "rideShoot"
+        "walk": "walk"
       },
       "shots": {
         "rideShoot": {
           "release": 0.5,
           "yaw": 0
         }
+      },
+      "props": {
+        "Crossbow": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "ride",
+          "rideAttack",
+          "rideShoot",
+          "run",
+          "walk"
+        ]
       }
     },
     "Taran": {
@@ -456,6 +591,24 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Shield": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "run",
+          "walk"
+        ],
+        "Sword": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "run",
+          "walk"
+        ]
       }
     },
     "Alchemist": {
@@ -469,7 +622,36 @@
         "hammer": "hammer",
         "idle": "idle",
         "run": "run",
-        "walk": "walk"
+        "walk": "walk",
+        "forge": "forge"
+      },
+      "clipHide": {
+        "forge": {
+          "from": "hammer",
+          "bones": [
+            "Work"
+          ]
+        }
+      },
+      "props": {
+        "Flask": [
+          "idle",
+          "walk",
+          "run",
+          "cheer",
+          "die"
+        ],
+        "Load": [
+          "carry"
+        ],
+        "Spoon": [
+          "hammer",
+          "build"
+        ],
+        "Work": [
+          "hammer",
+          "build"
+        ]
       }
     },
     "AlchemistF": {
@@ -483,7 +665,43 @@
         "hammer": "hammer",
         "idle": "idle",
         "run": "run",
-        "walk": "walk"
+        "walk": "walk",
+        "forge": "forge"
+      },
+      "clipHide": {
+        "forge": {
+          "from": "hammer",
+          "bones": [
+            "Work"
+          ]
+        }
+      },
+      "props": {
+        "Flask": [
+          "idle",
+          "walk",
+          "run",
+          "cheer",
+          "die"
+        ],
+        "FlaskLeft": [
+          "idle",
+          "walk",
+          "run",
+          "cheer",
+          "die"
+        ],
+        "Load": [
+          "carry"
+        ],
+        "Spoon": [
+          "hammer",
+          "build"
+        ],
+        "Work": [
+          "hammer",
+          "build"
+        ]
       }
     },
     "Brickmaker": {
@@ -497,7 +715,8 @@
         "hammer": "hammer",
         "idle": "idle",
         "run": "run",
-        "walk": "walk"
+        "walk": "walk",
+        "forge": "forge"
       },
       "props": {
         "Hammer": [
@@ -510,6 +729,14 @@
         "Work": [
           "hammer"
         ]
+      },
+      "clipHide": {
+        "forge": {
+          "from": "hammer",
+          "bones": [
+            "Work"
+          ]
+        }
       }
     },
     "BrickmakerF": {
@@ -523,9 +750,18 @@
         "hammer": "hammer",
         "idle": "idle",
         "run": "run",
-        "walk": "walk"
+        "walk": "walk",
+        "forge": "forge"
       },
-      "load": true
+      "load": true,
+      "clipHide": {
+        "forge": {
+          "from": "hammer",
+          "bones": [
+            "Work"
+          ]
+        }
+      }
     },
     "Farmer": {
       "lods": 1,
@@ -588,7 +824,8 @@
         "hammer": "hammer",
         "idle": "idle",
         "run": "run",
-        "walk": "walk"
+        "walk": "walk",
+        "forge": "forge"
       },
       "props": {
         "Chisel": [
@@ -604,6 +841,14 @@
         "Work": [
           "hammer"
         ]
+      },
+      "clipHide": {
+        "forge": {
+          "from": "hammer",
+          "bones": [
+            "Work"
+          ]
+        }
       }
     },
     "MasonF": {
@@ -617,7 +862,8 @@
         "hammer": "hammer",
         "idle": "idle",
         "run": "run",
-        "walk": "walk"
+        "walk": "walk",
+        "forge": "forge"
       },
       "props": {
         "Chisel": [
@@ -633,6 +879,14 @@
         "Work": [
           "hammer"
         ]
+      },
+      "clipHide": {
+        "forge": {
+          "from": "hammer",
+          "bones": [
+            "Work"
+          ]
+        }
       }
     },
     "Miner": {
@@ -697,6 +951,24 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Bell": [
+          "idle",
+          "walk",
+          "run",
+          "hammer",
+          "build",
+          "cheer",
+          "die"
+        ],
+        "Book": [
+          "hammer",
+          "build"
+        ],
+        "Load": [
+          "carry"
+        ]
       }
     },
     "PriestF": {
@@ -711,6 +983,24 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Bell": [
+          "idle",
+          "walk",
+          "run",
+          "hammer",
+          "build",
+          "cheer",
+          "die"
+        ],
+        "Book": [
+          "hammer",
+          "build"
+        ],
+        "Load": [
+          "carry"
+        ]
       }
     },
     "Sawyer": {
@@ -724,7 +1014,8 @@
         "hammer": "hammer",
         "idle": "idle",
         "run": "run",
-        "walk": "walk"
+        "walk": "walk",
+        "forge": "forge"
       },
       "props": {
         "Load": [
@@ -736,6 +1027,14 @@
         "Work": [
           "hammer"
         ]
+      },
+      "clipHide": {
+        "forge": {
+          "from": "hammer",
+          "bones": [
+            "Work"
+          ]
+        }
       }
     },
     "SawyerF": {
@@ -749,7 +1048,8 @@
         "hammer": "hammer",
         "idle": "idle",
         "run": "run",
-        "walk": "walk"
+        "walk": "walk",
+        "forge": "forge"
       },
       "props": {
         "Load": [
@@ -761,6 +1061,14 @@
         "Work": [
           "hammer"
         ]
+      },
+      "clipHide": {
+        "forge": {
+          "from": "hammer",
+          "bones": [
+            "Work"
+          ]
+        }
       }
     },
     "Scholar": {
@@ -879,6 +1187,27 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Load": [
+          "carry"
+        ],
+        "PanGoods": [
+          "hammer",
+          "build"
+        ],
+        "PanWeight": [
+          "hammer",
+          "build"
+        ],
+        "Scales": [
+          "hammer",
+          "build"
+        ],
+        "Weight": [
+          "hammer",
+          "build"
+        ]
       }
     },
     "TraderF": {
@@ -893,6 +1222,27 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Load": [
+          "carry"
+        ],
+        "PanGoods": [
+          "hammer",
+          "build"
+        ],
+        "PanWeight": [
+          "hammer",
+          "build"
+        ],
+        "Scales": [
+          "hammer",
+          "build"
+        ],
+        "Weight": [
+          "hammer",
+          "build"
+        ]
       }
     },
     "Treasurer": {
@@ -906,7 +1256,39 @@
         "hammer": "hammer",
         "idle": "idle",
         "run": "run",
-        "walk": "walk"
+        "walk": "walk",
+        "forge": "forge"
+      },
+      "clipHide": {
+        "forge": {
+          "from": "hammer",
+          "bones": [
+            "Work"
+          ]
+        }
+      },
+      "props": {
+        "Coin": [
+          "hammer",
+          "build",
+          "carry"
+        ],
+        "Load": [
+          "carry"
+        ],
+        "Purse": [
+          "idle",
+          "walk",
+          "run",
+          "hammer",
+          "build",
+          "cheer",
+          "die"
+        ],
+        "Work": [
+          "hammer",
+          "build"
+        ]
       }
     },
     "TreasurerF": {
@@ -920,7 +1302,39 @@
         "hammer": "hammer",
         "idle": "idle",
         "run": "run",
-        "walk": "walk"
+        "walk": "walk",
+        "forge": "forge"
+      },
+      "clipHide": {
+        "forge": {
+          "from": "hammer",
+          "bones": [
+            "Work"
+          ]
+        }
+      },
+      "props": {
+        "Coin": [
+          "hammer",
+          "build",
+          "carry"
+        ],
+        "Load": [
+          "carry"
+        ],
+        "Purse": [
+          "idle",
+          "walk",
+          "run",
+          "hammer",
+          "build",
+          "cheer",
+          "die"
+        ],
+        "Work": [
+          "hammer",
+          "build"
+        ]
       }
     },
     "Weatherman": {
@@ -966,6 +1380,23 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Cups": [
+          "hammer",
+          "build"
+        ],
+        "Load": [
+          "carry"
+        ],
+        "Mast": [
+          "hammer",
+          "build"
+        ],
+        "Vane": [
+          "hammer",
+          "build"
+        ]
       }
     },
     "Horse": {

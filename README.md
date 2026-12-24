@@ -217,10 +217,8 @@ Die verwendeten Modelle liegen fertig in `public/models/`, alle sind eigene. Fel
 `scripts/asset-gen/sculpt/rocks/build.sh`, Bäume und Busch `scripts/asset-gen/sculpt/flora/build.sh` (nur Python und Node).
 Eigene Gebäude und Bäume bekommen ihre Fernstufen mit gebackener Textur aus `scripts/asset-gen/lodbake/`, die Spielmodelle
 der Figuren aus `scripts/asset-gen/gamemesh/` (beide brauchen Blender, [docs/MODELLE.md](docs/MODELLE.md)).
-Bäume und Büsche sind eigene Meshy-Modelle (`public/models/buildings/tree_*.glb`, `bush*.glb`, mit Winterfassung,
-siehe [docs/MODELLE.md](docs/MODELLE.md#bäume-und-büsche)).
 Zuordnung Gebäudetyp → Modell: `src/render/assets.js`; Figuren: `public/models/characters/manifest.json`.
-Eigene Figuren erzeugen (Konzeptbild → Meshy → Nachbearbeitung, `scripts/asset-gen/`) und einbauen:
+Fertige Figuren einbauen: `node scripts/asset-gen/install-figure.mjs <Ordner> <Modell>`; Aufbau und ältere Erzeugung:
 [docs/MODELLE.md](docs/MODELLE.md), Stilregeln und Prompts: [docs/STIL.md](docs/STIL.md).
 Leibeigene erscheinen zufällig, aber stabil als Leibeigener oder Leibeigene (Teamfarbe an Mütze/Haarband und Schal),
 mit Axt, Hammer und Spitzhacke je nach Tätigkeit.

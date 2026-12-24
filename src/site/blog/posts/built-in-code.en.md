@@ -1,7 +1,7 @@
 ---
 title: A village made of formulas, scenes instead of sentences, maps to build yourself
 date: 2026-12-24T18:00:00+01:00
-teaser: Buildings, trees and rocks are now written as code from a description, 23 figures have new bodies under their old faces, dialogues are recorded as whole conversations, and everyone can build their own maps. How to model with distance functions, where to cut a conversation and how an editor knows whether a map can be played.
+teaser: Buildings, trees and rocks are now written as code from a description, all 46 figures have new bodies under their old faces, dialogues are recorded as whole conversations, and everyone can build their own maps. How to model with distance functions, where to cut a conversation and how an editor knows whether a map can be played.
 ---
 
 ## What this is about {#what}
@@ -11,7 +11,7 @@ game is new:
 
 - **All buildings** are rebuilt, each with its own roof, its own colour and one landmark.
 - **Trees, bushes, rocks and resource piles** come from code; water and meadow are painted anew.
-- **25 of the 46 figures** are renewed. Every craftsman now works with the tool of his trade.
+- **All 46 figures** are renewed, from the farmer to governor Malvor. Every trade now has a tool of its own.
 - **The campaign** is rewritten and recorded in German and English as whole conversations.
 - **A map editor** is in the start menu, and you can play free games on your own maps.
 
@@ -73,9 +73,10 @@ today's shape, and the colour is transferred point by point. Underneath goes a s
 
 Weapons and tools are rigid parts of their own, attached to the hand. The game can show them one by one: the farmer digs with
 the hoe and then carries a sheaf, the mason strikes with mallet and chisel and carries a block, the scholar writes with a
-quill. Hammer and bundle of wood now belong to the serfs alone.
+quill, the trader weighs his goods, and the priest brings candles to the chapel. The carpenter's hammer and the bundle of wood now belong to the
+serfs alone. The fighters' spears, bows, swords and shields are parts of their own as well.
 
-![Some of the new figures at work, in combat and with their load.](blog/built-in-code/figures.webp)
+![The village at work in front, behind it soldiers, Taran, Malvor and a bandit: 15 of the 46 figures.](blog/built-in-code/figures.webp)
 
 A script is the first to check whether a movement is right: how far does a joint bend, does a foot slide that should stand,
 does the edge point forward during the stroke? Only then does somebody look at the pictures.

@@ -118,12 +118,15 @@ describe('Fire, smoke and sparks at a building', () => {
   });
 
   it('burns only while working, not while paused, far away only the smoke', () => {
+    // fixed random numbers: smoke is rare enough that two seconds without any do happen
+    let seed = 1; const rnd = vi.spyOn(Math, 'random').mockImplementation(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
     const run = (o) => { const f = fx(); for (let i = 0; i < 120; i++) runEffects(f, b, at, 0, { dt: 1 / 60, work: true, beat: () => null, ...o }); return f; };
     const on = run({});
     expect(on.hearth.mock.calls.length).toBeGreaterThan(40); expect(on.smokePuff).toHaveBeenCalled(); expect(on.strikeSparks).not.toHaveBeenCalled(); // nobody at the anvil
     for (const o of [{ work: false }, { dt: 0 }]) { const f = run(o); expect(f.hearth).not.toHaveBeenCalled(); expect(f.smokePuff).not.toHaveBeenCalled(); }
     const far = run({ far: true }); expect(far.hearth).not.toHaveBeenCalled(); expect(far.smokePuff).toHaveBeenCalled();
     const [x, y, z] = on.hearth.mock.calls[0]; expect(Math.hypot(x - at.x, z - at.z)).toBeLessThan(1.5); expect(y).toBeGreaterThan(at.y);
+    rnd.mockRestore();
   });
 
   it('sparks fly once per strike of the smith who stands at that anvil', () => {

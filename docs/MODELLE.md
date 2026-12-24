@@ -267,7 +267,7 @@ einen Punkt zusammengezogen. Kein Shader-Zweig, keine zusätzlichen Zeichenaufru
 und nur beim Tragen (`carry`) zu sehen; Arbeiter mit eigener Last tragen den Rohstoff damit sichtbar vom Lager zur Werkstatt.
 Steckt die Last im Körpernetz (Knochen `prop_*`, nur in `carry` sichtbar), setzt das Skript `load: true`; bei älteren Figuren von Hand eintragen. Bringt das Gebäude das Werkstück mit (Amboss), braucht die Figur einen Eintrag `clipHide` für `forge` (Vorbild `Smith`).
 
-**Bögen und Armbrüste** sind dagegen Teil des Meshy-Netzes (kein `props`-Teil, an die Hand gewichtet): Form und Lage
+**Bögen und Armbrüste** sind bei allen heutigen Figuren eigene Teile (`Bow` mit Sehne, `Arrow`, `Crossbow` in `props`). Der Rest dieses Absatzes gilt nur für die älteren Meshy-Fassungen. Dort waren sie Teil des Netzes (kein `props`-Teil, an die Hand gewichtet): Form und Lage
 in der Hand kommen aus Konzept und Meshy-Modell. Der Bogen der Bogenschützen und Bogenräuber ist ein flaches, geknicktes
 Band ohne Sehne, der Griff sitzt im oberen Drittel. Im Spielmodell (lod1) ist er mit Hand und Körper zu einem Netz
 verschweißt, ein sauberer Tausch geht nur über die Rohdateien (`assets-src/`, lokal): Bogen im Nahmodell abtrennen bzw.
@@ -765,10 +765,10 @@ der Mitte des Grundstücks, `y` über dem Boden, `yaw`, `clip`). Ein weiteres Ge
 
 Bringt das Gebäude das Werkzeug mit (Amboss), leitet das Manifest einen Clip ab, in dem die Knochen der Figur
 verschwinden: `"clips": { "forge": "forge" }` und `"clipHide": { "forge": { "from": "hammer", "bones": ["anvil", …] } }`.
-Er wird beim Backen erzeugt und kostet nur Zeilen in der Knochentextur. Plätze mit einem solchen Clip bekommen nur Figuren, die ihn haben. Bisher kann
-das nur der neue Schmied; die Schmiedin schlägt weiter vorn und tiefer, sie steht darum nur an den übrigen Plätzen.
-Arbeiten in einer Schmiede nur Frauen, bleibt der Amboss frei, bis es auch sie neu gibt. Am Amboss der Schmiede steht in der
-Datei darum `forge`, nicht `hammer`.
+Genauso lässt sich ein eigenes Teil aus `props` weglassen (`"bones": ["Work"]`: Zähltisch, Kessel, Sägebock, Steinblock).
+Er wird beim Backen erzeugt und kostet nur Zeilen in der Knochentextur. Plätze mit einem solchen Clip bekommen nur Figuren, die
+ihn haben, darum tragen ihn auch die Frauen dieser Berufe, die noch kein eigenes Werkstück haben. Am Amboss der Schmiede, an
+Sägebock, Steinblock, Ziegeltisch, Zähltisch und Kessel steht in der Datei darum `forge`, nicht `hammer`.
 
 ### Leben im Gebäude
 
