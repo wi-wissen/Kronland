@@ -14,7 +14,7 @@ import { CLIP_KEYS } from '../../src/render/characters.js';
 import sharp from 'sharp';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 
-const TOOL_CLIPS = { Axe: ['chop'], Pickaxe: ['mine'], Load: ['carry'], Hammer: ['hammer', 'build'], Tool: ['hammer', 'build'] };
+const TOOL_CLIPS = { Axe: ['chop'], Pickaxe: ['mine'], Load: ['carry'], Hammer: ['hammer', 'build'], Hoe: ['hammer'], Soil: ['hammer'], Tool: ['hammer', 'build'] };
 const BUDGET = { near: 1.2e6, far: 0.35e6 }; // bytes per texture
 const DIR = 'public/models/characters';
 
