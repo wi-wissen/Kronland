@@ -1760,9 +1760,14 @@ export class CharacterSystem {
     this.scene.add(this.blobs);
   }
 
+  /** Blob shadow for something that is not a figure (animals), for the next picture only. */
+  addBlob(x, y, z, size) { (this.extraBlobs ??= []).push([x, y, z, size]); }
+
   renderBlobs(buckets) {
     let n = 0;
     const cap = this.blobs.instanceMatrix.count;
+    for (const [x, y, z, sz] of this.extraBlobs ?? []) if (n < cap) this.blobs.setMatrixAt(n++, tmpM.makeScale(sz, 1, sz).setPosition(x, y + 0.03, z));
+    if (this.extraBlobs) this.extraBlobs.length = 0;
     for (const [v, b] of buckets) for (const list of b) for (const [r, lvl, , att, fv] of list ?? []) {
       if (n >= cap || lvl > 2 || att || fv > 1) continue; // outgoing level of the cross-fade: no second shadow
       const sz = v.radius * 1.8 * (v.attach.length ? 1.6 : 1);

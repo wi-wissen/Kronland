@@ -55,6 +55,7 @@ import { findParts, moveParts } from './movingParts.js';
 import { waveObject, waveUniforms } from './wave.js';
 import { buildingEffects, emitEffects, modelEffects, runEffects } from './buildingEffects.js';
 import { grassPatch, flowerDrift } from './meadow.js';
+import { WildlifeLayer } from './wildlifeLayer.js';
 import { withImpostor, impostorsOff, impostorBake } from './impostor.js';
 
 /** Player colour; figures without owner (conversation figures) in neutral brown. */
@@ -170,6 +171,8 @@ export class Renderer {
     this.orderMarks = new OrderMarkers();
     /** Holes in the ice around figures that have broken through, by entity ID. @type {Map<number, THREE.Group>} */
     this.iceHoles = new Map();
+    /** Deer, hares, birds … (decoration only, wildlife.js) */
+    this.wildlife = new WildlifeLayer(this);
     /** Destroyed buildings as ruins (rendering only) */
     this.ruins = [];
     /** Construction values from the last frame (dust clouds on progress) */
@@ -233,6 +236,7 @@ export class Renderer {
       this.fog?.dispose();
       this.tracks?.dispose();
       this.items?.dispose();
+      this.wildlife?.dispose();
       this.grid?.dispose();
       this.terrain?.dispose?.();
       this.water?.dispose?.();
@@ -250,6 +254,7 @@ export class Renderer {
     this.fog?.dispose();
     this.tracks?.dispose();
     this.items?.dispose();
+    this.wildlife?.dispose();
     this.grid?.dispose();
     this.terrain?.dispose?.();
     this.water?.dispose?.();
@@ -1087,6 +1092,7 @@ export class Renderer {
     }
 
     this.updateLod();
+    this.wildlife.update(dt);
     this.chars.render(this.camera, this.frustum, this.lodCounter);
     this.fx.update(dt);
     this.bars.end(this.viewport ?? { w: 1280, h: 800 }, this.renderer.getPixelRatio());
