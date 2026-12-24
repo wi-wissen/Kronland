@@ -12,7 +12,8 @@ src/
     reasons.js Ablehnungsgründe der neuen Systeme in einer Tabelle (für i18n-Umstellung)
     missions/ Missionslaufzeit (docs/MISSIONEN.md), levels/ (ein Ordner je Level in Python: Kampagne c1–c6, Tutorial, Kursmissionen, Skript-Missionen), Entwicklerkarten showcase.js/stress.js
     scripting/ Python-Skripte in der Simulation: ScriptHost, Spiel-API, Szenario-Format (docs/SKRIPTE.md)
-    editor/   Werkzeuge des Welteneditors auf einer Vorschau-Simulation
+    editor/   Werkzeuge des Welteneditors auf einer Vorschau-Simulation (Gelände, Dinge, Bereiche, Prüfung, Welt aus Code)
+    things.js Gebäude und Figuren einer Karte als Daten; ownMap.js: freies Spiel auf eigener Karte
     world.js  Welten: Zufallskarte, flache Grundkarte, gespeicherte Editor-Karte
   script/     Python-Teilmenge: Lexer, Parser, Compiler, Bytecode-VM (kein DOM, keine Sim)
   i18n/       Wörterbücher de.js/en.js, t(key, params), tr({ de, en }), reaktive Sprache
@@ -329,6 +330,8 @@ Drei Schichten, jede einzeln getestet (`tests/save/`):
 | `sim/serialize.js` | `saveGame(sim, extra)` → reiner JSON-Zustand der Simulation, `loadGame(state)` → `Sim`. Karte als Base64 (Int32/Uint8), Nebel als Bitfelder, KI-Gedächtnis (`ai`) als Teil der Simulation; Kamera und Etappe in `extra` (ältere Stände mit `extra.ais` werden übernommen). Siedlungsplätze ohne Größe (ältere Stände) bleiben 4×4 (`sizedSpot`). |
 | `save/format.js` | Umschlag mit Kennzeichen und Versionen, Metadaten, Prüfung (`parseSaveText`), Migration, Dateiname. Fehler als `SaveError` mit i18n-Code `saves.err.*`. |
 | `save/store.js`, `backends.js`, `codec.js` | Mehrere Plätze: `index` (Liste mit Vorschaubild) + `slot:<id>` (komprimierter Umschlag). Schreibvorgänge in einer Warteschlange; Platz und Liste werden gemeinsam geschrieben (`backend.atomic`). |
+
+Eigene Karten des Editors liegen getrennt davon in der Datenbank `kronland-maps` (`save/maps.js`, gleiche Ablage).
 
 **Ablage.** IndexedDB (Datenbank `kronland`, Objektspeicher `saves`) – großes Kontingent und asynchron,
 blockiert das Spiel beim Schreiben nicht. Ohne IndexedDB: `localStorage` (Präfix `kronland-saves:`), sonst nur

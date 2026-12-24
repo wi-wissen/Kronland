@@ -45,7 +45,7 @@ Aufbau, Erweitern von Handbuch und Kompendium, Pfade, PWA, Linkvorschau und Ver�
 | 9 | Nebel des Krieges (unerkundet/erkundet/sichtbar, zuletzt gesehene Gebäude, faire KI) | fertig |
 | 10 | Erweiterungsinhalte: Brücken, Brunnen, Denkmal (Wirtshaus, Dieb, Kundschafter, Büchsenschützen wieder entfernt) | fertig |
 | 11 | Website: Startseite, Spiel unter `play/`, Handbuch, Kompendium aus den Spieldaten | fertig |
-| 12 | Python-Skripte (eigene VM), Lernabenteuer mit Debugger, Skript-Missionen, Welteneditor | fertig |
+| 12 | Python-Skripte (eigene VM), Lernabenteuer mit Debugger, Skript-Missionen, Welteneditor; Karteneditor mit Gebäuden, Figuren, Prüfung und eigenen Karten im freien Spiel | fertig |
 | 13 | Kampagne „Krone aus Eis“: Helden Nelia, Orrin, Taran, Malvor, mehrere Helden je Spieler, Diplomatie, Dörfer, Gesprächsfiguren, Tribute | fertig |
 
 ## Spielen
@@ -75,7 +75,9 @@ Aufbau, Erweitern von Handbuch und Kompendium, Pfade, PWA, Linkvorschau und Ver�
   Zeilen verschieben mit Alt+↑/↓ bzw. ⇡ ⇣ in der Tastenleiste.
   Dazu die Skript-Mission „Der Überfall“, der **Welteneditor** (Gelände, Wald, Gegenstände, Spuren, Orte, Missionen programmieren,
   Welt aus Code erzeugen, Doppelklick bzw. langes Drücken auf die Karte fügt Code ein – `place("camp")`, `(x, y)`,
-  Ort oder Gesprächsfigur –, Bausteine für Gesprächsfigur, Ziel, Angriffswelle, Dialog und Talerspur, Bilder, Töne und 3D-Modelle beilegen, als `.zip` speichern, testspielen). Ein Level ist
+  Ort oder Gesprächsfigur –, Bausteine für Gesprächsfigur, Ziel, Angriffswelle, Dialog und Talerspur, Bilder, Töne und 3D-Modelle beilegen, als `.zip` speichern, testspielen).
+  Derselbe Editor steht als **Karteneditor** im Startmenü: Gebäude, Figuren, Räuberlager und Brückenstellen setzen, Karte prüfen,
+  spiegeln oder drehen, im Browser speichern und als freies Spiel gegen Computergegner spielen. Ein Level ist
   ein Ordner (`scenario.json`, `.py`-Dateien, `assets/`) und reist als `.zip` – auch per Link von einem statischen
   Host (`play/?level=https://…/level.zip`). Missionen in Python: Ziele mit Fortschritt, Gesprächsfiguren (`npc()`,
   `@on_talk`), `@on_event`, Texte zweisprachig direkt im Code. Auch das Tutorial (`step()`) und alle sechs
