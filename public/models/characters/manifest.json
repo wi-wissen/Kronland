@@ -18,18 +18,7 @@
         "run": "run",
         "walk": "walk"
       },
-      "props": {
-        "Axe": [
-          "chop"
-        ],
-        "Hammer": [
-          "hammer",
-          "build"
-        ],
-        "Pickaxe": [
-          "mine"
-        ]
-      }
+      "load": true
     },
     "SerfF": {
       "lods": 1,
@@ -433,7 +422,8 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
-      }
+      },
+      "load": true
     },
     "Farmer": {
       "lods": 1,
@@ -648,7 +638,8 @@
             "workpiece"
           ]
         }
-      }
+      },
+      "load": true
     },
     "SmithF": {
       "lods": 1,
@@ -658,10 +649,20 @@
         "carry": "carry",
         "cheer": "cheer",
         "die": "die",
+        "forge": "forge",
         "hammer": "hammer",
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "load": true,
+      "clipHide": {
+        "forge": {
+          "from": "hammer",
+          "bones": [
+            "prop_forge"
+          ]
+        }
       }
     },
     "Trader": {

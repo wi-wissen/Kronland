@@ -68,12 +68,21 @@ await near.transform(prune({ keepLeaves: true, keepAttributes: true }));
 const file = `${DIR}/manifest.json`, manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
 const def = manifest.models[model] ??= { lods: 1, height: 0.81, teamMarker: true };
 def.clips = Object.fromEntries(clips.filter((c) => known.has(c)).map((c) => [c, c]));
+for (const c of Object.keys(def.clipHide ?? {})) def.clips[c] = c; // derived clips are not in the file
 delete def.props;
 for (const t of tools) {
   const on = TOOL_CLIPS[t]?.filter((c) => clips.includes(c) || c === 'build');
   if (!on) throw new Error(`${model}: unknown tool ${t}, add it to TOOL_CLIPS`);
   (def.props ??= {})[t] = on;
 }
+// A load that is part of the body mesh (bone prop_*, only grown in `carry`): nothing for `props`, but the game must know of it.
+const grown = (clip, bone) => {
+  const a = far.getRoot().listAnimations().find((x) => x.getName() === clip);
+  const c = a?.listChannels().find((x) => x.getTargetNode() === bone && x.getTargetPath() === 'scale');
+  return c ? c.getSampler().getOutput().getElement(0, [])[0] > 0.01 : true;
+};
+const loads = far.getRoot().listNodes().filter((n) => n.getName().startsWith('prop_') && grown('carry', n) && !grown('walk', n) && clips.includes('carry'));
+if (loads.length) def.load = true; else delete def.load;
 await fitTextures(near, BUDGET.near);
 await fitTextures(far, BUDGET.far);
 await io.write(`${DIR}/${model}.glb`, near);

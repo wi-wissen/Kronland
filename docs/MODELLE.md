@@ -234,6 +234,7 @@ einen Punkt zusammengezogen. Kein Shader-Zweig, keine zusätzlichen Zeichenaufru
 **Fertige Figur einbauen:** `node scripts/asset-gen/install-figure.mjs <Ordner> <Modell>` übernimmt Nah- und Ferndatei
 (Skelett und Bewegungen nur in der Ferndatei) und trägt Clips und Werkzeuge ins Manifest ein. Das Netz `Load` ist die Last
 und nur beim Tragen (`carry`) zu sehen; Arbeiter mit eigener Last tragen den Rohstoff damit sichtbar vom Lager zur Werkstatt.
+Steckt die Last im Körpernetz (Knochen `prop_*`, nur in `carry` sichtbar), setzt das Skript `load: true`; bei älteren Figuren von Hand eintragen. Bringt das Gebäude das Werkstück mit (Amboss), braucht die Figur einen Eintrag `clipHide` für `forge` (Vorbild `Smith`).
 
 **Bögen und Armbrüste** sind dagegen Teil des Meshy-Netzes (kein `props`-Teil, an die Hand gewichtet): Form und Lage
 in der Hand kommen aus Konzept und Meshy-Modell. Der Bogen der Bogenschützen und Bogenräuber ist ein flaches, geknicktes

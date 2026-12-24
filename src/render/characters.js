@@ -1347,11 +1347,12 @@ export class CharacterSystem {
     return !!(res?.role?.clips?.[clip] ?? m?.models?.[res?.model]?.clips?.[clip]);
   }
 
-  /** Does the figure of a unit have a load of its own that shows in the carry clip (manifest `props`)? */
+  /** Does the figure of a unit have a load of its own that shows in the carry clip (manifest `props.Load`, or `load` if it is part of the body mesh)? */
   hasLoad(roleKey, id) {
     const m = store.manifest, key = this.variantKey(roleKey, id), hash = key.indexOf('#');
     const model = m ? resolveRole(m, roleKey, () => true, hash < 0 ? 0 : Number(key.slice(hash + 1)))?.model : null;
-    return !!m?.models?.[model]?.props?.Load;
+    const def = m?.models?.[model];
+    return !!(def?.props?.Load || def?.load);
   }
 
   buildVariant(key) {
