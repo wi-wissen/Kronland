@@ -582,6 +582,17 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Load": [
+          "carry"
+        ],
+        "Pickaxe": [
+          "hammer"
+        ],
+        "Rock": [
+          "hammer"
+        ]
       }
     },
     "Priest": {
@@ -649,6 +660,17 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Load": [
+          "carry"
+        ],
+        "Saw": [
+          "hammer"
+        ],
+        "Work": [
+          "hammer"
+        ]
       }
     },
     "Scholar": {
