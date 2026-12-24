@@ -371,7 +371,9 @@ function scriptThroneLake(bot) {
   bot.armyPlan ??= bot.s.army;
   bot.s.army = bot.placed.weatherPlant ? bot.armyPlan : [];
   const castle = ref(sim, 'castle');
-  const ready = bot.leaders.length >= 9;
+  // Malvor's soldiers have changed sides: the castle is defended by nobody but its tower
+  const turned = !!py(sim, 'turned');
+  const ready = bot.leaders.length >= (turned ? 4 : 9);
   const p = sim.players[P];
   // Malvor's power plant first: as long as it stands, he thaws the lake as soon as we go onto the ice
   const malvorPlant = entityRef(sim, 'malvor_plant');
@@ -385,11 +387,23 @@ function scriptThroneLake(bot) {
     const cover = api.findOpen(sim, ...Object.values(api.toward(works, bot.home, works.r + 7)), { maxR: 5, from: bot.home }) ?? bot.home;
     bot.rallyAt = cover;
   } else bot.rallyAt = null;
+  // On the island: the nearest of ours pulls Orrin out of the water, Nelia goes to her father – the turning point
+  const open2 = (id) => m.state.npcs[id]?.state === 'open';
+  bot.useHero = true;
+  if (py(sim, 'landed') && sim.weather.state === 'winter') {
+    if (open2('orrinIce')) {
+      const crack = ref(sim, 'crack');
+      const near = [...bot.leaders, ...bot.heroes.filter((h) => !h.down && h.hero !== 'nelia')].sort((a, b) => d2(tile(a), crack) - d2(tile(b), crack) || a.id - b.id)[0];
+      if (near) { bot.scriptUnits.add(near.id); bot.moveUnits([near.id], crack, 'move', 'crack'); }
+    }
+    const nelia = bot.heroNamed('nelia');
+    if (nelia && !nelia.down && open2('father')) { bot.useHero = false; talkTo(sim, [nelia.id], 'father'); }
+  }
   if (malvorPlant) return;
   // winter only when the army is ready and energy is there
   if (ready && sim.weather.state !== 'winter' && (p.weatherEnergy ?? 0) >= 1000) bot.weather('winter');
   if (sim.weather.state === 'winter' || bot.attacking) {
-    if (sim.entities.has(castle)) bot.attack(['castle'], { minStrength: 0, minLeaders: 6, retreat: 15, needHero: 'nelia' });
+    if (sim.entities.has(castle)) bot.attack(['castle'], turned ? { minStrength: 0, minLeaders: 2, retreat: 0 } : { minStrength: 0, minLeaders: 6, retreat: 15, needHero: 'nelia' });
   }
 }
 
@@ -471,6 +485,10 @@ export class MissionBot {
         atCamp.add(id);
         for (const s of L.soldiers) atCamp.add(s);
       }
+    }
+    // and a captain who leads such a camp (Taran) stands in front of it: no reason to run into its guards with two heroes
+    for (const e of this.enemies) {
+      if (e.kind === 'hero' && this.m.state.camps.some((c) => c.guards.some((id) => atCamp.has(id)) && d2(tile(e), c) <= (c.r + 4) ** 2)) atCamp.add(e.id);
     }
     this.threats = this.enemies.filter((e) => {
       if (atCamp.has(e.id)) return false;
@@ -1057,10 +1075,11 @@ export const TIME_LIMITS = { c1: 20, c2: 30, c3: 20, c4: 40, c5: 40, c6: 60 };
  * Play a mission headless.
  * @param {string} id
  * @param {number} [seed] map seed (default: seed of the mission)
- * @param {{ passive?: boolean, maxMinutes?: number, sample?: number }} [opts]
+ * @param {{ passive?: boolean, maxMinutes?: number, sample?: number, past?: Record<string, string[]>, idle?: boolean }} [opts]
+ *   past: decisions of earlier chapters (remember() in Python); idle: nobody plays, not a single command
  */
 export function playMission(id, seed, opts = {}) {
-  const sim = createMissionSim(id, seed ? { seed } : {});
+  const sim = createMissionSim(id, { ...(seed ? { seed } : {}), ...(opts.past ? { past: opts.past } : {}) });
   const m = sim.mission;
   const bot = new MissionBot(sim, opts);
   const maxTicks = (opts.maxMinutes ?? TIME_LIMITS[id] * 1.5) * 600;
@@ -1068,7 +1087,7 @@ export function playMission(id, seed, opts = {}) {
   const report = {
     id, seed: sim.seed, passive: !!bot.passive, won: false, reason: null, ticks: 0, minutes: 0,
     objectives: {}, samples: [], losses: { leaders: 0, soldiers: 0, serfs: 0, workers: 0, buildings: 0, hero: 0 },
-    kills: 0, maxArmy: 0, maxSoldiers: 0, warnings: [...m.state.warnings],
+    kills: 0, maxArmy: 0, maxSoldiers: 0, silence: 0, warnings: [...m.state.warnings],
   };
   const sample = () => {
     const ls = [...sim.entities.values()].filter((e) => e.kind === 'leader' && e.owner === P);
@@ -1084,9 +1103,13 @@ export function playMission(id, seed, opts = {}) {
       enemyArmy: [...sim.entities.values()].filter((e) => e.kind === 'leader' && e.owner !== P && !sim.players[e.owner]?.neutral).length,
     });
   };
+  // longest stretch without a line of dialogue (minutes)
+  let heard = 0, heardAt = 0;
   for (let i = 0; i < maxTicks && !m.state.result; i++) {
-    bot.update();
+    if (!opts.idle) bot.update();
     const ev = sim.step();
+    const seq = m.state.messages.at(-1)?.seq ?? 0;
+    if (seq !== heard) { heard = seq; heardAt = sim.tick; } else report.silence = Math.max(report.silence, +((sim.tick - heardAt) / 600).toFixed(1));
     for (const e of ev) {
       if (e.type === 'objective' && !report.objectives[e.id]) {
         if (e.status === 'done' || e.status === 'failed') report.objectives[e.id] = { status: e.status, min: +(sim.tick / 600).toFixed(1) };

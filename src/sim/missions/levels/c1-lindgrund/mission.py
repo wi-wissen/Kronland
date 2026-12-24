@@ -203,8 +203,8 @@ def collectors_come():
                  en="How do you know about the tree?")
     say("collector", de="Von einem Holzfäller. Der hat drei Wochen lang geschworen, dass da kein Baum ist.",
                      en="From a woodcutter. He swore for three weeks that there was no tree.")
-    say("orrin", de="Reden könnt ihr später! Ruf in der Burg „Zu den Waffen!“, dann nehmen die Leibeigenen ihre Mistgabeln. Und du geh mit und mach ihnen Mut.",
-                 en="Chat later! Call “To arms!” at the castle and the serfs will grab their pitchforks. And you go along and rally them.")
+    say("orrin", de="Reden könnt ihr später! Ruf in der Burg „Zu den Waffen!“, dann nehmen die Leibeigenen ihre Mistgabeln. Und geh mit, das macht ihnen Mut.",
+                 en="Chat later! Call “To arms!” at the castle and the serfs will grab their pitchforks. And go with them, it’ll give them courage.")
 
 
 # After 25 minutes they come in any case

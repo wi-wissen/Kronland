@@ -364,8 +364,9 @@ Every chapter begins with a **briefing** and has **main objectives** (must be me
 best times are stored by your browser.
 In many chapters you lead **several heroes** (Nelia, Orrin, later Taran). Figures with an **exclamation mark**
 want to talk – send the right hero over. **Offers** lists tributes: paying buys a shard free or hires mercenaries,
-for example. Two offers for the same thing are a choice – once you pay, the other one disappears. **Villages** can
-be allied, neutral or hostile; deliveries win them back.
+for example. Two offers for the same thing are a choice – once you pay, the other one disappears. **Choices matter later:**
+whom you help along the way and what you pay for decides who stands by you in the last chapter; your latest win in
+each chapter counts. **Villages** can be allied, neutral or hostile; deliveries win them back.
 Click a foreign figure or building to see where it stands: a **red** dot means enemy, **gold** neutral, **green**
 allied. Foreign buildings only show their level and hit points.
 

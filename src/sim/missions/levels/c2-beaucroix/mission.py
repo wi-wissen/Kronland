@@ -241,6 +241,6 @@ def small_talk():
                  en="Ten per cent off.")
     wait_until(lambda: quiet() >= 200)
     say("nelia", de="Warum gibst du eigentlich keinem hier die rechte Hand?",
-                 en="Why don’t you shake hands with anyone here?")
-    say("orrin", de="Weil sie dann sehen, dass ich noch einen Ring hab.",
-                 en="Because then they’d notice I still own a ring.")
+                 en="Why won’t you shake hands with anyone here?")
+    say("orrin", de="Weil da noch ein Ring dran ist.",
+                 en="There’s still a ring on mine.")

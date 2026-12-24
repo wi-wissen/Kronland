@@ -134,8 +134,8 @@ if "siegeA" in places():
                      en="Had?")
         say("taran", de="Geh nach Hause. Hier wird gekämpft.",
                      en="Go home. There’s fighting here.")
-        say("nelia", de="Gegen Leute, die Hunger haben.",
-                     en="Against hungry people.")
+        say("nelia", de="Gegen Bergleute.",
+                     en="Against miners.")
         say("taran", de="Die sollen die Zacke rausgeben. Dann gibt es Korn. So ist der Befehl.",
                      en="They hand over the shard, they get grain. Those are the orders.")
 
@@ -164,19 +164,19 @@ def sorties():
         wave = spawn(BANDITS, "sword1", place("siegeB"), count=2, soldiers=3)
         attack(wave, base)
         # Taran only gives the order as long as he is there; after his retreat his men go on without him
-        if taran_gone and guard_spoke:
-            say("guard", de="Noch mal! Rechts war schlecht, wir probieren links!",
-                         en="Again! Right was no good, let’s try left!")
-        elif taran_gone:
+        if not taran_gone and i == 0:
+            say("taran", de="Schlagt das Lager dieser Prinzessin, bevor es wächst!",
+                         en="Hit this princess’s camp before it grows!")
+        elif not taran_gone:
+            say("taran", de="Noch mal. Und diesmal zusammenbleiben.",
+                         en="Again. And stay together this time.")
+        elif not guard_spoke:
             guard_spoke = True
             say("guard", de="Der Hauptmann ist weg. Hat er gesagt, wir sollen aufhören? Nein? Dann los!",
                          en="The captain’s gone. Did he say to stop? No? Then off we go!")
-        elif i > 0:
-            say("taran", de="Noch mal. Und diesmal zusammenbleiben.",
-                         en="Again. And stay together this time.")
         else:
-            say("taran", de="Schlagt das Lager dieser Prinzessin, bevor es wächst!",
-                         en="Hit this princess’s camp before it grows!")
+            say("guard", de="Noch mal! Rechts war schlecht, wir probieren links!",
+                         en="Again! Right was no good, let’s try left!")
 
 
 def done_siege():
@@ -280,8 +280,15 @@ def ladder():
                  en="We’ve got it now! Thank you!")
 
 
+def snoring():
+    say("orrin", de="Du schnarchst.",
+                 en="You snore.")
+    say("nelia", de="Das war der Stollen.",
+                 en="That was the mine.")
+
+
 @on_start
 def small_talk():
-    for scene in [onions, socks, weeds, tea, buttons, ladder]:
+    for scene in [onions, socks, weeds, tea, buttons, ladder, snoring]:
         wait_until(lambda: quiet() >= 200)
         scene()

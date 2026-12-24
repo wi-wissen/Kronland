@@ -93,6 +93,14 @@ Forschungen; alles andere steht ausgegraut mit Schloss im Menü („In dieser Mi
 Simulation abgelehnt (`err.notInMission`). `unlock("barracks")` schaltet im Lauf frei. Ohne `available` (freies
 Spiel, eigene Szenarien, Mission 6) gibt es alles; Computergegner sind nie betroffen.
 
+## Entscheidungen merken
+
+`remember("clay")` hält fest, was der Spieler in dieser Mission getan hat (`state.deeds`, in Hash und Spielstand).
+Beim Sieg speichert der Browser die Taten des Kapitels (`recordWin`, `src/ui/mission/progress.js`); die nächste
+Kampagnenmission bekommt sie als Startoption `past` (`{ c2: ["clay"] }`, Teil des Zustands). `remembered("c2", "clay")`
+fragt ab. Kapitel ohne Eintrag liefern `default` (Standard `True`), damit Direktstart und alter Fortschritt niemanden
+bestrafen. Welche Taten im Finale zählen: [Kampagne](KAMPAGNE.md#was-ins-finale-mitgeht).
+
 ## Tribute (Kaufen oder Kämpfen)
 
 Wie im Vorbild: Ein Tribut ist ein Angebot im Missionsfeld („Angebote“). `offer(id, {"gold": 1200}, de=…, en=…,
@@ -107,7 +115,7 @@ Lager). `withdraw()` zieht zurück. Befehl der Oberfläche: `{ type: 'mission', 
 auswählt und die Figur antippt (Befehl `order: 'talk'`); dort startet `@on_talk(id)` mit dem Helden – die Mission
 entscheidet, ob es der richtige ist (sonst ein Hinweis wie „Ich warte auf Orrin“). `look` ist eine Rolle des
 Figuren-Manifests (`serf`, `worker.miner`, auch ein Held wie `hero.orrin`, der sich nach dem Gespräch per
-`remove()` + `add_hero()` anschließt), `speaker` lenkt die Dialogkamera auf die Figur. Die Figur ist ein eigenes
+`remove()` + `add_hero()` anschließt), `on_ice=True` erlaubt einen Platz auf dem Wasser, `speaker` lenkt die Dialogkamera auf die Figur. Die Figur ist ein eigenes
 Entity (`kind: 'npc'`), kämpft nicht und kann nicht angegriffen werden.
 
 ## Tutorial-Schritte
@@ -234,8 +242,8 @@ zeigt ein Hinweis auf ein Gebäude, wechselt das Baumenü in dessen Kategorie. K
 | 2 | `c2` | `levels/c2-beaucroix/` | Beaucroix | Winter; Marktplatz und Handel, nach dem ersten Tausch: Malvors Herold, Kaserne frei, Zacke freikaufen (Tribut) oder Räuberlager stürmen (andere Nachgeschichte, `ending`), Lehmschuld beim Kaufmann als Nebenquest |
 | 3 | `c3` | `levels/c3-hagenfurt/` | Das Wetterwerk | Kommandomission ohne Burg in einem mit `world.*` geformten Tal: Tor oder zugefrorener Fluss (Posten bestechen), Wetterwerk auf der Insel, Flucht vor dem Tauwetter (60 s, Uhr), Baupläne sichern |
 | 4 | `c4` | `levels/c4-eisenhain/` | Eisenhain | Belagerung brechen, Taran als feindlicher Held, Söldner oder Leibeigene (Tribute), Bergmeister übergibt die Zacke |
-| 5 | `c5` | `levels/c5-morvale/` | Morvale | Herold macht die Dörfer neutral, Taran läuft nach den Regeln des Bestechens über (`convert`) und wird spielbar, Höfe schützen (Halteziel), Dörfer per Lieferung zurückgewinnen |
-| 6 | `c6` | `levels/c6-thronsee/` | Der Thronsee | Inselschloss im See (`world.moat`), Wetterkraftwerk erforschen oder Wissen kaufen, Winter auslösen, Sturm übers Eis; Malvors eigenes Kraftwerk (`world.island`, gleiche Regeln: `change_weather`) taut den See, Orrin wird verwundet |
+| 5 | `c5` | `levels/c5-morvale/` | Morvale | Herold macht die Dörfer neutral, Taran verweigert Malvors Befehl und wird nach Nelias Gespräch spielbar (`npc` → `add_hero`), Höfe schützen (Halteziel), Dörfer per Lieferung zurückgewinnen |
+| 6 | `c6` | `levels/c6-thronsee/` | Der Thronsee | Inselschloss im See (`world.moat`), Wetterkraftwerk erforschen oder Wissen kaufen, Winter auslösen, Sturm übers Eis; Malvors eigenes Kraftwerk (`world.island`, gleiche Regeln: `change_weather`) taut den See; auf der Insel Orrins Rettung (Uhr) und das Gespräch mit Nelias Vater, nach dem Malvors Leute überlaufen; Verbündete nach früheren Entscheidungen (`remembered`) |
 
 Story, Figuren und die Zuordnung zu den Siedler-5-Mechaniken: [Kampagne](KAMPAGNE.md).
 
@@ -260,17 +268,19 @@ Rekrutierplan, Steuerpolitik und ein kleines Skript für die Ziele. Allgemein ka
   (`talkTo`, wie ein Tippen), Kommandomission ohne Burg (nur Skript und Fähigkeiten).
 - Je Mission ein kleines Skript: Mission 1 Orrin treffen, Nelia zur Wurzel und beide Helden gegen die Eintreiber,
   Mission 2 Lehmschuld, Markt, Lehm/Stein gegen Taler, dann Freikauf, Mission 3 Trupp zur Insel (Helden dahinter),
-  Mission 4 Leibeigene aufnehmen, dann Belagerer angreifen, Mission 5 Lieferungen zuerst, Mission 6 Wissen kaufen,
+  Mission 4 Leibeigene aufnehmen, dann Belagerer angreifen, Mission 5 Lieferungen zuerst, Nelia zu Taran, Mission 6 Wissen kaufen,
   Wetterkraftwerk vor dem Heer, Malvors Kraftwerk vom Ufer beschießen, Winter mit 9 Truppen und voller Energie, dann
-  Sturm aufs Schloss.
+  Sturm aufs Schloss, Orrin retten, Nelia zu ihrem Vater.
 
-`playMission(id, seed, { passive })` spielt eine Mission headless und liefert einen Bericht
-(Sieg/Niederlage, Dauer, Minute jedes Ziels, Rohstoffkurven je Minute, Heeresgröße, Verluste, Skriptfehler als
-Warnungen). `passive: true` baut nur Wirtschaft (Gegenprobe: Mission 5 gewinnt er nie, Mission 6 verliert er).
+`playMission(id, seed, { passive, idle, past })` spielt eine Mission headless und liefert einen Bericht
+(Sieg/Niederlage, Dauer, Minute jedes Ziels, Rohstoffkurven je Minute, Heeresgröße, Verluste, längste Zeit ohne Dialogzeile, Skriptfehler als
+Warnungen). `passive: true` baut nur Wirtschaft (Gegenprobe: Mission 5 gewinnt er nie, Mission 6 verliert er); `idle: true` gibt gar keinen Befehl, `past` setzt
+die Entscheidungen früherer Kapitel.
 
 ```bash
 node scripts/campaign-matrix.js            # 6 Missionen × 4 Karten + Gegenproben, Tabelle
 node scripts/campaign-matrix.js c6 --json  # Rohdaten einer Mission
+node scripts/campaign-matrix.js c6 --alone # Finale ohne einen einzigen Verbündeten
 npx vitest run tests/sim/campaign.test.js  # Regression: 2 Karten je Mission + Gegenproben
 ```
 

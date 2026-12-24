@@ -77,8 +77,8 @@ def arrival():
                  en="That’s him. Orrin, they’re talking about my father.")
     say("orrin", de="Und Malvor hat eine Zacke um den Hals. An einer Kette, wie ein Preisochse.",
                  en="And Malvor has a shard round his neck. On a chain, like a prize ox.")
-    say("nelia", de="Die Schlitten holen wir nicht mehr ein. Aber sein Werk können wir ihm kaputt machen.",
-                 en="We won’t catch the sledges now. But we can break his works.")
+    say("nelia", de="Bis wir da durch sind, ist er weg. Aber sein Werk können wir ihm kaputt machen.",
+                 en="By the time we’re through there, he’ll be gone. But we can break that works of his.")
     say("orrin", de="Durch das Tor? Bitte nicht. Da ist noch der Fluss, zugefroren, durch die Schlucht. Schau mit deinem Weitblick nach, wer da steht.",
                  en="Through that gate? Please, no. There’s the river too, frozen, through the gorge. Use your farsight and see who’s standing there.")
     say("orrin", de="Und wenn das Werk kaputt ist, taut der See. Dann rennen wir.",
@@ -117,7 +117,7 @@ def freed(id, status):
     spawn(HUMAN, "spear1", place("prison"), count=2, soldiers=3)
     remember("prisoners")
     say("villager", de="Du bist die Tochter! Er hat gesagt, die holt mich ab. Wir haben ihm natürlich kein Wort geglaubt.",
-                    en="You’re the daughter! He said, she’ll come and fetch me. We didn’t believe a word, of course.")
+                    en="You’re the daughter! He said you’d come and fetch him. We didn’t believe a word, of course.")
     say("nelia", de="Wie geht es ihm?",
                  en="How is he?")
     say("villager", de="Er hat uns gezeigt, wie man Holz stapelt. Oben trocken, unten klatschnass. Das Werk hat tagelang gehustet!",

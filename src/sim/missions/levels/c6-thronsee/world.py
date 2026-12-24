@@ -61,3 +61,21 @@ if gate is None:
 make_place("northGate", gate.x, gate.y, 3)
 for d in [8, 10]:
     spawn(ENEMY, "sword1", toward(castle, me, d), soldiers=4, spread=False)
+
+# The wood yard on the island, on our side of the castle: here Nelia's father chops wood for Malvor's plant
+yard = find_open(toward(castle, me, max(7, isle.r - 4)), max_r=5) or toward(castle, me, 7)
+make_place("woodYard", yard.x, yard.y, 3)
+piles = [find_open((yard.x + dx, yard.y + dy), max_r=2) for dx, dy in [(2, 0), (-2, 1)]]
+father = npc("father", look="npc.woodcutter", at=place("woodYard"), speaker="father")
+
+# Where Orrin may fall through the ice: water around the island on our side, left and right of the straight way
+cracks = []
+for side in [9, -9, 13, -13]:
+    for along in range(isle.r + 4, -4, -1):
+        spot = world.axis_point(castle, me, along, side)
+        if world.is_water(spot.x, spot.y) and int(distance(spot, castle)) >= isle.r:
+            cracks.append(spot)
+            break
+if len(cracks) == 0:
+    cracks.append(toward(castle, me, isle.r + 2))
+make_place("crack", cracks[0].x, cracks[0].y, 2)

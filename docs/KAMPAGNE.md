@@ -10,7 +10,7 @@ Bausteine: [Missionen](MISSIONEN.md), [Skripte](SKRIPTE.md#kampagne-in-python).
 Das Kronland hat keinen König mehr: König Edrian ertrank in einem Sturm über dem Thronsee, die Krone zerbrach
 in fünf Zacken. Malvor, Statthalter von Hagenfurt, hat Hrimgars altes Wetterwerk wieder angeworfen – seitdem
 herrscht Winter, und nur er hat Korn. Nelia, Tochter eines Leibeigenen aus Lindgrund, findet die erste Zacke.
-Der Händler Orrin erfindet daraus die „verlorene Prinzessin“; die Lüge wird nie aufgelöst.
+Der Händler Orrin erfindet daraus die „verlorene Prinzessin“; in Mission 5 fliegt die Lüge auf, und Nelia gibt sie zu.
 
 **Das alte Recht:** Wer alle fünf Zacken vereint, den müssen die Provinzen krönen. Malvor herrscht, ist aber nur
 Statthalter – für die Krone braucht er die Zacken. Orrin erklärt das in Mission 1 gleich nach dem Fund. Damit ist
@@ -19,10 +19,57 @@ jede Zacke ein **Wettlauf** gegen Malvor (siehe unten); eine eigene Anzeige für
 | Figur | Rolle | Im Spiel |
 |---|---|---|
 | Nelia | Heldin | alle Missionen |
-| Orrin | Händler, Mentor, Kauf-Optionen | Missionen 1–6, im Finale verwundet (feste Szene), stirbt im Abspann |
+| Orrin | Händler, Mentor, Kauf-Optionen | Missionen 1–6, bricht im Finale im Eis ein (rettbar), stirbt im Abspann |
 | Taran | Malvors Hauptmann, läuft über | Gegner in 4 und 5 (Mitte), dann spielbar |
-| Malvor | Endgegner | Sprecher; Held des Computergegners in Mission 6 |
+| Malvor | Endgegner | Sprecher ab Mission 2 (Brief, Tor, Zettel); Held des Computergegners in Mission 6 |
+| Nelias Vater | Holzfäller aus Lindgrund | Spur durch alle Missionen, Gesprächsfigur in Mission 6 (`father`; Porträt und Stimme des Gefangenen) |
 | Nebenfiguren | Dorfälteste, Bergmeister, Herold, Kaufmann, Räuberhauptmann, Gelehrte … | namenlos (`speakers.js`) |
+
+## Die Geschichte auf einer Seite
+
+**Wer will was, wer verschweigt was**
+
+| Figur | will | verschweigt | klingt so |
+|---|---|---|---|
+| Nelia | ihren Vater zurück | dass sie die Prinzessinnen-Lüge stehen lässt | kurz, konkret, fragt nach |
+| Orrin | es wiedergutmachen, ohne es sagen zu müssen | dass er vor drei Wintern Lindgrunds Korn an Malvor verkauft hat (drei Wagen); sein Rad war nie gebrochen | plaudert, rechnet, weicht aus |
+| Vater | dass Nelia in Ruhe gelassen wird | wo die Zacke lag; dass er Malvors Werk mit nassem Holz und langsamem Hacken bremst | wortkarg, Holz und Essen |
+| Taran | dass niemand mehr verhungert (seine Schwester war sieben) | dass er den Vater zum Thronsee gebracht hat | Meldungen, kaum ein Nebensatz |
+| Malvor | die Krone: einen Statthalter kann man absetzen, einen König nicht | dass seine Speicher leer sind (drei Säcke) | höflich, zählt alles |
+
+Nebenfiguren: Herold (liest vor, „Erstens, zweitens“, Zettel), Eintreiber (Liste), Dorfälteste (durchschaut jeden),
+Kaufmann (Quittung), Räuberhauptmann („Kollege“), Bergmeister (schwerhörig), Gelehrte („Streng genommen“).
+
+**Der Bogen**
+
+1. **Lindgrund:** Der Vater hat Nelia die Lagertür aufgehalten und ist geblieben. Unter dem Baum liegt sein Handschuh mit
+   der Zacke. Orrin ruft die Prinzessin aus. Die Eintreiber wissen von dem Baum: Ein Holzfäller hat drei Wochen lang
+   geschworen, dass da keiner ist. Er ist jetzt „im Norden“.
+2. **Beaucroix:** Malvor schreibt Nelia: Metall gegen Vater. Der Kaufmann erwähnt Orrins Korn, Orrin lenkt ab.
+3. **Wetterwerk:** Am Tor steht Malvor selbst und nimmt den langsamen Holzfäller mit an den Thronsee – Nelia hört es und
+   kommt zu spät. Die Gefangenen erzählen vom nassen Holz und von der Tochter, die ihn abholt.
+4. **Eisenhain:** Taran, geschlagen: „Dein Vater lebt.“
+5. **Morvale:** Der Herold enthüllt beides, die Prinzessin und Orrins Korn. Nelia gibt es zu. Taran soll Höfe anzünden,
+   sagt Nein und steht dann vor Nelias Lager. Sie entscheidet mit einem Gespräch, ob er dazugehört.
+6. **Thronsee:** Orrin läuft hinterher und bricht ein. Nelia erreicht ihren Vater auf dem Holzplatz; er hat in Hagenfurt den
+   Speicher gefegt und sagt laut, was darin ist. Malvors Leute drehen um. Bei der Krönung fragt der Herold, wessen
+   Tochter sie ist. „Meine.“
+
+### Was ins Finale mitgeht
+
+`remember("…")` merkt sich eine Tat, `remembered("c4", "refugees")` fragt sie ab ([Missionen](MISSIONEN.md#entscheidungen-merken)).
+Es zählt der letzte Sieg je Kapitel. Kapitel ohne bekannte Vergangenheit (alter Fortschritt, Direktstart) zählen als
+günstig entschieden. Mission 6 ist auch ganz ohne Verbündete zu gewinnen (`campaign-matrix.js c6 --alone`).
+
+| Tat | Merker | im Finale | sonst |
+|---|---|---|---|
+| 1: Nachbardorf gewonnen | `neighbors` | 3 Leibeigene, 500 Holz | niemand |
+| 2: Orrins Lehmschuld bezahlt | `clay` | Gelehrte nehmen 1500 statt 1800 Taler | voller Preis |
+| 2: Zacke gekauft, nicht erstürmt | `bought` | 2 Räubertrupps | niemand |
+| 3: Gefangene befreit | `prisoners` | 2 Trupps Speerträger | niemand |
+| 4: Flüchtlinge aufgenommen | `refugees` | 6 Leibeigene, 400 Eisen | – |
+| 4: Söldner bezahlt | `mercs` | 2 Trupps für 400 Taler im Angebot | 300 Schwefel, wenn weder noch |
+| 5: beide Höfe von Moorbrook stehen | `moorbrook` | 2 Trupps Speerträger | niemand |
 
 ## Helden und Fähigkeiten
 
@@ -56,8 +103,9 @@ nah am Original.
 | Kaufen oder Kämpfen | Tribute (Angebote) wie im Original: zwei Angebote einer Gruppe schließen einander aus. |
 | Neutrale/verbündete Dörfer | Diplomatie feindlich/neutral/verbündet, per Aktion änderbar; Dörfer als Spielerplätze ohne Burg. |
 | Mit Figuren reden | Gesprächsfiguren mit Ausrufezeichen, bestimmter Held spricht sie an. |
-| Taran wechselt die Seite | Kein Seitenwechsel einer Figur: Taran wird beim Gegner entfernt und beim Spieler neu eingesetzt (Mission 5). |
-| Orrins Tod | Er wird beim Sturm übers Eis aus dem Spiel genommen (feste Szene), stirbt im Abspann. |
+| Taran wechselt die Seite | Gespielt: Er sagt Nein, verlässt sein Lager und steht als Gesprächsfigur vor unserem; erst nach dem Gespräch mit Nelia ist er unser Held (Mission 5). |
+| Orrins Tod | Beim Sturm bricht er im Eis ein; wer ihn binnen 75 s erreicht, rettet ihn (Nebenziel). Gerettet stirbt er nach der Krönung, sonst im See – zwei Nachgeschichten (`orrinLost`). |
+| Malvors Leute drehen um | Nelias Gespräch mit ihrem Vater: Truppen, Leibeigene und Turm der Insel wechseln die Seite (`convert`), die Garde kommt nicht mehr. |
 | Wetterturm der Vorgabe, Tauwetter | heißt im Spiel durchgehend **Wetterkraftwerk** (der Wetterturm ist ein anderes Gebäude: die Vorhersage; Hrimgars altes Werk heißt „das Wetterwerk“) (Alchimist: Wettervorhersage → Meteorologie); bei Tauwetter ertrinkt, wer auf dem Eis steht. Malvor hat in Mission 6 ein eigenes Kraftwerk und dieselben Regeln (Ladung, Wartezeit). |
 | Söldner | Tribut „Söldner anheuern“ (Truppen erscheinen sofort), kein Wirtshaus. |
 
@@ -69,8 +117,8 @@ nah am Original.
 | 2 | Beaucroix | Winter | Winter | 2 | Nelia, Orrin | 3 Höfe, Marktplatz, ein Tausch; danach Malvors Herold: Zacke freikaufen (1200 Taler, über den Markt verdient) **oder** Räuberlager stürmen; *Lehmschuld liefern → Rabatt* |
 | 3 | Das Wetterwerk | Winter | Winter → Sommer | – | Nelia, Orrin + Trupp | ohne Burg ins Tal: Tor (stark bewacht) **oder** zugefrorener Fluss durch die Schlucht (kleiner Posten, besiegen oder mit Orrin bestechen); Wetterwerk auf der Insel zerstören, danach in 60 s auf festen Talboden; Baupläne in den Ruinen; *Gefangene befreien* |
 | 4 | Eisenhain | Krieg | wechselnd | 3 | Nelia, Orrin | Belagerung brechen (Taran zieht sich geschlagen zurück), Eisen- und Schwefelgrube, Bergmeister; Söldner **oder** Leibeigene; *4 eigene Truppen* |
-| 5 | Morvale | Krieg | wechselnd | 4 | Nelia, Orrin, ab Mitte Taran | Herold enthüllt die Lüge, Dörfer neutral, Taran läuft über; Höfe schützen, Dörfer per Lieferung zurückgewinnen, Malvors Truppen vertreiben, Dorfälteste; *4 eigene Höfe* |
-| 6 | Der Thronsee | Wissen | Sommer, Winter per Wetterkraftwerk | 5 | Nelia, Orrin, Taran | Wetterkraftwerk (selbst forschen **oder** Wissen kaufen), See zufrieren lassen, Inselschloss erobern; Malvors eigenes Kraftwerk taut den See, sobald wir auf dem Eis stehen; *sein Kraftwerk vom Ufer aus zerstören, Turm, 8 Truppen* |
+| 5 | Morvale | Krieg | wechselnd | 4 | Nelia, Orrin, ab Mitte Taran | Herold enthüllt die Lüge, Dörfer neutral; Taran verweigert den Befehl, Nelia holt ihn vor dem Lager ab; Höfe schützen, Dörfer per Lieferung zurückgewinnen, Malvors Truppen vertreiben, Dorfälteste; *4 eigene Höfe* |
+| 6 | Der Thronsee | Wissen | Sommer, Winter per Wetterkraftwerk | 5 | Nelia, Orrin, Taran | Wetterkraftwerk (selbst forschen **oder** Wissen kaufen), See zufrieren lassen, Nelia zu ihrem Vater bringen, Inselschloss erobern; Malvors eigenes Kraftwerk taut den See, sobald wir auf dem Eis stehen; *Orrin aus dem Eis ziehen, sein Kraftwerk vom Ufer aus zerstören, Turm, 8 Truppen* |
 
 Jede Karte hat ein Ziel ohne Kampf (Aufbau, Handel, Versorgung, Forschung oder Gespräch).
 
@@ -93,12 +141,12 @@ Aufbau- und Echtzeitstrategiespielen.
 
 | Zacke | Wo | Malvors Anteil | Weg |
 |---|---|---|---|
-| 1 | Lindgrund, unter dem alten Baum | Eintreiber fordern „was ihr unter dem Baum gefunden habt“ | Fund, Eintreiber vertreiben |
-| 2 | Beaucroix, Räuber im Flusswald | Herold bietet 1000 Taler; die Räuber verkaufen trotzdem lieber an Orrin (Malvor hängt Räuber, bevor er zahlt) und überfallen das Lager der „Prinzessin“ | freikaufen oder stürmen |
-| – | Wetterwerk | Abspann: Malvor trägt selbst eine Zacke an einer Kette | – |
+| 1 | Lindgrund, unter dem alten Baum | Eintreiber fordern „ein Stück Metall, gelagert unter einem Baum“ | Fund, Eintreiber vertreiben |
+| 2 | Beaucroix, Räuber im Flusswald | Herold bietet 1000 Taler und bringt Malvors Brief; die Räuber verkaufen trotzdem lieber an Orrin (Malvor hängt Räuber, bevor er zahlt) und überfallen das Lager der „Prinzessin“ | freikaufen oder stürmen |
+| – | Wetterwerk | Malvor steht zu Beginn am Tor, eine Zacke an der Kette | – |
 | 3 | Eisenhain, tiefster Stollen | Taran belagert die Stadt, damit die Bergleute sie herausgeben | Belagerung brechen, Bergmeister |
 | 4 | Morvale, Dorfälteste | Herold verlangt sie nach der Enthüllung der Lüge | Dörfer halten und zurückgewinnen |
-| 5 | Thronsee, an Malvors Hals | „Vier hast du gesammelt, die fünfte trage ich.“ | Inselschloss erobern |
+| 5 | Thronsee, an Malvors Hals | „Vier Zacken, ein Händler, ein Hauptmann. Ich habe mitgezählt.“ | Inselschloss erobern |
 
 ### Druck nach Meilensteinen
 
@@ -108,8 +156,8 @@ Aufbau- und Echtzeitstrategiespielen.
 | 2 | Höfe, Markt, Tausch | erster Tausch | Herold, Zacke käuflich, Kaserne frei; Überfälle ab 5 min danach, alle 5 min (3 ×), bis man die Zacke hat |
 | 3 | Weg wählen | Wetterwerk zerstört | 60 s bis zum Tauwetter |
 | 4 | Gruben, Truppen | erste eigene oder gekaufte Truppe (spätestens 10 min) | Tarans Ausfälle 2 min später, alle 5 min (3 ×) |
-| 5 | Herold (Erzählung) | erste Lieferung (spätestens 5 min nach dem Herold) | Befehl an Taran, Überlauf; Verstärkung 5,5 min später |
-| 6 | Forschung, Heer | Wettervorhersage erforscht oder gekauft (spätestens 10 min) | Garde aus Hagenfurt alle 5 min |
+| 5 | Herold (Erzählung) | erste Lieferung (spätestens 5 min nach dem Herold) | Befehl an Taran, sein Nein, drei Trupps nach Moorbrook; Fackeln nach 90 s; Verstärkung 5 min später |
+| 6 | Forschung, Heer | Wettervorhersage erforscht oder gekauft (frühestens 4, spätestens 10 min) | Garde aus Hagenfurt alle 5 min, bis Nelia bei ihrem Vater ist |
 
 ### Freischalten je Mission
 
@@ -124,7 +172,7 @@ Aufbau- und Echtzeitstrategiespielen.
 
 **Preise:** Kaufen kostet Arbeit. Mission 2 startet mit 300 Talern (Zacke 1200, mit Rabatt 800), Mission 5 mit
 kleinem Vorrat (Eisen für die Lieferung muss erst gefördert werden), Mission 6 mit 1500 Talern und 600 Schwefel
-(Wissen der Gelehrten: 1800 Taler, 400 Schwefel). Mission 4 startet mit 900 Talern: Flüchtlinge (400) gehen sofort, Söldner (1400) erst nach etwas Wirtschaft – und wer nur spart, steht ohne Truppen vor Tarans Ausfällen.
+(Wissen der Gelehrten: 1800 Taler, 400 Schwefel; 1500 Taler, wenn in Mission 2 die Lehmschuld bezahlt wurde). Mission 4 startet mit 900 Talern: Flüchtlinge (400) gehen sofort, Söldner (1400) erst nach etwas Wirtschaft – und wer nur spart, steht ohne Truppen vor Tarans Ausfällen.
 
 ## Mission 1: Lindgrund (Einführung)
 
@@ -168,6 +216,18 @@ auf dem Eis steht, ertrinkt; stehen Nelia oder Orrin auf dem Eis oder auf der In
 (eigene Niederlagentexte). Hrimgars Baupläne liegen in den Ruinen am anderen Talrand, Gefangene in einem Lager
 am Rand gegenüber (optional: erscheint als Ziel, sobald man das Lager sieht; Nelia erklärt, dass die Befreiten mitkämpfen – zwei Speerträger-Trupps schließen sich an). Orrin warnt gleich zu Beginn vor dem Tauwetter.
 
+## Mission 5: Tarans Seitenwechsel
+
+1. Erste Lieferung (spätestens 5 min nach dem Herold): Kamera in Tarans Lager. Der Herold liest den Befehl vor, Taran sagt
+   Nein. Bis dahin ist er Gegner.
+2. Erst danach verschwindet er mit zwei Trupps aus dem Lager; drei Trupps ziehen ohne ihn nach Moorbrook. Wer sein Lager
+   vorher zerschlagen hat, bekommt sie trotzdem (Malvor hat mehr Soldaten).
+3. Taran steht vor unserem Lager, Hauptziel „Schick Nelia zu ihm“. Nach dem Gespräch gehören er und die zwei Trupps uns.
+   Liegt Nelia verletzt am Boden, genügt Orrin.
+4. 90 Sekunden nach dem Abmarsch brennen die Fackeln: Steht niemand von uns bei den Höfen, geht ein Trupp auf sie los.
+
+**Nichts erledigt sich von selbst:** Ohne Eingabe brennen die Höfe, die Mission ist nach etwa 12 Minuten verloren (Test).
+
 ## Mission 6: Malvors Wetterkraftwerk
 
 Malvor hält sich an dieselben Regeln wie der Spieler:
@@ -183,14 +243,25 @@ Malvor hält sich an dieselben Regeln wie der Spieler:
 Wege zum Sieg: das Kraftwerk vom Ufer aus zerstören und dann einfrieren, **oder** Malvor mit einem Leibeigenen auf
 dem Eis zum Tauen verleiten und den See wieder einfrieren, sobald das eigene Kraftwerk bereit ist.
 
-## Stimmigkeit (Durchsicht vom 14. Nov. 2026)
+## Mission 6: Der Wendepunkt auf der Insel
+
+- **Landung:** Betritt der Erste von uns im Winter die Insel, schickt Malvor seine Reserve (4 Trupps) zum Holzplatz, und
+  Orrin, der hinterherlief, bricht dort ein, wo die wenigsten von uns stehen (75 s, irgendjemand muss hin).
+- **Der Vater:** Er steht von Beginn an auf dem Holzplatz vor dem Schloss. Nur Nelia kann mit ihm reden. Danach wechseln
+  Malvors Soldaten und Leibeigene der Insel samt Turm die Seite und greifen das Schloss an; die Garde über Land hört auf.
+- Wer das Schloss vorher einnimmt, holt den Vater danach ab (kurze Fassung des Gesprächs).
+
+## Stimmigkeit (Durchsicht vom 24. Dez. 2026)
 
 Regeln, die beim Überarbeiten galten und für neue Zeilen weiter gelten:
 
 - **Niemand redet über etwas, das noch nicht geschehen ist.** Die Dorfälteste in Mission 1 hilft, weil Nelia davongelaufen
   ist und ihr Dorf aufbaut – nicht, weil sie „Malvor die Stirn geboten“ hat (das Gespräch kann vor den Eintreibern liegen).
-- **Wer fort ist, spricht nicht mehr.** Tarans Ausfälle in Mission 4 befiehlt nach seinem Rückzug ein Wachposten; in
-  Mission 6 erklärt Taran Malvors leeres Kraftwerk, wenn Orrin schon verwundet am Ufer liegt.
+- **Wer fort ist, spricht nicht mehr.** Tarans Ausfälle in Mission 4 befiehlt nach seinem Rückzug ein Wachposten; nach der
+  Landung in Mission 6 kommt keine Szene mehr mit Orrin.
+- **Erst das Wort, dann die Tat:** Taran sagt Nein, bevor er geht; er redet mit Nelia, bevor er unser Held ist.
+- **An der Stimme zu erkennen:** Verdeckt man den Namen, muss die Zeile noch zur Figur gehören (Tabelle oben). Keine Reden,
+  keine Merksätze; die Leute wollen etwas, weichen aus, reden aneinander vorbei. Englisch ist eine eigene Fassung.
 - **Jede Wendung hat einen Anlass.** Die drei Leibeigenen in Mission 1 hatten sich im Wald versteckt (das Dorf ist sonst
   leer); Malvors Brandbefehl in Mission 5 nennt seinen Grund (Lieferungen bzw. die verweigerte Zacke); die Räuber in
   Mission 2 verkaufen nicht an Malvor, weil er Räuber hängt.
@@ -199,6 +270,8 @@ Regeln, die beim Überarbeiten galten und für neue Zeilen weiter gelten:
 - Mission 6 endet mit Malvors letzten Worten, erst dann folgt die Nachgeschichte.
 - **Zwei Schritte, zwei Sätze:** In Mission 2 sagt Orrin, sobald das Lager steht, dass der Marktplatz dessen Ausbau ist,
   und sobald der Marktplatz steht, wie man tauscht.
+- **Keine Stille:** Hat 200 Sekunden niemand gesprochen (`quiet()`), kommt eine kurze Szene, in der nichts erklärt wird
+  (`small_talk` am Ende jeder `mission.py`). Die Matrix misst die längste Stille (Spalte „Silent“).
 - **Kein stilles Warten:** In Mission 5 nennt Orrin den Marktplatz (Stein gegen Taler), wenn vier Minuten nach dem Herold
   die Taler für Erlenhof fehlen – Steuern allein bringen sie erst nach vielen Zahltagen.
 
