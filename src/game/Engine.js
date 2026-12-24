@@ -2,6 +2,7 @@
 // The player acts on the simulation exclusively through commands, as the AI and the network will later.
 
 import { Sim } from '../sim/sim.js';
+import { mapSeats, ownMapOptions } from '../sim/ownMap.js';
 import { BUILDINGS } from '../sim/data/buildings.js';
 import { BALANCE } from '../sim/data/balance.js';
 import { RESOURCES } from '../sim/data/resources.js';
@@ -109,7 +110,8 @@ const FIGHT_TARGETS = new Set(['unit', 'worker', 'leader', 'soldier', 'hero']);
 export class Engine {
   /**
    * @param {HTMLCanvasElement} canvas
-   * @param {{ seed?: number, onUi?: (state: any) => void, difficulty?: string, players?: number, hero?: string, fog?: boolean }} opts
+   * @param {{ seed?: number, onUi?: (state: any) => void, difficulty?: string, players?: number, hero?: string, fog?: boolean, map?: any }} opts
+   *   map: scenario of the world editor whose map a free game is played on
    */
   constructor(canvas, opts = {}) {
     this.player = 0;
@@ -127,9 +129,12 @@ export class Engine {
       const start = { ...(opts.world ? { world: opts.world } : {}), tracks };
       this.sim = opts.scenario ? createScenarioSim(opts.scenario, { seed: opts.seed, ...start }) : createMissionSim(opts.mission.id, { seed: opts.mission.seed, past: opts.mission.past, ...start });
     } else {
-      this.sim = new Sim({ seed: opts.seed ?? 1, players, heroes, fog: opts.fog ?? true, tracks });
+      // Free game: random map or an own map from the world editor (src/sim/ownMap.js)
+      const start = { seed: opts.seed ?? 1, players, heroes, fog: opts.fog ?? true, tracks };
+      this.sim = new Sim(opts.map ? ownMapOptions(opts.map, start) : start);
       // AI opponents for all other players (inside the simulation)
-      for (let p = 1; p < players; p++) addAi(this.sim, p, opts.difficulty ?? 'normal');
+      const n = opts.map ? Math.min(players, mapSeats(opts.map)) : players;
+      for (let p = 1; p < n; p++) addAi(this.sim, p, opts.difficulty ?? 'normal');
     }
     // Setting changed during the game: a command (lockstep-safe), never a direct write into the simulation
     this.offSettings = onSettingChange(({ key }) => { if (key === 'tracks') this.syncTracks(); });

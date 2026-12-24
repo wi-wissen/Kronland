@@ -7,7 +7,7 @@ import { packLevel, unpackLevel, validateScenario, SECTION_FILE_RE } from '../si
 import { ASSET_TYPES, assetAllowed, extOf } from './assets.js';
 
 /** Limits for packages from other people: number of files, size per asset and in total (bytes). */
-export const PACKAGE_LIMITS = { files: 300, asset: 15_000_000, total: 60_000_000, json: 1_000_000, code: 200_000 };
+export const PACKAGE_LIMITS = { files: 300, asset: 15_000_000, total: 60_000_000, json: 4_000_000, code: 200_000 };
 
 /**
  * Level from the files of a folder or .zip.
@@ -68,6 +68,27 @@ export function readLevelZip(data) {
 }
 
 /**
+ * Level from a file the player chose: .zip or a scenario file .json.
+ * @param {File} f
+ * @returns {Promise<{ scenario: any|null, assets: Map<string, Blob>, problems: string[] }>}
+ */
+export async function readLevelFile(f) {
+  if (/\.zip$/i.test(f.name) || f.type === 'application/zip') return readLevelZip(await f.arrayBuffer());
+  if (f.size > PACKAGE_LIMITS.json) return { scenario: null, assets: new Map(), problems: ['scenario.json too large'] };
+  const json = JSON.parse((await f.text()).replace(/^\uFEFF/, '')), problems = validateScenario(json);
+  return { scenario: problems.length ? null : json, assets: new Map(), problems };
+}
+
+/** Readable JSON, but one line per tree, pile and thing: large maps have tens of thousands of them. */
+function levelJson(json) {
+  const rows = [], hold = (list) => list.map((v) => `@${rows.push(JSON.stringify(v)) - 1}@`);
+  const w = json.world, t = w?.terrain;
+  if (!t && !w?.things) return JSON.stringify(json, null, 2);
+  const slim = { ...json, world: { ...w, ...(t ? { terrain: { ...t, features: hold(t.features ?? []) } } : {}), ...(w.things ? { things: hold(w.things) } : {}) } };
+  return JSON.stringify(slim, null, 2).replace(/^( *)"@(\d+)@"(,?)$/gm, (_, pad, i, comma) => `${pad}${rows[i]}${comma}`);
+}
+
+/**
  * Level → .zip: scenario.json, one .py file per section and assets/.
  * @param {any} scenario packed scenario @param {Map<string, Blob|Uint8Array>} [assets]
  * @returns {Promise<Uint8Array>}
@@ -75,7 +96,7 @@ export function readLevelZip(data) {
 export async function writeLevelZip(scenario, assets = new Map()) {
   const { json, files } = unpackLevel(scenario);
   delete json.folder;
-  const out = { 'scenario.json': strToU8(JSON.stringify(json, null, 2) + '\n') };
+  const out = { 'scenario.json': strToU8(levelJson(json) + '\n') };
   for (const [name, code] of Object.entries(files)) out[name] = strToU8(code);
   for (const [path, data] of assets) {
     if (!assetAllowed(path)) continue;
