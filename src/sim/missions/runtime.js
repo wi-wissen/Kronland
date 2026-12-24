@@ -26,12 +26,22 @@ export const BANDIT_TEAM = 99;
 
 /**
  * Start options of a mission game besides the definition (part of the mission state, saved and hashed).
- * @typedef {{ seed?: number, world?: string|null, stage?: string|null, check?: boolean, ai?: boolean, tracks?: string }} StartOptions
+ * `past`: what the player did in earlier campaign chapters (chapter id → keys of remember(), src/ui/mission/progress.js).
+ * @typedef {{ seed?: number, world?: string|null, stage?: string|null, check?: boolean, ai?: boolean, tracks?: string, past?: Record<string, string[]> }} StartOptions
  */
 const VILLAGE_TEAM = 100;
 
 /** Text of a table for a reason ('hq', 'gold' …), only own entries. */
 const byReason = (table, reason) => (table && Object.hasOwn(table, reason) ? table[reason] : undefined);
+
+/** Start option `past` as plain data: chapter id → list of short keys, everything else is dropped. */
+export function cleanPast(past) {
+  const out = {};
+  for (const id of Object.keys(past && typeof past === 'object' ? past : {}).sort()) {
+    if (Array.isArray(past[id])) out[id] = past[id].filter((k) => typeof k === 'string' && k.length <= 40).slice(0, 40);
+  }
+  return out;
+}
 
 /** Longest wait for a running conversation once all objectives are done (ticks). */
 const END_WAIT = 60 * T;
@@ -59,6 +69,10 @@ export class MissionRuntime {
       human: 0,
       bandits: -1,
       result: null,              // { won, tick, reason }
+      /** Decisions of this chapter that later chapters ask for: remember(key) in Python */
+      deeds: [],
+      /** Decisions of earlier chapters: chapter id → keys; a chapter without an entry is unknown (remembered()) */
+      past: cleanPast(start.past),
       // Signposts of the developer maps; levels add theirs with objective() in the mission program
       objectives: (def.objectives ?? []).map((o) => ({
         id: o.id, status: o.hidden ? 'hidden' : 'active', since: 0, count: 0, progress: null,
@@ -520,7 +534,7 @@ export class MissionRuntime {
   addNpc(sim, id, o) {
     const st = this.state;
     if (Object.hasOwn(st.npcs, id) && st.npcs[id].state !== 'gone') return null;
-    const q = api.findOpen(sim, o.at.x, o.at.y, { maxR: 6 }) ?? o.at;
+    const q = api.findOpen(sim, o.at.x, o.at.y, { maxR: 6, ...(o.onIce ? { clear: 0, allowWater: true } : {}) }) ?? o.at;
     const e = { id: sim.nextId++, kind: 'npc', npc: id, look: o.look, owner: o.owner ?? -1, px: tileCenter(q.x), py: tileCenter(q.y), path: [], talk: o.talk !== false, hp: 1 };
     sim.entities.set(e.id, e);
     // speaker: who speaks for the figure (the dialogue camera looks at it when that speaker talks)
@@ -679,6 +693,8 @@ export class MissionRuntime {
     for (const k of Object.keys(st.checked ?? {})) h.str(k);
     if (st.endWait !== undefined) h.int(st.endWait);
     if (st.endReason) h.str(st.endReason);
+    for (const k of st.deeds ?? []) h.str(k);
+    for (const id of Object.keys(st.past ?? {})) h.str(id).str(st.past[id].join(','));
     if (st.tutorial) h.int(st.tutorial.index).str(st.tutorial.step?.result ?? '');
     for (const k of Object.keys(st.tributes ?? {})) h.str(k).str(st.tributes[k]);
     if (Object.keys(st.tributeDefs ?? {}).length) h.str(JSON.stringify(st.tributeDefs));
@@ -735,7 +751,7 @@ export class MissionRuntime {
       camera: st.camera,
       script: this.script ? this.script.uiState() : null,
       result: st.result ? {
-        ...st.result, title: def.title,
+        ...st.result, title: def.title, deeds: [...(st.deeds ?? [])],
         text: st.result.text ?? (st.result.won ? byReason(def.victoryTexts, st.result.reason) ?? def.victoryText : byReason(def.defeatTexts, st.result.reason) ?? def.defeatText),
         debrief: st.result.won ? byReason(def.debriefs, st.result.reason) ?? def.debrief ?? null : null,
         next: st.result.won ? def.next ?? null : null,

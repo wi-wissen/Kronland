@@ -123,7 +123,7 @@ export class Engine {
       // Mission or scenario (world editor, file): players, opponents and setup come from the definition
       // (players of kind 'ai' become computer opponents inside the simulation)
       const start = { ...(opts.world ? { world: opts.world } : {}), tracks };
-      this.sim = opts.scenario ? createScenarioSim(opts.scenario, { seed: opts.seed, ...start }) : createMissionSim(opts.mission.id, { seed: opts.mission.seed, ...start });
+      this.sim = opts.scenario ? createScenarioSim(opts.scenario, { seed: opts.seed, ...start }) : createMissionSim(opts.mission.id, { seed: opts.mission.seed, past: opts.mission.past, ...start });
     } else {
       this.sim = new Sim({ seed: opts.seed ?? 1, players, heroes, fog: opts.fog ?? true, tracks });
       // AI opponents for all other players (inside the simulation)

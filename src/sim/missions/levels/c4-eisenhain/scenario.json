@@ -15,16 +15,16 @@
     "en": "Break the siege of the mining town and open up iron and sulphur."
   },
   "briefing": {
-    "de": "Der Frühling ist da, und Malvor hat sein Druckmittel verloren. Jetzt schickt er Soldaten. Hauptmann Taran belagert Eisenhain, die Stadt der Bergleute. Wer die Bergwerke hat, hat Eisen für Schwerter. Nelia will den Bergleuten helfen. Orrin will vor allem nicht in der Nähe der Schwerter sein.",
-    "en": "Spring is here, and Malvor has lost his leverage. Now he sends soldiers. Captain Taran is besieging Eisenhain, the miners’ town. Whoever holds the mines has iron for swords. Nelia wants to help the miners. Orrin mostly wants to stay away from the swords."
+    "de": "Der Frühling ist da. Wer selbst säen kann, braucht Malvors Korn bald nicht mehr, und das weiß Malvor auch. Sein Hauptmann Taran belagert Eisenhain, die Stadt der Bergleute: wegen des Eisens und wegen etwas, das tief im Stollen liegt. Nelia will den Bergleuten helfen. Orrin hilft gern, am liebsten von hinten.",
+    "en": "Spring is here. People who can sow for themselves will soon stop needing Malvor’s grain, and Malvor knows it. His captain, Taran, is besieging Eisenhain, the miners’ town: for the iron, and for something that lies deep in the galleries. Nelia wants to help the miners. Orrin is glad to help, preferably from behind."
   },
   "victoryText": {
     "de": "Die Belagerung ist gebrochen. Eisenhain ist frei.",
     "en": "The siege is broken. Eisenhain is free."
   },
   "debrief": {
-    "de": "Taran zieht mit dem Rest seiner Männer ab. Nelia sieht ihm nach. „Er hat nicht ausgesehen wie einer, der gern kämpft“, sagt sie. Orrin zählt schon die Eisenbarren, die der Bergmeister als Dank versprochen hat.",
-    "en": "Taran withdraws with the rest of his men. Nelia watches him go. “He didn’t look like someone who likes fighting,” she says. Orrin is already counting the iron bars the mine master has promised as thanks."
+    "de": "Taran zieht mit dem Rest seiner Männer ab. „Das mit meinem Vater hätte er mir nicht sagen müssen“, sagt Nelia. Orrin hört nicht zu, er zählt die Eisenbarren, die der Bergmeister versprochen hat. Drei Zacken haben sie jetzt. Die vierte soll in Morvale liegen, irgendwo in den Mooren.",
+    "en": "Taran marches off with what is left of his men. “He didn’t have to tell me that about my father,” says Nelia. Orrin isn’t listening, he is counting the iron bars the mine master has promised. That makes three shards. The fourth is said to be in Morvale, somewhere in the moors."
   },
   "defeatText": {
     "de": "Euer Lager ist gefallen.",

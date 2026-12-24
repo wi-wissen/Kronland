@@ -15,6 +15,7 @@ export const SPEAKERS = {
   merchant: { name: { de: 'Kaufmann', en: 'Merchant' }, color: '#5b86c4', initial: 'K' },
   bandit: { name: { de: 'Räuberhauptmann', en: 'Bandit Captain' }, color: '#b8433f', initial: 'R' },
   prisoner: { name: { de: 'Gefangener', en: 'Prisoner' }, color: '#8a7a66', initial: 'G' },
+  father: { name: { de: 'Nelias Vater', en: 'Nelia’s Father' }, color: '#8a7a66', initial: 'V' },
   miner: { name: { de: 'Bergmeister', en: 'Mine Master' }, color: '#7d776f', initial: 'B' },
   herald: { name: { de: 'Herold', en: 'Herald' }, color: '#7d5aa6', initial: 'H' },
   scholar: { name: { de: 'Gelehrte', en: 'Scholar' }, color: '#5b86c4', initial: 'G' },

@@ -197,8 +197,9 @@ export const API_DOC = [
   { name: 'building.change_weather', sig: 'building.change_weather(state) · building.can_change_weather(state)', level: 'player', group: 'village', also: ['building.can_change_weather'] },
   // Staging (missions only)
   { name: 'say', sig: 'say(speaker, text=None, de=None, en=None, seconds=None, voice=None, wait=True)', level: 'mission', group: 'story' },
+  { name: 'quiet', sig: 'quiet()', level: 'mission', group: 'story', query: true },
   { name: 'message', sig: 'message(text=None, de=None, en=None)', level: 'mission', group: 'story' },
-  { name: 'npc', sig: 'npc(id, look="serf", at=…, name=None, speaker=None, owner=None)', level: 'mission', group: 'story' },
+  { name: 'npc', sig: 'npc(id, look="serf", at=…, name=None, speaker=None, owner=None, on_ice=False)', level: 'mission', group: 'story' },
   { name: 'npc.stop_talking', sig: 'npc.stop_talking() · npc.start_talking()', level: 'mission', group: 'story' },
   { name: 'camera.jump_to', sig: 'camera.jump_to(target)', level: 'mission', group: 'story' },
   { name: 'camera.fly_to', sig: 'camera.fly_to(target, seconds=2)', level: 'mission', group: 'story' },
@@ -230,6 +231,8 @@ export const API_DOC = [
   { name: 'unlock', sig: 'unlock(*ids)', level: 'mission', group: 'goals' },
   { name: 'victory', sig: 'victory(reason=None, de=None, en=None)', level: 'mission', group: 'goals' },
   { name: 'ending', sig: 'ending(reason)', level: 'mission', group: 'goals' },
+  { name: 'remember', sig: 'remember(key)', level: 'mission', group: 'goals' },
+  { name: 'remembered', sig: 'remembered(chapter, key, default=True)', level: 'mission', group: 'goals', query: true },
   { name: 'defeat', sig: 'defeat(reason=None, de=None, en=None)', level: 'mission', group: 'goals' },
   { name: 'program.get', sig: 'program.get(name, default=None) · program.status · program.runs · program.stop()', level: 'mission', group: 'goals' },
   { name: 'program.load', sig: 'program.load(code)', level: 'mission', group: 'goals' },
@@ -802,6 +805,11 @@ export function makeApi(host, level) {
     const dur = host.sayLine(ctx.task, who, words, ticks, path);
     return dur ? new Suspend({ k: 'dialog', until: sim().tick + dur }) : null;
   }, true);
+  /** quiet(): whole seconds since the last line of dialogue (since the start of the map if nobody has spoken yet). */
+  def('quiet', (ctx, a, kw) => {
+    args('quiet', a, kw, []);
+    return Math.trunc((sim().tick - (host.runtime.state.messages.at(-1)?.tick ?? 0)) / T);
+  }, true);
   def('message', (ctx, a, kw) => {
     const [text, de, en] = args('message', a, kw, ['?text', '?de', '?en']);
     host.say(null, textArg('message', text, de, en), null, null);
@@ -1046,6 +1054,26 @@ export function makeApi(host, level) {
     const [r] = args('ending', a, kw, ['reason']);
     host.runtime.state.endReason = r === null ? null : nameArg(r, 'reason');
     return null;
+  }, true);
+
+  /**
+   * remember(key): keep a decision of this chapter for later ones. It counts once the chapter is won: the campaign
+   * progress of the browser stores it and hands it to the next game as start option `past`.
+   */
+  def('remember', (ctx, a, kw) => {
+    const [k] = args('remember', a, kw, ['key']);
+    const key = nameArg(k, 'key'), deeds = host.runtime.state.deeds ??= [];
+    if (!deeds.includes(key)) {
+      if (deeds.length >= 40) throw new ScriptError('value', { what: 'tooMany', name: 'remember', max: 40 });
+      deeds.push(key);
+    }
+    return null;
+  }, true);
+  /** remembered(chapter, key, default=True): was it so? `default` answers for a chapter nobody knows about (direct link, older progress). */
+  def('remembered', (ctx, a, kw) => {
+    const [c, k, dflt = true] = args('remembered', a, kw, ['chapter', 'key', '?default']);
+    const past = host.runtime.state.past ?? {}, id = nameArg(c, 'chapter'), key = nameArg(k, 'key');
+    return Object.hasOwn(past, id) ? past[id].includes(key) : truthy(dflt);
   }, true);
 
   // ---------- Missions: intervening ----------
@@ -1565,7 +1593,7 @@ export function makeApi(host, level) {
    * A hero sent to it by tapping starts @on_talk(id) on arrival – the mission decides what happens.
    */
   def('npc', (ctx, a, kw) => {
-    const [n, lookV = 'serf', at, nameV, de, en, spk, ow] = args('npc', a, kw, ['id', '?look', '?at', '?name', '?de', '?en', '?speaker', '?owner']);
+    const [n, lookV = 'serf', at, nameV, de, en, spk, ow, onIce = false] = args('npc', a, kw, ['id', '?look', '?at', '?name', '?de', '?en', '?speaker', '?owner', '?on_ice']);
     const id = nameArg(n, 'id');
     if (at === undefined || at === null) throw new ScriptError('argMissing', { name: 'npc', arg: 'at' });
     const look = strArg(lookV, 'look');
@@ -1576,7 +1604,7 @@ export function makeApi(host, level) {
     const speaker = spk === undefined || spk === null ? null : nameArg(spk, 'speaker');
     const owner = ow === undefined || ow === null ? -1 : playerOf(ow);
     // The exclamation mark only where a talk can happen: a handler for the figure (@on_talk) or start_talking()
-    const e = host.runtime.addNpc(sim(), id, { look, at: pt(at), name: name === null ? null : host.text(name), speaker, owner, talk: host.hasTalkHandler(id) });
+    const e = host.runtime.addNpc(sim(), id, { look, at: pt(at), name: name === null ? null : host.text(name), speaker, owner, onIce: truthy(onIce), talk: host.hasTalkHandler(id) });
     if (!e) throw gameErr('npcExists', { id });
     return handle(e);
   }, true);

@@ -261,14 +261,23 @@ export const STRATEGIES = {
     research: ['standingArmy'],
     army: [['sword', 4], ['bow', 2], ['sword', 6]],
     reserve: 300,
-    defend: ['moorbrookArea'],
     militia: true,
     script(bot) {
       for (const id of ['supplyAlderfarm', 'supplyMoorbrook', 'supplyReedham']) bot.payTribute(id, 0);
       // thalers first for the deliveries, then for the army
       bot.s.reserve = Object.values(bot.m.state.tributes).includes('open') ? 600 : 300;
+      // Taran's camp behind the village keeps still until the order: nothing to defend there before
+      bot.s.defend = bot.objective('granaries')?.status === 'active' ? ['moorbrookArea'] : [];
       if (bot.objective('drive')?.status === 'active') bot.attack('loyalists', { minStrength: 250 });
       const nelia = bot.heroNamed('nelia');
+      // Taran waits in front of the camp: only Nelia can take him in
+      if (bot.m.state.npcs.deserter?.state === 'open') {
+        const who = nelia && !nelia.down ? nelia : bot.heroNamed('orrin');
+        bot.useHero = false;
+        if (who) talkTo(bot.sim, [who.id], 'deserter');
+        return;
+      }
+      bot.useHero = true;
       if (nelia && bot.m.state.npcs.elder?.state === 'open') { bot.useHero = false; talkTo(bot.sim, [nelia.id], 'elder'); }
     },
   },
