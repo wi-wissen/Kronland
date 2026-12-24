@@ -16,7 +16,7 @@ choreographed:
    LOOP frames: a route longer than the loop gets several walkers spaced one loop apart. They enter and leave only
    outside the picture, so nobody pops in or out, and the cross-fade at the seam blends identical positions.
 3. Every frame is rendered with a fixed clock (1/FPS s for animations, sails, smoke) and read from the canvas.
-Length: two full turns of the windmill (rotor 1.5 rad/s) – 201 frames = 8.375 s – plus FADE frames for the cut.
+Length: seven quarter turns of the windmill (four sails, 1.2 rad/s) – 220 frames = 9.17 s – plus FADE frames for the cut.
 SwiftShader needs several seconds per frame (~25 min at --scale 1, about four times that at 2).
 """
 import base64
@@ -43,8 +43,8 @@ if '--scale' in args:
 BASE = args[0] if len(args) > 0 else 'http://localhost:4301'
 OUT = Path(args[1]) if len(args) > 1 else ROOT / 'assets-src' / 'site' / 'hero-loop' / 'frames'
 FPS = 24
-ROTOR = 1.5  # rad/s, windmill sails (src/render/movingParts.js)
-LOOP = round(2 * (2 * math.pi / ROTOR) * FPS)  # two full turns: 201 frames = 8.375 s
+ROTOR = 1.2  # rad/s, sails of the farm's windmill (`turn` in farm2.glb, src/render/movingParts.js)
+LOOP = round(7 * (math.pi / 2 / ROTOR) * FPS)  # after a quarter turn the four sails look the same: 220 frames = 9.17 s
 FADE = FPS
 VIEW = dict(viewport={'width': 1440, 'height': 900}, device_scale_factor=SCALE, locale='de-DE')
 
@@ -109,6 +109,8 @@ ROUTES = """(o) => {
 FREEZE = """(o) => {
   const e = window.__kronland, s = e.sim;
   e.running = false; cancelAnimationFrame(e.raf);
+  // wild animals roam freely: they would jump at the seam
+  const wild = e.renderer.wildlife; wild.update = () => {}; if (wild.group) wild.group.visible = false;
   const keep = new Set(window.__walkers.map((w) => w.id));
   let removed = 0;
   for (const u of [...s.entities.values()]) {

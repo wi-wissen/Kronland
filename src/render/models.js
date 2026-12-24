@@ -46,6 +46,13 @@ ${MARKER_PARS}`)
   teamCache.set(key, m);
   return m;
 }
+/** Copy of a material that keeps its shader addition: clone() alone drops the team colour, magenta would show. */
+export function cloneMaterial(src) {
+  const m = src.clone();
+  m.onBeforeCompile = src.onBeforeCompile;
+  m.customProgramCacheKey = src.customProgramCacheKey;
+  return m;
+}
 /** Team-colour materials (for Renderer.dispose). */
 export const sharedTeamMaterials = () => [...teamCache.values()];
 /** Shared materials (for Renderer.dispose). */

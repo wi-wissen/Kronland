@@ -449,11 +449,11 @@ def run(pw):
         page.goto(f'{BASE}/play/?mission=r1-4&quality=high')
         page.wait_for_function('() => !!window.__kronland', timeout=240000)
         page.get_by_test_id('script-panel').wait_for()
-        # The woodcutter's note replaces the code once the stage begins: type only after it is there
+        # The stage loads its program first: type only after it is there
         page.get_by_test_id('script-goal-predict').wait_for()
-        page.wait_for_function(f"() => /guess = 0/.test(document.querySelector({CODE!r})?.value ?? '')", timeout=240000, polling=500)
+        page.wait_for_function(f"() => /can_step/.test(document.querySelector({CODE!r})?.value ?? '')", timeout=240000, polling=500)
         page.wait_for_timeout(2000)
-        # Prediction stage solved in the world where 0 is right, then back to the normal case for the coin stage
+        # Prediction stage solved by one run in the near world, then back to the normal case for the coin stage
         page.get_by_test_id('script-world-near').click()
         page.wait_for_function("() => window.__kronland.sim.mission.state.world === 'near'", timeout=120000, polling=500)
         page.get_by_test_id('script-run').click()
@@ -464,7 +464,7 @@ def run(pw):
         page.wait_for_timeout(2000)
         # A hard-coded program: right in the normal case only – „Prüfen“ marks the other worlds
         page.get_by_test_id('section-player').get_by_test_id('code-input').fill(
-            'for i in range(7):\n    nelia.step()\nnelia.take()\nprint("Taler!")\n')
+            'for i in range(5):\n    nelia.step()\nnelia.take()\nprint("Taler!")\n')
         page.get_by_test_id('script-check').click()
         page.wait_for_function("() => ['true', 'false'].includes(document.querySelector('[data-testid=script-check-result]')?.dataset.passed)", timeout=300000, polling=500)
         # breakpoint in the loop, run, continue a few rounds (the check result stays: the code is unchanged)

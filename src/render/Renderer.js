@@ -30,7 +30,7 @@ import {
 import { UNITS, HEROES, HERO_IDS } from '../sim/data/units.js';
 import { figureRole } from './variants.js';
 import { LevelModels } from './levelModels.js';
-import { sharedModelMaterials } from './models.js';
+import { cloneMaterial, sharedModelMaterials } from './models.js';
 import { playerHex } from './playerColors.js';
 import { WorkPlaces, placeSpot } from './workSpots.js';
 import { BOULDERS, PEAKS, PEBBLES, BOULDER_SLOPE, peakSeat, rockSeat } from './rockModels.js';
@@ -1921,7 +1921,7 @@ export class Renderer {
         const gw = ghost.w ?? def.w, gh = ghost.h ?? def.h;
         const g = buildingModel(ghost.type, gw, gh, 0, 0);
         g.traverse((m) => {
-          if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0.55; m.castShadow = false; }
+          if (m.isMesh) { m.material = cloneMaterial(m.material); m.material.transparent = true; m.material.opacity = 0.55; m.castShadow = false; }
         });
         const pad = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.45 }));
         pad.name = 'pad'; pad.position.y = 0.08; g.add(pad);
@@ -2194,10 +2194,7 @@ function scorch(g, char, burning, time) {
     g.traverse((o) => {
       if (!o.isMesh || !o.material?.color) return;
       const src = o.material;
-      o.material = src.clone();
-      // clone() does not take over the shader addition (team colour from magenta): take it along
-      o.material.onBeforeCompile = src.onBeforeCompile;
-      o.material.customProgramCacheKey = src.customProgramCacheKey;
+      o.material = cloneMaterial(src);
       mats.push({ m: o.material, c: o.material.color.clone(), e: o.material.emissive?.clone() });
     });
     g.userData.scorch = { mats, last: -1 };

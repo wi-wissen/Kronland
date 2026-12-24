@@ -195,8 +195,8 @@ Bäume bewegen sich.
 
 ```bash
 python3 scripts/site-video.py http://localhost:4301 assets-src/site/hero-loop-2x/frames --scale 2   # 2880×1800 (Cloud ~2 h, mit GPU Minuten)
-node scripts/video-loop.mjs assets-src/site/hero-loop-2x/raw.mp4 --out site/hero-loop --width 1440 --loop 201 --fade 24
-node scripts/video-loop.mjs assets-src/site/hero-loop-2x/raw.mp4 --out site/hero-loop-wide --width 1920 --loop 201 --fade 24
+node scripts/video-loop.mjs assets-src/site/hero-loop-2x/raw.mp4 --out site/hero-loop --width 1440 --loop 220 --fade 24
+node scripts/video-loop.mjs assets-src/site/hero-loop-2x/raw.mp4 --out site/hero-loop-wide --width 1920 --loop 220 --fade 24
 ```
 
 - **Choreografie** (`site-video.py`): Ein aufgezeichnetes Spiel kehrt nie zu seinem ersten Bild zurück (Figuren
@@ -209,7 +209,7 @@ node scripts/video-loop.mjs assets-src/site/hero-loop-2x/raw.mp4 --out site/hero
 - **Aufnahme:** feste Uhr (1/24 s je Bild für Animationen, Flügel, Rauch), jedes Bild direkt aus der Leinwand
   (1440×900 CSS-Pixel mit `--scale 2`, also 2880×1800, ohne HUD), egal wie langsam SwiftShader zeichnet. Beide
   Videogrößen werden daraus verkleinert und sind dadurch scharf.
-- **Länge und Schnitt:** zwei volle Umdrehungen der Mühle (1,5 rad/s → 201 Bilder = 8,375 s) plus eine Sekunde.
+- **Länge und Schnitt:** sieben Vierteldrehungen der Mühle mit ihren vier Flügeln (1,2 rad/s → 220 Bilder = 9,17 s) plus eine Sekunde.
   `video-loop.mjs` blendet diese Sekunde in den Anfang über; Läufer und Mühle stehen dabei in beiden Bildern gleich.
 - **Format:** zwei Größen, MP4 als AV1 (CRF 50; Chrome, Edge, Firefox, Safari mit AV1-Hardware) und H.264 (CRF 29)
   für alle anderen: 1440×900 (AV1 ~0,6 MB, H.264 ~0,75 MB) und 1920×1200 (~1 MB / ~1,2 MB). 2880 px wie

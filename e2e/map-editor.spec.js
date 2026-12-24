@@ -68,9 +68,10 @@ test('Build a map with river, bridge, deposits and bandits, check it, save it an
   // River across the whole map in a few strokes, then the bridge site
   await page.getByTestId('tool-river').click();
   await page.getByTestId('brush-size').fill('1');
-  for (let y = 0; y < 95; y += 10) { await lookAt(page, 48, y + 5, 60); await dragTile(page, [48, y], [48, Math.min(95, y + 11)]); }
-  const dry = await page.evaluate(() => { const m = window.__kronlandEditor.sim.map; return Array.from({ length: 96 }, (_, y) => y).filter((y) => m.heights[m.idx(48, y)] >= 0).length; });
-  expect(dry).toBeLessThan(3);
+  // generous overlap: the ground sinks under the finger, so the same point of the screen soon means another tile
+  for (let y = 0; y < 95; y += 8) { await lookAt(page, 48, y + 5, 60); await dragTile(page, [48, y], [48, Math.min(95, y + 12)]); }
+  const dry = await page.evaluate(() => { const m = window.__kronlandEditor.sim.map; return Array.from({ length: 96 }, (_, y) => y).filter((y) => m.heights[m.idx(48, y)] >= 0); });
+  expect(dry.length, `dry rows: ${dry}`).toBeLessThan(3);
   await page.getByTestId('tool-bridge').click();
   await lookAt(page, 48, 47);
   await tapTile(page, 48, 47);
