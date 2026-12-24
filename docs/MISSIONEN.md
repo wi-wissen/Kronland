@@ -291,15 +291,17 @@ Zeitlimit = spätester akzeptierter Sieg des Bots (Spielminuten). Ergebnisse auf
 
 | Mission | Limit | Siege | Dauer (min) | Verluste Bot (Hauptleute/Soldaten) | Weg des Bots | Passiver Bot |
 |---|---|---|---|---|---|---|
-| c1 Lindgrund | 20 | 4/4 | 6,3–7,1 | 0/0 | Helden gegen Eintreiber, Nachbardorf mit | – |
-| c2 Beaucroix | 30 | 4/4 | 8,4–9,6 | 0/0 | Freikauf (Lehmrabatt) | – |
-| c3 Wetterwerk | 20 | 4/4 | 3,6–4,2 | 0 / 4–9 | Schlucht, Posten bestechen | – |
-| c4 Eisenhain | 40 | 4/4 | 15,6–31,2 | 0–3 / 0–17 | Leibeigene, eigene Truppen | – |
-| c5 Morvale | 40 | 4/4 | 12,4–14,0 | 0–2 / 2–8 | Lieferungen | gewinnt nie (ohne Lieferungen kehren die Dörfer nicht zurück) |
-| c6 Thronsee | 60 | 4/4 | 40,3–46,8 | 0–1 / 1–12 | Wissen gekauft | verliert (Min. 32–37) |
+| c1 Lindgrund | 20 | 4/4 | 6,3–6,8 | 0/0 | Helden gegen Eintreiber, Nachbardorf mit | – |
+| c2 Beaucroix | 30 | 4/4 | 8,5–9,8 | 0/0 | Freikauf (Lehmrabatt) | – |
+| c3 Wetterwerk | 20 | 4/4 | 3,8–4,0 | 0–1 / 5–6 | Schlucht, Posten bestechen | – |
+| c4 Eisenhain | 40 | 4/4 | 21,5–28,9 | 0–1 / 2–7 | Leibeigene, eigene Truppen | – |
+| c5 Morvale | 40 | 4/4 | 7,4–26,6 | 0/0 | Lieferungen, Taran am Lager abgeholt, Moorbrook verteidigt | verliert (beide Höfe von Moorbrook, Min. 14–15) |
+| c6 Thronsee | 60 | 4/4 | 27,4–43,0 | 0–15 / 19–57 | Wissen gekauft, Orrin gerettet, Nelia beim Vater, alle Helfer aus den früheren Missionen | verliert (Burg, Min. 41–86) |
 
-Mission 4 schwankt stark je Karte: Auf 24 weiteren Karten gewinnt der Bot 22-mal, im Mittel nach etwa 19 Minuten
-(als Missionsdatei 21-mal nach etwa 17 Minuten). Der andere Weg der Kauf-oder-Kampf-Entscheidungen (Lager stürmen, Söldner) ist durch Tests in
+Ohne Helfer aus früheren Missionen (`--alone`) braucht der Bot für Mission 6 41,9–60,7 Minuten. Längste Zeit ohne ein
+gesprochenes Wort: höchstens 3,3 Minuten in allen Siegen, allein auf dem Thronsee bis 4. Mission 4 hängt an der Karte: Von sieben
+weiteren Seeds gewinnt der Bot sechs, auf Seed 42 kommt er gegen die Belagerer nicht voran.
+Der andere Weg der Kauf-oder-Kampf-Entscheidungen (Lager stürmen, Söldner) ist durch Tests in
 `tests/sim/missions.test.js` und `tests/sim/campaign.test.js` abgedeckt, aber nicht mit dem Bot durchgespielt.
 
 ### Designnotizen
