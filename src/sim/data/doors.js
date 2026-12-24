@@ -12,7 +12,7 @@
 /** @type {Record<string, Door[]>} building type → door per level (missing levels use the last one) */
 export const DOORS = {
   villageCenter: [['s', 3830, 2600], ['s', 3830, 2500], ['s', 3830, 2500]],
-  residence: [['e', 1250, 200], ['e', 1500, 200], ['e', 1450, 200]],
+  residence: [['e', 2020, 250]],
   farm: [['s', 1570, 700], ['s', 1150, 250], ['s', 1190, 350]],
   chapel: [['s', 1570, 950], ['s', 1140, 100], ['s', 1500, 50]],
   storehouse: [['s', 1450, 900], ['s', 1970, 800]],

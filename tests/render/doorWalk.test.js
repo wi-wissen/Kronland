@@ -25,8 +25,8 @@ describe('Worn path to the door', () => {
 
   it('works for a door on the right side', () => {
     const house = { ...farm, type: 'residence', w: 3 };
-    expect(at(run(house, [[6, 4, 255]])[1], 5, 4)).toBeGreaterThan(20);
-    expect(doorstep(house)).toEqual({ x: 5.8, z: 4.25 });
+    expect(at(run(house, [[6, 5, 255]])[1], 5, 5)).toBeGreaterThan(20);
+    expect(doorstep(house)).toEqual({ x: 5.75, z: 5.02 });
   });
 });
 

@@ -112,7 +112,9 @@ describe('Fire, smoke and sparks at a building', () => {
       }
     }
     expect(buildingEffects('smithy', 0).map((e) => e.kind).sort()).toEqual(['fire', 'smoke', 'sparks']);
-    expect(buildingEffects('residence', 0)).toEqual([]);
+    // People live here: smoke and lit windows at all times, not only during work
+    for (const l of [0, 1, 2]) { const e = buildingEffects('residence', l); expect(e.map((x) => x.kind)).toEqual(expect.arrayContaining(['smoke', 'glow'])); expect(e.every((x) => !x.when)).toBe(true); }
+    expect(buildingEffects('headquarters', 0)).toEqual([]);
   });
 
   it('burns only while working, not while paused, far away only the smoke', () => {

@@ -58,7 +58,7 @@ samt `.lod2`/`.lod3`), ohne Bild- oder 3D-Generator. Tabelle und Auswahl-Logik i
 | Kiefer (Nadel) | `tree_pine` | `tree_pine_winter` (verschneit) | 4,8 |
 | Busch (Deko) | `bush` | `bush_winter` (verschneit) | 0,95 |
 
-Maßstab: Wohnhaus Stufe 1/2/3 ist auf 3×3 Kacheln 3,1 / 4,0 / 5,9 hoch (Modellbox nach `fittedModel`); Laubbäume
+Maßstab: Wohnhaus Stufe 1/2/3 ist auf 3×3 Kacheln 3,1 / 3,8 / 4,3 hoch (ohne Fahne); Laubbäume
 etwa so hoch wie das zweistöckige Wohnhaus, Nadelbäume höher. Die Modelle werden beim Laden auf den Boden gestellt,
 mittig ausgerichtet und auf diese Höhe gebracht (`fitNatureGeometry`, Maß vom Original, damit alle Stufen
 deckungsgleich sind).

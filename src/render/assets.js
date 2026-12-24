@@ -85,7 +85,7 @@ export const OWN_BUILDING_ZERO = new Set([
   'sawmill', 'sawmill2', 'smithy', 'smithy2', 'stable', 'stable2', 'stone_mine', 'stone_mine2', 'stone_mine3',
   'stonemason', 'stonemason2', 'storehouse', 'storehouse2', 'sulfur_mine', 'sulfur_mine2', 'sulfur_mine3',
   'university', 'university2', 'village', 'village2', 'village3',
-  'clock', 'fountain', 'statue', 'windwheel', 'weather_tower', 'weather_plant', 'bandit_camp',
+  'house', 'house2', 'house3', 'clock', 'fountain', 'statue', 'windwheel', 'weather_tower', 'weather_plant', 'bandit_camp',
   'house_ruin', 'village_ruin', 'campfire',
 ]);
 /** @param {string|null} asset */

@@ -13,7 +13,7 @@ nicht im Repository (siehe [docs/ROHDATEIEN.md](docs/ROHDATEIEN.md)).
   (`scripts/asset-gen/sculpt/flora/`), alle Detailstufen eingeschlossen, ohne Bild- oder 3D-Generator. Eigene Erzeugnisse des Projekts.
 
 - **Direkt in 3D gebaute Gebäude** (Dorfzentrum, Hof, Kapelle, Lager, Hochschule, Bank, Ziegelei, Sägewerk, Steinmetz, Schmiede,
-  Alchemist, Kaserne, Schießplatz, Stall, Gießerei, Bergwerke; je alle Stufen; dazu Burg, Kanonenturm, Uhr, Windrad, Brunnen, Denkmal, Wetterturm,
+  Alchemist, Kaserne, Schießplatz, Stall, Gießerei, Bergwerke, Wohnhaus; je alle Stufen; dazu Burg, Kanonenturm, Uhr, Windrad, Brunnen, Denkmal, Wetterturm,
   Wetterkraftwerk, Räuberlager, Lagerfeuer, Brücke, Ruinen, Trümmer, Baugerüst und Bauphasen): vollständig per Programm nach eigener Beschreibung modelliert und
   bemalt, ohne Bild- oder 3D-Generator. Eigene Erzeugnisse des Projekts.
 
@@ -43,6 +43,9 @@ Alle Stimmen (Missionsdialoge, Sprüche der Figuren) sind für dieses Projekt er
 Beschreibung und Klonen mit ByteDance Seed Audio 1.0 (über OpenRouter), Hörprüfung mit Google Gemini 3.8 Flash.
 Vorlagen, Beschreibungen und unbearbeitete Aufnahmen unter `assets-src/voices/`, Ablauf in
 [docs/AUDIO.md](docs/AUDIO.md#stimmen). Eigene Erzeugnisse des Projekts, keine echten Sprecher.
+
+Dialoge der Mission 1 auf Deutsch: als ganze Szenen erzeugt mit ElevenLabs Eleven v4 (Text to Dialogue), Stimmen aus der
+Bibliothek von ElevenLabs; Regie in `scripts/asset-gen/dialogue/`, Ablauf in [docs/AUDIO.md](docs/AUDIO.md#dialoge-als-ganze-szenen).
 
 ## Bodentexturen
 
