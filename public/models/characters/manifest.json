@@ -266,6 +266,18 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Hilt": [
+          "cheer",
+          "die",
+          "idle",
+          "run",
+          "walk"
+        ],
+        "Sword": [
+          "attack"
+        ]
       }
     },
     "Orrin": {

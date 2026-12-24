@@ -41,6 +41,23 @@ function bakedPosition(geo, bake, frame, i) {
   return acc;
 }
 
+describe('Figures: no bone blows up', () => {
+  // A bone bound while shrunk (eyelids are hidden by scale) grows a thousandfold as soon as its clip shows it.
+  for (const [model, def] of Object.entries(manifest.models)) {
+    it(model, async () => {
+      const game = def.lods ? await loadGlb(`${model}.lod1.glb`) : null;
+      const anim = game?.animations.length ? game : await loadGlb(`${model}.glb`);
+      const bake = bakeGltfAnimations(anim, clipNamesFor(manifest, model), 12, propClipNames(def.props, def.clips));
+      const { data, width, height } = bake.texture.image, W = width / 4, m = new THREE.Matrix4();
+      const size = (row, bone) => m.fromArray(data, (row * width + bone * 4) * 4).getMaxScaleOnAxis();
+      const body = size(0, 0);
+      const grown = new Set();
+      for (let row = 0; row < height; row++) for (let b = 0; b < Math.min(W, bake.bones.length); b++) if (size(row, b) > body * 4) grown.add(bake.bones[b].name);
+      expect([...grown]).toEqual([]);
+    });
+  }
+});
+
 describe('Figures: baked animation = three.js skinning', () => {
   for (const model of Object.keys(manifest.models)) {
     it(model, async () => {

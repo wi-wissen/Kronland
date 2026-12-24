@@ -14,7 +14,7 @@ import { CLIP_KEYS } from '../../src/render/characters.js';
 import sharp from 'sharp';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 
-const TOOL_CLIPS = { Axe: ['chop'], Pickaxe: ['mine'], Load: ['carry'], Hammer: ['hammer', 'build'], Hoe: ['hammer'], Soil: ['hammer'], Saw: ['hammer'], Work: ['hammer'], Tool: ['hammer', 'build'] };
+const TOOL_CLIPS = { Axe: ['chop'], Pickaxe: ['mine'], Load: ['carry'], Hammer: ['hammer', 'build'], Hoe: ['hammer'], Soil: ['hammer'], Sword: ['attack'], Hilt: ['cheer', 'die', 'idle', 'run', 'walk'], Saw: ['hammer'], Work: ['hammer'], Tool: ['hammer', 'build'] };
 const BUDGET = { near: 1.2e6, far: 0.35e6 }; // bytes per texture
 const DIR = 'public/models/characters';
 
@@ -44,6 +44,13 @@ async function fitTextures(doc, budget) {
 
 const near = await io.read(path.join(src, `${model}.glb`));
 const far = await io.read(path.join(src, `${model}.lod1.glb`));
+// A leftover bone with the name of a tool would be taken for the tool: the game looks the parts up by name.
+for (const doc of [near, far]) {
+  const names = new Set(toolsOf(doc));
+  for (const n of doc.getRoot().listNodes()) {
+    if (names.has(n.getName()) && !n.getMesh() && !n.listChildren().some((c) => c.getMesh())) n.setName(`${n.getName()}Bone`);
+  }
+}
 const clips = far.getRoot().listAnimations().map((a) => a.getName()).sort();
 if (!clips.includes('idle') || !clips.includes('walk')) throw new Error(`${model}: far file has no idle/walk`);
 const known = new Set([...CLIP_KEYS, ...Object.values(JSON.parse(fs.readFileSync(`${DIR}/manifest.json`, 'utf8')).models).flatMap((m) => Object.keys(m.clips ?? {}))]);
