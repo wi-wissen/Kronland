@@ -5,15 +5,17 @@ nicht im Repository (siehe [docs/ROHDATEIEN.md](docs/ROHDATEIEN.md)).
 
 ## 3D-Modelle
 
-- **KayKit Medieval Hexagon Pack 1.0** von Kay Lousberg, [www.kaylousberg.com](https://www.kaylousberg.com) –
-  Lizenz CC0. Genutzt nur noch für Baugerüst, Bauphasen (`stage_A`–`C`), Trümmer, Felsen (`rock_single_*`) und
-  Felsgipfel (`mountain_*`). Lizenztext unter `public/models/`. Erzeugt mit `scripts/build-assets.sh`.
+- **Felsen, Felsgipfel, Kiesel und Rohstoffhaufen** (Lehm, Stein, Eisen, Schwefel, Gold; `public/models/buildings/rocks.glb`):
+  vollständig per Programm modelliert und bemalt (`scripts/asset-gen/sculpt/rocks/`), ohne Bild- oder 3D-Generator. Eigene Erzeugnisse des Projekts.
 
 - **Bäume und Busch** (Eiche, Buche, Birke, Fichte, Kiefer, Busch, je mit Winterfassung;
-  `public/models/buildings/tree_*.glb`, `bush*.glb`): Konzeptbilder mit OpenRouter-Bildmodellen
-  (`bytedance-seed/seedream-5-0-flash`) im Stil der eigenen Gebäude, 3D-Modell mit [Meshy](https://www.meshy.ai)
-  (Bild → 3D), Detailstufen mit `scripts/build-lods.mjs`. Eigene Erzeugnisse des Projekts; Prompts,
-  Task-IDs und Konzepte unter `assets-src/buildings/<name>/`.
+  `public/models/buildings/tree_*.glb`, `bush*.glb`): vollständig per Programm modelliert und bemalt
+  (`scripts/asset-gen/sculpt/flora/`), alle Detailstufen eingeschlossen, ohne Bild- oder 3D-Generator. Eigene Erzeugnisse des Projekts.
+
+- **Direkt in 3D gebaute Gebäude** (Dorfzentrum, Hof, Kapelle, Lager, Hochschule, Bank, Ziegelei, Sägewerk, Steinmetz, Schmiede,
+  Alchemist, Kaserne, Schießplatz, Stall, Gießerei, Bergwerke, Wohnhaus; je alle Stufen; dazu Burg, Kanonenturm, Uhr, Windrad, Brunnen, Denkmal, Wetterturm,
+  Wetterkraftwerk, Räuberlager, Lagerfeuer, Brücke, Ruinen, Trümmer, Baugerüst und Bauphasen): vollständig per Programm nach eigener Beschreibung modelliert und
+  bemalt, ohne Bild- oder 3D-Generator. Eigene Erzeugnisse des Projekts.
 
 - **Selbst generierte Figuren** (Leibeigener, Leibeigene, weitere folgen): Konzeptbilder mit ChatGPT bzw.
   OpenRouter-Bildmodellen (Google Gemini 3 Pro Image) erstellt und bearbeitet, 3D-Modell, Rig und Animationen
@@ -21,6 +23,8 @@ nicht im Repository (siehe [docs/ROHDATEIEN.md](docs/ROHDATEIEN.md)).
   Nachbearbeitung mit eigenen Skripten (`scripts/asset-gen/`). Eigene Erzeugnisse des Projekts.
   Herkunft je Figur – Konzeptbögen, Prompts (`concept.json`), Meshy-Task-IDs (`job.json`) und Vorschauen –
   unter `assets-src/characters/<id>/`. Werkzeuge (Axt, Hammer, Spitzhacke) prozedural (`scripts/asset-gen/props.mjs`).
+- **Schmiede, beide Stufen** (`smithy*.glb`) und der **Schmied** (`Smith*.glb`): Form, Farben und Bewegungen vollständig mit eigenen
+  Skripten gerechnet (`scripts/asset-gen/sculpt/`), ohne 3D-Generator. Eigene Erzeugnisse des Projekts.
 - **Pferd** (Reittier): Konzeptbogen mit OpenRouter (`google/gemini-3-pro-image`), 3D-Modell mit Meshy 7.1, Rig von Hand
   in der Meshy-Oberfläche (Projektinhaber), Bewegungen (Stehen, Schritt, Galopp, Sterben) mit eigenem Skript
   geschrieben (`scripts/asset-gen/horse.mjs`). Herkunft unter `assets-src/characters/horse/`. Eigenes Erzeugnis.
@@ -39,6 +43,9 @@ Alle Stimmen (Missionsdialoge, Sprüche der Figuren) sind für dieses Projekt er
 Beschreibung und Klonen mit ByteDance Seed Audio 1.0 (über OpenRouter), Hörprüfung mit Google Gemini 3.8 Flash.
 Vorlagen, Beschreibungen und unbearbeitete Aufnahmen unter `assets-src/voices/`, Ablauf in
 [docs/AUDIO.md](docs/AUDIO.md#stimmen). Eigene Erzeugnisse des Projekts, keine echten Sprecher.
+
+Dialoge der Kampagne und des Tutorials sowie Rufe der Helden: als ganze Szenen erzeugt mit ElevenLabs Eleven v4 (Text to Dialogue), Stimmen aus der
+Bibliothek von ElevenLabs; Regie in `scripts/asset-gen/dialogue/`, Ablauf in [docs/AUDIO.md](docs/AUDIO.md#dialoge-als-ganze-szenen).
 
 ## Bodentexturen
 
@@ -59,6 +66,8 @@ denselben Skripten. Prompts, Kosten und Kandidaten: `assets-src/nature/`, Ablauf
 Die bunten Symbole (`public/icons/symbols.webp`) hat das Bildmodell `openai/gpt-5.4-image-2` (über
 OpenRouter) für dieses Projekt erzeugt. Vorlage waren die eigenen SVG-Symbole und die eigenen, mit ChatGPT
 erstellten Figurenbögen (`assets-src/icons/style-*.webp`). Ablauf und Prompts: [docs/SYMBOLE.md](docs/SYMBOLE.md).
+Die Gebäudesymbole darin sowie Brunnen, Denkmal und Brücke sind aus den eigenen 3D-Modellen gerendert
+(`scripts/icons/building-icons.mjs`).
 Favicon und App-Icons (`public/favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) sind die
 Krone aus diesem Bogen, freigestellt von `scripts/icons/favicon.py`.
 
@@ -75,6 +84,11 @@ Die Mauszeiger (Ritterhandschuh, Axt, Spitzhacke, Hammer, Schwert; `public/icons
 `google/gemini-3-pro-image` (über OpenRouter) mit dem Symbolbogen als Stilvorlage für dieses Projekt erzeugt;
 freigestellt und gespiegelt mit `scripts/art/finish.mjs`. Prompt, Modell, Kosten und Rohbilder:
 `assets-src/art/cursors/`, `assets-src/art/gauntlet/`.
+
+## Wildtiere
+
+`public/models/nature/wildlife.glb` (Rehe, Hasen, Tauben, Enten, Schmetterlinge) ist für dieses Projekt im Code modelliert und bemalt
+(`scripts/asset-gen/sculpt/animals.py`), ohne fremde Vorlagen, Bilder oder KI-Modelldienste.
 
 ## Titelbild und Ladebild
 

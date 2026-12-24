@@ -25,7 +25,7 @@ import { levelAssetUrl } from '../../levels/assets.js';
 
 const SHOW_MS = 14000;
 /** With recording: visible at least this long; pause after the recording ends; longest recording */
-const VOICED_MIN_MS = 2500, GAP_MS = 450, MAX_VOICE_MS = 20000;
+const VOICED_MIN_MS = 1200, GAP_MS = 200, MAX_VOICE_MS = 20000;
 
 export default {
   name: 'DialogBox',

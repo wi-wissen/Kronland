@@ -16,9 +16,10 @@ const snowy = new WeakSet();
 /** Copies of the materials with snow (for Renderer.dispose). */
 export const snowMaterials = [];
 
-const PARS = '\nvarying vec3 vSnowP; varying vec3 vSnowN;';
+const PARS = '\nvarying vec3 vSnowP; varying vec3 vSnowN; varying float vSnowH;';
 const VERT = `
 vSnowP = (modelMatrix * vec4(transformed, 1.0)).xyz;
+vSnowH = vSnowP.y - modelMatrix[3].y; // height above the ground of the building
 {
   // normal to world space; divided by the squared scale so that squashed models (house growing on the site) keep their slope
   mat3 sm = mat3(modelMatrix);
@@ -26,7 +27,7 @@ vSnowP = (modelMatrix * vec4(transformed, 1.0)).xyz;
 }`;
 const FRAG_PARS = `
 uniform float uBldSnow; uniform float uSnowMelt;
-varying vec3 vSnowP; varying vec3 vSnowN;
+varying vec3 vSnowP; varying vec3 vSnowN; varying float vSnowH;
 float kSnowHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float kSnowNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -42,6 +43,8 @@ if (uBldSnow > 0.001) {
   // settles on the flattest spots first
   float k = smoothstep(0.38, 0.62, up + (n - 0.5) * 0.4 - (1.0 - uBldSnow) * 0.9);
   k *= (1.0 - uSnowMelt)${team ? ' * (1.0 - kTeamW)' : ''};
+  // hardly any down in a pit, otherwise the hole disappears in the white
+  k *= mix(0.12, 1.0, smoothstep(-0.55, -0.05, vSnowH));
   // thinner on slopes: tiles and thatch still show through
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 1.0), k * mix(0.8, 0.95, smoothstep(0.7, 0.95, up)));
 }`;
@@ -75,7 +78,7 @@ export function snowMaterial(src) {
     prev.call(this, s, r);
     injectSnow(s, this);
   };
-  m.customProgramCacheKey = () => `${prevKey}|ksnow1`;
+  m.customProgramCacheKey = () => `${prevKey}|ksnow2`;
   mats.set(src, m);
   snowy.add(m);
   snowMaterials.push(m);

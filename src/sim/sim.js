@@ -1,7 +1,7 @@
 // Simulation: state, commands, tick. Pure JavaScript, no DOM, deterministic.
 
 import { Rng } from './rng.js';
-import { buildWorld } from './world.js';
+import { buildWorld, sizedSpot } from './world.js';
 import { OCCUPIED, RESERVED, WATER, CLIFF, BRIDGE } from './map.js';
 import { BUILDINGS, UPGRADE_REQUIRES, buildersOf, isUpgrading } from './data/buildings.js';
 import { TECHS } from './data/technologies.js';
@@ -13,6 +13,7 @@ import { Hasher } from './hash.js';
 import { updateSerf, clearJob, assignJob, assignGather } from './systems/serfs.js';
 import { updateUpgrades } from './systems/upgrades.js';
 import { unstickAll, nearestWalkable, formationTiles, takenTiles } from './systems/movement.js';
+import { exitTile } from './systems/doors.js';
 import { updatePayday } from './systems/payday.js';
 import { updateSpawning, updateWorker, removeWorker, workersOf, maxMotivation, updateCamps } from './systems/workers.js';
 import { updateMilitary, setMilitia, useAbility, slotOffset } from './systems/military.js';
@@ -28,6 +29,7 @@ import { createVision, updateVision, revealStart, hashVision } from './systems/v
 import { setupBridges, hashBridges, checkBridgeSite, bridgeSiteAt, bridgeDone, bridgeGone } from './systems/bridges.js';
 import { levelSite } from './systems/terrain.js';
 import { updateTracks, thawGround, takeItem, putItem, addItem, setTrack, ITEM_KINDS, TRACK_MODES, levelTrackMode, setTrackMode, weatherTracks } from './systems/ground.js';
+import { addSideSlot, placeThings, ownerResolver, sidesOf } from './things.js';
 import { addAi, runAi, hashAi } from '../ai/runner.js';
 
 /** Own key of a data table? Protects against commands like { building: 'constructor' }. */
@@ -118,7 +120,7 @@ export class Sim {
     this.map = gen.map;
     this.waterLevel = gen.waterLevel;
     this.starts = gen.starts;
-    /** @type {{x:number,y:number}[]} */
+    /** Settlement spots with their own size (old ones are smaller, world.js) @type {{x:number,y:number,w:number,h:number}[]} */
     this.spots = [];
     /** @type {{x:number,y:number,res:string}[]} */
     this.shafts = [];
@@ -143,7 +145,7 @@ export class Sim {
     this.trackModeFixed = !!fixedTracks;
 
     for (const f of gen.features) {
-      if (f.kind === 'spot') this.spots.push({ x: f.x, y: f.y });
+      if (f.kind === 'spot') this.spots.push(sizedSpot(f));
       else if (f.kind === 'shaft') this.shafts.push({ x: f.x, y: f.y, res: f.res });
       else if (f.kind === 'tree') this.addNode('tree', f.x, f.y, 'wood', BALANCE.tree.wood);
       else if (f.kind === 'pile') this.addNode('pile', f.x, f.y, f.res, f.amount ?? BALANCE.pile.amount);
@@ -162,9 +164,11 @@ export class Sim {
       const setup = opts.playerSetup?.[p] ?? {};
       if (setup.hq !== false) {
         const hq = gen.hqs[p];
-        this.createBuilding(p, 'headquarters', hq.x, hq.y, true);
+        // Maps of the editor come with their sites levelled: only uneven ones (moved start) are levelled again
+        const level = gen.leveled ? 'uneven' : 'always';
+        this.createBuilding(p, 'headquarters', hq.x, hq.y, true, { level });
         const spot = this.spots.find((s) => this.isOwnStartSpot(s, gen.starts[p]));
-        if (spot) this.createBuilding(p, 'villageCenter', spot.x, spot.y, true);
+        if (spot) this.createBuilding(p, 'villageCenter', spot.x, spot.y, true, { level });
         for (let i = 0; i < BALANCE.startSerfs; i++) this.spawnSerf(p);
       }
       // Heroes: one (name), several (list, first = main hero) or none (null)
@@ -173,6 +177,12 @@ export class Sim {
     }
     // Bridge sites (keep bridgeheads free)
     setupBridges(this, gen.bridges);
+    // Things of the map (world.things). With a mission the runtime places them: it knows bandits, villages and names
+    if (!this.mission && opts.world?.things?.length) {
+      const real = this.players.length;
+      for (const s of sidesOf(opts.world.things)) addSideSlot(this, s);
+      placeThings(this, opts.world.things, { ownerOf: ownerResolver(this, real) });
+    }
     /** Weather: state and tick of the next change */
     this.weatherCycle = opts.weatherCycle ?? WEATHER_CYCLE;
     this.weather = { state: this.weatherCycle[0][0], index: 0, until: this.weatherCycle[0][1] };
@@ -250,6 +260,7 @@ export class Sim {
     return h;
   }
 
+  /** Start settlement spot: directly left or right of the castle (left: 4 tiles gap + 5 tiles village centre). */
   isOwnStartSpot(spot, start) {
     return Math.abs(spot.x - start.x) <= 9 && Math.abs(spot.y - start.y) <= 3;
   }
@@ -265,15 +276,25 @@ export class Sim {
     return n;
   }
 
-  /** @returns {Building} */
-  createBuilding(owner, type, x, y, done = false) {
+  /** Footprint of a building at (x,y): bridges and village centres take the size of their site. @returns {{w:number,h:number}} */
+  siteSize(type, x, y) {
+    const def = BUILDINGS[type];
+    const site = def.placement === 'bridge' ? bridgeSiteAt(this, x, y) : def.placement === 'settlement' ? this.spots.find((s) => s.x === x && s.y === y) : null;
+    return { w: site?.w ?? def.w, h: site?.h ?? def.h };
+  }
+
+  /**
+   * @param {{ level?: 'always'|'uneven'|'never' }} [o] level: level the terrain under the footprint – always (building),
+   *   only if it is uneven, or never (saved map: the heights are final)
+   * @returns {Building}
+   */
+  createBuilding(owner, type, x, y, done = false, { level = 'always' } = {}) {
     const def = BUILDINGS[type];
     const lvl = def.levels[0];
-    // Bridge: size from the bridge site
-    const site = def.placement === 'bridge' ? bridgeSiteAt(this, x, y) : null;
+    const size = this.siteSize(type, x, y);
     /** @type {Building} */
     const b = {
-      id: this.nextId++, kind: 'building', type, owner, x, y, w: site?.w ?? def.w, h: site?.h ?? def.h,
+      id: this.nextId++, kind: 'building', type, owner, x, y, w: size.w, h: size.h,
       level: 0, done, progress: 0, work: secondsToTicks(lvl.buildTime), // ticks with one serf
       hp: done ? lvl.hp : Math.max(1, Math.trunc(lvl.hp / 10)), builders: [], cooldown: 0,
       workers: [], residents: [], eaters: [], overtime: false, research: null, trade: null, burning: false,
@@ -282,7 +303,7 @@ export class Sim {
     this.entities.set(b.id, b);
     // Building on slopes: permanently level the terrain under the footprint (docs/SPIELREGELN.md §6a).
     // Not bridges: they span the water, river bed and banks (bridgeheads) stay as they are.
-    if (def.placement !== 'bridge') levelSite(this, x, y, b.w, b.h);
+    if (def.placement !== 'bridge' && (level === 'always' || (level === 'uneven' && this.map.slope(x, y, b.w, b.h) !== 0))) levelSite(this, x, y, b.w, b.h);
     this.map.occupy(x, y, b.w, b.h, b.id);
     this.ejectUnits(b);
     if (done && type === 'bridge') bridgeDone(this, b);
@@ -351,10 +372,15 @@ export class Sim {
     if (!ring.length) return null;
     const count = this.countUnits(owner);
     const t = ring[(count * 7) % ring.length];
+    return this.addSerf(owner, t % this.map.width, (t / this.map.width) | 0);
+  }
+
+  /** Serf on a tile. */
+  addSerf(owner, x, y) {
     /** @type {Unit} */
     const u = {
       id: this.nextId++, kind: 'unit', type: 'serf', owner,
-      px: tileCenter(t % this.map.width), py: tileCenter((t / this.map.width) | 0),
+      px: tileCenter(x), py: tileCenter(y),
       path: [], job: null, timer: 0, hp: BALANCE.serf.hp,
     };
     this.entities.set(u.id, u);
@@ -498,8 +524,9 @@ export class Sim {
     if (def.requires && !this.players[owner].techs.has(def.requires)) return { code: 'err.techMissing', params: { tech: def.requires } };
     const m = this.map;
     if (def.placement === 'settlement') {
-      if (!this.spots.some((s) => s.x === x && s.y === y)) return 'err.settlementOnly';
-      if (!m.rectFree(x, y, def.w, def.h, WATER | OCCUPIED | CLIFF)) return 'err.spotTaken';
+      const s = this.spots.find((q) => q.x === x && q.y === y);
+      if (!s) return 'err.settlementOnly';
+      if (!m.rectFree(x, y, s.w, s.h, WATER | OCCUPIED | CLIFF)) return 'err.spotTaken';
     } else if (def.placement === 'bridge') {
       const e = checkBridgeSite(this, x, y);
       if (e) return e;
@@ -782,8 +809,7 @@ export class Sim {
     const cost = cmd.full ? fullCost(def) : def.leaderCost;
     if (this.popUsed(cmd.player) + def.pop * (1 + soldiers) > this.popLimit(cmd.player)) return this.reject(cmd, 'err.popLimit');
     if (!this.pay(cmd.player, cost)) return this.reject(cmd, 'err.notEnoughResources');
-    const ring = this.map.ring(b.x, b.y, b.w, b.h);
-    const t = ring[(this.tick + b.id) % ring.length];
+    const t = exitTile(this, b);
     const leader = this.spawnLeader(cmd.player, def.id, t % this.map.width, (t / this.map.width) | 0, soldiers);
     this.events.push({ type: 'recruited', player: cmd.player, leader: leader.id, def: def.id });
     return true;
@@ -1055,6 +1081,7 @@ export class Sim {
       h.int(p.defeated ? 1 : 0);
       for (const l of Object.keys(p.unitTier ?? {})) h.int(p.unitTier[l]);
     }
+    for (const s of this.spots) h.int(s.x).int(s.y).int(s.w).int(s.h);
     for (const e of this.entities.values()) {
       h.int(e.id).str(e.kind).int(e.owner ?? -1);
       if (e.fearUntil !== undefined) h.int(e.fearUntil);

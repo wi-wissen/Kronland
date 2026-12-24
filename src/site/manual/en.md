@@ -364,8 +364,9 @@ Every chapter begins with a **briefing** and has **main objectives** (must be me
 best times are stored by your browser.
 In many chapters you lead **several heroes** (Nelia, Orrin, later Taran). Figures with an **exclamation mark**
 want to talk – send the right hero over. **Offers** lists tributes: paying buys a shard free or hires mercenaries,
-for example. Two offers for the same thing are a choice – once you pay, the other one disappears. **Villages** can
-be allied, neutral or hostile; deliveries win them back.
+for example. Two offers for the same thing are a choice – once you pay, the other one disappears. **Choices matter later:**
+whom you help along the way and what you pay for decides who stands by you in the last chapter; your latest win in
+each chapter counts. **Villages** can be allied, neutral or hostile; deliveries win them back.
 Click a foreign figure or building to see where it stands: a **red** dot means enemy, **gold** neutral, **green**
 allied. Foreign buildings only show their level and hit points.
 
@@ -487,6 +488,16 @@ On a phone a key bar helps with indentation, colon, brackets and quotes. Your co
 you can carry on at any time.
 
 ![Code panel in mission I.4: the worlds with the result of “Check” at the top (✓ in the normal case, ✗ in the edge cases), below the program stopped at a breakpoint (green line) with the variables](site/programming.webp)
+
+### Map editor
+
+**Map editor** in the start menu opens an empty map with two castles. Shape the ground (also with river, shore, ridge and
+ramp), place resources, settlement sites, bridge sites, buildings and figures. **Bandits** are an owner like any player.
+With **Select** you move, change and delete what is there; **Area** copies a piece of the map. What appears red cannot stand
+there. **Check** names places that will cause trouble in the game and jumps to them. **Fair map** carries one half over to
+the other so that everyone starts equal. **Save** keeps the map in your browser: you find it in the start menu under
+**Free game → Own map**. To pass it on, save it as a file under **Maps**. There you can also open the maps of the campaign
+as templates.
 
 ### World editor
 

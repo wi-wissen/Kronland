@@ -24,11 +24,11 @@ import { trackLoad } from './lazyLoads.js';
 // ---------- Pure logic ----------
 
 /** Animation keys the game uses. */
-export const CLIP_KEYS = ['idle', 'walk', 'run', 'chop', 'mine', 'hammer', 'build', 'carry', 'attack', 'shoot', 'die', 'cheer', 'sit'];
+export const CLIP_KEYS = ['idle', 'walk', 'run', 'chop', 'mine', 'hammer', 'build', 'carry', 'attack', 'shoot', 'die', 'cheer', 'sit', 'forge'];
 
 /** Fallback chain if a model does not have a clip. */
 export const CLIP_FALLBACK = {
-  run: 'walk', chop: 'attack', mine: 'chop', hammer: 'chop', build: 'hammer', carry: 'walk',
+  run: 'walk', chop: 'attack', mine: 'chop', hammer: 'chop', build: 'hammer', carry: 'walk', forge: 'hammer',
   shoot: 'attack', attack: 'idle', cheer: 'idle', sit: 'idle', walk: 'idle', die: null, idle: null,
 };
 
@@ -118,6 +118,17 @@ export function propClipNames(props, clips) {
   return Object.entries(props ?? {}).map(([part, keys]) => ({
     part, names: new Set(keys.map((k) => clips?.[k]).filter(Boolean)),
   }));
+}
+
+/**
+ * Clips in which bones with tools are collapsed because the building brings the tool (manifest `clipHide`: new
+ * animation name → { from, bones }), e.g. hammering without the anvil of the figure at the anvil of the smithy.
+ * @param {string} name @param {Record<string, { from: string, bones: string[] }>|undefined} hide
+ * @returns {{ source: string, bones: string[] }} animation in the file, bones to collapse
+ */
+export function clipSource(name, hide) {
+  const h = hide?.[name];
+  return h ? { source: h.from, bones: h.bones } : { source: name, bones: [] };
 }
 
 /**
@@ -390,9 +401,10 @@ function boneTexture(rows, boneCount) {
 
 /**
  * Bake the animations of a GLB model.
+ * @param {Record<string, { from: string, bones: string[] }>} [hide] derived clips without some tools (clipSource)
  * @returns {{ texture: THREE.DataTexture, clips: Record<string,{start:number,frames:number,duration:number}>, bones: THREE.Bone[], boneIndex: Map<string,number>, boneInverses: THREE.Matrix4[], fps: number }}
  */
-export function bakeGltfAnimations(gltf, clipNames, fps, props = []) {
+export function bakeGltfAnimations(gltf, clipNames, fps, props = [], hide = undefined) {
   const scene = gltf.scene;
   let skinned = null;
   scene.traverse((o) => { if (!skinned && o.isSkinnedMesh) skinned = o; });
@@ -421,15 +433,17 @@ export function bakeGltfAnimations(gltf, clipNames, fps, props = []) {
   scene.updateMatrixWorld(true);
   const rootInv = scene.matrixWorld.clone().invert();
   let current = null; // name of the clip currently being sampled (for tool visibility)
+  let gone = new Set(); // bones collapsed in the current clip
   const sample = () => {
     scene.updateMatrixWorld(true);
-    const row = bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(rootInv, tmp.multiplyMatrices(b.matrixWorld, sk.boneInverses[i])));
+    const row = bones.map((b, i) => {
+      const m = new THREE.Matrix4().multiplyMatrices(rootInv, tmp.multiplyMatrices(b.matrixWorld, sk.boneInverses[i]));
+      return gone.has(b.name) ? collapsed(m, tmp.multiplyMatrices(rootInv, b.matrixWorld)) : m;
+    });
     for (const vb of virtual) {
       const m = new THREE.Matrix4().multiplyMatrices(rootInv, tmp.multiplyMatrices(vb.node.matrixWorld, vb.inv));
       if (!vb.names.has(current)) {
-        // linear part 0: all corners collapse onto the grip point (in model coordinates)
-        const at = new THREE.Vector3().setFromMatrixPosition(tmp.multiplyMatrices(rootInv, vb.node.matrixWorld));
-        m.set(0, 0, 0, at.x, 0, 0, 0, at.y, 0, 0, 0, at.z, 0, 0, 0, 1);
+        collapsed(m, tmp.multiplyMatrices(rootInv, vb.node.matrixWorld));
       }
       row.push(m);
     }
@@ -443,13 +457,15 @@ export function bakeGltfAnimations(gltf, clipNames, fps, props = []) {
   else sample();
   clips.__bind = { start: 0, frames: 1, duration: 0 };
   for (const name of clipNames) {
-    const clip = byName.get(name);
+    const { source, bones: hidden } = clipSource(name, hide);
+    const clip = byName.get(source);
     if (!clip) continue;
     // loops: frame n = frame 0, hence n frames for [0, duration); one-shot clips with end frame
     const loop = !/death|die|_pose$/i.test(name);
     const frames = Math.max(1, Math.round(clip.duration * fps) + (loop ? 0 : 1));
     const start = rows.length;
-    current = name;
+    current = source;
+    gone = new Set(hidden);
     const action = mixer.clipAction(clip);
     action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
     action.clampWhenFinished = true;
@@ -466,6 +482,12 @@ export function bakeGltfAnimations(gltf, clipNames, fps, props = []) {
   scene.updateMatrixWorld(true);
   const boneCount = bones.length + virtual.length;
   return { texture: boneTexture(rows, boneCount), clips, bones, boneIndex, boneInverses, fps, rows: rows.length, scene };
+}
+
+/** Linear part 0: all corners collapse onto the origin of `at` (model coordinates), the tool is invisible. */
+function collapsed(m, at) {
+  const p = new THREE.Vector3().setFromMatrixPosition(at);
+  return m.set(0, 0, 0, p.x, 0, 0, 0, p.y, 0, 0, 0, p.z, 0, 0, 0, 1);
 }
 
 /** Mask weight of a part (name/material/UV/texture). */
@@ -1314,6 +1336,25 @@ export class CharacterSystem {
     return list ? `${roleKey}#${pickVariant(list, id)}` : roleKey;
   }
 
+  /**
+   * Does the figure of a unit have this clip itself (no fallback)? From the manifest, so the answer does not change
+   * while the model is still loading.
+   * @param {string} roleKey @param {number} id @param {string} clip
+   */
+  ownsClip(roleKey, id, clip) {
+    const m = store.manifest, key = this.variantKey(roleKey, id), hash = key.indexOf('#');
+    const res = m ? resolveRole(m, roleKey, () => true, hash < 0 ? 0 : Number(key.slice(hash + 1))) : null;
+    return !!(res?.role?.clips?.[clip] ?? m?.models?.[res?.model]?.clips?.[clip]);
+  }
+
+  /** Does the figure of a unit have a load of its own that shows in the carry clip (manifest `props.Load`, or `load` if it is part of the body mesh)? */
+  hasLoad(roleKey, id) {
+    const m = store.manifest, key = this.variantKey(roleKey, id), hash = key.indexOf('#');
+    const model = m ? resolveRole(m, roleKey, () => true, hash < 0 ? 0 : Number(key.slice(hash + 1)))?.model : null;
+    const def = m?.models?.[model];
+    return !!(def?.props?.Load || def?.load);
+  }
+
   buildVariant(key) {
     const manifest = store.manifest;
     const hash = key.indexOf('#');
@@ -1352,7 +1393,7 @@ export class CharacterSystem {
     let bake = this.modelBakes.get(model);
     if (!bake) {
       // bone texture from the file with the animations (game model; older files: near model)
-      bake = bakeGltfAnimations(loaded.anim ?? loaded.gltf, clipNamesFor(manifest, model), fps, propClipNames(def.props, def.clips));
+      bake = bakeGltfAnimations(loaded.anim ?? loaded.gltf, clipNamesFor(manifest, model), fps, propClipNames(def.props, def.clips), def.clipHide);
       if (!bake) return null;
       this.modelBakes.set(model, bake);
     }
@@ -1495,7 +1536,7 @@ export class CharacterSystem {
    * Report a figure for this frame.
    * @param {number} id entity
    * @param {string} roleKey
-   * @param {{ x:number, y:number, z:number, yaw:number, clip:string, team:number, tint?:number|null, visible?:boolean, speed?:number }} s
+   * @param {{ x:number, y:number, z:number, yaw:number, clip:string, team:number, tint?:number|null, visible?:boolean, speed?:number, workplace?:number }} s
    */
   set(id, role, s) {
     const roleKey = this.variantKey(role, id);
@@ -1519,6 +1560,7 @@ export class CharacterSystem {
     r.team = s.team;
     r.tint = s.tint ?? null;
     r.visible = s.visible !== false;
+    r.workplace = s.workplace ?? 0; // at a work place of this building (workSpots.js)
     r.seen = this.frameNo;
     if (r.clip !== s.clip) this.switchClip(r, s.clip);
     // Walking pace: coupled to the ground speed (s.ground, tiles/s) to the clip's step length, smoothed
@@ -1718,9 +1760,14 @@ export class CharacterSystem {
     this.scene.add(this.blobs);
   }
 
+  /** Blob shadow for something that is not a figure (animals), for the next picture only. */
+  addBlob(x, y, z, size) { (this.extraBlobs ??= []).push([x, y, z, size]); }
+
   renderBlobs(buckets) {
     let n = 0;
     const cap = this.blobs.instanceMatrix.count;
+    for (const [x, y, z, sz] of this.extraBlobs ?? []) if (n < cap) this.blobs.setMatrixAt(n++, tmpM.makeScale(sz, 1, sz).setPosition(x, y + 0.03, z));
+    if (this.extraBlobs) this.extraBlobs.length = 0;
     for (const [v, b] of buckets) for (const list of b) for (const [r, lvl, , att, fv] of list ?? []) {
       if (n >= cap || lvl > 2 || att || fv > 1) continue; // outgoing level of the cross-fade: no second shadow
       const sz = v.radius * 1.8 * (v.attach.length ? 1.6 : 1);

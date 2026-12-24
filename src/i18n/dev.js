@@ -51,7 +51,8 @@ export const devDe = {
   'dev.group.tree': 'Bäume',
   'dev.group.character': 'Figuren',
   'dev.group.scatterSmall': 'Kleindeko',
-  'dev.group.scatterLarge': 'Felsen, Büsche',
+  'dev.group.rock': 'Felsen',
+  'dev.group.scatterLarge': 'Büsche (einfach)',
 
   'dev.showPath': 'Pfad der Figur',
   'dev.showSearch': 'A*-Suche (offene/geschlossene Liste)',
@@ -236,7 +237,8 @@ export const devEn = {
   'dev.group.tree': 'Trees',
   'dev.group.character': 'Figures',
   'dev.group.scatterSmall': 'Small decor',
-  'dev.group.scatterLarge': 'Rocks, bushes',
+  'dev.group.rock': 'Rocks',
+  'dev.group.scatterLarge': 'Bushes (simple)',
 
   'dev.showPath': 'Path of the figure',
   'dev.showSearch': 'A* search (open/closed list)',

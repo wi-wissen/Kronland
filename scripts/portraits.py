@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Cut portraits (head and shoulders) from the front views of the character concept sheets, plus building icons
-without an atlas cell from the concept images.
+"""Cut portraits (head and shoulders) from the front views of the character concept sheets.
 
   python3 scripts/portraits.py            # all from PORTRAITS → public/portraits/<name>.webp
   python3 scripts/portraits.py hero-nelia # only the named ones (missing view-1.png: skipped)
@@ -88,34 +87,11 @@ def portrait(figure, hue, sat=1.0, val=1.0, size=256):
     return img.crop((x0, y0, x0 + side, y0 + side)).resize((size, size), Image.LANCZOS)
 
 
-# Building icons without an atlas cell: cut-out concept image (assets-src/buildings/<id>/concept.png) → public/icons/
-BUILDING_ICONS = {'b-fountain': 'fountain', 'b-statue': 'statue', 'b-bridge': 'bridge'}
-
-
-def building_icon(folder, size=128):
-    """Cut out the concept image (background transparent from the corners), crop to the content, square."""
-    im = Image.open(ROOT / 'assets-src/buildings' / folder / 'concept.png').convert('RGB')
-    a = np.array(im).astype(float) / 255
-    bgm = background_mask(a)
-    alpha = Image.fromarray(((~bgm) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.2))
-    rgba = im.copy()
-    rgba.putalpha(alpha)
-    box = Image.fromarray(((~bgm) * 255).astype('uint8')).getbbox()
-    rgba = rgba.crop(box)
-    side = int(max(rgba.size) * 1.04)
-    sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
-    sq.alpha_composite(rgba, ((side - rgba.width) // 2, (side - rgba.height) // 2))
-    # Pennant (magenta) in gold ochre like the other icons without a player colour
-    arr = np.array(sq).astype(float) / 255
-    arr[..., :3] = recolor_magenta(arr[..., :3], 40)
-    return Image.fromarray((arr * 255).astype('uint8'), 'RGBA').resize((size, size), Image.LANCZOS)
-
-
 if __name__ == '__main__':
     import sys
     if not (ROOT / 'assets-src').exists():
         sys.exit('Missing assets-src/: the raw files of the asset pipeline (assets-src/) are not part of the repository, they are kept locally by the maintainer. See docs/ROHDATEIEN.md.')
-    only = set(sys.argv[1:])  # e.g. hero-nelia: only these portraits/icons
+    only = set(sys.argv[1:])  # e.g. hero-nelia: only these portraits
     out = ROOT / 'public/portraits'
     for name, (figure, *tone) in PORTRAITS.items():
         if only and name not in only:
@@ -125,8 +101,3 @@ if __name__ == '__main__':
             continue
         portrait(figure, *tone).save(out / f'{name}.webp', quality=88)
         print(out / f'{name}.webp')
-    for name, folder in BUILDING_ICONS.items():
-        if only and name not in only:
-            continue
-        building_icon(folder).save(ROOT / 'public/icons' / f'{name}.webp', quality=90)
-        print(ROOT / 'public/icons' / f'{name}.webp')

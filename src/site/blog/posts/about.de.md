@@ -110,10 +110,12 @@ hinten dazu.
 - **Bildmodelle über OpenRouter** für Konzepte, Symbole, Porträts, Titelbild und Bodentexturen:
   `openai/gpt-5.4-image-2` (Figurenbögen, Symbol-Atlas), `google/gemini-3-pro-image` (Bearbeitungen),
   `bytedance-seed/seedream-5-0-flash` (Gebäude, Bäume, Texturen; 0,02 $ je Bild).
-- **Meshy** (ab Version 7.1 mit PBR) macht aus den Konzepten 3D-Modelle, Rigs und Bewegungen. Eigene Skripte
+- **Gebäude, Pflanzen und Felsen** baut ein KI-Agent als Programm aus einer Beschreibung ([Artikel](blog/built-in-code/)).
+- **Meshy** (ab Version 7.1 mit PBR) machte aus den Konzepten der Figuren 3D-Modelle, Rigs und Bewegungen. Eigene Skripte
   (`scripts/asset-gen/`) erledigen Ansichten zuschneiden, Nachbearbeitung, Detailstufen und Spielfotos.
-- **Lyria 3 Pro** komponiert die Musik, **Seed Audio** spricht die Stimmen, **Gemini** hört beides vor
-  (Gesang im Instrumentalstück? stimmt der gesprochene Wortlaut?).
+- **Lyria 3 Pro** komponiert die Musik, **ElevenLabs Eleven v4** spricht die Dialoge, **Seed Audio** die Rufe der
+  Soldaten und Leibeigenen. **Gemini** hört Musik und Rufe vor (Gesang im Instrumentalstück?), eine Spracherkennung vergleicht
+  die Dialoge mit dem Text.
 - **CC0-Klänge** von Kenney und Freesound für Arbeits- und Kampfgeräusche; der Rest ist im Spiel synthetisiert.
 - Nur freie (CC0) oder selbst erzeugte Dateien; Herkunft jeder Datei steht in der Danksagung, Prompts und
   Auftragsnummern liegen unter `assets-src/`.

@@ -12,7 +12,8 @@ src/
     reasons.js Ablehnungsgründe der neuen Systeme in einer Tabelle (für i18n-Umstellung)
     missions/ Missionslaufzeit (docs/MISSIONEN.md), levels/ (ein Ordner je Level in Python: Kampagne c1–c6, Tutorial, Kursmissionen, Skript-Missionen), Entwicklerkarten showcase.js/stress.js
     scripting/ Python-Skripte in der Simulation: ScriptHost, Spiel-API, Szenario-Format (docs/SKRIPTE.md)
-    editor/   Werkzeuge des Welteneditors auf einer Vorschau-Simulation
+    editor/   Werkzeuge des Welteneditors auf einer Vorschau-Simulation (Gelände, Dinge, Bereiche, Prüfung, Welt aus Code)
+    things.js Gebäude und Figuren einer Karte als Daten; ownMap.js: freies Spiel auf eigener Karte
     world.js  Welten: Zufallskarte, flache Grundkarte, gespeicherte Editor-Karte
   script/     Python-Teilmenge: Lexer, Parser, Compiler, Bytecode-VM (kein DOM, keine Sim)
   i18n/       Wörterbücher de.js/en.js, t(key, params), tr({ de, en }), reaktive Sprache
@@ -95,15 +96,21 @@ docs/         Spielregeln und Architektur
 | `lod.js` | Detailstufen nach Abstand/Sichtfeld bzw. Bildschirmhöhe mit Hysterese, Chunk-Raster mit Sichtprüfung für Instanzen |
 | `characters.js` | Figuren aus `manifest.json`, gebackene Animationen, GPU-Skinning, instanziert |
 | `effects.js` | Partikel (Staub, Rauch, Feuer, Spuren), Lebens- und Baufortschrittsbalken, Auswahlmarkierungen |
-| `terrain.js`, `water.js`, `environment.js`, `nature.js` | Gelände, Wasser, Himmel/Licht, Bäume und Deko. Wasser im Winter: Eis ohne Bewegung (keine Wellen, kein Funkeln), klar blau nach Tiefe mit Schollen-Bruchlinien, Reif und Bläschen – deutlich dunkler als Schnee, damit man sieht, wo das Eis endet |
+| `terrain.js`, `water.js`, `environment.js`, `nature.js` | Gelände, Wasser (siehe unten), Himmel/Licht, Bäume und Deko. Wasser im Winter: Eis ohne Bewegung (keine Wellen, kein Funkeln), klar blau nach Tiefe mit Schollen-Bruchlinien, Reif und Bläschen – deutlich dunkler als Schnee, damit man sieht, wo das Eis endet |
+| `water.js`, `waterField.js`, `waterDecor.js` | Gemaltes Wasser (nur Darstellung). `waterField.js` rechnet beim Start eine Feldkarte (2 Werte je Kachel, Halbgenauigkeit: Tiefe, gerundeter Abstand zum Ufer, Fließrichtung zum Kartenrand) und eine kachelbare Mustertextur. Die Wasserfläche liegt 0,08 über der Wasserlinie des Geländes (`terrain.surfaceY`); wo das Wasser endet, entscheidet der Shader nach dem Uferabstand – runde, ausgefranste Kante ohne Kachelstufen, auch auf Stufe „niedrig“. Darauf: Türkis bis Blaugrün, Lichtnetz im Flachen, gemalte Wellenstriche, Schaumsaum und auflaufende Linien, nasser Sand, Regenringe; nur mit `waterDetail` Strömung, Funkelsterne und Schaumringe. `waterDecor.js` setzt Seerosen und Steine (ein Netz je Bereich, Brückenstellen bleiben frei) und Schaum um Brückenpfeiler (Schnitt des Modells mit der Wasserfläche). Im Winter verweht Schnee auf den Eisrand, Seerosen verschwinden, Figuren laufen auf dem Eis (`Renderer.groundY`). Farben: `WATER_LOOK`. Tests `tests/render/water.test.js`, `e2e/winter.spec.js`. |
 | `textures.js` | Bodentexturen: gemalte Bilddateien (vor dem Start geladen, [BODEN.md](BODEN.md)), sonst im Code gemalt |
+| `mineGround.js` | Löcher der vier Bergwerke im Boden (nur Darstellung): Bodenstück mit Loch statt der groben Dreiecke ([MODELLE.md](MODELLE.md#bergwerke-in-der-landschaft)) |
 | `terrain.js` `updateArea()` | übernimmt geänderte Sim-Höhen: Ecken, Catmull-Rom-Raster, Normalen, Texturgewichte im Bereich; `setPad/clearPad` legen die Rand-Ecken lebender Gebäude exakt auf ihre Ebene. `Renderer.reshapeGround()` setzt Bäume, Deko, Stümpfe, Haufen und Markierungen nach; `terrainChanged` im Nebel wird erst bei Sicht übernommen |
 | `fog.js` | Nebel des Krieges: Datentextur (1 Texel je Kachel, R sichtbar, G erkundet, weichgezeichnet und überblendet), Shader-Zusatz `patchFog()` für alle Weltmaterialien |
+| `wildlife.js`, `wildlifePose.js`, `wildlifeLayer.js` | Wildtiere als reine Zierde: Rehe und Hirsche, Hasen, Ringeltauben, Enten, Schmetterlinge. Lesen die Simulation nur, kein Sim-Zustand, kein Hash, kein Spielstand, nicht anklickbar, blockieren nichts. `wildlife.js` (ohne WebGL): Reviere je Karten-Seed (höchstens eine Gruppe je 13×13 Kacheln, Dichte `DENSITY` je Grafikstufe), nur auf passendem Boden und mit Abstand zu Gebäuden; weiden, wandern, aufmerken, fliehen (`KINDS`: `notice`, `flee`), beruhigen, heimkehren. Neue Gebäude vertreiben sie, verschwinden tun sie erst außerhalb des Bildes. `wildlifePose.js`: Schritte und Beine; ein aufgesetzter Huf bleibt bis zum nächsten Schritt fest am Ort (IK), daher kein Rutschen. `wildlifeLayer.js`: ein Zeichenaufruf je sichtbarer Art und Stufe (nah zusätzlich Schatten), gemeinsame Knochentextur; lädt das Modell erst 1,5 s nach Spielstart. Nebel: gezeichnet nur auf sichtbaren Kacheln, und Tiere reagieren nur auf Figuren, die der Spieler sieht – sonst verrieten sie versteckte Gegner. Winter: weiße Hasen, keine Enten und Schmetterlinge. Pause hält sie an. Keine Tiere auf Karten unter 48 Kacheln (Lernabenteuer), auf „niedrig“ weniger und keine Schmetterlinge. Tests `tests/render/wildlife.test.js`, `e2e/wildlife.spec.js`. |
 | `snow.js` | Schnee auf Gebäuden im Winter: Shader-Zusatz `snowObject()` auf einer Kopie der Materialien (Gebäude samt LOD-Stufen, Baustellen, Gerüste, Brücken, Ruinen). Weiß wird, was nach oben zeigt (Dächer, Mauerkronen, Simse), mit ausgefranstem Rand aus Rauschen in Weltkoordinaten; steile Dächer nur dünn, Wände und die Spielerfarbe (`kTeamW` aus `teamMaterial`) bleiben frei. Ein gemeinsamer Wert `snowUniforms.uBldSnow` (0…1): Beim Wetterwechsel im laufenden Spiel legt sich der Schnee in `SNOW_SETTLE_S` Sekunden von den flachsten Stellen her und taut ebenso (`applyWeather(state, true)`), geladene Spielstände zeigen ihn sofort. Verkohlte Gebäude verlieren ihn (`setSnowMelt`). Keine Assets, alle Grafikstufen. Tests `tests/render/snow.test.js`, `e2e/winter.spec.js`. |
 | `models.js`, `assets.js` | prozedurale Modelle und das Laden der GLB-Modelle |
 | `playerColors.js` | Spielerfarben: einzige Abbildung Spieler → Farbe (siehe unten) |
 | `jitter.js` | Darstellungs-Versatz: Figuren am selben Sim-Punkt werden je ID fest um bis zu 0,16 Kacheln versetzt gezeichnet (siehe unten) |
 | `separation.js` | Ausweichen nur in der Darstellung: Figuren, die sich näher als 0,42 Kacheln kommen, treten seitlich zur Seite (siehe unten) |
+| `workSpots.js` | Sichtbare Arbeiter: feste Arbeitsplätze je Gebäude und Stufe, an denen Arbeitende gezeichnet werden (siehe unten) |
+| `buildingData/`, `buildingData.js` | Dateien je Gebäudemodell: Arbeitsplätze (`*.spots.json`), Feuer-, Rauch- und Funkenorte (`*.effects.json`) |
+| `buildingEffects.js`, `wave.js` | Leben im Gebäude: Partikel an festen Orten, Tuch im Wind; Drehen und Pendeln in `movingParts.js` ([MODELLE.md](MODELLE.md#leben-im-gebäude)) |
 | `devHook` | Haken des Entwicklermodus (`src/dev/`, [ENTWICKLERMODUS.md](ENTWICKLERMODUS.md)): vor/nach dem Zeichnen, sonst `null` |
 
 Pro Bild: Kamera → Sichtprüfung (Frustum) → Entities abgleichen → Detailstufen wählen → Instanzdaten
@@ -128,6 +135,22 @@ wie ein Ausweichen statt eines Durchlaufens aussehen; stehende Figuren rücken n
 Versatzes (`jitterTarget`) gilt auch hier: Wer genau stehen muss (Arbeit, Helden), bleibt stehen, der andere
 weicht allein aus. Tempo und Laufzeit in der Sim ändern sich nicht.
 
+Sichtbare Arbeiter (`workSpots.js`, nur Renderer): Wer in der Sim im Gebäude arbeitet (`inside`, Zustand `working`),
+steht an einem festen Platz auf dem Grundstück, statt zu verschwinden – bisher an der Schmiede (Amboss, Feuer,
+Blasebalg). Essende und Schlafende bleiben unsichtbar, ebenso Arbeiter ohne freien Platz. `WorkPlaces` vergibt je
+Gebäude den ersten freien Platz; wer einen hat, behält ihn, solange er arbeitet. `Renderer.syncAtWork()` zeichnet die
+Figur dort (Höhe und Drehung vom Gebäude, ohne Versatz und Ausweichen), sobald das Gebäudemodell geladen ist; im Umbau,
+bei zuletzt gesehenen Feindgebäuden und nach der Zerstörung steht niemand da. Kommen und Gehen: siehe
+Türen. Ein Klick auf die Figur meint das Gebäude (sie gilt als drinnen und ist nicht angreifbar). Am
+sichtbaren Amboss folgt der Ton dem Hammer. Neue Gebäude: [MODELLE.md](MODELLE.md#arbeitsplätze-am-gebäude).
+
+Türen (`src/sim/data/doors.js`, je Gebäudeart und Stufe Seite, Lage und Tiefe der Schwelle): Arbeiter betreten und
+verlassen ein Gebäude auf der Kachel vor der Tür (`src/sim/systems/doors.js`), neue Siedler und Rekruten treten dort
+heraus. Ist die Kachel verbaut oder nicht erreichbar, gilt wie früher jede Seite. Gebäude ohne Eintrag (Burg, Türme,
+Brunnen) sind rundum offen. Die Darstellung (`doorWalk.js`) führt die Spur der Kachel vor der Tür auf dem Grundstück bis
+zur Schwelle weiter (`tracksToDoors`, nur Bild, nie Abnutzung ohne Schritte) und lässt die Arbeiter die letzten Schritte
+bis zur Tür und zum Arbeitsplatz gehen (`DoorWalks`). Neues Modell mit anderer Tür: Eintrag dort anpassen.
+
 Nebel des Krieges in der Darstellung: Der Renderer zeichnet aus Sicht von `opts.player`. Feindliche Figuren,
 Fallen, Geschosse, Treffer und Explosionen nur in sichtbaren Kacheln; feindliche Gebäude außerhalb der Sicht
 aus der Momentaufnahme (`ghostEntity`, ohne Rauch/Feuer/Staub, nicht wählbar, `pickGhost` für Angriffsbewegungen).
@@ -138,8 +161,8 @@ Kosten: ein Texturzugriff und zwei Rauschwerte je Pixel; die Textur (≤ 160×16
 sie überblendet.
 
 Spielerfarben (`playerColors.js`, ohne Three.js): Alles, was eine Spielerfarbe zeigt – Teamflächen der Figuren
-(`playerHex`), prozedurale Modelle und Teamfarben-Shader (`teamMaterial`, zwischengespeichert je Farbe), Farbfassungen
-der KayKit-Gebäude (`ASSET_COLORS[playerColorIndex(p)]`), Minikarte, Auswahlkarte und Spielstand-Vorschau
+(`playerHex`), prozedurale Modelle und Teamfarben-Shader (`teamMaterial`, zwischengespeichert je Farbe),
+Minikarte, Auswahlkarte und Spielstand-Vorschau
 (`playerColor` = `playerCss`) – fragt hier. Standard: Spieler 0–3 Blau, Rot, Grün, Ocker. Der Mensch wählt seine
 Farbe unter Einstellungen → „Spielerfarbe“ (`playerColor` 0–3 in `kronland-settings`); wer sonst diese Farbe hätte,
 tauscht mit ihm. Spieler ab Nummer 4 (Räuber, Dörfer) bekommen reihum die drei übrigen Farben, nie die des
@@ -304,9 +327,11 @@ Drei Schichten, jede einzeln getestet (`tests/save/`):
 
 | Datei | Aufgabe |
 |---|---|
-| `sim/serialize.js` | `saveGame(sim, extra)` → reiner JSON-Zustand der Simulation, `loadGame(state)` → `Sim`. Karte als Base64 (Int32/Uint8), Nebel als Bitfelder, KI-Gedächtnis (`ai`) als Teil der Simulation; Kamera und Etappe in `extra` (ältere Stände mit `extra.ais` werden übernommen). |
+| `sim/serialize.js` | `saveGame(sim, extra)` → reiner JSON-Zustand der Simulation, `loadGame(state)` → `Sim`. Karte als Base64 (Int32/Uint8), Nebel als Bitfelder, KI-Gedächtnis (`ai`) als Teil der Simulation; Kamera und Etappe in `extra` (ältere Stände mit `extra.ais` werden übernommen). Siedlungsplätze ohne Größe (ältere Stände) bleiben 4×4 (`sizedSpot`). |
 | `save/format.js` | Umschlag mit Kennzeichen und Versionen, Metadaten, Prüfung (`parseSaveText`), Migration, Dateiname. Fehler als `SaveError` mit i18n-Code `saves.err.*`. |
 | `save/store.js`, `backends.js`, `codec.js` | Mehrere Plätze: `index` (Liste mit Vorschaubild) + `slot:<id>` (komprimierter Umschlag). Schreibvorgänge in einer Warteschlange; Platz und Liste werden gemeinsam geschrieben (`backend.atomic`). |
+
+Eigene Karten des Editors liegen getrennt davon in der Datenbank `kronland-maps` (`save/maps.js`, gleiche Ablage).
 
 **Ablage.** IndexedDB (Datenbank `kronland`, Objektspeicher `saves`) – großes Kontingent und asynchron,
 blockiert das Spiel beim Schreiben nicht. Ohne IndexedDB: `localStorage` (Präfix `kronland-saves:`), sonst nur

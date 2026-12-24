@@ -1,8 +1,9 @@
 // Own tree models: species choice, winter swap, cross geometry of flat models, fitting to game height.
+import { statSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import {
-  TREE_MODELS, BUSH_MODEL, pickTreeVariant, treeSpecies, neighborCount, forestType, treeHash, seasonLevels, applySeason, SUMMER_NATURE_MODELS, WINTER_NATURE_MODELS,
+  TREE_MODELS, BUSH_MODEL, pickTreeVariant, treeSpecies, neighborCount, forestType, treeHash, treeTint, seasonLevels, applySeason, SUMMER_NATURE_MODELS, WINTER_NATURE_MODELS,
 } from '../../src/render/treeModels.js';
 import { crossGeometry, fitNatureGeometry } from '../../src/render/nature.js';
 
@@ -69,6 +70,27 @@ describe('Model tables', () => {
     expect(BUSH_MODEL.height).toBeLessThan(1.2);
     expect(SUMMER_NATURE_MODELS).toHaveLength(6);
     expect(WINTER_NATURE_MODELS).toContain('bush_winter');
+  });
+});
+
+describe('Installed model files', () => {
+  it('no species is doubled as a cross any more; crowns sway from above the bare trunk', () => {
+    for (const t of [...TREE_MODELS, ...TREE_MODELS.map((m) => m.winter), BUSH_MODEL]) expect(t.cross).toBeUndefined();
+    for (const t of TREE_MODELS) expect(t.bend).toBeLessThan(t.height * 0.5);
+  });
+
+  it('every season brings the original and both reduced levels, small enough for the phone', () => {
+    for (const name of [...SUMMER_NATURE_MODELS, ...WINTER_NATURE_MODELS]) for (const k of ['', '.lod2', '.lod3']) {
+      expect(statSync(`public/models/buildings/${name}${k}.glb`).size, name + k).toBeLessThan(k ? 25_000 : 300_000);
+    }
+  });
+
+  it('trees of one kind differ enough in brightness to stay apart, the same tree always looks the same', () => {
+    const lum = (kind, model) => Array.from({ length: 200 }, (_, i) => treeTint(kind, treeHash(i, i % 17, i % 23), model)[1]);
+    const span = (l) => Math.max(...l) - Math.min(...l);
+    expect(span(lum('leafy', 'tree_oak'))).toBeGreaterThan(0.4);
+    expect(span(lum('conifer'))).toBeLessThan(0.2);
+    expect(treeTint('leafy', 12345, 'tree_oak')).toEqual(treeTint('leafy', 12345, 'tree_oak'));
   });
 });
 

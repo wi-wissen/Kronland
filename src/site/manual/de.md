@@ -369,7 +369,8 @@ Fortschritt und Bestzeiten merkt sich der Browser.
 In vielen Kapiteln führst du **mehrere Helden** (Nelia, Orrin, später Taran). Figuren mit einem **Ausrufezeichen**
 wollen reden – schick den richtigen Helden hin. Unter **Angebote** stehen Tribute: Wer bezahlt, kauft zum Beispiel
 eine Zacke frei oder heuert Söldner an. Zwei Angebote derselben Sache sind eine Wahl – nach dem Bezahlen
-verschwindet das andere. **Dörfer** können verbündet, neutral oder feindlich sein; Lieferungen gewinnen sie zurück.
+verschwindet das andere. **Entscheidungen zählen später:** Wem du unterwegs hilfst und was du bezahlst, das bestimmt mit,
+wer dir im letzten Kapitel beisteht; es gilt jeweils dein letzter Sieg in einem Kapitel. **Dörfer** können verbündet, neutral oder feindlich sein; Lieferungen gewinnen sie zurück.
 Wer zu wem steht, zeigt ein Klick auf eine fremde Figur oder ein fremdes Gebäude: ein **roter** Punkt heißt Feind,
 ein **goldener** neutral, ein **grüner** verbündet. Bei fremden Gebäuden siehst du nur Stufe und Lebenspunkte.
 
@@ -499,6 +500,16 @@ Am Handy hilft eine Tastenleiste mit Einrücken, Doppelpunkt, Klammern und Anfü
 Browser gemerkt – du kannst jederzeit weitermachen.
 
 ![Code-Panel in Mission I.4: oben die Welten mit dem Ergebnis von „Prüfen“ (✓ im Normalfall, ✗ in den Randfällen), darunter das Programm am Haltepunkt (grüne Zeile) mit den Variablen](site/programming.webp)
+
+### Karteneditor
+
+Im Startmenü öffnet **Karteneditor** eine leere Karte mit zwei Burgen. Forme das Gelände (auch mit Fluss, Ufer, Kamm und
+Rampe), setze Rohstoffe, Siedlungsplätze, Brückenstellen, Gebäude und Figuren. **Räuber** sind ein Besitzer wie jeder
+Spieler. Mit **Auswahl** verschiebst, änderst und löschst du, was schon steht; **Bereich** kopiert ein Stück Karte. Was
+rot erscheint, kann dort nicht stehen. **Prüfen** nennt Stellen, an denen es im Spiel hakt, und springt hin. **Faire
+Karte** überträgt eine Hälfte auf die andere, damit alle gleich beginnen. **Speichern** legt die Karte in deinem Browser ab:
+Du findest sie im Startmenü unter **Freies Spiel → Eigene Karte**. Zum Weitergeben sicherst du sie unter **Karten** als Datei.
+Dort öffnest du auch die Karten der Kampagne als Vorlage.
 
 ### Welteneditor
 

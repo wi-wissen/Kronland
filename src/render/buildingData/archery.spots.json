@@ -1,0 +1,18 @@
+[
+ {
+  "x": 1.352,
+  "z": 1.037,
+  "y": 0,
+  "yaw": -1.611,
+  "clip": "attack",
+  "what": "shooting line"
+ },
+ {
+  "x": 0.602,
+  "z": 0.377,
+  "y": 0,
+  "yaw": 1.571,
+  "clip": "hammer",
+  "what": "arrow bench"
+ }
+]

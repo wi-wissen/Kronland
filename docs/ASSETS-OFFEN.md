@@ -1,13 +1,13 @@
 # Offene Punkte der 3D-Erzeugung
 
-Stand: alle Gebäudetypen und Figuren haben eigene Modelle; KayKit liefert nur noch Baustelle, Trümmer und Natur.
+Stand: alle Gebäudetypen und Figuren haben eigene Modelle, seit Dezember 2026 auch Felsen, Felsgipfel und Rohstoffhaufen; vom KayKit-Paket ist nichts mehr im Spiel.
 
 ## Gebäude
 
 - Alle Gebäude aus zwei Ansichten (Vorder- und Rückansicht, `multi-image-to-3d`), Ausnahme Schießplatz 1:
   dessen Rückansicht hatte andere Maße, darum nur Vorderansicht.
 - Schlanke Türme (Turm, Uhr, Windrad, Wetterturm) werden wie alle Gebäude auf ihre Grundfläche eingepasst und dürfen hoch werden (Wunsch: Türme sind hoch).
-- Räuberlager trägt eine dunkle Fahne statt Magenta (neutral, bleibt so).
+- Räuberlager trägt ein schwarzes Totenkopftuch statt Magenta (neutral, bleibt so).
 
 ## Figuren
 
@@ -34,4 +34,4 @@ Stand: alle Gebäudetypen und Figuren haben eigene Modelle; KayKit liefert nur n
 - Gebäude und Figuren werden bei Bedarf nachgeladen; Bewegungsdateien sind auf reine Bewegungsdaten gekürzt.
 - **Rohdateien:** `assets-src/` (auch die Meshy-Rohmodelle `raw*.glb`, `rigged*.glb`, `remeshed.glb`) liegt nur lokal
   beim Maintainer und gehört nicht ins Repository; Sicherung siehe [ROHDATEIEN.md](ROHDATEIEN.md).
-- KayKit-Gebäude in Spielerfarben entfernt (7 MB); KayKit bleibt für Baustelle, Trümmer und Natur.
+- KayKit-Modelle vollständig entfernt (Gebäude in Spielerfarben 7 MB, zuletzt Felsen und Felsgipfel).

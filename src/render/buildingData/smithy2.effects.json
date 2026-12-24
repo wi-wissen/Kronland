@@ -1,0 +1,7 @@
+[
+  {"kind": "fire", "x": -0.638, "y": 0.457, "z": 0.411, "size": 0.4, "when": "work"},
+  {"kind": "fire", "x": -0.638, "y": 0.444, "z": 0.766, "size": 0.22, "when": "work"},
+  {"kind": "smoke", "x": -0.667, "y": 3.911, "z": 0.089, "size": 0.24, "when": "work"},
+  {"kind": "sparks", "x": 0.044, "y": 0.324, "z": 1.096, "size": 0.1, "when": "work"},
+  {"kind": "sparks", "x": 0.854, "y": 0.324, "z": 1.138, "size": 0.1, "when": "work"}
+]

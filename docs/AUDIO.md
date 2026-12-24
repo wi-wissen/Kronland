@@ -375,7 +375,30 @@ Kursmissionen mitnahm):
   entfernt – sonst liefert das Spiel sie weiter aus.
 - Nebenfiguren ohne eigene Stimme leihen sich eine vorhandene Rolle (`SPEAKER_VOICE` in `src/audio/voiceLines.js`,
   dieselbe Tabelle in `voice.mjs`): Kunz den Räuber, Wachen den Eintreiber, die Mägde der Kursmissionen die Leibeigene,
-  Ilse die Dorfbewohnerin, die Geflohenen den Leibeigenen, der Holzfäller den Bergmeister, der Fremde Orrin.
+  Ilse die Dorfbewohnerin, die Geflohenen den Leibeigenen, der Holzfäller den Bergmeister, der Fremde Orrin,
+  Nelias Vater (`father`) den Gefangenen.
+
+#### Dialoge als ganze Szenen
+
+Missionsdialoge entstehen seit Dezember 2026 szenenweise mit ElevenLabs Eleven v4 (Text to Dialogue): Alle Sprecher einer Szene
+liegen in **einer** Aufnahme und antworten aufeinander, statt einzelne Sätze vorzulesen. So aufgenommen sind die ganze Kampagne und das
+Tutorial auf Deutsch und Englisch sowie die Rufe der Helden (`barks`).
+
+```bash
+node scripts/asset-gen/dialogue.mjs c1 --dry      # Zeichen, die berechnet würden; prüft jede Zeile gegen das Missionsskript
+node scripts/asset-gen/dialogue.mjs c1 [szene …]  # aufnehmen, was fehlt (--again: neu)
+node scripts/asset-gen/dialogue.mjs c1 --cut      # vorhandene Aufnahmen neu aufteilen, ohne Anfrage
+node scripts/asset-gen/dialogue.mjs c1 … --en     # Englisch statt Deutsch (gleiche Regie)
+```
+
+- Regie je Mission in `scripts/asset-gen/dialogue/<mission>.mjs`: Sprecher, Text wie im Skript, kurze englische Anweisung
+  (`dry`, `whispers, amused`). Anweisungen zum Tempo („fast, no pauses“) klangen gehetzt und bleiben weg.
+- Nach einer Textänderung die Zeile in der Regiedatei anpassen (`--dry` nennt fehlende) und nur ihre Szene mit `--again` neu aufnehmen.
+- Geschnitten wird nur in der Atempause zwischen zwei Sprechern, nie innerhalb einer Zeile. Die Lautheit wird je Szene
+  angeglichen, ein Flüstern bleibt ein Flüstern.
+- Die ungeteilten Aufnahmen liegen in `assets-src/voices/scenes/` (oder `DIALOGUE_DIR`), nicht in Git.
+- Kosten: rund 43.000 Zeichen für alle Dialoge in beiden Sprachen (gut ein Viertel des Monatsguthabens im Tarif Starter). Schlüssel über `ELEVENLABS_API_KEY` oder den Proxy der Cloud-Umgebung.
+- Im Spiel folgt die nächste Zeile 0,2 s nach dem Ende der Aufnahme (`GAP_MS` in `src/ui/mission/DialogBox.vue`).
 
 Neue oder geänderte Texte: `lines` erzeugt nur, was fehlt (der Schlüssel hängt am Text). Fehlt eine Aufnahme,
 liest der Browser den Dialog vor (Einstellung „Dialoge vorlesen“), Sprüche bleiben dann still.
@@ -442,7 +465,8 @@ Arbeitsgeräusche der Leibeigenen folgen der **Animation** (`src/audio/workbeat.
   versetzt, 0–60 ms Zufallsverzögerung, Lautstärke ±13 % gestreut. Die Schläge eines Bildes kommen nach Nähe zur
   Bildmitte dran; ein deutlich lauterer (näherer) Schlag darf schon nach dem halben Abstand. Entfernte sind über
   die [räumliche Mischung](#räumlicher-klang) leiser.
-- Werkstätten (Arbeiter im Gebäude, ohne sichtbare Animation) schlagen weiter je Arbeiter alle 2,3 s Spielzeit,
+- Schmiede am sichtbaren Amboss (`workSpots.js`, Clip `forge`, Aufschlag 0,97 s von 1,4 s) schlagen im Takt ihres Hammers.
+- Übrige Werkstätten (Arbeiter im Gebäude, ohne sichtbare Animation) schlagen weiter je Arbeiter alle 2,3 s Spielzeit,
   ebenfalls durch das Tor. Pausiert das Spiel, schweigt die Arbeit.
 
 Vorher (gemessen über 60 s, 3 Leibeigene mit aufeinanderfolgenden Nummern an einer Baustelle): 257 Hammerschläge,

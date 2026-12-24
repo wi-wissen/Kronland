@@ -423,7 +423,7 @@ describe('Campaign', () => {
     until(sim, () => objective(sim, 'neighbors').status === 'done', 3000);
     expect(st.npcs.elder.state).toBe('closed');
     expect(sim.relation(0, nb)).toBe('allied');
-    expect(st.messages.some((m) => m.speaker === 'elder' && m.text.de.startsWith('Ob Prinzessin'))).toBe(true);
+    expect(st.messages.some((m) => m.speaker === 'elder' && m.text.de.startsWith('Dann sag das doch'))).toBe(true);
   });
 
   it('mission 2: buy or fight for Zacke – clay delivery swaps the offer for a cheaper one', () => {
@@ -591,7 +591,7 @@ describe('Campaign', () => {
     expect(act(sim, { type: 'mission', action: 'tribute', id: 'mercs' }).some((e) => e.type === 'rejected')).toBe(true);
   });
 
-  it('mission 5: the herald makes the villages neutral, Taran defects and becomes playable', () => {
+  it('mission 5: the herald makes the villages neutral, a delivery wins them back', () => {
     const sim = createMissionSim('c5');
     const st = sim.mission.state;
     const villages = ['moorbrook', 'reedham', 'alderfarm'].map((v) => sim.mission.playerOf(v));
@@ -601,14 +601,6 @@ describe('Campaign', () => {
     until(sim, () => py(sim, 'herald_at') !== null, 2000);
     expect(villages.every((v) => sim.relation(0, v) === 'neutral')).toBe(true);
     expect(helpers.some((id) => sim.entities.has(id))).toBe(false);
-    // five minutes after the herald at the latest (or the first delivery): Taran defects with two squads
-    until(sim, () => heroOf(sim, 'taran'), 3500);
-    const taran = heroOf(sim, 'taran');
-    expect(taran.owner).toBe(0);
-    expect(refIds(sim, 'camp_guards').filter((id) => sim.entities.get(id)?.owner === 0).length).toBe(2);
-    expect(py(sim, 'loyalists').length).toBe(3);
-    expect(objective(sim, 'granaries').status).toBe('active');
-    // delivery wins a village back
     sim.players[0].stock.wood = 2000; sim.players[0].stock.clay = 2000;
     act(sim, { type: 'mission', action: 'tribute', id: 'supplyMoorbrook' });
     expect(sim.relation(0, villages[0])).toBe('allied');
@@ -670,7 +662,7 @@ describe('Campaign', () => {
     expect(sim.weather.state).toBe('summer');
   });
 
-  it('mission 6: without his power plant Malvor no longer thaws; in the storm Orrin gets wounded', () => {
+  it('mission 6: without his power plant Malvor no longer thaws', () => {
     const sim = createMissionSim('c6');
     takeOut(sim, ref(sim, 'malvor_plant'));
     sim.run(3);
@@ -678,10 +670,6 @@ describe('Campaign', () => {
     serfOnIce(sim);
     sim.run(50);
     expect(sim.weather.state).toBe('winter');
-    const nelia = heroOf(sim, 'nelia'), orrin = heroOf(sim, 'orrin'), isle = ref(sim, 'isle');
-    nelia.px = isle.x * 1000 + 500; nelia.py = (isle.y + isle.r - 1) * 1000 + 500; nelia.path = [];
-    until(sim, () => py(sim, 'orrin_wounded'), 200);
-    expect(sim.entities.has(orrin.id)).toBe(false);
   });
 });
 

@@ -107,10 +107,12 @@ whole project at that state. New articles are simply added at the end.
 - **Image models via OpenRouter** for concepts, icons, portraits, title art and ground textures:
   `openai/gpt-5.4-image-2` (character sheets, icon atlas), `google/gemini-3-pro-image` (edits),
   `bytedance-seed/seedream-5-0-flash` (buildings, trees, textures; $0.02 per image).
-- **Meshy** (from version 7.1 with PBR) turns the concepts into 3D models, rigs and animations. Own scripts
+- **Buildings, plants and rocks** are built by an AI agent as a program from a description ([article](blog/built-in-code/)).
+- **Meshy** (from version 7.1 with PBR) turned the concepts of the figures into 3D models, rigs and animations. Own scripts
   (`scripts/asset-gen/`) cut the views, post-process, build levels of detail and take in-game shots.
-- **Lyria 3 Pro** composes the music, **Seed Audio** speaks the voices, **Gemini** pre-listens to both
-  (vocals in an instrumental piece? do the spoken words match the text?).
+- **Lyria 3 Pro** composes the music, **ElevenLabs Eleven v4** speaks the dialogues, **Seed Audio** the calls of
+  soldiers and serfs. **Gemini** pre-listens to music and calls (vocals in an instrumental piece?), a speech recogniser compares
+  the dialogues with the text.
 - **CC0 sounds** from Kenney and Freesound for work and combat noises; the rest is synthesised in the game.
 - Only free (CC0) or self-generated files; the origin of every file is in the credits, prompts and job IDs are kept
   under `assets-src/`.

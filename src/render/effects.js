@@ -9,6 +9,8 @@ import * as THREE from 'three';
 let puffTex = null;
 /** Shared smoke texture (for Renderer.dispose). */
 export const sharedPuffTexture = () => puffTex;
+/** Shared fire texture (for Renderer.dispose). */
+export const sharedTongueTexture = () => tongueTex;
 function puffTexture() {
   if (puffTex) return puffTex;
   const S = 64, data = new Uint8Array(S * S * 4);
@@ -29,6 +31,26 @@ function puffTexture() {
   return puffTex;
 }
 
+/** Painted tongue of fire (drop shape with a bent tip, yellow core, orange rim), created once. */
+let tongueTex = null;
+function tongueTexture() {
+  if (tongueTex) return tongueTex;
+  const S = 64, data = new Uint8Array(S * S * 4), clamp = (x) => Math.max(0, Math.min(1, x));
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const v = (y + 0.5) / S, u = (x + 0.5) / S - 0.5 - 0.07 * Math.sin(v * 5.5) * v;
+    // half width: round at the foot, pointed at the top; d = 0 in the middle … 1 at the rim
+    const h = clamp((v - 0.03) / 0.94), w = 0.27 * Math.sqrt(clamp(h * 5)) * (1 - h) ** 0.85 + 1e-4, d = Math.abs(u) / w;
+    const inside = h > 0 && h < 1 ? clamp((1 - d) * w * S * 0.4) : 0, hot = clamp(1.25 - d * 0.75 - h * 0.95);
+    const k = (y * S + x) * 4;
+    data[k] = 255; data[k + 1] = Math.round(255 * (0.13 + 0.62 * hot)); data[k + 2] = Math.round(255 * (0.008 + 0.2 * hot * hot)); data[k + 3] = Math.round(255 * inside);
+  }
+  tongueTex = new THREE.DataTexture(data, S, S, THREE.RGBAFormat);
+  tongueTex.magFilter = THREE.LinearFilter; tongueTex.minFilter = THREE.LinearMipmapLinearFilter;
+  tongueTex.generateMipmaps = true;
+  tongueTex.needsUpdate = true;
+  return tongueTex;
+}
+
 /**
  * Billboard particles with a limited count (ring buffer).
  * Each particle: position, velocity, size (growing), colour, opacity, lifetime, rotation.
@@ -36,7 +58,7 @@ function puffTexture() {
 export class Particles {
   /**
    * @param {THREE.Scene} scene
-   * @param {{ max: number, additive?: boolean, name?: string, soft?: boolean }} opts
+   * @param {{ max: number, additive?: boolean, name?: string, tongue?: boolean }} opts tongue: painted fire instead of the soft cloud
    */
   constructor(scene, opts) {
     this.max = opts.max;
@@ -54,7 +76,7 @@ export class Particles {
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
     const additive = !!opts.additive;
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uTex: { value: puffTexture() } },
+      uniforms: { uTex: { value: opts.tongue ? tongueTexture() : puffTexture() } },
       transparent: true, depthWrite: false,
       blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       vertexShader: /* glsl */`
@@ -71,9 +93,10 @@ void main() {
       fragmentShader: /* glsl */`
 uniform sampler2D uTex; varying vec2 vUv; varying vec4 vCol;
 void main() {
-  float a = texture2D(uTex, vUv).a * vCol.a;
+  vec4 t = texture2D(uTex, vUv); // the cloud is white
+  float a = t.a * vCol.a;
   if (a < 0.004) discard;
-  gl_FragColor = vec4(vCol.rgb${additive ? ' * a' : ''}, a);
+  gl_FragColor = vec4(vCol.rgb * t.rgb${additive ? ' * a' : ''}, a);
   #include <colorspace_fragment>
 }`,
     });
@@ -99,7 +122,7 @@ void main() {
 
   /**
    * @param {{ x:number, y:number, z:number, vx?:number, vy?:number, vz?:number, size:number, grow?:number, life:number,
-   *   color:number, color2?:number, alpha?:number, spin?:number, drag?:number, lift?:number }} p
+   *   color:number, color2?:number, alpha?:number, spin?:number, rot?:number, drag?:number, lift?:number }} p
    */
   emit(p) {
     // look for a free slot, otherwise overwrite the oldest
@@ -113,7 +136,7 @@ void main() {
     this.r[i] = this.color.r; this.g[i] = this.color.g; this.b[i] = this.color.b;
     this.color.setHex(p.color2 ?? p.color);
     this.r2[i] = this.color.r; this.g2[i] = this.color.g; this.b2[i] = this.color.b;
-    this.alpha[i] = p.alpha ?? 1; this.rot[i] = Math.random() * 6.283; this.spin[i] = p.spin ?? (Math.random() - 0.5) * 1.2;
+    this.alpha[i] = p.alpha ?? 1; this.rot[i] = p.rot ?? Math.random() * 6.283; this.spin[i] = p.spin ?? (Math.random() - 0.5) * 1.2;
     this.drag[i] = p.drag ?? 0.8; this.lift[i] = p.lift ?? 0;
   }
 
@@ -173,9 +196,11 @@ export class Effects {
     this.fire = new Particles(scene, { max: Math.round(900 * k), additive: true, name: 'fx-fire' });
     // Flame tongues: opaque (barely visible on bright roofs otherwise), additive glow on top
     this.flames = new Particles(scene, { max: Math.round(700 * k), name: 'fx-flames' });
+    // small tame fires at work places (forge, oven)
+    this.tongues = new Particles(scene, { max: Math.round(500 * k), name: 'fx-tongues', tongue: true });
   }
 
-  update(dt) { this.smoke.update(dt); this.fire.update(dt); this.flames.update(dt); }
+  update(dt) { this.smoke.update(dt); this.fire.update(dt); this.flames.update(dt); this.tongues.update(dt); }
 
   /** Probability by density of the graphics level. */
   chance(p) { return Math.random() < p * this.density; }
@@ -214,6 +239,52 @@ export class Effects {
     this.flames.emit({ x: x + jit(0.15), y, z: z + jit(0.15), vx: jit(0.2), vy: 1.0 + Math.random() * 0.7, vz: jit(0.2), size: s, grow: -s * 0.8, life: 0.5 + Math.random() * 0.35, color: 0xffb030, color2: 0xc02a10, alpha: 0.95, drag: 1.1, spin: jit(2) });
     this.fire.emit({ x: x + jit(0.1), y: y + 0.1, z: z + jit(0.1), vx: jit(0.15), vy: 1.1 + Math.random() * 0.6, vz: jit(0.15), size: s * 0.7, grow: -s * 0.5, life: 0.4 + Math.random() * 0.3, color: 0xfff6c0, color2: 0xff8a30, alpha: 0.9, drag: 1.1 });
     if (Math.random() < 0.25) this.fire.emit({ x, y: y + 0.3, z, vx: jit(0.5), vy: 1.6 + Math.random(), vz: jit(0.5), size: 0.06, grow: -0.03, life: 0.9 + Math.random() * 0.6, color: 0xffe080, color2: 0xff7020, alpha: 1, drag: 0.6 });
+  }
+
+  /** Tongue of a small tame fire (forge, oven, fire place): stays within `size` tiles, slim towards the top. */
+  hearth(x, y, z, size = 0.3) {
+    const a = Math.random() * 6.283, k = Math.sqrt(Math.random()), px = x + Math.cos(a) * k * size * 0.42, pz = z + Math.sin(a) * k * size * 0.42;
+    // tallest in the middle; the foot stays on the embers: the centre rises half as fast as the tongue grows
+    const life = 0.4 + Math.random() * 0.3, h = size * (1.25 - 0.6 * k) * (0.75 + Math.random() * 0.5), grow = (h * 0.55) / life;
+    this.tongues.emit({ x: px, y: y + h * 0.2, z: pz, vy: grow / 2 + size * 0.12, size: h * 0.55, grow, life, color: 0xffffff, color2: 0xffb890, alpha: 1.25, drag: 0, rot: jit(0.16), spin: jit(0.35) });
+    if (Math.random() < 0.3) this.fire.emit({ x: px, y: y + size * 0.15, z: pz, vy: size * 0.5, size: size * 1.1, life: 0.6, color: 0xff9a3c, color2: 0xff6a18, alpha: 0.22, drag: 0.3 });
+    if (Math.random() < 0.03) this.fire.emit({ x: px, y: y + size * 0.5, z: pz, vx: jit(0.15), vy: 0.7 + Math.random() * 0.4, vz: jit(0.15), size: 0.035, grow: -0.012, life: 0.9, color: 0xffe080, color2: 0xff7020, alpha: 1, drag: 0.5 });
+  }
+
+  /** Steam above a kettle: white, light, gone quickly. */
+  steam(x, y, z, size = 0.2) {
+    this.smoke.emit({ x: x + jit(size * 0.4), y, z: z + jit(size * 0.4), vx: 0.08 + jit(0.06), vy: 0.35 + Math.random() * 0.2, vz: jit(0.06), size: size * 0.7, grow: size * 0.9, life: 1.1 + Math.random() * 0.5, color: 0xffffff, color2: 0xffffff, alpha: 0.4, drag: 0.6 });
+  }
+
+  /**
+   * Drop of a water jet: flies in an arc and disappears below the surface where it lands; now and then it splashes there.
+   * @param {{vx:number,vy:number,vz:number,t:number}} jet speed at the spout, seconds in the air (jetOf) @param {number} size thickness
+   * @param {number} g fall @param {number} age seconds since the drop left (drops are spread over the frame, so that the jet stays closed)
+   */
+  water(x, y, z, jet, size, g, age) {
+    const a = Math.min(age, jet.t), w = size * 0.12;
+    this.smoke.emit({ x: x + jet.vx * a + jit(w), y: y + jet.vy * a - (g / 2) * a * a, z: z + jet.vz * a + jit(w), vx: jet.vx, vy: jet.vy - g * a, vz: jet.vz,
+      size: size * (1.1 + Math.random() * 0.5), grow: size * 0.5, life: jet.t * 1.6, color: 0xbfe2f2, color2: 0xf4fbff, alpha: 1.7, drag: 0, lift: -g });
+    if (Math.random() < 0.3) {
+      const r = Math.random() * 6.283, tx = x + jet.vx * jet.t, tz = z + jet.vz * jet.t, ty = y + jet.vy * jet.t - (g / 2) * jet.t * jet.t;
+      this.smoke.emit({ x: tx, y: ty + 0.02, z: tz, vx: Math.cos(r) * 0.25, vy: 0.35 + Math.random() * 0.3, vz: Math.sin(r) * 0.25, size: size * 0.6, grow: size, life: 0.4, color: 0xffffff, color2: 0xffffff, alpha: 0.9, drag: 0.5, lift: -2.5 });
+    }
+  }
+
+  /** Soft breathing light (crystal, window, melt). */
+  glow(x, y, z, size = 0.3, color = 0) {
+    this.fire.emit({ x, y, z, size: size * (1.5 + Math.random() * 0.4), life: 0.9 + Math.random() * 0.5, color: color || 0xffb050, color2: color || 0xff7a20, alpha: 0.28, drag: 0, spin: 0 });
+  }
+
+  /** Sparks flying off the anvil when the hammer strikes: up and out, then down again. */
+  strikeSparks(x, y, z) {
+    const n = Math.max(3, Math.round(14 * this.density));
+    for (let i = 0; i < n; i++) {
+      // half of them opaque: additive light alone fades on a sunny meadow
+      const a = Math.random() * 6.283, sp = 0.35 + Math.random() * 0.9;
+      (i % 2 ? this.fire : this.flames).emit({ x, y, z, vx: Math.cos(a) * sp, vy: 0.7 + Math.random() * 1.1, vz: Math.sin(a) * sp, size: 0.07 + Math.random() * 0.04, grow: -0.07, life: 0.35 + Math.random() * 0.35, color: 0xffee9a, color2: 0xff8420, alpha: 1, drag: 0.8, lift: -4.5 });
+    }
+    this.fire.emit({ x, y, z, size: 0.34, grow: -0.4, life: 0.16, color: 0xffd890, color2: 0xff9030, alpha: 0.8, drag: 0 });
   }
 
   /** Explosion (cannonball, bomb). */

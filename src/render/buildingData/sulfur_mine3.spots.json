@@ -1,0 +1,26 @@
+[
+ {
+  "x": -0.982,
+  "z": 0.736,
+  "y": 0,
+  "yaw": 0.0,
+  "clip": "hammer",
+  "what": "schaufelt den Schwefel auf den Haufen"
+ },
+ {
+  "x": -0.282,
+  "z": 1.196,
+  "y": 0,
+  "yaw": -1.571,
+  "clip": "hammer",
+  "what": "schaufelt am kleinen Haufen"
+ },
+ {
+  "x": 1.138,
+  "z": 1.116,
+  "y": 0,
+  "yaw": -1.571,
+  "clip": "hammer",
+  "what": "zerschlägt Schwefelbrocken auf dem Stein"
+ }
+]

@@ -19,7 +19,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
-import { MOVING_PARTS } from '../../../src/render/movingParts.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..', '..');
@@ -40,7 +39,6 @@ const assetsSrc = readFileSync(join(ROOT, 'src/render/assets.js'), 'utf8');
 const ownBlock = /OWN_BUILDING_ASSETS = \{([\s\S]*?)\n\};/.exec(assetsSrc)[1];
 const typeOf = new Map();
 for (const m of ownBlock.matchAll(/(\w+): \[([^\]]*)\]/g)) for (const f of m[2].matchAll(/'([^']+)'/g)) typeOf.set(f[1], m[1]);
-const fillExtra = Object.fromEntries([...(/OWN_BUILDING_FILL = \{([^}]*)\}/.exec(assetsSrc)?.[1] ?? '').matchAll(/(\w+): ([\d.]+)/g)].map((m) => [m[1], Number(m[2])]));
 const { BUILDINGS } = await import(pathToFileURL(join(ROOT, 'src/sim/data/buildings.js')).href);
 await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
@@ -71,7 +69,7 @@ for (const item of names) {
   for (const m of (await io.read(raw)).getRoot().listMeshes()) for (const p of m.listPrimitives()) srcTris += (p.getIndices()?.getCount() ?? p.getAttribute('POSITION').getCount()) / 3;
   const type = typeOf.get(name), b = type && BUILDINGS[type];
   const [w, d] = fpArg ? fpArg.split(',').map(Number) : b ? [b.w, b.h] : [3, 3];
-  const fill = (type === 'headquarters' ? 1.05 : type === 'tower' ? 1.0 : type?.endsWith('Mine') ? 1.05 : 0.92) * (fillExtra[name] ?? 1);
+  const fill = type === 'headquarters' ? 1.05 : type === 'tower' ? 1.0 : 0.92;
   const H = size[1] * Math.min((w * fill) / size[0], (d * fill) / size[2]);
   const ext = Math.max(...size) / size[1]; // meshopt error is relative to the largest extent
   const px1 = Math.max(2 * pxAt(H, 38), pxAt(H, 21)), px2 = 2 * pxAt(H, 72);
@@ -86,7 +84,7 @@ for (const item of names) {
   console.log(`${name} (${type ?? '?'} ${w}x${d}): height ${H.toFixed(2)} tiles, ${px1.toFixed(0)} px at lod1, ${px2.toFixed(0)} px at lod2`);
   for (const L of levels) {
     const base = join(tmp, `${name}.${L.label}`);
-    const env = { ...process.env, LM_MAXTRIS: String(L.max ?? 0), LM_PARTS: MOVING_PARTS[name] ? name : '' };
+    const env = { ...process.env, LM_MAXTRIS: String(L.max ?? 0) };
     const lowLog = execFileSync('node', [join(HERE, 'lowmesh.mjs'), raw, `${base}.obj`, String(L.tris ?? L.min), '', String(L.err)], { encoding: 'utf8', env }).trim();
     // cage just outside the simplification error (too far: rays hit neighbouring parts, e.g. thin galleries)
     const relErr = Number(/rel\. error ([\d.]+)/.exec(lowLog)[1]);

@@ -1,0 +1,26 @@
+[
+ {
+  "x": -0.956,
+  "z": 0.08,
+  "y": 0,
+  "yaw": 3.0,
+  "clip": "attack",
+  "what": "weapon rack"
+ },
+ {
+  "x": 0.064,
+  "z": 0.57,
+  "y": 0,
+  "yaw": 2.264,
+  "clip": "attack",
+  "what": "straw dummy"
+ },
+ {
+  "x": 0.704,
+  "z": 0.03,
+  "y": 0,
+  "yaw": -0.877,
+  "clip": "attack",
+  "what": "straw dummy"
+ }
+]

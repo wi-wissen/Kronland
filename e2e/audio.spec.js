@@ -214,7 +214,7 @@ test('Combat: alarm call "Eure Truppen sind im Kampf!" is spoken, then the comba
   await page.waitForFunction(() => !!window.__kronland?.audio);
   await quick(page, 'hq');
   await page.waitForFunction(() => window.__kronlandAudio.ctx?.state === 'running');
-  // Own sword squad and a (tough) enemy one side by side on open ground, camera on them
+  // Own sword squad and an enemy one, both tough (the fight must outlast a slow machine), side by side on open ground, camera on them
   await page.evaluate(() => {
     const e = window.__kronland, s = e.sim, m = s.map, hq = s.findBuilding(0, 'headquarters');
     let f = null;
@@ -224,10 +224,8 @@ test('Combat: alarm call "Eure Truppen sind im Kampf!" is spoken, then the comba
       for (let j = -3; j <= 3 && ok; j++) for (let i = -3; i <= 8 && ok; i++) if (!m.walkable(x + i, y + j)) ok = false;
       if (ok) f = { x, y };
     }
-    s.spawnLeader(0, 'sword4', f.x, f.y);
-    const C = s.spawnLeader(1, 'sword4', f.x + 3, f.y);
-    for (const id of C.soldiers) s.entities.get(id).hp *= 20;
-    C.hp *= 20;
+    const own = s.spawnLeader(0, 'sword4', f.x, f.y), C = s.spawnLeader(1, 'sword4', f.x + 3, f.y);
+    for (const L of [own, C]) for (const id of [L.id, ...L.soldiers]) s.entities.get(id).hp *= 20;
     window.__foe = [C.id, ...C.soldiers];
     e.clearSelection();
     const rig = e.renderer.rig;

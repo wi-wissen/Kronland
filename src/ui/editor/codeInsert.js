@@ -180,6 +180,7 @@ export function uniqueName(base, codes) {
 export function targetSnippet(t) {
   if (!t) return null;
   switch (t.kind) {
+    case 'thing': return { kind: 'expr', code: `thing("${t.name}")` };
     case 'place': return { kind: 'expr', code: `place("${t.name}")` };
     case 'hq': return { kind: 'expr', code: 'hq()' };
     case 'hero': return { kind: 'expr', code: t.hero };

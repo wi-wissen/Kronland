@@ -23,7 +23,7 @@ export const QUALITY_LABELS = { low: 'Niedrig', medium: 'Mittel', high: 'Hoch' }
  * @property {number} terrainDetail subdivisions per tile in the terrain mesh
  * @property {number} scatter density of the decoration (grass, flowers, bushes, pebbles), 0…1
  * @property {boolean} treeDetail elaborate tree models (more faces)
- * @property {boolean} waterDetail foam, specular highlight and wave normals on the water
+ * @property {boolean} waterDetail current, crests, sparkles and foam rings on the water
  * @property {boolean} terrainBump fine surface texture from the textures
  * @property {number} anisotropy
  * @property {number} margin tiles of border terrain outside the map

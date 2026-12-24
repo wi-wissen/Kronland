@@ -1,5 +1,5 @@
-// Own tree and bush models (Meshy, public/models/buildings/<name>.glb) and the pure selection logic for them:
-// which kind stands where, which LOD levels are drawn per graphics level. Testable without WebGL
+// Own tree and bush models (built in code by scripts/asset-gen/sculpt/flora, public/models/buildings/<name>.glb) and the
+// pure selection logic for them: which kind stands where, which LOD levels are drawn per graphics level. Testable without WebGL
 // (tests/render/treeModels.test.js); geometry and material are built by nature.js.
 
 /**
@@ -12,15 +12,16 @@
  * are 3.1 / 4.0 / 5.9 high on 3×3 tiles – broadleaf trees about as tall as the two-storey house, conifers
  * taller, birch ~3, bush ~1 (instance size varies 0.78–1.22);
  * bend: from this height the crown sways in the wind (trunk below stays fixed); cross: flat model as a cross of two
- * copies (second rotated by 90°) so it looks full from all sides. Winter: broadleaf trees bare, conifers snowy.
+ * copies (second rotated by 90°) so it looks full from all sides (none of the current models needs it: all are round).
+ * Winter: broadleaf trees bare, conifers snowy.
  * @type {TreeModel[]}
  */
 export const TREE_MODELS = [
-  { name: 'tree_oak', kind: 'leafy', height: 3.4, bend: 1.5, winter: { name: 'tree_oak_winter', cross: true } },
-  { name: 'tree_beech', kind: 'leafy', height: 3.8, bend: 1.6, winter: { name: 'tree_beech_winter', cross: true } },
-  { name: 'tree_birch', kind: 'birch', height: 3.0, bend: 1.2, cross: true, winter: { name: 'tree_birch_winter', cross: true } },
+  { name: 'tree_oak', kind: 'leafy', height: 3.4, bend: 1.5, winter: { name: 'tree_oak_winter' } },
+  { name: 'tree_beech', kind: 'leafy', height: 3.8, bend: 1.1, winter: { name: 'tree_beech_winter' } },
+  { name: 'tree_birch', kind: 'birch', height: 3.0, bend: 1.0, winter: { name: 'tree_birch_winter' } },
   { name: 'tree_spruce', kind: 'conifer', height: 4.4, bend: 0.9, winter: { name: 'tree_spruce_winter' } },
-  { name: 'tree_pine', kind: 'conifer', height: 4.8, bend: 3.0, winter: { name: 'tree_pine_winter' } },
+  { name: 'tree_pine', kind: 'conifer', height: 4.8, bend: 2.2, winter: { name: 'tree_pine_winter' } },
 ];
 
 /** Bush (decoration scatter, replaces the procedural bushes). If the winter version is missing, the shader snows onto the summer bush. */
@@ -150,6 +151,22 @@ export function neighborCount(set, x, y, W) {
 export const treeHash = (id, x, y) => (Math.imul(id, 2654435761) ^ Math.imul(x * 31 + y, 40503)) >>> 0;
 
 /**
+ * Colour factor of a single tree [r, g, b]. Neighbouring crowns have to stay apart: a pure oak wood in one green merges
+ * into a single mass, so the broadleaf trees spread widely in brightness (0.74–1.22, oaks most) and in hue (cool green to
+ * olive); every 23rd shows a dab of autumn. Conifers only vary a little.
+ * @param {'leafy'|'birch'|'conifer'} kind @param {number} h treeHash() @param {string} [model]
+ * @returns {[number, number, number]}
+ */
+export function treeTint(kind, h, model = '') {
+  if (kind !== 'conifer' && (h >>> 22) % 23 === 0) return [1.35, 1.05, 0.55];
+  const a = ((h >>> 7) % 100) / 99, b = ((h >>> 15) % 20) / 19;
+  if (kind === 'conifer') return [0.88 + a * 0.2, 0.9 + a * 0.18, 0.86 + b * 0.19];
+  const spread = model === 'tree_oak' ? 0.48 : 0.26;
+  const v = 1.22 - spread + a * spread;
+  return [v * (0.86 + b * 0.24), v, v * (1.06 - b * 0.3)];
+}
+
+/**
  * LOD list for a change of season: same count as in summer (the InstancedMeshes per level
  * stay, only geometry and material change). Missing winter levels take over the next coarser one available,
  * otherwise the finer one; if the winter version is missing entirely, null (summer version with snow from the shader).
@@ -187,3 +204,6 @@ export function applySeason(groups, winter) {
   }
   return { missing, materials: [...materials] };
 }
+
+/** Trees on the small maps of programming missions: a crown stays on its own tile, the ways between the trees remain visible. */
+export const PUZZLE_TREE_SCALE = 0.5;

@@ -1,4 +1,4 @@
-// Sky, fog, light and tone mapping. Tuned to the bright KayKit models.
+// Sky, fog, light and tone mapping. Tuned to the bright painted models.
 
 import * as THREE from 'three';
 

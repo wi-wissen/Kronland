@@ -1,0 +1,26 @@
+[
+ {
+  "x": -0.218,
+  "z": 0.605,
+  "y": 0,
+  "yaw": 0,
+  "clip": "hammer",
+  "what": "log on the saw horse"
+ },
+ {
+  "x": -0.768,
+  "z": 1.025,
+  "y": 0,
+  "yaw": -1.571,
+  "clip": "carry",
+  "what": "stack of planks"
+ },
+ {
+  "x": 0.262,
+  "z": 0.245,
+  "y": 0.6,
+  "yaw": 1.571,
+  "clip": "hammer",
+  "what": "log in the frame saw"
+ }
+]

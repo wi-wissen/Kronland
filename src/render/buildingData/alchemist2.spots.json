@@ -1,0 +1,26 @@
+[
+ {
+  "x": 0.106,
+  "z": 1.31,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "stirs the old cauldron"
+ },
+ {
+  "x": 0.756,
+  "z": 0.68,
+  "y": 0,
+  "yaw": -1.571,
+  "clip": "hammer",
+  "what": "stirs the old cauldron from the side"
+ },
+ {
+  "x": 1.176,
+  "z": 1.18,
+  "y": 0,
+  "yaw": -1.571,
+  "clip": "hammer",
+  "what": "pounds sulphur in the mortar"
+ }
+]

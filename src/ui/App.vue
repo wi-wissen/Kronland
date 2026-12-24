@@ -1,9 +1,9 @@
 <template>
-  <StartMenu v-if="screen === 'menu'" :latest="latest" :recovered="recovered" @start="newGame" @load="loadDoc" @saves-changed="refreshLatest" @tutorial="startMission('tutorial')" @campaign="screen = 'campaign'" @adventures="screen = 'adventures'" @special="screen = 'special'" />
+  <StartMenu v-if="screen === 'menu'" @start-map="newMapGame($event)" @editor="openEditor('map')" :latest="latest" :recovered="recovered" @start="newGame" @load="loadDoc" @saves-changed="refreshLatest" @tutorial="startMission('tutorial')" @campaign="screen = 'campaign'" @adventures="screen = 'adventures'" @special="screen = 'special'" />
   <CampaignMenu v-else-if="screen === 'campaign'" :lang="$i18n.lang" @back="screen = 'menu'" @start="startMission" @tutorial="startMission('tutorial')" />
   <SpecialMapsMenu v-else-if="screen === 'special'" :lang="$i18n.lang" @back="screen = 'menu'" @start="startMission" />
   <AdventureMenu v-else-if="screen === 'adventures'" :lang="$i18n.lang" :notice="levelError" @back="screen = 'menu'" @start="startMission" @editor="openEditor()" @open="openLevel($event)" @link="openLink($event)" />
-  <WorldEditor v-else-if="screen === 'editor'" :initial="editorScenario" :touch="touchDevice" @back="closeEditor" @play="openLevel($event, 'editor')" @change="editorScenario = $event" />
+  <WorldEditor v-else-if="screen === 'editor'" :key="editorMode" :initial="editorScenario" :mode="editorMode" @play-map="newMapGame($event, 'editor')" :touch="touchDevice" @back="closeEditor" @play="openLevel($event, 'editor')" @change="editorScenario = $event" />
 
   <div v-else-if="screen === 'loading' || finishing" class="loading backdrop" data-testid="loading">
     <div class="ld-card frame">
@@ -144,7 +144,7 @@ import SpecialMapsMenu from './mission/SpecialMapsMenu.vue';
 import MissionHud from './mission/MissionHud.vue';
 import MissionResult from './mission/MissionResult.vue';
 import AdventureMenu from './script/AdventureMenu.vue';
-import { recordWin, loadProgress } from './mission/progress.js';
+import { recordWin, loadProgress, pastDeeds } from './mission/progress.js';
 import { getMission, SPECIAL_MAPS } from '../sim/missions/registry.js';
 import { setMenuMusic } from '../audio/index.js';
 import { settings, applyPlayerColor } from './settings.js';
@@ -212,6 +212,8 @@ export default {
       origin: null,
       /** Scenario in the world editor (kept during test play) */
       editorScenario: null,
+      /** 'level': world editor of the coding adventures, 'map': map editor of the start menu */
+      editorMode: 'level',
       /** Level opened from a .zip, a link or the world editor: { scenario, assets: Map, base } (outside reactivity) */
       levelPackage: null,
       /** Why a level from a file or link could not be opened (shown in the adventure menu) */
@@ -295,7 +297,7 @@ export default {
       const id = this.ui.mission.id;
       const before = loadProgress().done[id]?.best;
       const optional = this.ui.mission.objectives.filter((o) => !o.primary && o.status === 'done').length;
-      recordWin(id, r.tick, optional);
+      recordWin(id, r.tick, optional, r.deeds);
       this.record = id !== 'tutorial' && before !== undefined && r.tick < before;
     },
   },
@@ -366,7 +368,7 @@ export default {
       this.tipNo = 1 + Math.floor(Math.random() * 6);
       const players = opts.load ? opts.load.players.length : opts.players;
       applyPlayerColor(); // set the player colour before the models are loaded (colour variants per player)
-      if (!opts.noAssets) await loadAssets(players, (d, t) => { this.progress = Math.round((d / t) * 100); });
+      if (!opts.noAssets) await loadAssets((d, t) => { this.progress = Math.round((d / t) * 100); });
       this.progress = 100;
       await this.$nextTick();
       this.crash = null;
@@ -405,6 +407,17 @@ export default {
       this.boot({ ...opts, ...free });
     },
     /**
+     * Free game on an own map (start menu, map editor). The map is in no directory, hence no start link.
+     * @param {{ map: any, players: number, difficulty: string, hero: string, fog: boolean, seed?: number }} opts
+     */
+    newMapGame(opts, origin = null) {
+      const { kind: _kind, ...free } = normalizeFree(opts);
+      this.origin = origin;
+      this.setStart(null);
+      useLevelAssets(null, null);
+      this.boot({ ...opts, ...free, map: JSON.parse(JSON.stringify(opts.map)) });
+    },
+    /**
      * Remember the start of the running game and set the address bar to the canonical start link
      * (history.replaceState: no new history entry). null: save game/scenario file – clear the query.
      * @param {object|null} start
@@ -427,7 +440,7 @@ export default {
       const seed = extra.seed !== undefined && extra.seed !== def.seed ? extra.seed : undefined;
       this.setStart({ kind: 'mission', id, ...(seed !== undefined ? { seed } : {}) });
       useLevelAssets(null, def.scenario ?? null);
-      this.boot({ mission: { id, seed: extra.seed }, players, noAssets: extra.noAssets, ...(extra.world ? { world: extra.world } : {}) });
+      this.boot({ mission: { id, seed: extra.seed, ...(def.kind === 'campaign' ? { past: pastDeeds() } : {}) }, players, noAssets: extra.noAssets, ...(extra.world ? { world: extra.world } : {}) });
     },
     /**
      * Play a level from a .zip, a scenario file, a link or the world editor.
@@ -476,11 +489,13 @@ export default {
       }
       else this.startMission(this.ui.mission.id, { seed: this.start?.kind === 'mission' ? this.start.seed : undefined, world });
     },
-    openEditor(scenario = null) {
-      if (scenario) this.editorScenario = scenario;
+    openEditor(mode = 'level') {
+      // Another kind of editor: its own draft (localStorage), not what was open before
+      if (mode !== this.editorMode) this.editorScenario = null;
+      this.editorMode = mode;
       this.screen = 'editor';
     },
-    closeEditor() { this.screen = 'adventures'; },
+    closeEditor() { this.screen = this.editorMode === 'map' ? 'menu' : 'adventures'; },
     toCampaign() {
       const back = ['editor', 'adventures', 'special'].includes(this.origin) ? this.origin : 'campaign';
       this.quit();

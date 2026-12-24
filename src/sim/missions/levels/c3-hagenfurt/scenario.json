@@ -15,16 +15,16 @@
     "en": "Enter the valley beyond the ridge without a castle, destroy the weatherworks and escape the thaw."
   },
   "briefing": {
-    "de": "Hinter Hagenfurt schließt ein Bergkamm ein Tal ab. Dort liegen die Ruinen aus Hrimgars Zeit. Hrimgar war der Kriegsherr, der vor Jahrhunderten mit endlosem Winter das Land aushungerte. Sein Wetterwerk auf der Insel im See läuft wieder. Ins Tal führen zwei Wege: das Tor, das Malvors Leute bewachen, und der zugefrorene Fluss durch die Schlucht. Nelia, Orrin und eine Handvoll Freiwilliger haben keine Burg und keinen Nachschub – nur 400 Taler in Orrins Börse.",
-    "en": "Beyond Hagenfurt, a mountain ridge closes off a valley. The ruins from Hrimgar’s time lie there. Hrimgar was the warlord who starved the land with endless winter centuries ago. His weatherworks on the island in the lake is running again. Two ways lead into the valley: the gate guarded by Malvor’s men, and the frozen river through the gorge. Nelia, Orrin and a handful of volunteers have no castle and no supplies – only 400 thalers in Orrin’s purse."
+    "de": "Hinter Hagenfurt sperrt ein Bergkamm ein Tal ab. Dort saß vor Jahrhunderten der Kriegsherr Hrimgar und hungerte das Land mit endlosem Winter aus. Sein Wetterwerk auf der Insel im See läuft wieder. Zwei Wege führen hinein: das bewachte Tor und der zugefrorene Fluss durch die Schlucht. Nelia, Orrin und eine Handvoll Freiwilliger haben keine Burg und keinen Nachschub, nur 400 Taler in Orrins Börse. Und irgendwo da drin hackt Nelias Vater Holz.",
+    "en": "Beyond Hagenfurt a mountain ridge closes off a valley. Centuries ago the warlord Hrimgar sat there and starved the land with endless winter. His weatherworks on the island in the lake is running again. There are two ways in: the guarded gate, and the frozen river through the gorge. Nelia, Orrin and a handful of volunteers have no castle and no supplies, only the 400 thalers in Orrin’s purse. And somewhere in there Nelia’s father is chopping wood."
   },
   "victoryText": {
-    "de": "Das Wetterwerk ist zerstört. Über den Bergen reißt der Himmel auf.",
-    "en": "The weatherworks is destroyed. Above the mountains, the sky breaks open."
+    "de": "Das Wetterwerk steht still. Über den Bergen reißt der Himmel auf.",
+    "en": "The weatherworks has stopped. Above the mountains the sky breaks open."
   },
   "debrief": {
-    "de": "Zum ersten Mal seit Jahren tropft es von den Dächern. Der Frühling kommt. In Nelias Tasche knistern die Bruchstücke von Hrimgars Bauplänen. Ein gefangener Wächter verrät noch etwas: Malvor trägt selbst eine Zacke, an einer Kette um den Hals. In Hagenfurt erfährt Malvor, wer ihm den Winter genommen hat.",
-    "en": "For the first time in years, water drips from the roofs. Spring is coming. In Nelia’s bag rustle the fragments of Hrimgar’s plans. A captured guard gives away one more thing: Malvor wears a shard himself, on a chain around his neck. In Hagenfurt, Malvor learns who took his winter."
+    "de": "Zum ersten Mal seit Jahren tropft es von den Dächern. In Nelias Tasche knistern Hrimgars Baupläne. Ihr Vater ist auf dem Weg zum Thronsee, zusammen mit Malvor, der jetzt weiß, wer ihm den Winter genommen hat. Einen Brief schreibt er diesmal nicht. Er schickt einen Hauptmann.",
+    "en": "For the first time in years water drips from the roofs. Hrimgar’s plans rustle in Nelia’s bag. Her father is on his way to the Throne Lake, together with Malvor, who now knows who took his winter from him. This time he doesn’t write a letter. He sends a captain."
   },
   "defeatText": {
     "de": "Die Gruppe ist gescheitert.",
@@ -36,8 +36,8 @@
       "en": "Nelia and Orrin have fallen. The winter stays."
     },
     "ice": {
-      "de": "Das Eis ist gebrochen – mitten auf dem See. Der Winter hat sich gerächt.",
-      "en": "The ice broke – in the middle of the lake. The winter took its revenge."
+      "de": "Das Eis ist gebrochen, mitten auf dem See.",
+      "en": "The ice broke, right in the middle of the lake."
     },
     "island": {
       "de": "Das Eis ist geschmolzen. Auf der Insel sitzen Nelia und Orrin fest, bis Malvors Leute kommen.",

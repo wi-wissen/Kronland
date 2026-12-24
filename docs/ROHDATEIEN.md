@@ -57,3 +57,6 @@ gh release create assets-src-2026-10 --title "Rohdateien (assets-src)" --notes "
 
 Bei einem privaten Repository braucht der Download eine Anmeldung: `gh release download assets-src-2026-10 -D
 assets-src-archive`, dann `tar -xf assets-src-archive/<teil>.tar -C assets-src` und `status`.
+
+## Nur das Nötigste für die Cloud
+`python scripts/cloud-zip.py` packt die aktuellen Konzeptbilder aller Figuren und Gebäude samt Textdateien in Archive unter 25 MB. Braucht nur Python; unter Windows werden die Bilder mit Bordmitteln zu JPEG verkleinert, sonst unverändert gepackt.

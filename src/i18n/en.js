@@ -5,12 +5,15 @@ import { levels } from './util.js';
 import extras from './extras.en.js';
 import { devEn } from './dev.js';
 import { scriptEn } from './script.js';
+import { mapEditorEn } from './mapEditor.js';
 
 export default {
   // Developer mode (own namespace dev.*, src/i18n/dev.js)
   ...devEn,
   // Script language, code editor, adventures, world editor (src/i18n/script.js)
   ...scriptEn,
+  // Map editor and own maps (src/i18n/mapEditor.js)
+  ...mapEditorEn,
   // ---------- General ----------
   'app.title': 'Kronland',
   'app.tagline': 'Build your village, provide for your settlers, defend your castle.',
@@ -65,7 +68,7 @@ export default {
   'menu.roll': 'Roll',
   'menu.start': 'Start new game',
   'menu.settings': 'Settings',
-  'menu.credits': 'Buildings, characters, icons and art: original work (self-generated) · Nature and construction sites partly KayKit by Kay Lousberg (CC0)',
+  'menu.credits': 'Buildings, characters, icons and art: original work (self-generated)',
   'menu.language': 'Language',
   // Website (namespace site.*)
   'site.links': 'Website',

@@ -61,3 +61,36 @@ if gate is None:
 make_place("northGate", gate.x, gate.y, 3)
 for d in [8, 10]:
     spawn(ENEMY, "sword1", toward(castle, me, d), soldiers=4, spread=False)
+
+# The wood yard on the island, on our side of the castle: here Nelia's father chops wood for Malvor's plant
+yard = find_open(toward(castle, me, max(7, isle.r - 4)), max_r=5) or toward(castle, me, 7)
+make_place("woodYard", yard.x, yard.y, 3)
+piles = [find_open((yard.x + dx, yard.y + dy), max_r=2) for dx, dy in [(2, 0), (-2, 1)]]
+father = npc("father", look="npc.woodcutter", at=place("woodYard"), speaker="father")
+
+# Where Orrin may fall through the ice: the ring of water around the island on our side, left and right of the straight
+# way, with ice all around (the slope of a high bank reaches one tile into the water)
+def open_ice(spot, margin):
+    for dx in range(-margin, margin + 1):
+        for dy in range(-margin, margin + 1):
+            if not world.is_water(spot.x + dx, spot.y + dy):
+                return False
+    return isle.r <= int(distance(spot, castle)) <= isle.r + 4
+
+
+cracks = []
+for margin in [2, 1]:
+    for side in [13, -13, 12, -12]:
+        if len(cracks) < 2:
+            for along in [0, 1, -1, 2, -2, 3, -3, 4, 5, 6, 7, 8]:
+                spot = world.axis_point(castle, me, along, side)
+                if open_ice(spot, margin):
+                    cracks.append(spot)
+                    break
+# Only out of reach of Malvor's archers on the wood yard: a serf can save him, too
+quiet_ice = [spot for spot in cracks if int(distance(spot, yard)) >= 12]
+if len(quiet_ice) > 0:
+    cracks = quiet_ice
+if len(cracks) == 0:
+    cracks.append(toward(castle, me, isle.r + 2))
+make_place("crack", cracks[0].x, cracks[0].y, 2)

@@ -7,7 +7,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { syncShot, aimYaw, Variant } from '../../src/render/characters.js';
-import { shotCycle } from '../../src/render/Renderer.js';
+import { shotCycle, towerMuzzle } from '../../src/render/Renderer.js';
 import { threeOf, pose, skinnedPoints, idleHeight, worldPos, worldQuat } from '../../scripts/asset-gen/rig3.mjs';
 import { barrel, heldAxis, riderRole, PAD, RIDE_SHOT_RELEASE } from '../../scripts/asset-gen/ride-clips.mjs';
 import { SHOOTER_ROLES, shootAnim } from '../../scripts/asset-gen/shots.mjs';
@@ -101,6 +101,17 @@ describe('Shots point at the target', () => {
   }
 });
 
+/**
+ * The stirrups hang beside the belly and hold the feet, they are not the horse's body: cut the horse off at the width
+ * of its flank there (world units, before the offset of the rider). A leg inside the flank still counts.
+ */
+const STIRRUP = { y: [0.36, 0.54], z: [-0.2, 0.03], flank: 0.165 };
+const withoutStirrups = (p) => {
+  const inside = p.y > STIRRUP.y[0] && p.y < STIRRUP.y[1] && p.z > STIRRUP.z[0] && p.z < STIRRUP.z[1];
+  if (inside) p.x = Math.max(-STIRRUP.flank, Math.min(STIRRUP.flank, p.x));
+  return p;
+};
+
 describe('Riders sit beside the horse, not in it', () => {
   const riders = Object.keys(manifest.models).filter((k) => manifest.models[k].clips?.ride);
   for (const m of riders) {
@@ -111,7 +122,7 @@ describe('Riders sit beside the horse, not in it', () => {
       const hs = (hdef.height / idleHeight(horse)) * (role.mount.scale ?? 1), rs = manifest.models[m].height / idleHeight(rider);
       const off = new THREE.Vector3(...role.mount.offset);
       pose(horse, 'idle', 0);
-      const body = barrel(skinnedPoints(horse).map((v) => ({ p: v.p.multiplyScalar(hs).add(off) })));
+      const body = barrel(skinnedPoints(horse).map((v) => ({ p: withoutStirrups(v.p.multiplyScalar(hs)).add(off) })));
       const saddleY = hdef.saddle.at[1] * hs + off.y, seat = saddleY + role.seatOffset;
       const toWorld = (p) => p.clone().multiplyScalar(rs).add(new THREE.Vector3(0, seat, 0));
       for (const clip of ['ride', 'rideAttack', 'rideShoot']) {
@@ -129,4 +140,13 @@ describe('Riders sit beside the horse, not in it', () => {
       }
     }, 30000);
   }
+});
+
+describe('Cannon tower', () => {
+  it('fires from the gun on the side of the target', () => {
+    expect(towerMuzzle(9, 3)).toEqual({ x: 1, y: 3.75, z: 0 });
+    expect(towerMuzzle(-9, 3).x).toBe(-1);
+    expect(towerMuzzle(2, -7).z).toBe(-1);
+    expect(towerMuzzle(0, 0)).toEqual({ x: 0, y: 3.75, z: 1 });
+  });
 });

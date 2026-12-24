@@ -41,6 +41,23 @@ function bakedPosition(geo, bake, frame, i) {
   return acc;
 }
 
+describe('Figures: no bone blows up', () => {
+  // A bone bound while shrunk (eyelids are hidden by scale) grows a thousandfold as soon as its clip shows it.
+  for (const [model, def] of Object.entries(manifest.models)) {
+    it(model, async () => {
+      const game = def.lods ? await loadGlb(`${model}.lod1.glb`) : null;
+      const anim = game?.animations.length ? game : await loadGlb(`${model}.glb`);
+      const bake = bakeGltfAnimations(anim, clipNamesFor(manifest, model), 12, propClipNames(def.props, def.clips));
+      const { data, width, height } = bake.texture.image, W = width / 4, m = new THREE.Matrix4();
+      const size = (row, bone) => m.fromArray(data, (row * width + bone * 4) * 4).getMaxScaleOnAxis();
+      const body = size(0, 0);
+      const grown = new Set();
+      for (let row = 0; row < height; row++) for (let b = 0; b < Math.min(W, bake.bones.length); b++) if (size(row, b) > body * 4) grown.add(bake.bones[b].name);
+      expect([...grown]).toEqual([]);
+    });
+  }
+});
+
 describe('Figures: baked animation = three.js skinning', () => {
   for (const model of Object.keys(manifest.models)) {
     it(model, async () => {
@@ -129,10 +146,18 @@ describe('Figures: baked animation = three.js skinning', () => {
       action.stop();
       mixer.uncacheAction(clip);
       expect(worst / height, part).toBeLessThan(0.01);
-      // game model: the same tool at the same place (centroid; own, coarser mesh)
+      // game model: the same tool at the same place (middle of its extent; own, coarser mesh)
       if (game) {
         const gGeo = mergeCharacterGeometry(game.scene, bake, { include }, [8, 4]);
-        const centroid = (g, from, n, frame) => { const c = new THREE.Vector3(); for (let i = 0; i < n; i++) c.add(bakedPosition(g, bake, frame, from + i)); return c.divideScalar(n); };
+        // Middle of the extent: the centre of area moves with every edge the far shaft has fewer
+        const middle = (g, from, n, frame) => {
+          const box = new THREE.Box3(), idx = g.index;
+          for (let t = 0; t < (idx ? idx.count : g.attributes.position.count); t++) {
+            const i = idx ? idx.getX(t) : t;
+            if (i >= from && i < from + n) box.expandByPoint(bakedPosition(g, bake, frame, i));
+          }
+          return box.getCenter(new THREE.Vector3());
+        };
         const gm = [];
         game.scene.traverse((o) => { if (o.isMesh && (o.isSkinnedMesh || include.includes(partName(o)))) gm.push(o); });
         const gFlat = !gm.every((o) => o.geometry.index);
@@ -143,8 +168,9 @@ describe('Figures: baked animation = three.js skinning', () => {
           gOff += n;
         }
         const frame = bake.clips[name].start + 4;
-        const d = centroid(gGeo, gStart, gCount, frame).distanceTo(centroid(geo, start, count, frame));
-        expect(d / height, `${part} in game model`).toBeLessThan(0.02);
+        const d = middle(gGeo, gStart, gCount, frame).distanceTo(middle(geo, start, count, frame));
+        // 3 %: a sheaf with fewer ears in the distance has its centre a little elsewhere, a misplaced tool is far beyond
+        expect(d / height, `${part} in game model`).toBeLessThan(0.03);
       }
     }
   }, 60_000);

@@ -1,0 +1,26 @@
+[
+ {
+  "x": 1.02,
+  "z": -0.36,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "turns the crank of the crane"
+ },
+ {
+  "x": 1.1,
+  "z": 1.08,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "drives wedges into the block"
+ },
+ {
+  "x": -1.08,
+  "z": -1.08,
+  "y": 0,
+  "yaw": 1.571,
+  "clip": "hammer",
+  "what": "dresses a block"
+ }
+]

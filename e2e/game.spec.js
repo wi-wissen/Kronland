@@ -116,3 +116,38 @@ test('Start menu: start a new game, save and load again', async ({ page }) => {
   await expect(page.getByTestId('res-gold')).toHaveText('777');
   expect(errors).toEqual([]);
 });
+
+test('Village centre snaps to a settlement spot and takes its size: 5×5, on an old spot 4×4', async ({ page }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(playUrl('?seed=42&fog=off'));
+  await page.waitForFunction(() => !!window.__kronland);
+  const mobile = info.project.name === 'mobile';
+  for (const size of [5, 4]) {
+    // Second round: the spot as it comes from an old save game (sizedSpot in src/sim/world.js)
+    const pos = await page.evaluate((size) => {
+      const e = window.__kronland, sim = e.sim, hq = sim.findBuilding(0, 'headquarters');
+      for (const r of Object.keys(sim.players[0].stock)) sim.players[0].stock[r] = 5000;
+      const p = sim.findPlacement(0, 'villageCenter', hq.x, hq.y);
+      const s = sim.spots.find((q) => q.x === p.x && q.y === p.y);
+      s.w = s.h = size;
+      const x = s.x + size / 2, z = s.y + size / 2;
+      e.renderer.rig.lookAt(x, z);
+      e.renderer.rig.update(0);
+      const v = e.renderer.project(x, e.renderer.terrain.heightAt(x, z), z);
+      return { x: v.x, y: v.y, tile: { x: s.x, y: s.y } };
+    }, size);
+    await quick(page, 'all');
+    await page.getByTestId('build-villageCenter').click();
+    await page.waitForTimeout(200);
+    if (mobile) await page.touchscreen.tap(pos.x, pos.y); else await page.mouse.move(pos.x, pos.y);
+    await expect.poll(() => page.evaluate(() => { const p = window.__kronland.placing; return p && { x: p.x, y: p.y, w: p.w, h: p.h, valid: p.valid }; }))
+      .toEqual({ ...pos.tile, w: size, h: size, valid: true });
+    if (mobile) await page.getByRole('button', { name: 'Hier bauen' }).click(); else await page.mouse.click(pos.x, pos.y);
+    await expect.poll(() => page.evaluate((t) => {
+      const b = [...window.__kronland.sim.entities.values()].find((e) => e.type === 'villageCenter' && e.x === t.x && e.y === t.y);
+      return b ? [b.w, b.h] : null;
+    }, pos.tile)).toEqual([size, size]);
+  }
+  expect(errors).toEqual([]);
+});

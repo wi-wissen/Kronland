@@ -1,0 +1,53 @@
+// Direction for the spoken dialogue of mission 2, see dialogue.mjs.
+export default {
+  mission: 'c2',
+  scenes: [
+    { id: 'arrival', lines: [
+      ['orrin', 'Beaucroix! Hier riecht sogar der Schnee nach Geld. Wir brauchen einen eigenen Markt, Nelia.', 'delighted, sniffing the air'],
+      ['nelia', 'Riecht eher nach Fisch. Wen frag ich hier nach einem Holzfäller?', 'dry'],
+      ['orrin', 'Keinen. Du stellst einen Stand hin und wartest, bis sie reden. Erst ein Lager, das bauen wir dann zum Marktplatz aus.', 'amused, confiding'],
+      ['nelia', 'Und drei Höfe. Hungrig hör ich schlecht.', 'matter-of-fact'],
+    ] },
+    { id: 'market', lines: [
+      ['orrin', 'Das Lager steht. Wähl es aus und bau es zum Marktplatz aus – der Ausbau läuft von selbst.', 'satisfied, helpful'],
+      ['orrin', 'Der Marktplatz steht! Wähl ihn aus und tausch, was wir übrig haben – Lehm und Stein gegen Taler.', 'proud, helpful'],
+      ['orrin', 'Taler! Hör dir das an. Da kommt kein Vogel mit.', 'blissful, listening to coins'],
+      ['herald', 'Hört, Leute von Beaucroix! Statthalter Malvor zahlt tausend Taler für jedes Stück der alten Krone! Und dann hab ich hier noch einen Brief. An eine … Prinzessin?', 'loud town crier, then lowers the voice, puzzled'],
+      ['nelia', 'Das bin … Gib her.', 'startled, then snappy'],
+      ['malvor', 'An Nelia aus Lindgrund. Dein Vater isst zweimal am Tag und hackt vier Klafter in der Woche. Bring mir, was er unter dem Baum hatte, dann hackt er wieder zu Hause. Hochachtungsvoll, Malvor, Statthalter.', 'reading a letter aloud, polite, cold'],
+      ['nelia', 'Vier Klafter? Bei uns hat er zwei geschafft und dann drei Tage vom Rücken geredet.', 'wry, but worried'],
+      ['orrin', 'Die Räuber im Flusswald haben auch so eine Zacke. Ich kann sie freikaufen, das kostet. Oder du baust eine Kaserne und holst sie mit Schwertern.', 'thoughtful, low'],
+      ['orrin', 'Und der Kaufmann da drüben winkt. Nicht hinsehen! … Zu spät. Ich geh besser mal rüber, ich schulde ihm eine Kleinigkeit.', 'whispering, nervous'],
+    ] },
+    { id: 'merchant', lines: [
+      ['merchant', 'Ich warte auf Orrin. Er schuldet mir etwas.', 'gruff'],
+      ['merchant', 'Orrin! Achthundert Lehm, bezahlt vor einem Monat. Ich stehe hier und sehe keinen.', 'stern, accusing'],
+      ['orrin', 'Der ist unterwegs!', 'much too quick'],
+      ['merchant', 'Komisch. Mit dem Korn warst du damals auf den Tag pünktlich.', 'thoughtful, suspicious'],
+      ['nelia', 'Mit was für Korn?', 'sharp, puzzled'],
+      ['orrin', 'Achthundert Lehm, Nelia! Wir liefern, er redet mit den Räubern, und die Zacke wird billiger. Schönes Geschäft, oder?', 'hastily changing the subject, overly cheerful'],
+      ['merchant', 'Achthundert. Und trocken! Das merk ich mir. Gut, ich rede mit den Räubern.', 'pleasantly surprised, gruff'],
+      ['orrin', 'Ehrlichkeit ist mein zweiter Vorname. Gleich nach Gewinn.', 'smug'],
+    ] },
+    { id: 'bandits', lines: [
+      ['orrin', 'Ich bin Händler.', 'offended'],
+      ['bandit', 'Sag ich doch.', 'amused'],
+      ['bandit', 'Nach Hagenfurt verkaufen? Die hängen erst und zahlen dann. Hier, Kollege, nimm das Blech.', 'amused, rough'],
+      ['bandit', 'Der Kaufmann legt ein gutes Wort für dich ein? Bei dem hab ich Schulden. Hier, Kollege, nimm das Blech.', 'grudging, rough'],
+      ['bandit', 'Schon gut, schon gut! Nehmt das Ding! Mir sind daran zwei Finger abgefroren.', 'frightened, surrendering'],
+      ['nelia', 'Warum habt ihr es nicht Malvor verkauft?', 'curious'],
+      ['bandit', 'Der hängt erst und zahlt dann.', 'bitter'],
+      ['bandit', 'Holt euch, was die Prinzessin hortet!', 'roaring, attacking'],
+    ] },
+    { id: 'smalltalk', lines: [
+      ['nelia', 'Der Fischhändler sagt, jede Woche fahren Schlitten nach Norden. Voll mit Holz.', 'thoughtful'],
+      ['orrin', 'In den Norden? Da steht doch nur Holz.', 'dismissive'],
+      ['nelia', 'Eben.', 'quiet, meaningful'],
+      ['orrin', 'Der Fischhändler hat gefragt, ob du wirklich die Prinzessin bist.', 'casual'],
+      ['nelia', 'Und was hast du gesagt?', 'curious'],
+      ['orrin', 'Zehn Prozent Rabatt.', 'deadpan'],
+      ['nelia', 'Warum gibst du eigentlich keinem hier die rechte Hand?', 'curious'],
+      ['orrin', 'Weil da noch ein Ring dran ist.', 'quiet, a little ashamed'],
+    ] },
+  ],
+};

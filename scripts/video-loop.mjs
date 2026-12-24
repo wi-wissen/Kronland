@@ -1,6 +1,6 @@
 // Recorded clip → seamless loop for the web (title video of the start page, scripts/site-video.py).
 //
-//   node scripts/video-loop.mjs <raw.mp4> --out site/hero-loop [--loop 201] [--fade 24] [--period x,y,w,h] [--width 1440] [--av1-crf 50] [--h264-crf 29] [--compare]
+//   node scripts/video-loop.mjs <raw.mp4> --out site/hero-loop [--loop 220] [--fade 24] [--period x,y,w,h] [--width 1440] [--av1-crf 50] [--h264-crf 29] [--compare]
 //
 // Loop: the clip holds `--loop` frames plus `--fade` frames after them. The frames after the loop are cross-faded
 // into the first ones: the result starts at frame `--fade`, ends on the frame just before it and is `--loop` frames

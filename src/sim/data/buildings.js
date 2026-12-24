@@ -40,7 +40,7 @@ export const BUILDINGS = {
     ],
   },
   villageCenter: {
-    id: 'villageCenter', w: 4, h: 4, placement: 'settlement', builders: 6,
+    id: 'villageCenter', w: 5, h: 5, placement: 'settlement', builders: 6,
     levels: [
       { name: 'Dorfzentrum', cost: { wood: 300, clay: 300 }, buildTime: 110, hp: 1500, population: 75 }, // cost (A)
       { name: 'Gemeindezentrum', cost: { gold: 150, stone: 300, clay: 200 }, buildTime: 40, hp: 2000, population: 100 },

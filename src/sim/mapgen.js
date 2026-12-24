@@ -7,6 +7,12 @@ import { TileMap, WATER, CLIFF, RESERVED } from './map.js';
 import { BALANCE } from './data/balance.js';
 import { isqrt } from './fixed.js';
 import { BRIDGE_SITES } from './data/bridges.js';
+import { BUILDINGS } from './data/buildings.js';
+
+/** Footprint of a village centre = size of a settlement spot */
+const VC = BUILDINGS.villageCenter;
+/** Tiles from the start tile (centre of the castle) to the last tile before the start settlement spot */
+const SPOT_GAP = 4;
 
 function hash32(x, y, s) {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0;
@@ -70,6 +76,7 @@ export const MAP_SIZES = { small: 96, medium: 128, large: 160 };
  * @property {'tree'|'pile'|'shaft'|'spot'} kind
  * @property {number} x @property {number} y
  * @property {string} [res]
+ * @property {number} [w] @property {number} [h] size of a settlement spot in tiles
  * @property {number} [player] player for whom the spot is intended
  */
 
@@ -451,7 +458,7 @@ export function generateMap(seed, opts = {}) {
       break;
     }
     if (!fixed) for (const e of expansions) {
-      if (padFree(e.x - 2, e.y - 2, 4, 4) && ringReach(seen, e.x - 2, e.y - 2, 4, 4)) continue;
+      if (padFree(e.x - (VC.w >> 1), e.y - (VC.h >> 1), VC.w, VC.h) && ringReach(seen, e.x - (VC.w >> 1), e.y - (VC.h >> 1), VC.w, VC.h)) continue;
       carve(startIdx(starts[e.player]), e.y * S + e.x);
       fixed = true;
       break;
@@ -478,9 +485,9 @@ export function generateMap(seed, opts = {}) {
     const hq = { x: s.x - 2, y: s.y - 2, player: p };
     claim(hq.x - 1, hq.y - 1, 7, 7);
     hqs.push(hq);
-    const sx = dir > 0 ? s.x + 5 : s.x - 8;
-    features.push({ kind: 'spot', x: sx, y: s.y - 2, player: p });
-    claim(sx, s.y - 2, 4, 4);
+    const sx = dir > 0 ? s.x + SPOT_GAP + 1 : s.x - SPOT_GAP - VC.w;
+    features.push({ kind: 'spot', x: sx, y: s.y - 2, w: VC.w, h: VC.h, player: p });
+    claim(sx, s.y - 2, VC.w, VC.h);
   }
   /** Find a free, level and reachable spot w×h near (cx,cy) (spiral, deterministic). */
   const findPad = (cx, cy, w, h, rMax, minStart = 0) => {
@@ -497,10 +504,10 @@ export function generateMap(seed, opts = {}) {
     return null;
   };
   for (const e of expansions) {
-    const pos = findPad(e.x - 2, e.y - 2, 4, 4, 14, 12);
+    const pos = findPad(e.x - (VC.w >> 1), e.y - (VC.h >> 1), VC.w, VC.h, 14, 12);
     if (pos) {
-      features.push({ kind: 'spot', x: pos.x, y: pos.y, player: e.player });
-      claim(pos.x, pos.y, 4, 4);
+      features.push({ kind: 'spot', x: pos.x, y: pos.y, w: VC.w, h: VC.h, player: e.player });
+      claim(pos.x, pos.y, VC.w, VC.h);
     }
   }
   const shaftCount = new Array(playerCount).fill(0);
@@ -650,7 +657,7 @@ export function generateMap(seed, opts = {}) {
   for (let p = 0; p < playerCount; p++) targets.push([hqs[p].x, hqs[p].y, 5, 5]);
   for (const f of features) {
     if (f.kind === 'shaft') targets.push([f.x, f.y, 3, 3]);
-    else if (f.kind === 'spot') targets.push([f.x, f.y, 4, 4]);
+    else if (f.kind === 'spot') targets.push([f.x, f.y, VC.w, VC.h]);
     else if (f.kind === 'pile') targets.push([f.x, f.y, 1, 1]);
   }
   const removed = new Set();

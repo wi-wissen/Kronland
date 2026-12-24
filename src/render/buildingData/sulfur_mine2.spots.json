@@ -1,0 +1,26 @@
+[
+ {
+  "x": -0.604,
+  "z": 0.833,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "dreht die Kurbel der Winde"
+ },
+ {
+  "x": 1.176,
+  "z": -1.047,
+  "y": 0,
+  "yaw": -1.571,
+  "clip": "hammer",
+  "what": "klaubt die Brocken aus der Kiste"
+ },
+ {
+  "x": 1.116,
+  "z": 1.073,
+  "y": 0,
+  "yaw": -1.571,
+  "clip": "hammer",
+  "what": "zerschlägt Schwefelbrocken auf dem Stein"
+ }
+]

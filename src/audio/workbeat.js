@@ -7,15 +7,15 @@
 /**
  * Position of the impact in the cycle (0…1) per animation name. Measured at the height of the right hand in the
  * serf clips (lowest point after the downswing): hammer 1.62 s of 1.87 s,
- * chop 1.17 s of 2.53 s, mine 0.93 s of 2.53 s. `work` = procedural figure (tool at the bottom at k = 0.5).
+ * chop 1.17 s of 2.53 s, mine 0.93 s of 2.53 s. forge = smith at the anvil, 0.97 s of 1.4 s. `work` = procedural figure (tool at the bottom at k = 0.5).
  */
-export const STRIKE_PHASE = { hammer: 0.87, chop: 0.46, mine: 0.37, work: 0.5 };
+export const STRIKE_PHASE = { hammer: 0.87, chop: 0.46, mine: 0.37, forge: 0.69, work: 0.5 };
 
 /** Cycle length (s) per work clip if no figure data is available (e.g. without rendering). */
 export const STRIKE_PERIOD = { build: 1.87, chop: 2.53, mine: 2.53 };
 
 /** Work clip of the figure → sound. */
-export const CLIP_SOUND = { build: 'hammer', chop: 'chop', mine: 'pickaxe' };
+export const CLIP_SOUND = { build: 'hammer', chop: 'chop', mine: 'pickaxe', forge: 'anvil' };
 
 /** Minimum gap (s) between two strikes of the same sound kind, across all workers within hearing range. */
 export const STRIKE_GAP = { hammer: 0.42, chop: 0.45, pickaxe: 0.45, anvil: 0.6, saw: 0.9, chisel: 0.4, bubble: 1.2 };

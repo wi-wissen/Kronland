@@ -1,0 +1,3 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {MeshoptDecoder,MeshoptEncoder} from 'meshoptimizer';import sharp from 'sharp';
+await MeshoptDecoder.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
+const [a,png,o]=process.argv.slice(2);const d=await io.read(a);const m=d.getRoot().listMaterials()[0];console.log('metal',m.getMetallicFactor(),'rough',m.getRoughnessFactor(),'mrTex',!!m.getMetallicRoughnessTexture());m.getBaseColorTexture().setImage(new Uint8Array(await sharp(png).jpeg({quality:92,chromaSubsampling:'4:4:4'}).toBuffer())).setMimeType('image/jpeg');await io.write(o,d);

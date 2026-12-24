@@ -12,10 +12,14 @@ Fehlt eine Datei, malt das Spiel die Art wie früher im Code (`src/render/textur
 |---|---|
 | Dateien | `public/textures/ground/<art>.webp` (1024 px), `<art>-512.webp` (512 px) |
 | Laden | `loadAssets()` lädt sie vor dem Spielstart mit (`loadGroundImages`), nur die Größe der Grafikstufe: hoch 1024, mittel und niedrig 512 (≈ 1,3 MB bzw. 0,4 MB) |
-| Mischen | Gelände-Shader in `src/render/terrain.js` wie bisher: Gewichte je Ecke, helle Stellen setzen sich durch, Fels an Klippen von drei Seiten projiziert, großräumige Farbvariation |
-| Kachelung | eine Textur deckt 6 Kacheln ab (Fels 9); ab Stufe „mittel“ zweimal gegeneinander gedreht abgetastet gegen sichtbare Wiederholung |
+| Mischen | Gelände-Shader in `src/render/terrain.js`: Gewichte je Ecke, helle Stellen setzen sich durch, Fels an Klippen von drei Seiten projiziert. Rauschen in drei Maßstäben (`tMacro`: Landschaft, Flecken, Kanten) bricht die geraden Kanten zwischen den Netzpunkten |
+| Wiese | zwei große Farbtöne (kühl und satt, sonnig und trocken) mit gebürsteter Grenze, dazu strohfarbene Tupfer; gemalte Blumen nur in Schwaden; neben blanker Erde kurzes, trockenes Gras |
+| Wald | unter dichten Bäumen dunklerer, bräunlicher Boden mit kahlen Stellen (`forestCover`, Stand beim Start: ein gerodeter Wald behält ihn) |
+| Fels | warmgrau, an steilen Flächen geschichtet (dunkle Fugen, helle Bänke), auf flachen Stellen Grasflecken, am Rand Geröll und Erde. Lose Felsen und Gipfel sind im selben Warmgrau und mit denselben Bänken bemalt ([MODELLE.md](MODELLE.md#felsen-und-rohstoffhaufen)). Nur wo die Karte eine Klippe hat; kurze steile Stufen in der Wiese sind Böschungen aus Erde und Gras |
+| Kachelung | eine Textur deckt 6 Kacheln ab (Fels 9); ab Stufe „mittel“ zweimal gegeneinander gedreht abgetastet, auf „niedrig“ dient die zweite, gröbere Abtastung nur als Hell-Dunkel |
 | Rückfall | ohne Datei (oder offline ohne Cache) die im Code gemalte Textur; `texture.userData.painted` zeigt, woher sie kommt |
-| Gebäude | ändern die Bodenfarbe nicht: Der Bauplatz wird nur eingeebnet, der Untergrund bleibt, wie er war (Wiese, Sand, Schnee). Gebäude mit eigener Bodenplatte bringen sie im Modell mit. Gras und Blumen auf und direkt neben der Grundfläche werden ausgeblendet |
+| Gebäude | stehen direkt im Gras bzw. Schnee, ohne aufgemalten Erdfleck. Blanke Erde entsteht nur durch die Spuren der Simulation (SPIELREGELN.md, Spuren): Vielbesuchte Gebäude bekommen einen Trampelpfad zur Tür, selten besuchte bleiben grün. Gras und Blumen auf und direkt neben der Grundfläche werden ausgeblendet |
+| Kosten | auf „niedrig“ 10 statt 12 Texturzugriffe je Bildpunkt |
 | Offline | nicht vorab im Cache der PWA (je Gerät nur eine Größe), sondern beim ersten Laden (`textures`) |
 
 ## Neue Texturen erzeugen
@@ -54,10 +58,23 @@ damit kein gleichmäßiger Doppelbelichtungs-Streifen entsteht.
 
 Der erste Satz hat 0,18 $ gekostet (12 Kandidaten).
 
-## Naturtexturen (Bäume, Büsche, Felsen)
+## Gras und Blumen
 
-Die prozeduralen Bäume, Büsche und Felsbrocken (`src/render/nature.js`) bekommen gemalte Struktur, ohne ein
-Dreieck mehr: vier eigene nahtlose Texturen, triplanar auf die Formen gelegt.
+Weiche Büschel aus gebogenen Halmen, Klee und Blüten, ganz im Code gebaut (`grassTuft`, `flowerPatch`, `cloverPatch` in
+`src/render/nature.js`), verteilt in `Renderer.buildScatter`:
+- **Farbe aus dem Boden:** Gelände und Halme benutzen dieselbe Shader-Funktion (`GRASS_TONE_GLSL` in `src/render/meadow.js`),
+  ein Büschel hat unten das Grün seiner Stelle; Blüten und trockene Halme behalten ihre Farbe.
+- **Flecken statt Gleichverteilung:** `grassPatch` lässt kurzen Rasen frei und verdichtet andere Stellen, `flowerDrift` gibt
+  benachbarten Blumen dieselbe Art (weiß, gelb, lila, rot, Klee).
+- **Wege:** Auf ausgetretenen Spuren schrumpfen die Büschel weg (Spurtextur im Vertex-Shader).
+- **Winter:** nur trockene Halme ragen aus dem Schnee.
+- **Kosten:** nah 33 Dreiecke je Büschel (dichte 45), ab 21 Kacheln und auf „niedrig“ immer 7 (`LOD_PROFILES.scatterSmall`).
+
+## Naturtexturen (Bäume, Büsche, Holz)
+
+Die prozeduralen Bäume und Büsche, Baumstümpfe und Schachtgerüste (`src/render/nature.js`) bekommen gemalte Struktur, ohne ein
+Dreieck mehr: drei eigene nahtlose Texturen, triplanar auf die Formen gelegt. Felsen und Rohstoffhaufen sind seit Dezember 2026 eigene
+Modelle mit eigener Bemalung ([MODELLE.md](MODELLE.md#felsen-und-rohstoffhaufen)); die frühere Felstextur (`boulder`) ist entfallen.
 
 ![Nahaufnahme alt/neu](images/nature-textures-closeup.jpg)
 
@@ -66,9 +83,8 @@ Weitere Vergleiche (Desktop und Handy, nah/mittel/Spielhöhe): `assets-src/previ
 | Art | Datei | Liegt auf | Wiederholung |
 |---|---|---|---|
 | Laub (`leaves`) | `public/textures/nature/leaves-512.webp` | Kronen der Laubbäume und Birken, Büsche | 0,8 je Kachel (≈ 5 Blattbüschel je Krone), Büsche 0,95 |
-| Nadeln (`needles`) | `needles-512.webp` | Nadelbäume (auch KayKit-Kiefern) | 0,65 |
+| Nadeln (`needles`) | `needles-512.webp` | Nadelbäume | 0,65 |
 | Rinde (`bark`) | `bark-512.webp` | Stämme und Äste (Birke: helle Rinde mit dunklen Rissen) | 3× bzw. 2× feiner als die Krone |
-| Fels (`boulder`) | `boulder-512.webp` | Felsbrocken, Kiesel, KayKit-Felsen (schwächer, sie haben eine eigene Textur) | 1,0 bzw. 0,9 |
 
 Erzeugt mit derselben Pipeline (`ground.mjs` kennt die Naturarten, eigener Stil `NATURE_STYLE`: Seitenansicht,
 grobe gemalte Formen mit Licht und Schatten statt Rauschen):
@@ -86,15 +102,14 @@ zweiten Anlauf: der erste Prompt ergab kleine ganze Tannen). Gewählt: Laub 1, N
 - Nur die Hell-Dunkel-Struktur zählt. Je Art wird die Helligkeit auf Mittelwert 0,5 und gleiche Streuung
   normiert (`normalizedLuminance`) – die Kronen werden im Mittel weder heller noch dunkler, der Farbton und die
   Farbvielfalt bleiben die der Vertexfarben. Dazu ein kleiner Farbakzent: Lichter etwas wärmer, Schatten kühler.
-- Zwei Arten teilen sich eine Textur (R = Krone/Fels, G = Rinde, `packChannels`): 3 Texturzugriffe je Pixel
+- Zwei Arten teilen sich eine Textur (R = Krone, G = Rinde, `packChannels`): 3 Texturzugriffe je Pixel
   (triplanar) für Krone und Stamm zusammen. Welcher Kanal gilt, entscheidet die Vertexfarbe: Rot über Grün
   ist Stamm (braun, Birke weißlich), sonst Krone.
-- Geladen vor dem Spielstart wie die Bodentexturen, immer die 512er-Fassung (≈ 0,3 MB; die 1024er bleiben als
+- Geladen vor dem Spielstart wie die Bodentexturen, immer die 512er-Fassung (≈ 0,2 MB; die 1024er bleiben als
   Vorlage). Fehlt ein Bild, bleibt das Objekt ohne Struktur.
 - Stufe „niedrig“ (Handy): aus – nichts geladen, Shader ohne Struktur. Vergleich im Spiel: `?nature=off`.
 - Offline: Cache `textures` (beim ersten Laden, wie die Bodentexturen).
 
 ## Ideen für später
 
-- Gras-Büschel und Blumen (3D) in den Farben der neuen Texturen, unten in Bodenfarbe (wachsen aus dem Boden heraus).
 - Eigene Textur für Wege und Waldboden; Herbst als eigene Wiesen-Textur statt Tönung.

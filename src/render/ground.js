@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { BALANCE } from '../sim/data/balance.js';
 import { trackThreshold, trackGround } from '../sim/systems/ground.js';
 import { visionOf, fogEnabled } from '../sim/systems/vision.js';
+import { tracksToDoors } from './doorWalk.js';
 
 /** Ticks between two refills of the texture (0.5 s). */
 export const TRACK_REFRESH_TICKS = 5;
@@ -176,7 +177,8 @@ export class TrackLayer {
     if (!force && key === this.key && sim.tick - this.tick < TRACK_REFRESH_TICKS) return false;
     this.key = key;
     this.tick = sim.tick;
-    const changed = packTracks(m.tracks, this.data, {
+    this.worn ??= new Uint8Array(m.tracks.length);
+    const changed = packTracks(tracksToDoors(m.tracks, this.worn, sim.entities.values(), m), this.data, {
       W: this.W, H: this.H, stages,
       visible: vis?.visible ?? null, explored: vis?.explored ?? null,
     });

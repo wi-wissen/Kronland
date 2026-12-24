@@ -1,0 +1,18 @@
+[
+ {
+  "x": 0.988,
+  "z": 0.127,
+  "y": 0,
+  "yaw": 0,
+  "clip": "hammer",
+  "what": "vegetable bed"
+ },
+ {
+  "x": 0.013,
+  "z": 0.56,
+  "y": 0,
+  "yaw": 0,
+  "clip": "hammer",
+  "what": "haystack"
+ }
+]

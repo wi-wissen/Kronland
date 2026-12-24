@@ -8,6 +8,7 @@
 // tested in tests/render/impostor.test.js.
 
 import * as THREE from 'three';
+import { injectPeek } from './peek.js';
 
 /** Views per side (G×G over the hemisphere). */
 export const IMPOSTOR_GRID = 8;
@@ -294,6 +295,7 @@ vec3 nonPerturbedNormal = normal;`)
       .replace('#include <color_fragment>', `#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
 diffuseColor.rgb *= mix(vec3(1.0), vColor.rgb, uTintMix);
 #endif`);
+    injectPeek(s);
   };
   m.customProgramCacheKey = () => 'kr-impostor';
   return m;

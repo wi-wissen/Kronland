@@ -128,6 +128,19 @@ describe('Combat', () => {
     expect(alive(sim, L)).toBe(false);
   });
 
+  it('the ballista tower fires bolts, the cannon tower balls', () => {
+    for (const [level, kind] of [[1, 'bolt'], [2, 'ball']]) {
+      const sim = newSim();
+      sim.players[0].techs.add('construction');
+      const tower = quickBuild(sim, 'tower');
+      tower.level = level;
+      sim.spawnLeader(1, 'spear1', tower.x + 4, tower.y + 1, 0).order = { type: 'hold' };
+      const kinds = new Set();
+      for (let i = 0; i < 60; i++) for (const e of sim.step()) if (e.type === 'shot' && e.by === tower.id) kinds.add(e.kind);
+      expect([...kinds]).toEqual([kind]);
+    }
+  });
+
   it('ranged units shoot a building across the water from the shore, melee units cannot get there', () => {
     const sim = newSim(4);
     const f = openField(sim);

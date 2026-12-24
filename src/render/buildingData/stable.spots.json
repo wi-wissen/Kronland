@@ -1,0 +1,18 @@
+[
+ {
+  "x": 0.029,
+  "z": 0.051,
+  "y": 0.02,
+  "yaw": 3.0,
+  "clip": "hammer",
+  "what": "forking hay from the heap"
+ },
+ {
+  "x": -0.301,
+  "z": 0.831,
+  "y": 0.02,
+  "yaw": -2.4,
+  "clip": "hammer",
+  "what": "grooming the chestnut horse"
+ }
+]

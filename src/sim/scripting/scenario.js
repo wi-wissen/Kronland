@@ -11,6 +11,7 @@ export const END_RULES = ['objectives', 'script'];
 
 import { assetPathOk } from '../../paths.js';
 import { BALANCE } from '../data/balance.js';
+import { validateThings } from '../things.js';
 import { scenarioGoals, scenarioSteps } from './outline.js';
 
 /** Who leaves tracks (world.tracks.who): everyone, nobody (only tracks set by the mission) or only heroes. */
@@ -78,6 +79,8 @@ export function validateScenario(s) {
   out.push(...validateWorlds(s.worlds));
   const w = s.world ?? {};
   if (w.terrain && (!w.terrain.heights || !w.terrain.flags)) out.push('world.terrain incomplete');
+  out.push(...validateThings(w.things));
+  if (w.startLayout !== undefined && w.startLayout !== 'things') out.push('world.startLayout can only be "things"');
   if (w.tracks !== undefined) {
     const t = w.tracks;
     const ok = t && typeof t === 'object' && !Array.isArray(t)
@@ -190,6 +193,8 @@ export function scenarioToDef(s) {
       base: world.base ?? (world.terrain ? 'terrain' : 'generate'),
       seed: world.seed, size: world.size, width: world.width, height: world.height,
       terrain: world.terrain ?? null, starts: world.starts ?? null,
+      // Buildings and figures of the map (src/sim/things.js)
+      ...(world.things?.length ? { things: world.things } : {}), ...(world.startLayout ? { startLayout: world.startLayout } : {}),
     },
     fog: world.fog ?? s.fog ?? true,
     // Tracks: { mode (fixes the game option), threshold, who } – otherwise the rules and the setting of the player
@@ -201,8 +206,8 @@ export function scenarioToDef(s) {
   };
 }
 
-/** Game settings for the simulation: castle yes/no per player. */
-export const playerSetupOf = (def) => def.players.filter((p) => p.kind !== 'bandits' && p.kind !== 'village').map((p) => ({ hq: p.hq !== false }));
+/** Game settings for the simulation: castle yes/no per player (ownStart: the things of the map bring the castles). */
+export const playerSetupOf = (def, ownStart = false) => def.players.filter((p) => p.kind !== 'bandits' && p.kind !== 'village').map((p) => ({ hq: p.hq !== false && !ownStart }));
 
 /**
  * Empty scenario for the editor.

@@ -1,0 +1,26 @@
+[
+ {
+  "x": -1.217,
+  "z": 1.018,
+  "y": 0,
+  "yaw": 1.9,
+  "clip": "hammer",
+  "what": "rounds the paws of the lion"
+ },
+ {
+  "x": 0.963,
+  "z": 1.108,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "squares a block under the front sail"
+ },
+ {
+  "x": 0.083,
+  "z": 0.678,
+  "y": 0,
+  "yaw": -1.45,
+  "clip": "hammer",
+  "what": "finishes the mane of the lion"
+ }
+]

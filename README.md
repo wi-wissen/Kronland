@@ -45,7 +45,7 @@ Aufbau, Erweitern von Handbuch und Kompendium, Pfade, PWA, Linkvorschau und Ver�
 | 9 | Nebel des Krieges (unerkundet/erkundet/sichtbar, zuletzt gesehene Gebäude, faire KI) | fertig |
 | 10 | Erweiterungsinhalte: Brücken, Brunnen, Denkmal (Wirtshaus, Dieb, Kundschafter, Büchsenschützen wieder entfernt) | fertig |
 | 11 | Website: Startseite, Spiel unter `play/`, Handbuch, Kompendium aus den Spieldaten | fertig |
-| 12 | Python-Skripte (eigene VM), Lernabenteuer mit Debugger, Skript-Missionen, Welteneditor | fertig |
+| 12 | Python-Skripte (eigene VM), Lernabenteuer mit Debugger, Skript-Missionen, Welteneditor; Karteneditor mit Gebäuden, Figuren, Prüfung und eigenen Karten im freien Spiel | fertig |
 | 13 | Kampagne „Krone aus Eis“: Helden Nelia, Orrin, Taran, Malvor, mehrere Helden je Spieler, Diplomatie, Dörfer, Gesprächsfiguren, Tribute | fertig |
 
 ## Spielen
@@ -54,7 +54,7 @@ Aufbau, Erweitern von Handbuch und Kompendium, Pfade, PWA, Linkvorschau und Ver�
 - **Kampagne** „Krone aus Eis“: sechs Karten in drei Akten (Winter, Krieg, Wissen). Die Leibeigenentochter Nelia
   sammelt mit dem Händler Orrin die fünf Zacken der zerbrochenen Krone – im Wettlauf mit Malvor, der damit König
   werden will –, zerstört sein Wetterwerk, gewinnt Hauptmann Taran und stürmt das Inselschloss über den gefrorenen
-  See. Kaufen oder Kämpfen (Tribute), Dörfer (Diplomatie), Gesprächsfiguren. Jede Mission schaltet wenige neue
+  See. Kaufen oder Kämpfen (Tribute), Dörfer (Diplomatie), Gesprächsfiguren; wem Nelia unterwegs geholfen hat, der kommt ins Finale. Jede Mission schaltet wenige neue
   Gebäude und Forschungen frei (der Rest steht ausgegraut im Menü), Figuren stellen Neues vor, ein Zeiger zeigt auf
   den Knopf; der Gegner legt erst nach einem Meilenstein des Spielers los. Story und Mechanik: [Kampagne](docs/KAMPAGNE.md). Fortschritt und Bestzeiten
   speichert der Browser. Direktstart: `play/?mission=c1` … `play/?mission=c6`, `play/?mission=tutorial`.
@@ -75,7 +75,9 @@ Aufbau, Erweitern von Handbuch und Kompendium, Pfade, PWA, Linkvorschau und Ver�
   Zeilen verschieben mit Alt+↑/↓ bzw. ⇡ ⇣ in der Tastenleiste.
   Dazu die Skript-Mission „Der Überfall“, der **Welteneditor** (Gelände, Wald, Gegenstände, Spuren, Orte, Missionen programmieren,
   Welt aus Code erzeugen, Doppelklick bzw. langes Drücken auf die Karte fügt Code ein – `place("camp")`, `(x, y)`,
-  Ort oder Gesprächsfigur –, Bausteine für Gesprächsfigur, Ziel, Angriffswelle, Dialog und Talerspur, Bilder, Töne und 3D-Modelle beilegen, als `.zip` speichern, testspielen). Ein Level ist
+  Ort oder Gesprächsfigur –, Bausteine für Gesprächsfigur, Ziel, Angriffswelle, Dialog und Talerspur, Bilder, Töne und 3D-Modelle beilegen, als `.zip` speichern, testspielen).
+  Derselbe Editor steht als **Karteneditor** im Startmenü: Gebäude, Figuren, Räuberlager und Brückenstellen setzen, Karte prüfen,
+  spiegeln oder drehen, im Browser speichern und als freies Spiel gegen Computergegner spielen. Ein Level ist
   ein Ordner (`scenario.json`, `.py`-Dateien, `assets/`) und reist als `.zip` – auch per Link von einem statischen
   Host (`play/?level=https://…/level.zip`). Missionen in Python: Ziele mit Fortschritt, Gesprächsfiguren (`npc()`,
   `@on_talk`), `@on_event`, Texte zweisprachig direkt im Code. Auch das Tutorial (`step()`) und alle sechs
@@ -120,7 +122,9 @@ Aufbau, Erweitern von Handbuch und Kompendium, Pfade, PWA, Linkvorschau und Ver�
   ([Spielregeln §3](docs/SPIELREGELN.md#3-leibeigene), [§4](docs/SPIELREGELN.md#4-arbeiter-motivation-steuern)).
 - Kamera wie ein Kartenprogramm: Ziehen (mittlere Maustaste, ein Finger) greift den Boden, Mausrad und
   Zwei-Finger-Zoom zoomen zum Zeiger bzw. zur Fingermitte, nichts gleitet oder wippt nach.
-- **Bewegte Gebäude**: Mühlenflügel, Windrad, Wasserrad und Wetterhahn drehen sich ([Modelle](docs/MODELLE.md#bewegliche-teile-flügel-räder-wetterhahn)).
+- **Bewegte Gebäude**: An der Schmiede wehen die Fahnen, lodert das Feuer, pumpt der Blasebalg und sprühen Funken; Mühlenflügel, Windrad, Wasserrad und Wetterhahn drehen sich ([Modelle](docs/MODELLE.md#bewegliche-teile-flügel-räder-wetterhahn)).
+- **Sichtbare Arbeit**: Schmiede stehen an Amboss, Feuer und Blasebalg ihrer Schmiede, statt im Haus zu verschwinden
+  ([Architektur](docs/ARCHITEKTUR.md#darstellung-srcrender)).
 - Nahzoom bis dicht an Figuren und Gebäude; ganz nah wird der Blick flacher, Figuren und Gebäude bleiben in
   voller Detailstufe ([Architektur](docs/ARCHITEKTUR.md#steuerung)).
 - **Doppelklick bzw. Doppeltippen** auf eine eigene Figur wählt alle eigenen Figuren derselben Art im Bild
@@ -209,15 +213,8 @@ node scripts/troop-duels.js 6   # Anzahl Seeds je Duell
 
 ## Modelle neu erzeugen
 
-Die verwendeten Modelle liegen fertig in `public/models/`. Von KayKit kommen nur noch Baugerüst, Bauphasen,
-Trümmer, Felsen und Felsgipfel; zum Neuerzeugen das Paket `KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0`
-von GitHub holen und dann:
-
-```bash
-scripts/build-assets.sh <Pfad Hexagon-Paket>
-```
-
-Das Skript optimiert die Modelle und erzeugt die Detailstufen `*.lod1.glb`, `*.lod2.glb` (`scripts/build-lods.mjs`).
+Die verwendeten Modelle liegen fertig in `public/models/`, alle sind eigene. Felsen und Rohstoffhaufen baut
+`scripts/asset-gen/sculpt/rocks/build.sh`, Bäume und Busch `scripts/asset-gen/sculpt/flora/build.sh` (nur Python und Node).
 Eigene Gebäude und Bäume bekommen ihre Fernstufen mit gebackener Textur aus `scripts/asset-gen/lodbake/`, die Spielmodelle
 der Figuren aus `scripts/asset-gen/gamemesh/` (beide brauchen Blender, [docs/MODELLE.md](docs/MODELLE.md)).
 Bäume und Büsche sind eigene Meshy-Modelle (`public/models/buildings/tree_*.glb`, `bush*.glb`, mit Winterfassung,

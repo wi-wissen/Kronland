@@ -14,6 +14,8 @@ sie sind Balancing-Stellschrauben und stehen gebündelt in `src/sim/data/`.
   beim Bauen eingeebnet (§6a). Trampelpfade und Fußspuren sind nur Optik (§14).
 - Rohstoffe werden beim Abbau sofort dem Spieler gutgeschrieben.
 - Ausnahmen beim Bauen: Dorfzentren nur auf **Siedlungsplätzen**, Minen nur auf **Schächten**.
+- Das Dorfzentrum belegt **5×5** Kacheln wie die Burg, ebenso jeder neue Siedlungsplatz. Plätze aus älteren
+  Spielständen und Editor-Karten bleiben 4×4 groß, ein Dorfzentrum dort auch (`sizedSpot` in `src/sim/world.js`).
 - Spielzeit läuft in festen Takten (10 Takte pro Sekunde).
 
 ## 2. Rohstoffe
@@ -89,6 +91,9 @@ sie sind Balancing-Stellschrauben und stehen gebündelt in `src/sim/data/`.
   Bevölkerungslimit es zulässt. Nicht steuerbar.
 - Zyklus: arbeiten → Ausdauer sinkt → essen (Bauernhof) → schlafen (Wohnhaus) → weiter.
   Ohne Platz: Lagerfeuer, deutlich langsamer. Haus + Hof machen ca. 7× schneller.
+- **Türen**: Wer arbeitet, isst oder schläft, geht durch die Tür des Gebäudes – vor ihr wird der Boden abgetreten, die
+  übrigen Seiten bleiben grün. Neue Siedler und Rekruten treten dort heraus. Steht etwas vor der Tür, nehmen sie eine
+  andere Seite. Offen von allen Seiten: Burg, Türme, Brunnen (`src/sim/data/doors.js`).
 - **Lagerfeuer entstehen nur bei Bedarf**: Braucht ein Arbeiter ohne Bett oder Essplatz Rast, nimmt er das
   nächste eigene Lagerfeuer bis 12 Kacheln um seinen Arbeitsplatz. Gibt es keins, wird auf einer freien Kachel
   3–10 Kacheln um den Arbeitsplatz eins entzündet (mit einer Kachel Luft zu Gebäuden, Bäumen, Wasser und
@@ -109,20 +114,20 @@ sie sind Balancing-Stellschrauben und stehen gebündelt in `src/sim/data/`.
   früher irgendwo dazu.
 - Wohnhaus 6/9/12 Betten, Bauernhof 8/10/12 Essplätze (Stufe 1/2/3).
 - Umsetzung (Werte in `src/sim/data/professions.js`): Ausdauer max. 2000 (neue Arbeiter 600),
-  ein Arbeitsgang kostet 100. Essen +200, Schlafen +400 – jeweils × Motivationswirkung; Lagerfeuer
+  ein Arbeitsgang kostet 100. Essen +260, Schlafen +520 – jeweils × Motivationswirkung; Lagerfeuer
   fest +25. Motivationswirkung (linear dazwischen): 25 % → 10 %, 50 % → 45 %, 100 % → 100 %, 300 % → 300 %.
 - **Abgleich mit der Veredleranalyse des Vorbilds** (dedk.de, Produktion je Veredler und Minute bei
   Motivation 30…300 % und Haus/Hof/beides/nichts). Nachmessen: `node scripts/refiner-analysis.js`.
   Gleiche Tendenzen, eigene Zahlen:
   - Motivation steigert die Leistung auch über 100 % gleichmäßig (Vorbild 300 %: ca. +35 %, hier ca. +30 %);
     unter 100 % sackt sie stark ab (30 %: Vorbild und hier rund ein Drittel von 100 %).
-  - Haus bringt mehr als Hof: bei 100 % leistet „nur Haus“ ca. 70 %, „nur Hof“ ca. 50 % von Haus + Hof.
+  - Haus bringt mehr als Hof: bei 100 % leistet „nur Haus“ ca. 65 %, „nur Hof“ ca. 45 % von Haus + Hof.
   - Ohne beides sind Veredler fast nur Steuerzahler (ca. 15 % Leistung), egal wie motiviert.
   - Steinmetze sind am ergiebigsten, Sägewerker am wenigsten; der Schatzmeister liegt knapp darüber
     (Vorbild: Schatzmeister mit Haus + Hof bringt etwa so viel wie seine Steuern noch einmal).
   - Lauftempo-Forschung bringt Veredlern wenig, Ausbau ändert die Leistung je Arbeiter nicht (nur mehr Plätze).
   - Messwerte Steinmetz, Stein/min (Haus + Hof / nur Haus / nur Hof / nichts):
-    300 %: 28 / 23 / 18 / 3 · 100 %: 22 / 15 / 11 / 3 · 30 %: 8 / 6 / 4 / 3.
+    300 %: 25 / 20 / 17 / 3 · 100 %: 20 / 13 / 9 / 3 · 30 %: 8 / 5 / 4 / 3 (mit Weg zur Tür).
 - Veredler holen 5 Rohware pro Gang; je Arbeitsgang wird 1 Rohware zu 2 veredelter Ware **(A)**.
 - Überstunden: 1,5× schneller, −1 % Motivation je Arbeitsgang **(A)**.
 - Segnung: 1000 Glaube, +25 % Motivation für die Berufsgruppe **(A)**.
@@ -327,7 +332,7 @@ sind kumulativ (Stufentexte aus dem Handbuch, Zahlen **(A)**):
   Stufe 1 ist etwas billiger. Gleiche Rangfolge: Schwert schlägt Speer und Bogen, Speer schlägt Reiter,
   Bogen schlägt schwere Reiter auf Abstand, schwere Reiter schlagen Schwerter; Kanonen verlieren gegen
   Truppen im Nahkampf.
-- Türme: Wachturm → Ballistaturm → Kanonenturm.
+- Türme: Wachturm → Ballistaturm → Kanonenturm. Der Ballistaturm schießt Bolzen, der Kanonenturm Kugeln.
 - Helden: 550–700 LP, werden bewusstlos statt zu sterben, stehen nach 10 s ohne Feinde
   mit halben LP wieder auf. Eigene Figuren der Kampagne „Krone aus Eis“, Fähigkeiten nach dem Vorbild der
   Helden des Originals (Werte in `src/sim/data/units.js`, Abklingzeit in Klammern):
@@ -401,6 +406,7 @@ schlechter. Winter: Wasser friert und wird begehbar, Einheiten langsamer, Sicht 
 
 ## 9b. Nicht umgesetzt (bewusst)
 
+- Wildtiere (Rehe, Hasen, Tauben, Enten, Schmetterlinge) sind reine Zierde: nicht jagbar, nicht anklickbar, ohne jede Wirkung auf das Spiel.
 - Wirtshaus, Dieb, Kundschafter, verborgene Lagerstätten, Büchsenschützen (Erweiterung; wieder entfernt, siehe
   [ADDON.md](ADDON.md)).
 - Diplomatie und Tribute gibt es nur in Missionen (Skript-Aktionen `diplomacy`, `tribute`), nicht im freien Spiel.

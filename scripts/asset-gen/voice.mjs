@@ -27,7 +27,7 @@ const CAST_FILE = path.join(VOICE_DIR, 'cast.json');
 const roleDir = (role) => path.join(VOICE_DIR, role);
 const GAME_DIR = path.join(ROOT, 'public/audio/voice');
 /** Mission speakers without a voice of their own (example script mission) */
-const SPEAKER_ALIAS = { kunz: 'bandit', guard: 'collector', maid: 'serfF', hedda: 'serfF', ilse: 'villager', runaways: 'serf', woodcutter: 'miner', stranger: 'orrin' };
+const SPEAKER_ALIAS = { kunz: 'bandit', guard: 'collector', father: 'prisoner', maid: 'serfF', hedda: 'serfF', ilse: 'villager', runaways: 'serf', woodcutter: 'miner', stranger: 'orrin' };
 const AUDITION_DIR = path.join(VOICE_DIR, 'audition');
 /** Target loudness (LUFS) and peak level of all recordings */
 export const LOUDNESS = 'loudnorm=I=-18:TP=-1.5:LRA=11';
@@ -259,6 +259,9 @@ function pick(role, nr, from = role) {
 export const lineKey = (voice, lang, text) => `${voice}|${lang}|${text}`;
 const fnv = (str) => { let h = 0x811c9dc5; for (const ch of str) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 
+/** File of a recording below public/audio/voice. */
+export const voiceFileName = (voice, lang, text) => `${lang}/${voice}-${fnv(lineKey(voice, lang, text))}.mp3`;
+
 /**
  * Everything that is spoken: mission dialogues (speaker → voice) – say() lines of the level folders (Python syntax
  * tree) and the lines of the developer maps (src/sim/missions/dialogLines.js) – and barks (bark role → voices).
@@ -273,7 +276,7 @@ export async function collectLines() {
       const t = text?.[lang];
       if (!t) continue;
       const key = lineKey(voice, lang, t);
-      if (!out.has(key)) out.set(key, { voice, lang, text: t, file: `${lang}/${voice}-${fnv(key)}.mp3`, missions: new Set() });
+      if (!out.has(key)) out.set(key, { voice, lang, text: t, file: voiceFileName(voice, lang, t), missions: new Set() });
       if (mission) out.get(key).missions.add(mission);
     }
   };

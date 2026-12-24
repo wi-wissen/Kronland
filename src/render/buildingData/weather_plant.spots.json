@@ -1,0 +1,26 @@
+[
+ {
+  "x": 1.571,
+  "z": -0.497,
+  "y": 0.16,
+  "yaw": -1.571,
+  "clip": "hammer",
+  "what": "turns the crank on the platform"
+ },
+ {
+  "x": -1.599,
+  "z": 0.763,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "works the rocking beam of the bellows"
+ },
+ {
+  "x": 0.621,
+  "z": 1.153,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "opens the valve and reads the gauge"
+ }
+]

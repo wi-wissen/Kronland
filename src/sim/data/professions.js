@@ -44,12 +44,12 @@ export const BLESSINGS = {
 };
 
 export const WORKER = {
-  speed: 200,             // like serfs (A)
+  speed: 220,             // a little faster than serfs: makes up for the way to the door (A)
   startStamina: 600,
   maxStamina: 2000,       // high enough that high motivation does not fizzle out at the cap (A)
   cycleCost: 100,
-  eatGain: 200,           // stamina from farm × motivation effect (A, farm:house 1:4 of the original, softened)
-  sleepGain: 400,         // stamina from house × motivation effect (A)
+  eatGain: 260,           // stamina from farm × motivation effect (A, farm:house 1:4 of the original, softened)
+  sleepGain: 520,         // stamina from house × motivation effect (A)
   campGain: 25,           // campfire, fixed – without house and farm even motivation barely helps (A)
   // Motivation (%) → effect on eating/sleeping (%), linear between the control points. Below 100 the
   // recovery drops steeply, above it rises evenly (curve per the refiner analysis, values A).

@@ -1,0 +1,18 @@
+[
+ {
+  "x": -1.02,
+  "z": 0.96,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "turns the crank of the winch"
+ },
+ {
+  "x": 1.05,
+  "z": 0.94,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "drives wedges into the block"
+ }
+]

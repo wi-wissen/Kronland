@@ -93,6 +93,14 @@ Forschungen; alles andere steht ausgegraut mit Schloss im Menü („In dieser Mi
 Simulation abgelehnt (`err.notInMission`). `unlock("barracks")` schaltet im Lauf frei. Ohne `available` (freies
 Spiel, eigene Szenarien, Mission 6) gibt es alles; Computergegner sind nie betroffen.
 
+## Entscheidungen merken
+
+`remember("clay")` hält fest, was der Spieler in dieser Mission getan hat (`state.deeds`, in Hash und Spielstand).
+Beim Sieg speichert der Browser die Taten des Kapitels (`recordWin`, `src/ui/mission/progress.js`); die nächste
+Kampagnenmission bekommt sie als Startoption `past` (`{ c2: ["clay"] }`, Teil des Zustands). `remembered("c2", "clay")`
+fragt ab. Kapitel ohne Eintrag liefern `default` (Standard `True`), damit Direktstart und alter Fortschritt niemanden
+bestrafen. Welche Taten im Finale zählen: [Kampagne](KAMPAGNE.md#was-ins-finale-mitgeht).
+
 ## Tribute (Kaufen oder Kämpfen)
 
 Wie im Vorbild: Ein Tribut ist ein Angebot im Missionsfeld („Angebote“). `offer(id, {"gold": 1200}, de=…, en=…,
@@ -107,7 +115,7 @@ Lager). `withdraw()` zieht zurück. Befehl der Oberfläche: `{ type: 'mission', 
 auswählt und die Figur antippt (Befehl `order: 'talk'`); dort startet `@on_talk(id)` mit dem Helden – die Mission
 entscheidet, ob es der richtige ist (sonst ein Hinweis wie „Ich warte auf Orrin“). `look` ist eine Rolle des
 Figuren-Manifests (`serf`, `worker.miner`, auch ein Held wie `hero.orrin`, der sich nach dem Gespräch per
-`remove()` + `add_hero()` anschließt), `speaker` lenkt die Dialogkamera auf die Figur. Die Figur ist ein eigenes
+`remove()` + `add_hero()` anschließt), `on_ice=True` erlaubt einen Platz auf dem Wasser, `speaker` lenkt die Dialogkamera auf die Figur. Die Figur ist ein eigenes
 Entity (`kind: 'npc'`), kämpft nicht und kann nicht angegriffen werden.
 
 ## Tutorial-Schritte
@@ -212,6 +220,11 @@ aller Kapitel vertont ist (außer den Hinweisen für den falschen Helden).
 **Dialogkamera** (`Engine.dialogFocus`, Einstellung „Kamera bei Dialogen“): Spricht eine sichtbare Figur (Held
 oder Gesprächsfigur), fährt die Kamera in 1,1 s auf Abstand 8 an sie heran (Nahansicht mit flachem Blick); nach
 dem letzten Satz fährt sie zurück. Bewegt der Spieler die Kamera selbst, bleibt sie dort.
+
+**Wald in Programmier-Missionen** (`Renderer.puzzleMap`, `src/render/peek.js`): Auf den kleinen Lernkarten (unter 48
+Kacheln) werden Bäume halb so groß und Büsche gar nicht gezeichnet, damit jeder Baum nur seine Kachel verdeckt und die Wege
+sichtbar bleiben. Was dennoch zwischen Kamera und gesteuerter Figur steht, wird um sie herum durchscheinend.
+
 **Freie Sicht** (`src/render/sightline.js`, `Engine.viewTurn`): Skriptkamera (`camera.jump_to`/`fly_to`, Tutorial-
 Kamerasprünge) und Dialogkamera prüfen, ob Baumkronen, große Felsen, Rohstoffhaufen, Häuser oder Gelände zwischen
 Kamera und den Figuren am Ziel stehen (bis 6 sichtbare Figuren im Umkreis von 2,5 Feldern, sonst der Zielpunkt;
@@ -234,8 +247,8 @@ zeigt ein Hinweis auf ein Gebäude, wechselt das Baumenü in dessen Kategorie. K
 | 2 | `c2` | `levels/c2-beaucroix/` | Beaucroix | Winter; Marktplatz und Handel, nach dem ersten Tausch: Malvors Herold, Kaserne frei, Zacke freikaufen (Tribut) oder Räuberlager stürmen (andere Nachgeschichte, `ending`), Lehmschuld beim Kaufmann als Nebenquest |
 | 3 | `c3` | `levels/c3-hagenfurt/` | Das Wetterwerk | Kommandomission ohne Burg in einem mit `world.*` geformten Tal: Tor oder zugefrorener Fluss (Posten bestechen), Wetterwerk auf der Insel, Flucht vor dem Tauwetter (60 s, Uhr), Baupläne sichern |
 | 4 | `c4` | `levels/c4-eisenhain/` | Eisenhain | Belagerung brechen, Taran als feindlicher Held, Söldner oder Leibeigene (Tribute), Bergmeister übergibt die Zacke |
-| 5 | `c5` | `levels/c5-morvale/` | Morvale | Herold macht die Dörfer neutral, Taran läuft nach den Regeln des Bestechens über (`convert`) und wird spielbar, Höfe schützen (Halteziel), Dörfer per Lieferung zurückgewinnen |
-| 6 | `c6` | `levels/c6-thronsee/` | Der Thronsee | Inselschloss im See (`world.moat`), Wetterkraftwerk erforschen oder Wissen kaufen, Winter auslösen, Sturm übers Eis; Malvors eigenes Kraftwerk (`world.island`, gleiche Regeln: `change_weather`) taut den See, Orrin wird verwundet |
+| 5 | `c5` | `levels/c5-morvale/` | Morvale | Herold macht die Dörfer neutral, Taran verweigert Malvors Befehl und wird nach Nelias Gespräch spielbar (`npc` → `add_hero`), Höfe schützen (Halteziel), Dörfer per Lieferung zurückgewinnen |
+| 6 | `c6` | `levels/c6-thronsee/` | Der Thronsee | Inselschloss im See (`world.moat`), Wetterkraftwerk erforschen oder Wissen kaufen, Winter auslösen, Sturm übers Eis; Malvors eigenes Kraftwerk (`world.island`, gleiche Regeln: `change_weather`) taut den See; auf der Insel Orrins Rettung (Uhr) und das Gespräch mit Nelias Vater, nach dem Malvors Leute überlaufen; Verbündete nach früheren Entscheidungen (`remembered`) |
 
 Story, Figuren und die Zuordnung zu den Siedler-5-Mechaniken: [Kampagne](KAMPAGNE.md).
 
@@ -260,17 +273,19 @@ Rekrutierplan, Steuerpolitik und ein kleines Skript für die Ziele. Allgemein ka
   (`talkTo`, wie ein Tippen), Kommandomission ohne Burg (nur Skript und Fähigkeiten).
 - Je Mission ein kleines Skript: Mission 1 Orrin treffen, Nelia zur Wurzel und beide Helden gegen die Eintreiber,
   Mission 2 Lehmschuld, Markt, Lehm/Stein gegen Taler, dann Freikauf, Mission 3 Trupp zur Insel (Helden dahinter),
-  Mission 4 Leibeigene aufnehmen, dann Belagerer angreifen, Mission 5 Lieferungen zuerst, Mission 6 Wissen kaufen,
+  Mission 4 Leibeigene aufnehmen, dann Belagerer angreifen, Mission 5 Lieferungen zuerst, Nelia zu Taran, Mission 6 Wissen kaufen,
   Wetterkraftwerk vor dem Heer, Malvors Kraftwerk vom Ufer beschießen, Winter mit 9 Truppen und voller Energie, dann
-  Sturm aufs Schloss.
+  Sturm aufs Schloss, Orrin retten, Nelia zu ihrem Vater.
 
-`playMission(id, seed, { passive })` spielt eine Mission headless und liefert einen Bericht
-(Sieg/Niederlage, Dauer, Minute jedes Ziels, Rohstoffkurven je Minute, Heeresgröße, Verluste, Skriptfehler als
-Warnungen). `passive: true` baut nur Wirtschaft (Gegenprobe: Mission 5 gewinnt er nie, Mission 6 verliert er).
+`playMission(id, seed, { passive, idle, past })` spielt eine Mission headless und liefert einen Bericht
+(Sieg/Niederlage, Dauer, Minute jedes Ziels, Rohstoffkurven je Minute, Heeresgröße, Verluste, längste Zeit ohne Dialogzeile, Skriptfehler als
+Warnungen). `passive: true` baut nur Wirtschaft (Gegenprobe: Mission 5 gewinnt er nie, Mission 6 verliert er); `idle: true` gibt gar keinen Befehl, `past` setzt
+die Entscheidungen früherer Kapitel.
 
 ```bash
 node scripts/campaign-matrix.js            # 6 Missionen × 4 Karten + Gegenproben, Tabelle
 node scripts/campaign-matrix.js c6 --json  # Rohdaten einer Mission
+node scripts/campaign-matrix.js c6 --alone # Finale ohne einen einzigen Verbündeten
 npx vitest run tests/sim/campaign.test.js  # Regression: 2 Karten je Mission + Gegenproben
 ```
 
@@ -281,15 +296,17 @@ Zeitlimit = spätester akzeptierter Sieg des Bots (Spielminuten). Ergebnisse auf
 
 | Mission | Limit | Siege | Dauer (min) | Verluste Bot (Hauptleute/Soldaten) | Weg des Bots | Passiver Bot |
 |---|---|---|---|---|---|---|
-| c1 Lindgrund | 20 | 4/4 | 6,3–7,1 | 0/0 | Helden gegen Eintreiber, Nachbardorf mit | – |
-| c2 Beaucroix | 30 | 4/4 | 8,4–9,6 | 0/0 | Freikauf (Lehmrabatt) | – |
-| c3 Wetterwerk | 20 | 4/4 | 3,6–4,2 | 0 / 4–9 | Schlucht, Posten bestechen | – |
-| c4 Eisenhain | 40 | 4/4 | 15,6–31,2 | 0–3 / 0–17 | Leibeigene, eigene Truppen | – |
-| c5 Morvale | 40 | 4/4 | 12,4–14,0 | 0–2 / 2–8 | Lieferungen | gewinnt nie (ohne Lieferungen kehren die Dörfer nicht zurück) |
-| c6 Thronsee | 60 | 4/4 | 40,3–46,8 | 0–1 / 1–12 | Wissen gekauft | verliert (Min. 32–37) |
+| c1 Lindgrund | 20 | 4/4 | 6,3–6,8 | 0/0 | Helden gegen Eintreiber, Nachbardorf mit | – |
+| c2 Beaucroix | 30 | 4/4 | 8,5–9,8 | 0/0 | Freikauf (Lehmrabatt) | – |
+| c3 Wetterwerk | 20 | 4/4 | 3,8–4,0 | 0–1 / 5–6 | Schlucht, Posten bestechen | – |
+| c4 Eisenhain | 40 | 4/4 | 21,5–28,9 | 0–1 / 2–7 | Leibeigene, eigene Truppen | – |
+| c5 Morvale | 40 | 4/4 | 7,4–26,6 | 0/0 | Lieferungen, Taran am Lager abgeholt, Moorbrook verteidigt | verliert (beide Höfe von Moorbrook, Min. 14–15) |
+| c6 Thronsee | 60 | 4/4 | 27,4–43,0 | 0–15 / 19–57 | Wissen gekauft, Orrin gerettet, Nelia beim Vater, alle Helfer aus den früheren Missionen | verliert (Burg, Min. 41–86) |
 
-Mission 4 schwankt stark je Karte: Auf 24 weiteren Karten gewinnt der Bot 22-mal, im Mittel nach etwa 19 Minuten
-(als Missionsdatei 21-mal nach etwa 17 Minuten). Der andere Weg der Kauf-oder-Kampf-Entscheidungen (Lager stürmen, Söldner) ist durch Tests in
+Ohne Helfer aus früheren Missionen (`--alone`) braucht der Bot für Mission 6 41,9–60,7 Minuten. Längste Zeit ohne ein
+gesprochenes Wort: höchstens 3,3 Minuten in allen Siegen, allein auf dem Thronsee bis 4. Mission 4 hängt an der Karte: Von sieben
+weiteren Seeds gewinnt der Bot sechs, auf Seed 42 kommt er gegen die Belagerer nicht voran.
+Der andere Weg der Kauf-oder-Kampf-Entscheidungen (Lager stürmen, Söldner) ist durch Tests in
 `tests/sim/missions.test.js` und `tests/sim/campaign.test.js` abgedeckt, aber nicht mit dem Bot durchgespielt.
 
 ### Designnotizen

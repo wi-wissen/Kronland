@@ -45,15 +45,15 @@ describe('Campaign: setup and texts', () => {
     let at = null;
     until(sim, () => { if (at === null && serfs() === 3) at = sim.mission.state.messages.at(-1)?.text.de; return objective(sim, 'wood').status !== 'hidden'; }, 3000);
     const texts = sim.mission.uiState(sim).messages.map((m) => m.text.de);
-    const find = texts.findIndex((x) => x.startsWith('Unter der Wurzel'));
+    const find = texts.findIndex((x) => x.startsWith('Vaters Handschuh'));
     expect(find).toBeGreaterThanOrEqual(0);
-    expect(texts.slice(find).length).toBe(12); // nothing lost, nothing in between
-    expect(texts[find + 1]).toMatch(/^Bei allen Märkten/);
-    expect(texts.at(-1)).toMatch(/^Holz zuerst/);
+    expect(texts.slice(find).length).toBe(14); // nothing lost, nothing in between
+    expect(texts[find + 1]).toMatch(/^Halt es mal ins Licht/);
+    expect(texts.at(-1)).toMatch(/^So, drei Paar Hände/);
     // the three serfs come back with the cheering villager (after the princess is proclaimed)
     expect(at).toMatch(/^Eine Prinzessin\?/);
     // every line is a script line: the dialogue box shows it for its time (dur), lines of a conversation never mix
-    expect(sim.mission.state.messages.slice(-12).every((m) => m.dur > 0)).toBe(true);
+    expect(sim.mission.state.messages.slice(-14).every((m) => m.dur > 0)).toBe(true);
   });
 
   it('the guard at the weatherworks speaks with the collector\'s voice and portrait', async () => {
@@ -172,8 +172,21 @@ describe('Campaign with bot', () => {
     expect(report.objectives.regain?.status).not.toBe('done');
   }, 120000);
 
-  it('Mission 6: without an army Malvor conquers the Ufersiedlung', () => {
-    const { report } = playMission('c6', undefined, { passive: true, maxMinutes: 45 });
+  it('Mission 5: who does nothing at all loses the farms of Moorbrook, no objective solves itself', () => {
+    const { report } = playMission('c5', undefined, { idle: true, maxMinutes: 30 });
+    expect(report.won).toBe(false);
+    expect(report.reason).toBe('granaries');
+    for (const [id, o] of Object.entries(report.objectives)) expect(o.status, id).not.toBe('done');
+  }, 120000);
+
+  it('Mission 6 is winnable without a single friend from the earlier missions', () => {
+    const { report } = playMission('c6', undefined, { past: { c1: [], c2: [], c3: [], c4: [], c5: [] } });
+    expect(report.won, `${report.reason} after ${report.minutes} min`).toBe(true);
+    expect(report.minutes).toBeLessThanOrEqual(TIME_LIMITS.c6);
+  }, 180000);
+
+  it('Mission 6: without an army and without friends from earlier missions Malvor conquers the Ufersiedlung', () => {
+    const { report } = playMission('c6', undefined, { passive: true, maxMinutes: 45, past: { c1: [], c2: [], c3: [], c4: [], c5: [] } });
     expect(report.won).toBe(false);
     expect(report.reason).toBe('hq');
   }, 180000);

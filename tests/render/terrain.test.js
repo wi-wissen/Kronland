@@ -7,7 +7,7 @@ vi.mock('../../src/render/textures.js', () => ({
   terrainTextures: () => new Proxy({}, { get: () => new THREE.Texture() }),
 }));
 
-const { Terrain } = await import('../../src/render/terrain.js');
+const { Terrain, forestCover } = await import('../../src/render/terrain.js');
 const { QUALITY_PRESETS } = await import('../../src/render/quality.js');
 const { ChunkedInstances } = await import('../../src/render/lod.js');
 const { Sim } = await import('../../src/sim/sim.js');
@@ -33,6 +33,9 @@ describe('Terrain.updateArea', () => {
     const sim = new Sim({ seed: 42 });
     const t = new Terrain(sim.map, sim.waterLevel, Q);
     const site = slopeSite(sim);
+    // Creating the game already levels under the start buildings; those events are in the mesh of `t` and must not be
+    // taken for the one of this site
+    sim.events = [];
     expect(levelSite(sim, site.x, site.y, 3, 3)).toBe(true);
     const ev = sim.events.find((e) => e.type === 'terrainChanged');
     t.updateArea(ev.x, ev.y, ev.w, ev.h);
@@ -41,6 +44,26 @@ describe('Terrain.updateArea', () => {
     expect(maxDiff(t.geometry.attributes.position.array, fresh.geometry.attributes.position.array)).toBeLessThan(1e-6);
     expect(maxDiff(t.geometry.attributes.normal.array, fresh.geometry.attributes.normal.array)).toBeLessThan(1e-4);
     expect(maxDiff(t.splatA, fresh.splatA)).toBeLessThan(1e-4);
+  });
+
+  it('stays equal to a rebuild after many sites, also at the map edges', () => {
+    const sim = new Sim({ seed: 7 }), m = sim.map;
+    const t = new Terrain(m, sim.waterLevel, Q);
+    const sites = [[0, 0], [m.width - 5, m.height - 5], [0, 40], [40, m.height - 5]];
+    for (let i = 0; i < 24; i++) sites.push([1 + ((i * 37) % 90), 1 + ((i * 53) % 90)]);
+    let levelled = 0;
+    sites.forEach(([x, y], i) => {
+      sim.events = [];
+      const w = 3 + (i % 3);
+      if (levelSite(sim, x, y, w, w)) levelled++;
+      for (const e of sim.events) t.updateArea(e.x, e.y, e.w, e.h);
+    });
+    expect(levelled).toBeGreaterThan(15);
+    const fresh = new Terrain(m, sim.waterLevel, Q);
+    expect(maxDiff(t.grid, fresh.grid)).toBeLessThan(1e-6);
+    expect(maxDiff(t.geometry.attributes.normal.array, fresh.geometry.attributes.normal.array)).toBeLessThan(1e-4);
+    expect(maxDiff(t.splatA, fresh.splatA)).toBeLessThan(1e-4);
+    expect(maxDiff(t.splatB, fresh.splatB)).toBeLessThan(1e-4);
   });
 
   it('building area (setPad) is exactly flat in the mesh at the sim height', () => {
@@ -76,5 +99,29 @@ describe('ChunkedInstances.shiftY', () => {
     expect(chunk.matrices[c.index * 16 + 13]).toBe(0); // hidden stays hidden
     const far = ci.chunks.find((ch) => ch !== chunk);
     expect(far.matrices[13]).toBe(0);
+  });
+});
+
+describe('Ground around buildings and in the woods', () => {
+  it('a building does not change the ground around it: bare earth comes from the tracks only', () => {
+    const sim = new Sim({ seed: 42 });
+    const t = new Terrain(sim.map, sim.waterLevel, Q);
+    const hq = sim.findBuilding(0, 'headquarters');
+    const a = t.splatA.slice(), b = t.splatB.slice();
+    t.setPad(7, hq.x, hq.y, hq.w, hq.h);
+    // the castle stands on level ground: same weights with and without its plot
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff = Math.max(diff, Math.abs(a[i] - t.splatA[i]), Math.abs(b[i] - t.splatB[i]));
+    expect(diff).toBeLessThan(0.05);
+  });
+
+  it('forest cover counts trees, not the tiles of a building', () => {
+    const W = 12, H = 12, flags = new Uint8Array(W * H), owner = new Int32Array(W * H);
+    let id = 1;
+    for (let y = 1; y < 5; y++) for (let x = 1; x < 5; x++) { flags[y * W + x] = OCCUPIED; owner[y * W + x] = id++; }
+    for (let y = 7; y < 11; y++) for (let x = 7; x < 11; x++) { flags[y * W + x] = OCCUPIED; owner[y * W + x] = 99; }
+    const f = forestCover({ width: W, height: H, flags, owner });
+    expect(f[3 * W + 3]).toBe(1);
+    expect(f[9 * W + 9]).toBe(0);
   });
 });

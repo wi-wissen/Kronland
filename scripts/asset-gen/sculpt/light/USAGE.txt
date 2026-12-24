@@ -1,0 +1,27 @@
+LIGHT VERSIONS OF A FIGURE
+
+Run in this folder:
+  Python: the environment of ../kit/setup.sh. Node packages: npm ci in the repository. The smith example reads vorlage/smith/ of the storage repository, cloned next to the game.
+  python light.py figures/smith.json            everything: out/<name>.glb, out/<name>.lod1.glb, then the check
+  ... light.py figures/smith.json near check                            single steps: bones see near far check (order matters; results kept in work/<name>/)
+
+New figure:
+  1. suggest.py master.glb Name    writes figures/<name>.json, shells sorted by bones. Good start for near, NOT enough for far.
+  2. parts.py master.glb           lists the shells (number, place, bones) for the config.
+  3. Edit the config, run light.py, look at the pictures, repeat.
+
+Config:
+  master, out, name, material      input and output; extra = clips from another file
+  bones     may_go = bones that may be merged, limit = allowed error in figure heights, want = target number,
+            apart = tools that keep their own bone (the game hides anvil, block and workpiece at a work place, but not the tongs)
+  near/far  triangles, texture size, jpeg [colour, normal]
+  far.skins shells that become one closed skin (head, trunk, arm, legs). Loose or open cloth: "sheet". Gloves stay on their own.
+  regions   shells/box/ball/bones + weight near/far (higher = denser), uv = more texture, drop = left out
+  backs     open cloth whose inside shows: gets back triangles, because the game draws front sides only
+  Boxes are in figure heights of the rest pose.
+
+Check: "missing" = share of the master's silhouette the light version leaves open (Smith: near 0.2 %, far 1.9 %). Above about 3 % for far: look for holes.
+It does not judge faces or textures, so look at the pictures as well.
+
+Pictures: sheet.py (head, clip, zoom, check), zooms.py, pictures.py faces|bodies|sizes|loop (needs PW_CHROMIUM=/opt/pw-browsers/chromium; pictures.py is set up for the smith).
+Game code test: node view/game.mjs Smith      Numbers: node sizes.mjs files...      Walking speed for the manifest: stride.py master.glb

@@ -8,8 +8,8 @@ Detailstufen (LOD) funktionieren.
 | Was | Wo | Wie gezeichnet |
 |---|---|---|
 | Gebäude | `public/models/buildings/*.glb` (+ `.lod1.glb`, `.lod2.glb`) | eigenes Objekt je Gebäude, Stufe nach Abstand |
-| Bäume, Busch | eigene Meshy-Modelle `public/models/buildings/tree_*.glb`, `bush.glb` (+ Winterfassung, `.lod2`/`.lod3`), siehe [Bäume und Büsche](#bäume-und-büsche); ohne Modelle prozedural (`src/render/nature.js`) | instanziert in Chunks (8×8 Kacheln), Stufe je Chunk |
-| Deko | prozedural (`src/render/nature.js`) + KayKit-Felsen und -Felsgipfel; Felsbrocken, Stümpfe, Rohstoffhaufen und Schächte mit gemalter Struktur (Fels, Rinde; `natureDetail`, triplanar, [Naturtexturen](BODEN.md#naturtexturen-bäume-büsche-felsen); Vergleich: `?nature=off`) | instanziert in Chunks (12×12 bzw. 6×6 Kacheln) |
+| Bäume, Busch | eigene, im Code gebaute Modelle `public/models/buildings/tree_*.glb`, `bush.glb` (+ Winterfassung, `.lod2`/`.lod3`), siehe [Bäume und Büsche](#bäume-und-büsche); ohne Modelle prozedural (`src/render/nature.js`) | instanziert in Chunks (8×8 Kacheln), Stufe je Chunk |
+| Deko | Felsen, Felsgipfel und Kiesel eigene, im Code gebaute Modelle (`public/models/buildings/rocks.glb`, siehe [Felsen und Rohstoffhaufen](#felsen-und-rohstoffhaufen)); Gras, Blumen, Schilf prozedural (`src/render/nature.js`); Stümpfe und Schachtgerüste mit gemalter Rinde (`natureDetail`, triplanar, [Naturtexturen](BODEN.md#naturtexturen-bäume-büsche-holz); Vergleich: `?nature=off`) | instanziert in Chunks (12×12 bzw. 6×6 Kacheln) |
 | Figuren | `public/models/characters/*.glb` + `manifest.json` | instanziert, GPU-Skinning aus gebackener Knochen-Textur |
 | Rückfall | `src/render/models.js` (prozedurale Figuren) | dieselbe Instanzierung, Körperteile als „Knochen“ |
 
@@ -25,12 +25,12 @@ Spielmodell bis zu doppelt so groß wie vorgesehen (Handy „hoch“, Zoom „na
 
 | Gruppe | Grenzen (Kacheln, Stufe „hoch“) | Stufen |
 |---|---|---|
-| Gebäude | 38 / 72 (niedrig: lod1 ab 21) | Original → lod1 (meist ~50–80 % mit der Textur des Originals; 9 stark reduzierte Modelle mit **eigener gebackener Textur**, [lodbake](#detailstufen-neu-aufbauen-lodbake)) → lod2 (~25–45 %, **eigene 256er-Textur**, eigenständig; smithy2, stable2, weather_plant noch mit Eckfarben). Ist das Original noch nicht geladen, die lod2 aber schon, steht sie für das ganze Gebäude (`assetState` = 1). Ruinen, Brücke, Lagerfeuer und Kanone haben keine Stufen (`ownAsset` lädt keine) |
+| Gebäude | 38 / 72 (niedrig: lod1 ab 21) | Original → lod1 (meist ~50–80 % mit der Textur des Originals; 9 stark reduzierte Modelle mit **eigener gebackener Textur**, [lodbake](#detailstufen-neu-aufbauen-lodbake)) → lod2 (~25–45 %, **eigene 256er-Textur**, eigenständig). Ist das Original noch nicht geladen, die lod2 aber schon, steht sie für das ganze Gebäude (`assetState` = 1). Ruinen, Brücke, Lagerfeuer und Kanone haben keine Stufen (`ownAsset` lädt keine) |
 | Bäume | Bildschirmhöhe 80 / 40 px, gerechnet mit einem Teil der Baumhöhe (`TREE_LOD_HEIGHT`: hoch 0,5, mittel 0,4, niedrig 0,6) – Modellbäume sind doppelt so hoch wie die früheren und wechseln so bei denselben Abständen (Desktop ~30 / 62 Kacheln), mittel früher; niedrig spart über die gröberen Stufen und den Stufenfaktor 0,8 (0,6 · 0,8 ≈ 0,5), sonst wären auf dem Handy hochkant in Spielhöhe alle Bäume Fernform | Modell (~1000–2100 Dreiecke) → `.lod2` (~550–1400) → **Impostor** (Bildtafel, 2 Dreiecke, ohne Schattenwurf; siehe [unten](#ferne-bäume-als-impostor); Rückfall `.lod3` mit eigener 128er-Textur). Auf „niedrig“ fehlt das Original: `.lod2`, dann Impostor. Prozeduraler Rückfall: detailliert → einfach → Fernform (≈20–40 Dreiecke) |
 | Busch (Modell) | 26 | `.lod2` (~950 Dreiecke, mit Schatten) → Impostor (2 Dreiecke, ohne Schattenwurf; Rückfall `.lod3`) |
 | Figuren | Bildschirmhöhe 80 / 28 / 12 gerenderte px (unter 3 px weg) | **Nahmodell**, flüssig → **Spielmodell** (lod1), 24 Bilder/s ohne Mischung → Spielmodell, 8 Bilder/s → starr. Wechsel Nah ↔ Spiel mit 0,35 s Dither-Überblendung |
-| Felsen (prozedurale Büsche) | 62 | mit Schatten → ohne Schattenwurf (gleiche Geometrie) |
-| Kleine Deko (Gras, Blumen, Kiesel) | ab 66 weg | schrumpft vorher im Shader in den Boden (kein Aufploppen); ein Chunk fällt weg, sobald er ganz hinter dem Ende des Schrumpfens liegt |
+| Felsen | 45 | Modell (~40–80 Dreiecke, mit Schatten) → Fernform (~12–57, ohne Schattenwurf). Rückfall ohne Modelle und prozedurale Büsche: 62, gleiche Geometrie ohne Schattenwurf |
+| Kleine Deko (Gras, Blumen, Kiesel) | 21, ab 66 weg | Gras und Blumen: voll → einfache Halme (7 Dreiecke, auf „niedrig“ immer); schrumpft vorher im Shader in den Boden (kein Aufploppen); ein Chunk fällt weg, sobald er ganz hinter dem Ende des Schrumpfens liegt |
 
 Faktor je Grafikstufe: hoch 1, mittel 0,8, niedrig 0,55 (Figuren, Bäume, Felsen und Büsche mindestens 0,8).
 Werte stehen in `LOD_PROFILES` und `LOD_TIERS`. Hat eine Gruppe weniger Geometrien als Stufen, fallen die
@@ -45,20 +45,20 @@ Im Code: `window.__kronland.renderer.lodStats()`.
 
 ## Bäume und Büsche
 
-Eigene Modelle aus der Gebäude-Pipeline (Konzept → Meshy, `assets-src/buildings/<name>/`), Tabelle und
-Auswahl-Logik in `src/render/treeModels.js`, Geometrie und Material in `src/render/nature.js`
+Eigene, vollständig im Code gebaute Modelle (`scripts/asset-gen/sculpt/flora/`: `trees.py` je Art, `build.sh` baut alle zwölf
+samt `.lod2`/`.lod3`), ohne Bild- oder 3D-Generator. Tabelle und Auswahl-Logik in `src/render/treeModels.js`, Geometrie und Material in `src/render/nature.js`
 (`treeModelVariants`, `bushModelVariant`):
 
 | Art | Modell | Winter | Höhe im Spiel (Kacheln, ×0,78–1,22) |
 |---|---|---|---|
-| Eiche (Laub) | `tree_oak` | `tree_oak_winter` (kahl, Kreuz) | 3,4 |
-| Buche (Laub) | `tree_beech` | `tree_beech_winter` (kahl, Kreuz) | 3,8 |
-| Birke (Laub, jeder 5.) | `tree_birch` (Kreuz) | `tree_birch_winter` (kahl, Kreuz) | 3,0 |
+| Eiche (Laub) | `tree_oak` | `tree_oak_winter` (kahl) | 3,4 |
+| Buche (Laub) | `tree_beech` | `tree_beech_winter` (kahl) | 3,8 |
+| Birke (Laub, jeder 5.) | `tree_birch` | `tree_birch_winter` (kahl) | 3,0 |
 | Fichte (Nadel) | `tree_spruce` | `tree_spruce_winter` (verschneit) | 4,4 |
 | Kiefer (Nadel) | `tree_pine` | `tree_pine_winter` (verschneit) | 4,8 |
-| Busch (Deko) | `bush` | `bush_winter` (fehlt sie: Schnee aus dem Shader) | 0,95 |
+| Busch (Deko) | `bush` | `bush_winter` (verschneit) | 0,95 |
 
-Maßstab: Wohnhaus Stufe 1/2/3 ist auf 3×3 Kacheln 3,1 / 4,0 / 5,9 hoch (Modellbox nach `fittedModel`); Laubbäume
+Maßstab: Wohnhaus Stufe 1/2/3 ist auf 3×3 Kacheln 3,1 / 3,8 / 4,3 hoch (ohne Fahne); Laubbäume
 etwa so hoch wie das zweistöckige Wohnhaus, Nadelbäume höher. Die Modelle werden beim Laden auf den Boden gestellt,
 mittig ausgerichtet und auf diese Höhe gebracht (`fitNatureGeometry`, Maß vom Original, damit alle Stufen
 deckungsgleich sind).
@@ -67,28 +67,25 @@ deckungsgleich sind).
   Wasser (Nadelanteil 10 % im Tal bis 100 % hoch oben) und einem Hash aus Kennung und Kachel (`treeHash`,
   `pickTreeVariant`) – derselbe Baum hat immer dieselbe Art; Drehung, Größe (0,78–1,22) und Farbton aus demselben
   Hash. Gefällte Bäume hinterlassen an derselben Stelle einen Stumpf (bei Modellbäumen 1,8× größer).
-- **Kreuz für flache Modelle**: Kahle Winter-Laubbäume und die Sommerbirke sind fast flach; Original und eine um 90°
-  gedrehte Kopie werden zu einer Geometrie zusammengeführt (`crossGeometry`) – von allen Seiten voll, ein
-  Zeichenaufruf, doppelte Dreiecke.
-- **Detailstufen**: `.lod2` (Textur des Originals, `build-lods.mjs`), als Fernstufe der [Impostor](#ferne-bäume-als-impostor);
-  `.lod3` (Rückfall mit `?impostor=off` und ohne Render-Ziele, eigene 128er-Textur,
-  `node scripts/asset-gen/lodbake/lodbake.mjs tree_oak --levels lod3:250:128 --fp 2,2`, Birke 480 Dreiecke, sonst
-  verliert sie den Stamm). Nur Original, `.lod2` und `.lod3` werden geladen. Die alte `.lod3` aus `build-lods.mjs`
-  teilte den Atlas des Originals: Farben verschmierten, der Eiche fehlte der Stamm (SSIM in Fernansicht 0,2–0,3 → 0,4–0,7,
-  Bilder in `docs/img/lod/`). Eine neue `.lod2` (1 080 statt 1 395 Dreiecke) war nur gleichwertig und blieb alt.
+- **Farbton je Baum** (`treeTint`): Laubbäume streuen weit in Helligkeit und Grünton (Eichen am weitesten, 0,74–1,22), damit ein
+  reiner Eichenwald nicht zu einer Masse verschmilzt; Nadelbäume nur wenig.
+- **Kreuz für flache Modelle** (`cross`, `crossGeometry`): Original und eine um 90° gedrehte Kopie in einer Geometrie, doppelte
+  Dreiecke. Die heutigen Modelle sind rundum gebaut und brauchen es nicht mehr.
+- **Detailstufen**: `.lod2` (Textur des Originals), als Fernstufe der [Impostor](#ferne-bäume-als-impostor);
+  `.lod3` (Rückfall mit `?impostor=off` und ohne Render-Ziele, eigene 128er-Textur). Alle Stufen kommen aus `flora/build.sh`.
 - **Material**: Textur und Normalen-Textur des Modells, weich schattiert, beidseitig; Wind über `natureMaterial`
   (Krone wiegt ab der Biegehöhe `bend`, der Stamm darunter steht fest), Farbton je Instanz. Eine Stufe mit eigener
   Textur (`.lod3`) bekommt ein eigenes Material gleicher Art (`levelMaterials`, `materials[i]` je Stufe); Winter-Tausch
   (`applySeason`) und Renderer nehmen je Stufe ihr Material.
 - **Winter**: `applyWeather` → `setNatureSeason` tauscht je Chunk-Gruppe nur Geometrie und Material der
   Stufen (`applySeason`); Instanz-Matrizen und Farben bleiben, keine Arbeit pro Bild. Die Winterfassungen werden
-  beim ersten Winter nachgeladen (`loadNatureModels`, ~4 MB); bis dahin – oder ohne Datei (z. B. `bush_winter`) –
+  beim ersten Winter nachgeladen (`loadNatureModels`, ~1,4 MB); bis dahin – oder ohne Datei –
   trägt die Sommerfassung die Schneekappe des Shaders. Die Winterfassungen selbst haben Schnee im Modell (Shader-Schnee
   aus) und eine nur schwache Farbvariation (kein gelb getönter Schnee).
 - **Leistung** (Karte Seed 42, 611 Bäume, Burg im Blick, Dreiecke samt Schattenpass, Zoom 28): hoch Desktop
   ~1,4 Mio. (vorher ~0,33 Mio.), niedrig Handy ~48 000 (vorher ~27 000), niedrig Desktop ~140 000 (vorher ~36 000) – vor allem die Bäume der mittleren
-  Stufe. Download: Sommerfassungen (Original, `.lod2`, `.lod3`) 3,8 MB beim Start, Winterfassungen 3,4 MB beim
-  ersten Winter.
+  Stufe. Download: Sommerfassungen (Original, `.lod2`, `.lod3`) 1,1 MB beim Start, Winterfassungen 1,4 MB beim
+  ersten Winter (vorher 3,8 und 3,4 MB). Die neuen Modelle zeichnen im Wald rund ein Drittel weniger Dreiecke als die alten.
 - **Rückfall**: Fehlt ein Sommermodell (`?no-models`, Ladefehler), zeichnet das Spiel die prozeduralen Bäume
   und Büsche wie früher.
 
@@ -118,6 +115,38 @@ Wetterzyklus) oder mit `forest: 'conifer'` in der Mission überwiegend Nadelwald
 Kiefern (kahler Stamm, Krone oben) nur im dichten Wald (≥ 8 Nachbarbäume im Umkreis von 2 Kacheln), sonst Fichten;
 einzeln stehende Bäume sind meist Eichen, an Waldrändern Birken.
 
+## Felsen und Rohstoffhaufen
+
+Vollständig im Code gebaut wie die Bäume (`scripts/asset-gen/sculpt/rocks/`), ohne Bild- oder 3D-Generator. **Eine** Datei
+`public/models/buildings/rocks.glb` mit allen Modellen auf **einem** gemeinsamen Atlas (Farbe 1024, Normalen 512); jedes Modell ist ein
+Netz mit eigenem Namen, `<name>_far` die Fernform mit denselben Ecken. Namen und Sitz im Boden: `src/render/rockModels.js`.
+
+| Modelle | Was | Dreiecke nah / fern |
+|---|---|---|
+| `boulder_slab`, `_split`, `_lean`, `_round`, `_group` | breite Platte, gespaltener Block, lehnendes Paar, runder bemooster, kleine Gruppe | 49–77 / 18–23 |
+| `peak_tooth`, `_ridge`, `_steps` | Felsgipfel auf hohen Kämmen: fünf bis sechs ungleich hohe, gebrochene Zacken (`Kit.crag`), fein geschichtet bemalt | 85–91 / 50–57 |
+| `rock`, `rockB`, `pebbles` | kleine Steine, Kiesel | 39, 56, 23 / 12, 17, – |
+| `pile_clay`, `_stone`, `_iron`, `_sulfur`, `_gold` | Lehmklumpen (orange, rund), helle behauene Blöcke, dunkle Brocken mit rostrotem Erz, gelbe Kristalle, Goldklumpen (nur aus Skripten) | 190–245 |
+
+- **Bauweise** (`rocks.py`): Ein Stein ist eine Menge von Ebenen (`Kit.block`, `round`, `crystal`, `mound`). Das Spielnetz ist seine
+  Hülle mit wenigen Ecken; weiche Kanten, Bänke, behauene Flächen, Risse, Moos, Flechten, Schatten und dunkler Fuß stehen in Farbe und
+  Normalen des Atlas. Die Unterseite fehlt, die Seiten reichen in den Boden. Neu bauen (~30 s, Python mit numpy, scipy, numba, Pillow):
+
+  ```bash
+  PY=python REPO=$PWD scripts/asset-gen/sculpt/rocks/build.sh   # → rocks/out/rocks.glb, nach public/models/buildings/ kopieren
+  ```
+- **Im Gelände** (`Renderer.buildScatter`, `rockSeat`): Felsen legen sich mit dem Hang schräg und sinken am steilen Hang tiefer ein, damit
+  nichts schwebt. An steilen Wänden liegen **keine** Felsen (`BOULDER_SLOPE`: Abfall des Bodens rund um den Stein), nur auf flachen Stellen
+  und am Fuß; auf Schneekuppen auch nicht. Dass die Kachel gesperrt ist, zeigt der Felsboden selbst – die Felsen sind reine Deko, die Sperre
+  ist das `CLIFF`-Flag der Simulation. **Gipfel** sucht `peakSpot` bis 5 Kacheln um ihre Stelle auf dem Kamm: längs ausgerichtet, nur wo der
+  Boden auf beiden Seiten etwa gleich abfällt (`peakSeat`), so tief, dass der Fuß ringsum im Boden bleibt, auf schmalen Kämmen kleiner,
+  sonst gar nicht. Haufen folgen dem Hang ebenso und schrumpfen beim Abbau (0,55–1).
+- **Winter**: keine eigene Fassung. Der Schnee des Shaders richtet sich hier nach der Normalen-Textur (`normalSnow` in `natureMaterial`),
+  liegt also auf Oberseiten und Simsen mit scharfer Kante; auf Rohstoffhaufen nur halb (`uSnowCap` 0,5), am Schacht gar nicht,
+  damit die Farbe lesbar bleibt.
+- **Schacht**: Steinring und Rohstoffhaufen aus denselben Modellen, der Wimpel nimmt ein Farbfeld am unteren Rand des Atlas (`swatchUv`).
+- **Rückfall**: Fehlt die Datei (`?no-models`, Ladefehler), zeichnet das Spiel einfache Vielflächner in Grau bzw. Rohstofffarbe.
+
 ## Detailstufen erzeugen
 
 ```bash
@@ -128,8 +157,7 @@ node scripts/build-lods.mjs --ratios 0.5,0.2 --errors 0.01,0.04 datei.glb
 
 Vereinfacht wird mit meshoptimizer (`simplifyWithAttributes`, Normalen und UV gewichtet, damit Farben der
 Paletten-Textur nicht verrutschen). Skinning bleibt erhalten. Die LOD-Dateien enthalten keine Animationen
-und keine Texturbilder – das Spiel nimmt Material und Clips vom Original. `scripts/build-assets.sh` ruft das
-Skript am Ende automatisch auf. Optionen: `--keep-textures` (Stufe behält eine eigene Textur),
+und keine Texturbilder – das Spiel nimmt Material und Clips vom Original. Optionen: `--keep-textures` (Stufe behält eine eigene Textur),
 `--strict-seams` (UV-Nähte nicht verschieben, sonst Farbstreifen über Inselgrenzen), `--bake` (letzte Stufe mit
 Eckfarben, siehe unten), `--out pfad/x.lod{n}.glb`. Gewicht der UV beim Vereinfachen: Gebäude 5, Figuren 2
 (`LOD_UV_WEIGHT` überschreibt).
@@ -160,7 +188,7 @@ nicht geladen werden, nimmt das Spiel die prozedurale Figur (`procedural`), eben
       "lods": 1,                     // Anzahl Farmer.lod1.glb … (Pipeline-Figuren: 1 = Spielmodell)
       "height": 0.95,                // Zielhöhe in Kacheln (1 Kachel ≈ 1 m im Spiel); oder "scale"
       "yaw": 0,                      // Drehung, falls das Modell nicht nach +Z schaut (Bogenmaß)
-      "uvGrid": [8, 4],              // Raster für uvCells (KayKit: 8×4 Farbfelder)
+      "uvGrid": [8, 4],              // Raster für uvCells (z. B. 8×4 Farbfelder)
       "clips": {                     // Spiel-Schlüssel → Clip-Name in der GLB
         "idle": "Idle", "walk": "Walk", "run": "Run",
         "chop": "Chop", "mine": "Pickaxe", "hammer": "Hammer", "build": "Build", "carry": "Carry",
@@ -172,6 +200,7 @@ nicht geladen werden, nimmt das Spiel die prozedurale Figur (`procedural`), eben
       "mask": ["Farmer.mask.png", null], // Masken-Textur je Stufe (R = Spielerfarbe, G = Tönung); ein Name gilt für alle
       "rim": 0,                      // optional: Randlicht an den Kanten (Standard aus – wirkte als helle Linien)
       "props": { "Axe": ["chop"], "Hammer": ["hammer", "build"] } // Werkzeuge: nur in diesen Clips sichtbar
+      // optional: "clipHide" (abgeleiteter Clip ohne eigenen Amboss), siehe „Arbeitsplätze am Gebäude“
     }
   },
   "roles": {
@@ -232,6 +261,11 @@ Nahmodell die Detailtextur trägt. Skelett und Animationen teilen sich alle Stuf
 erscheinen. Beim Backen bekommt jedes Werkzeug einen eigenen „Knochen“: die Lage des Werkzeug-Knotens
 (darf eigene Animation haben, z. B. zwischen beiden Händen ausgerichtet). In anderen Clips wird er auf
 einen Punkt zusammengezogen. Kein Shader-Zweig, keine zusätzlichen Zeichenaufrufe.
+
+**Fertige Figur einbauen:** `node scripts/asset-gen/install-figure.mjs <Ordner> <Modell>` übernimmt Nah- und Ferndatei
+(Skelett und Bewegungen nur in der Ferndatei) und trägt Clips und Werkzeuge ins Manifest ein. Das Netz `Load` ist die Last
+und nur beim Tragen (`carry`) zu sehen; Arbeiter mit eigener Last tragen den Rohstoff damit sichtbar vom Lager zur Werkstatt.
+Steckt die Last im Körpernetz (Knochen `prop_*`, nur in `carry` sichtbar), setzt das Skript `load: true`; bei älteren Figuren von Hand eintragen. Bringt das Gebäude das Werkstück mit (Amboss), braucht die Figur einen Eintrag `clipHide` für `forge` (Vorbild `Smith`).
 
 **Bögen und Armbrüste** sind dagegen Teil des Meshy-Netzes (kein `props`-Teil, an die Hand gewichtet): Form und Lage
 in der Hand kommen aus Konzept und Meshy-Modell. Der Bogen der Bogenschützen und Bogenräuber ist ein flaches, geknicktes
@@ -514,6 +548,49 @@ nutzbar), Fernmodell 30. Eine Figur mit 9 Clips und Fernmodell kostet rund 95 Cr
 Arbeitsbewegungen: Holzhacken und Spitzhacke als Text-Bewegung, Hämmern aus der Meshy-Bibliothek
 („Heavy_Hammer_Swing“) – Text-Bewegungen fürs Hämmern blieben zu klein, um aus Spielhöhe zu wirken.
 
+## Figuren reparieren (`scripts/asset-gen/sculpt/`)
+
+Behebt Fehler an vorhandenen Figuren ohne Bild-zu-3D-Generator. **Probestand:** Die Ergebnisse liegen nur in `review/sculpt/`
+(nicht in Git), im Spiel sind weiterhin die bisherigen Figuren. Netz, Gesicht und Bemalung der Figur bleiben erhalten.
+
+- `repaint.py` + `grade.py`: Farbabgleich mit dem Konzeptblatt (`sheet.png`, Rohdatei). `repaint.py` legt die vier Ansichten auf
+  das Modell, `grade.py` misst daran nur, wie weit jedes Material danebenliegt, und verschiebt es als Ganzes. Die Projektion selbst
+  wird nicht verwendet, sie hinterlässt Kanten und Flecken.
+- `nelia`: verfeinert die Gesichtsdreiecke an Ort und Stelle (Nase glatt, Strähne aus dem Auge, Mund zu öffnen, Lider), gibt Umhang
+  und Zopf eigene Knochen, trennt Umhang, Arme und Rumpf in eigene Schalen, ersetzt die Ärmel und ergänzt Finger-Knochen, Schwert
+  und Scheide (`Sword` nur im Angriff sichtbar, `Hilt` sonst).
+- `smith`: Ellbogen und Handgelenke dort, wo man sie sieht, Hammer starr in der Faust, Schürze am Rumpf, Schmiede-Clip mit
+  Amboss und Zange, Kopf als ein starres Stück.
+- `moves.py`: die Bewegungen beider Figuren (Stehen, Gehen, Tragen, beim Schmied auch Rennen und Jubeln), gerechnet statt aus dem Generator:
+  Füße bleiben am Boden, Arme und Beine per IK. Nur `die` stammt noch aus dem alten Clip.
+- `library.py` + `motions.json`: **gemeinsame Bewegungen**. Fast alle Figuren teilen Skelett und Abläufe. Stehen, Gehen, Rennen, Jubeln
+  und Schwerthieb sind von Figuren mit passendem Skelett (`Serf`, `Swordsman`) abgenommen und unabhängig vom Skelett gespeichert; `play(J, clip)` setzt sie
+  auf jede Figur mit gemessenen Gelenken um. Neue Abläufe in `CLIPS` eintragen.
+- `joints.mjs`: misst bei allen Figuren, wie weit Ellbogen und Knie neben dem Körper liegen (Ellbogen über 5 cm = Reparaturfall).
+- `mend.py`: allgemeiner Weg für weitere Figuren, Maße je Figur in `FIG`. Verwachsene Stellen zwischen Arm und Mantel werden verdoppelt statt
+  gelöscht (`part`), kaputte Ärmel und Werkzeuge neu gebaut (`sleeves`, `stick` bei Orrin). Stand und nächste Schritte: [FIGUREN-UEBERGABE.md](FIGUREN-UEBERGABE.md).
+- `fresh/`: **Schmied ganz neu nach dem Konzeptblatt** (`worker_smith`), ohne altes Netz. `head.py`/`body.py` sind die Formen als Volumen,
+  `headcol.py`/`bodycol.py` die gerechnete Bemalung, `bake.py` macht daraus ein Netz mit Textur (braucht zusätzlich `bpy`),
+  `rig.py` gibt ihm Gelenke, Gewichte, Amboss und dieselben Bewegungen aus `moves.py`.
+- `fresh/v3/`: **aktuelle Fassung des neuen Schmieds**, eigenständig (eigenes Skelett, Normal- und Rauheitskarte, gerechnete Schürze aus
+  `cloth.py` auf 20 Knochen, Holzkiste beim Tragen). `library3.py` spielt die gemeinsamen Bewegungen ab. Ordner und `motions.json` in ein
+  Arbeitsverzeichnis kopieren, dort `SHEET=<sheet.png> bash all.sh`, dann `python clips.py` (→ `smith_v3.glb`); `verify.py`/`check.py` messen Fußrutschen, Hammertreffer und Durchdringungen.
+
+Fallen: Die Knochen der generierten Skelette liegen beim Schmied bis zu 10 cm neben dem Körper. Darum dreht alles um Gelenke, die am
+Netz gemessen sind (`J` in `smith.py`/`nelia.py`), und die Gewichte werden daran neu berechnet. Tangenten mitschreiben, sonst wirkt das Gesicht facettiert. Figuren immer in Nahaufnahme aus mehreren Winkeln neben der
+heutigen Fassung prüfen.
+
+```bash
+pip install numpy scipy numba scikit-image trimesh embreex fast-simplification xatlas pillow opencv-python-headless  # Python 3.11
+node scripts/asset-gen/sculpt/extract.mjs Smith <arbeit>                       # Skelett, Clips, Nahmodell
+python scripts/asset-gen/sculpt/repaint.py <arbeit> Smith <sheet.png>          # Farben messen ...
+python scripts/asset-gen/sculpt/grade.py <arbeit> Smith                        # ... und sanft angleichen
+python scripts/asset-gen/sculpt/build.py smith <arbeit>                        # oder nelia
+node scripts/asset-gen/sculpt/pack.mjs <arbeit>/smith Smith review/sculpt/SmithPlus.glb
+python scripts/asset-gen/sculpt/fresh/bake.py <arbeit> && python scripts/asset-gen/sculpt/fresh/rig.py <arbeit>   # Schmied neu
+node scripts/asset-gen/sculpt/pack.mjs <arbeit>/fresh Smith review/sculpt/SmithFresh.glb
+```
+
 ## Neue Figur einbauen
 
 1. GLB nach `public/models/characters/` legen (Format siehe oben).
@@ -583,10 +660,10 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
 - Teamfarbe: `build` färbt den Wimpel je Spielerfarbe um (Blau, Rot, Grün, Ocker) und schreibt vier Dateien.
   Lücken zwischen den UV-Inseln werden gefüllt.
 - Einbinden: `BUILDING_ASSETS` in `src/render/assets.js` (Typ → Datei je Stufe) und `OWN_BUILDING_MODELS` (eigene
-  Modelle stehen ohne den grauen Steinsockel, den das Spiel unter KayKit-Gebäude legt).
+  Modelle stehen ohne den grauen Steinsockel, den das Spiel unter prozedurale Gebäude legt).
 - Detailstufen: `build` schreibt `.lod1`/`.lod2` mit `build-lods.mjs`; danach `lodbake.mjs <name> --out review/lodbake` und
   je Stufe mit `lodbake/sheet.mjs` entscheiden (lod2 neu fast immer; lod1 neu nur bei Rissen/Fremdfarben in der alten oder
-  starker Reduktion), gewählte Dateien nach `public/models/buildings/`. Bewegliche Teile vorher in `MOVING_PARTS` eintragen.
+  starker Reduktion), gewählte Dateien nach `public/models/buildings/`.
 - Prüfen: `node scripts/asset-gen/ingame.mjs <ordner> --build residence --levels 3` stellt Stufe 1–3 nebeneinander.
 - Alle Konzeptbilder samt Vorgängerfassungen bleiben in `assets-src/buildings/<id>/` (Artwork-Ablage).
 - **Zwei Ansichten:** `back <id>` erzeugt eine Rückansicht (`concept-back.png`); `model` schickt dann beide Bilder an
@@ -594,24 +671,31 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
   Passt die Rückansicht nicht zur Vorderansicht (anderes Seitenverhältnis), nur aus der Vorderansicht bauen.
 - **Ohne Wimpel** (`spec.banner: false`): Ruinen und neutrale Objekte. **Ohne Symbol** (kein `spec.icon`): Bild 1 bleibt
   leer, die Beschreibung trägt allein (Brücke, Lagerfeuer).
-- **Einpassen im Spiel:** je Achse auf die Grundfläche (`OWN_BUILDING_FILL` vergrößert einzelne Modelle),
-  Gruben versenkt mit dunkler Öffnung (`OWN_BUILDING_PIT`: `ground` = Anteil unter der Bodenscheibe, das Modell liegt
-  3 cm über dem Gelände). Darunter liegt eine „Folie“ (`src/render/pit.js`, einmal je Modell gerechnet): Draufsicht
-  gerastert (höchste Fläche je Zelle bis knapp über der Bodenscheibe), tiefe Zellen ohne Verbindung nach außen
-  (Flood-Fill, Lücken im Wall bis 2 Zellen überbrückt) = Loch; Inseln (Eimer) gefüllt, zugebaute Stücke (Hütte,
-  Kohlenhaufen) verworfen; weichgezeichnete Kontur per Marching Squares, nicht konvex, nie über den Randwall hinaus.
-  Gemalte Textur: Erde in der Farbe `rim` am Rand (weich ausgeblendet) → Schwarz in der Mitte (Abstand zum Rand),
-  Erdklumpen als Rauschen. Kein Loch gefunden → alte schwarze Hülle (`shrink`).
-  `gallows`: stellt zwei Holzpfosten mit Querbalken unter einen frei schwebenden Eimerklotz (`hangerBeam`) – Notbehelf,
-  falls Meshy die Stützen verliert. Derzeit ungenutzt: `clay_mine` ist neu erzeugt (nur Vorderansicht; mit Rückansicht
-  hatte Meshy den Galgen verloren und den Boden zum Erdklotz gemacht, alte Fassung in `assets-src/buildings/clay_mine/old-v1/`).
-- **Baustelle und Trümmer** (Gerüst, Bauphasen stage_A–C, `destroyed` aus dem KayKit-Paket): gemalte Bretter und
-  Mauerwerk triplanar darübergelegt (`src/render/painted.js`, Texturen `planks`/`masonry` aus `ground.mjs`); bläuliche
-  Steine werden warm grau. Vergleich mit `?nature=off`, auf Stufe „niedrig“ aus.
+- **Einpassen im Spiel:** je Achse auf die Grundfläche; Modelle in Kacheln (`OWN_BUILDING_ZERO`) stehen in eigener Größe, Burg und
+  Kanonenturm reichen 0,1 Kacheln in den Boden (`OWN_BUILDING_SINK`; ohne Bodenplatte),
+  Bergwerke siehe unten.
+- **Baustelle und Trümmer** (`scaffolding`, `stage_A`–`stage_C`, `destroyed`): eigene bemalte Modelle ohne Detailstufen, beim Start geladen.
+  Die drei Bauphasen zeigen dasselbe Haus; sie werden nach der kürzeren Seite eingepasst, damit die Ecken auch auf 4×3 stehen bleiben.
+  Der Trümmerhaufen wächst mit dem Bauplatz.
 - **Sonderfälle:** Brücke (`bridge`) als ganzes Modell, nur der Mittelteil wird gestreckt (`bridgeAssetModel`);
   Ruinen je Typ (`RUIN_ASSETS`: `village_ruin`, `house_ruin`, sonst Trümmer); Siedlungsplätze (nur dort darf ein
   Dorfzentrum stehen) zeigen die Dorfzentrum-Ruine – wie im Vorbild ein verlassenes Dorfzentrum zum Wiederaufbau; Lagerfeuer (`campfire`) mit Flammen als
-  Partikel. Alle werden bei Bedarf nachgeladen.
+  Partikel. Alle werden bei Bedarf nachgeladen. Die Fahnen der Brücke wehen, die Mitte streckt sich auf 2 bis 9 Felder
+  (Punkte dafür als Kommazahlen, `floatGeometry`; gepackte Werte rissen ab 8 Feldern). Ruinen und Lagerfeuer behalten ihren Boden bei y = 0,
+  werden aber mit dem Platz skaliert. Zerstörte Gebäude rauchen, bis die Ruine verschwindet; Siedlungsplätze und Grundmauern in Missionen nicht.
+
+### Bergwerke in der Landschaft
+
+Nur Darstellung (`src/render/mineGround.js`); Simulation, Begehbarkeit und Kartenhöhen bleiben unberührt. Alle vier Bergwerke
+(Lehm, Schwefel, Stein, Eisen) sind **Gruben** mit einem echten Loch im Gelände:
+- `src/render/buildingData/<modell>.pit.json` enthält `outline` (Umriss des Lochs in Feldern ab Platzmitte, höchstens 1,45 weit).
+  Boden des Modells bei y = 0, Schacht darunter; der Rand des Modells überdeckt die Schnittkante.
+- Offen, sobald der Baukörper steht; neuer Umriss beim Ausbau, zu nach dem Abriss. Leere Schächte zeigen eine Markierung auf ebenem Boden.
+- **Technik:** Unter der Grube werden die groben Dreiecke feldweise herausgenommen und durch ein Bodenstück mit Loch und
+  demselben Material ersetzt. `Terrain.heightAt()` liefert weiter den geschlossenen Boden (Auswahl, Bauvorschau, Figuren am Rand);
+  tiefer liegende Arbeitsplätze geben ihr `y` selbst an (Rampe in `stone_mine3`).
+- **Am Ufer** läge der Schacht unter der Wasserfläche: Ein unsichtbarer Deckel mit dem Umriss des Lochs (nur Tiefenpuffer, `lid()`)
+  hält das Wasser aus dem Bild.
 
 ### Detailstufen neu aufbauen (`lodbake/`)
 
@@ -630,9 +714,7 @@ die Textur darauf:
 
 Budget nach Bildschirmgröße beim Umschalten (38 / 72 Kacheln, auf „niedrig“ ab 21, Retina doppelt): Formfehler ≤ 1,5 px
 (`PX_ERR`), lod1 ≤ 40 % der Dreiecke, lod2 so viele Dreiecke wie die bisherige lod2 (sonst 35 %), Textur ~3,5 Texel je
-Pixel Modellhöhe (lod1 ≤ 512 + Normal-Map 256, lod2 ≤ 256). Jede Stufe bringt damit ihre eigene Textur mit. Bewegliche Teile
-(`MOVING_PARTS`) vereinfacht `lowmesh.mjs` getrennt vom Gebäude (`LM_PARTS`), sonst verschmilzt der Rotor mit dem Turm; der
-Zylinderschnitt im Spiel arbeitet danach wie beim Original (`moving-parts.mjs out.png ../../review/lodbake/farm2.lod2`).
+Pixel Modellhöhe (lod1 ≤ 512 + Normal-Map 256, lod2 ≤ 256). Jede Stufe bringt damit ihre eigene Textur mit.
 
 ```bash
 BLENDER=/pfad/blender node scripts/asset-gen/lodbake/lodbake.mjs castle house --out review/lodbake
@@ -646,7 +728,6 @@ node scripts/asset-gen/lodbake/withmat.mjs house.glb house.lod1.glb alt1.glb   #
 `src/render/assets.js`) und gilt wie die Eckfarben-Stufe als eigenständig: Die texturierte lod2 steht für das Gebäude,
 solange das Original lädt (`standalone`, `assetState` = 1). Teamfarbe: `teamMaterial` klont je Ausgangsmaterial und
 Spielerfarbe, wirkt also auf jede Stufe mit Magenta in ihrer Textur (`finalize.mjs` löscht Magenta außerhalb der Wimpel).
-Gruben (`OWN_BUILDING_PIT`) messen die Öffnung immer am Original.
 
 **Entscheidung je Gebäude und Stufe (Oktober 2026):** Jede Stufe jedes Gebäudes per Vergleichsbild (Original / alt / neu
 in Spielzoom, Nahaufnahme und Wechselgröße, SSIM, Dreiecke, KB) nach festen Kriterien (Risse, fremde Farbflecken,
@@ -669,27 +750,51 @@ Tangenten ohnehin (`bareParts`). Nicht übernommen.
 
 ### Bewegliche Teile (Flügel, Räder, Wetterhahn)
 
-Meshy liefert jedes Gebäude als **ein** Netz. `src/render/movingParts.js` schneidet beim Laden die Dreiecke in einem
-Zylinder um eine Achse heraus (`MOVING_PARTS`: Drehpunkt, Achse, Radius, Bereich entlang der Achse, Tempo,
-Ausschlusskästen) und hängt sie als eigene Gruppe an den Drehpunkt; Original und Detailstufen teilen die
-Modellkoordinaten, darum gilt ein Eintrag für alle drei. Lange Splitter, die über die Schnittgrenze reichen (Meshy
-verbindet Flügel und Turm oft mit einem Dreieck), fallen weg (`bridge`, Standard 0,08). Ist eine Hälfte des Rotors im Modell kaputt, nimmt `half` (Richtung quer zur Achse)
-nur die gute Hälfte und setzt sie um 180° gedreht auf die andere Seite. Der Renderer dreht die Gruppen
-mit der Animationszeit – bei Pause und auf Baustellen stehen sie, bei zuletzt gesehenen Feindgebäuden auch.
+Jedes bewegliche Teil ist ein eigener Knoten im Modell und trägt seine Bewegung in den `extras`, siehe [Leben im Gebäude](#leben-im-gebäude).
+Der Renderer dreht die Knoten mit der Animationszeit (`src/render/movingParts.js`) – bei Pause und auf Baustellen stehen sie, bei zuletzt gesehenen
+Feindgebäuden auch. Die alte Schneidetabelle für Meshy-Modelle aus einem Netz (`MOVING_PARTS`) gibt es nicht mehr.
 
-| Modell | Teil |
+### Arbeitsplätze am Gebäude
+
+Eine Datei je Modell (Stufe): `src/render/buildingData/<name>.spots.json`, wichtigster Platz zuerst (`x`, `z` in Kacheln von
+der Mitte des Grundstücks, `y` über dem Boden, `yaw`, `clip`). Ein weiteres Gebäude braucht
+1. diese Dateien aus dem Gebäudebau (kein Eintrag im Code, `buildingData.js` liest den Ordner),
+2. Modelle in Kacheln: Mitte im Ursprung, Boden bei y = 0, rund 0,92 × Grundstück breit
+   (`tests/render/workSpots.test.js` prüft das), und die Namen in `OWN_BUILDING_ZERO` (`assets.js`): Solche Modelle zeichnet
+   `fittedModel` unverändert in eigener Größe, darum dürfen Fahnen und Flügel über das Grundstück ragen.
+
+Bringt das Gebäude das Werkzeug mit (Amboss), leitet das Manifest einen Clip ab, in dem die Knochen der Figur
+verschwinden: `"clips": { "forge": "forge" }` und `"clipHide": { "forge": { "from": "hammer", "bones": ["anvil", …] } }`.
+Er wird beim Backen erzeugt und kostet nur Zeilen in der Knochentextur. Plätze mit einem solchen Clip bekommen nur Figuren, die ihn haben. Bisher kann
+das nur der neue Schmied; die Schmiedin schlägt weiter vorn und tiefer, sie steht darum nur an den übrigen Plätzen.
+Arbeiten in einer Schmiede nur Frauen, bleibt der Amboss frei, bis es auch sie neu gibt. Am Amboss der Schmiede steht in der
+Datei darum `forge`, nicht `hammer`.
+
+### Leben im Gebäude
+
+Neue Modelle liefern bewegliche Teile als eigene Knoten (Ursprung im Drehpunkt), das glTF-Feld `extras` sagt, wie sie sich
+bewegen. Muster: die Schmiede (`scripts/asset-gen/sculpt/buildings/new/smithy_text/`).
+
+| `extras` | Wirkung |
 |---|---|
-| `windwheel` | beide Windräder auf der Turmspitze (untere Hälfte aus der oberen, `half`) |
-| `weather_tower` | Wetterhahn (langsam), Schalenkreuz darunter (schnell) |
-| `farm2`, `farm3` | Mühlenflügel (Holzgerüst bzw. Steinturm) |
-| `sawmill2` | Wasserrad (seine Rückseite ist auf die Wand gemalt und bleibt stehen) |
-| `stonemason2` | Rad auf dem Gestell hinter dem Haus |
+| `wave: { dir, amount }` | Fahne, Tuch: weht im Vertex-Shader (`wave.js`), auch im Schatten. `dir` zeigt zum freien Ende, `amount` in Kacheln |
+| `turn: { axis, speed }` | dreht stetig (Bogenmaß je Sekunde): Flügel, Räder |
+| `swing: { axis, angle, speed }` | pendelt um ± `angle`: Blasebalg, Glocke, Schild |
 
-Bewusst ohne: Seilräder der Fördertürme (klein und mit dem Gerüst verwachsen) und die Uhr (Zeiger nur gemalt).
-Werte finden und prüfen: `node scripts/asset-gen/moving-parts.mjs out.png farm2 [--c x,y,z --zoom 3] [--p '<JSON>']
-[--show part|rest] [--turn 0.8 --az 1.2]` zeigt Vorder-, Seiten- und Draufsicht mit Raster in Modelleinheiten
-(Teil grün) und eine Schrägansicht mit gedrehtem Teil; `--show part|rest` zeigt nur eine Seite des Schnitts, so
-fallen mitgeschnittene Wandstücke und zurückgebliebene Flügelreste auf. Ein neu erzeugtes Modell braucht neue Werte.
+Mit `"when": "work"` läuft ein Teil nur, solange jemand im Gebäude arbeitet, mit weichem An- und Auslauf. Achsen gelten im
+eigenen Raum des Knotens.
+Komprimiert wird das Netz in einem Kindknoten (`<teil>_mesh`), sonst landet die Skalierung der Komprimierung im bewegten Knoten.
+
+Feuer, Rauch, Dampf, Funken, Glühen und Wasserstrahlen kommen aus `src/render/buildingData/<name>.effects.json` (Achsen und Maße wie bei den
+Arbeitsplätzen, `size` in Kacheln, `when` wahlfrei) über die vorhandenen Partikel (`buildingEffects.js`, `effects.js`); im Modell
+liegt nur die Glut. Funken an einem Arbeitsplatz sprühen genau beim Hammerschlag der Figur dort, ohne Figur in Abständen.
+Ein `smoke`-Ort ersetzt den Eintrag in `CHIMNEY` (`Renderer.js`). `glow` nimmt eine `color` (Wetterkraftwerk: kühl weiß). `water` (Brunnen) fliegt als
+Wurfbogen von `x, y, z` in Richtung `dir` nach `to`. Lagerfeuer und Ruinen haben eigene Dateien (`campfire`, `house_ruin`, `village_ruin`, `destroyed`).
+
+Alles folgt der Spielzeit und steht in der Pause still. Außerhalb des Bildes, im Bau und bei nur erinnerten Feindgebäuden bewegt sich
+nichts, in der Fernstufe bleibt nur der Rauch. Die Grafikstufe dünnt die Partikel aus, „Niedrig“ lässt `glow` weg. Beschädigte
+Gebäude unter 50 % zeigen nur noch Rauch und Brand des Schadens. Jeder bewegte Knoten kostet je
+sichtbarem Gebäude einen Zeichenaufruf, mit Schatten zwei (große Schmiede mit Fahne und Blasebalg: vier). Darum sparsam: ein bis drei Knoten.
 
 ## Pferd (Reittier)
 
@@ -752,6 +857,21 @@ node scripts/asset-gen/horse.mjs --preview out.glb  # nur Rig + Clips (für rend
 - **Prüfen:** `tests/tools/gait.test.js` (Hufbahnen, Fußfolge, IK), `tests/render/mount.test.js` (Sattel, Tempo, Hufe der
   Datei rutschen nicht), `e2e/cavalry.spec.js`; Spielfotos: `node scripts/asset-gen/ingame.mjs <ordner> --army lightCav1 --march`.
 
+## Wildtiere
+
+Alle Tiere stecken in einer Datei, `public/models/nature/wildlife.glb` (180 KB, ein Atlas 1024×512). Sie sind nicht generiert, sondern im
+Code modelliert (Distanzfelder aus `sculpt/sdf.py`), reduziert, abgewickelt und bemalt:
+
+```bash
+<python> scripts/asset-gen/sculpt/animals.py [aus.glb]   # numpy, scipy, scikit-image, xatlas, fast_simplification, pillow; rund 15 s
+```
+
+- **Netze:** `deer` (1350 Dreiecke) und `deer.far` (368), `hare` (554), `bird` (348), `duck` (352), `butterfly` (20).
+- **Fell und Gefieder:** `skins` in den `extras` verschiebt die Texturkoordinaten: Hirsch/Ricke, braun/weiß (Hase, Winter),
+  graue/weiße Taube, Erpel/Ente, vier Schmetterlinge. Ricken und Kitze sind dasselbe Netz: Geweihknochen auf null, andere Größe.
+- **Knochen:** Ruhelage in `extras.bones`, Sohlen in `extras.feet`; kein glTF-Skin und keine Clips. Die Bewegung rechnet
+  `src/render/wildlifePose.js` (Gangarten in `GAITS`, Haltungen in `POSTURES`).
+
 ## Lauftempo
 
 Die Beine laufen mit der Bodengeschwindigkeit mit (`strideSpeed`/`strideRate` in `src/render/characters.js`):
@@ -761,3 +881,17 @@ hinten gleitet (Median über alle Bildpaare). Abspieltempo = tatsächliche Gesch
 Schritten fast auf der Stelle (~0,3 Kacheln/s); volles Schritthalten wäre ×7, darum ist das Tempo auf 0,6–2,2
 begrenzt. Ein Clip mit echter Schrittlänge (Meshy „Walking“ ohne „in place“-Dämpfung) bräuchte keine Grenze.
 
+## Leben im Gebäude
+Jedes Gebäude hat mindestens die wehende Fahne und, wo es passt, ein bis zwei weitere Bewegungen. Das Spiel bewegt die Teile selbst, die Modelle
+liefern nur getrennte Teile und Orte:
+- **Eigener Knoten je Teil**, Ursprung im Drehpunkt, in Nah- und `lod1`-Fassung (in `lod2` darf es fest sein). In `extras` steht genau eins davon,
+  `axis` immer als `{"x":0,"y":0,"z":1}` im eigenen Raum des Knotens:
+  - `wave: { "dir": {"x":1,"y":0,"z":0}, "amount": 0.05 }` für Fahnen, Wimpel, Wäsche, Zeltbahnen. Ursprung an der Stange, `dir` zeigt zum freien Ende,
+    `amount` in Kacheln. Das Tuch braucht mindestens 6 × 2 Felder, sonst knickt es.
+  - `turn: { "axis": …, "speed": 1.2 }` für Mühlenflügel, Wasserrad, Tretrad, Wetterhahn (Bogenmaß je Sekunde). Muster: `new/farm_text/`.
+  - `swing: { "axis": …, "angle": 0.15, "speed": 1.5 }` für Glocke, Schild, Laterne, Kranhaken, Blasebalg. Alle drei dürfen `"when": "work"` haben,
+    dann laufen sie nur, solange gearbeitet wird.
+- **Feuer, Rauch, Funken** kommen vom Spiel, nicht aus dem Modell: Glut und Holzscheite modellieren, **keine festen Flammen**. Die Orte stehen in
+  `<name>.effects.json`: `[{ "kind": "fire", "x": 0.4, "y": 0.5, "z": 0.3, "size": 0.25, "when": "work" }]`, in Kacheln, Achsen wie `spots.json`.
+  Arten: `fire` (Esse, Ofen, Feuerstelle), `smoke` (Schornstein), `steam` (Kessel), `sparks` (Amboss, Guss), `glow` (Fenster, Kristall, Schmelze).
+- Nichts darf beim Bewegen in Wand, Dach oder Arbeiter stoßen: die Endstellungen mit ansehen.

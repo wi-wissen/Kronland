@@ -1,0 +1,418 @@
+{
+ "name": "Smith",
+ "material": "Schmied",
+ "master": "../../../../../figures-store/vorlage/smith/smith_master.glb",
+ "out": "out",
+ "extra": [
+  {
+   "clip": "die",
+   "file": "../../../../../figures-store/vorlage/smith/smith_die.glb",
+   "map": {
+    "hammer": "tool_hammer",
+    "anvil": "prop_forge",
+    "block": "prop_forge",
+    "tongs": "prop_tongs",
+    "workpiece": "prop_forge",
+    "crate": "prop_crate"
+   }
+  }
+ ],
+ "bones": {
+  "may_go": [
+   "apron_",
+   "fingertips",
+   "thumbtip",
+   "thumb_",
+   "fingers",
+   "toe_"
+  ],
+  "limit": 0.001,
+  "want": 36,
+  "apart": [
+   "tongs"
+  ]
+ },
+ "near": {
+  "rings": 2,
+  "triangles": 15900,
+  "texture": 2048,
+  "jpeg": [
+   80,
+   62
+  ],
+  "poses": 26
+ },
+ "far": {
+  "triangles": 2090,
+  "texture": 1024,
+  "jpeg": [
+   80,
+   74
+  ],
+  "poses": 26,
+  "skins": [
+   {
+    "what": "head",
+    "shells": [
+     0,
+     1,
+     2,
+     3,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18
+    ],
+    "voxel": 0.005
+   },
+   {
+    "what": "trunk",
+    "shells": [
+     4,
+     19,
+     20,
+     21,
+     22,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48
+    ],
+    "box": [
+     -1,
+     1,
+     0.46,
+     1,
+     -1,
+     1
+    ],
+    "voxel": 0.006
+   },
+   {
+    "what": "right arm",
+    "shells": [
+     23,
+     25
+    ],
+    "voxel": 0.006
+   },
+   {
+    "what": "left arm",
+    "shells": [
+     24,
+     26
+    ],
+    "voxel": 0.006
+   },
+   {
+    "what": "legs",
+    "shells": [
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59
+    ],
+    "voxel": 0.006
+   },
+   {
+    "what": "crate",
+    "shells": [
+     64
+    ],
+    "voxel": 0.008,
+    "smooth": 1.0,
+    "first": 400
+   },
+   {
+    "what": "tongs",
+    "shells": [
+     62
+    ],
+    "voxel": 0.006,
+    "grow": 0.002,
+    "first": 400
+   },
+   {
+    "what": "apron below the belt with its pocket",
+    "shells": [
+     33,
+     40
+    ],
+    "box": [
+     -1,
+     1,
+     0,
+     0.5,
+     -1,
+     1
+    ],
+    "voxel": 0.0045,
+    "sheet": true,
+    "grow": 0.0055
+   },
+   {
+    "what": "block",
+    "shells": [
+     61
+    ],
+    "voxel": 0.01,
+    "first": 400
+   }
+  ]
+ },
+ "groups": [
+  [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18
+  ],
+  [
+   23,
+   25
+  ],
+  [
+   24,
+   26
+  ],
+  [
+   27
+  ],
+  [
+   28
+  ],
+  [
+   29,
+   30,
+   31,
+   32
+  ],
+  [
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40
+  ],
+  [
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59
+  ],
+  [
+   60
+  ],
+  [
+   61
+  ],
+  [
+   62
+  ],
+  [
+   63
+  ],
+  [
+   64
+  ]
+ ],
+ "backs": [
+  {
+   "shells": [
+    33
+   ],
+   "box": [
+    -1,
+    1,
+    0,
+    0.455,
+    -1,
+    1
+   ]
+  },
+  {
+   "what": "inside of the scarf behind the neck",
+   "shells": [
+    48
+   ],
+   "box": [
+    -1,
+    1,
+    0.7,
+    1,
+    -1,
+    0.02
+   ]
+  }
+ ],
+ "regions": [
+  {
+   "what": "face",
+   "shells": [
+    0,
+    2,
+    5,
+    6
+   ],
+   "near": 6,
+   "far": 4,
+   "uv": 2.0
+  },
+  {
+   "what": "beard, brows, hair",
+   "shells": [
+    9,
+    12,
+    13
+   ],
+   "near": 5,
+   "far": 3,
+   "uv": 1.8
+  },
+  {
+   "what": "hands",
+   "shells": [
+    27,
+    28
+   ],
+   "near": 3,
+   "far": 1.5
+  },
+  {
+   "what": "painted on instead of built",
+   "shells": [
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "drop": "far"
+  },
+  {
+   "what": "apron below the belt lies under its pocket, keep it whole",
+   "shells": [
+    33
+   ],
+   "box": [
+    -1,
+    1,
+    0,
+    0.5,
+    -1,
+    1
+   ],
+   "keep": true,
+   "far": 0.6
+  },
+  {
+   "what": "seen in one clip only",
+   "shells": [
+    60,
+    61,
+    62,
+    63,
+    64
+   ],
+   "far": 0.3,
+   "near": 0.5
+  },
+  {
+   "what": "round outlines",
+   "shells": [
+    7,
+    8,
+    17,
+    18
+   ],
+   "near": 3
+  },
+  {
+   "what": "tools with thin or many parts",
+   "shells": [
+    62,
+    64
+   ],
+   "far": 0.7
+  },
+  {
+   "what": "block and anvil",
+   "shells": [
+    60,
+    61
+   ],
+   "far": 0.7
+  },
+  {
+   "what": "eyelids: the thin rim around the eyeballs",
+   "shells": [
+    0
+   ],
+   "box": [
+    -0.055,
+    0.055,
+    0.865,
+    0.915,
+    0.03,
+    0.1
+   ],
+   "near": 9
+  }
+ ],
+ "key_tolerance": 0.0005,
+ "auto_backs": true
+}

@@ -2,6 +2,7 @@
 // The player acts on the simulation exclusively through commands, as the AI and the network will later.
 
 import { Sim } from '../sim/sim.js';
+import { mapSeats, ownMapOptions } from '../sim/ownMap.js';
 import { BUILDINGS } from '../sim/data/buildings.js';
 import { BALANCE } from '../sim/data/balance.js';
 import { RESOURCES } from '../sim/data/resources.js';
@@ -50,6 +51,8 @@ const FIGURE_KINDS = new Set(['unit', 'worker', 'soldier', 'leader', 'hero', 'np
 const figureLook = (role) => (role === 'bandit.bow' ? 'banditBow' : role === 'bandit' ? 'bandit' : role.replace(/^soldier\./, '').replace(/\.leader$/, ''));
 
 /** Dialogue camera: distance close to the figure, duration of the move, pause before the return move (ms) */
+// A line that shows a place (say(…, look=…)): distance for a spot of radius 0, more for larger places
+const LOOK_DIST = 13, LOOK_MAX = 34;
 const DIALOG_DIST = 8, DIALOG_FLY_MS = 1100, DIALOG_BACK_MS = 1200;
 /** Figures checked for the clear view of a scripted camera move: kinds, search radius (tiles), at most this many. */
 const VIEW_FIGURES = new Set(['unit', 'worker', 'soldier', 'leader', 'hero', 'npc']);
@@ -107,7 +110,8 @@ const FIGHT_TARGETS = new Set(['unit', 'worker', 'leader', 'soldier', 'hero']);
 export class Engine {
   /**
    * @param {HTMLCanvasElement} canvas
-   * @param {{ seed?: number, onUi?: (state: any) => void, difficulty?: string, players?: number, hero?: string, fog?: boolean }} opts
+   * @param {{ seed?: number, onUi?: (state: any) => void, difficulty?: string, players?: number, hero?: string, fog?: boolean, map?: any }} opts
+   *   map: scenario of the world editor whose map a free game is played on
    */
   constructor(canvas, opts = {}) {
     this.player = 0;
@@ -123,11 +127,14 @@ export class Engine {
       // Mission or scenario (world editor, file): players, opponents and setup come from the definition
       // (players of kind 'ai' become computer opponents inside the simulation)
       const start = { ...(opts.world ? { world: opts.world } : {}), tracks };
-      this.sim = opts.scenario ? createScenarioSim(opts.scenario, { seed: opts.seed, ...start }) : createMissionSim(opts.mission.id, { seed: opts.mission.seed, ...start });
+      this.sim = opts.scenario ? createScenarioSim(opts.scenario, { seed: opts.seed, ...start }) : createMissionSim(opts.mission.id, { seed: opts.mission.seed, past: opts.mission.past, ...start });
     } else {
-      this.sim = new Sim({ seed: opts.seed ?? 1, players, heroes, fog: opts.fog ?? true, tracks });
+      // Free game: random map or an own map from the world editor (src/sim/ownMap.js)
+      const start = { seed: opts.seed ?? 1, players, heroes, fog: opts.fog ?? true, tracks };
+      this.sim = new Sim(opts.map ? ownMapOptions(opts.map, start) : start);
       // AI opponents for all other players (inside the simulation)
-      for (let p = 1; p < players; p++) addAi(this.sim, p, opts.difficulty ?? 'normal');
+      const n = opts.map ? Math.min(players, mapSeats(opts.map)) : players;
+      for (let p = 1; p < n; p++) addAi(this.sim, p, opts.difficulty ?? 'normal');
     }
     // Setting changed during the game: a command (lockstep-safe), never a direct write into the simulation
     this.offSettings = onSettingChange(({ key }) => { if (key === 'tracks') this.syncTracks(); });
@@ -1486,20 +1493,21 @@ export class Engine {
   /**
    * Dialogue camera: if a figure speaks that can be seen (hero, conversation figure), the camera moves close to it;
    * when the dialogue is over, back to the old spot. If the player moves the camera themselves, it stays
-   * where they put it. Pure rendering (setting "Kamera bei Dialogen").
-   * @param {{ speaker?: string|null }|null} msg the currently shown message (null: no dialogue any more)
+   * where they put it. A line with `look` shows that place instead of the speaker. Pure rendering (setting "Kamera bei Dialogen").
+   * @param {{ speaker?: string|null, look?: {x:number, y:number, r:number} }|null} msg the currently shown message (null: no dialogue any more)
    */
   dialogFocus(msg) {
     clearTimeout(this.dialogCamBack);
     if (!this.renderer || !setting('dialogCamera')) return;
     const rig = this.renderer.rig;
-    const pos = msg?.speaker ? this.speakerPos(msg.speaker) : null;
+    const look = msg?.look, want = look ? Math.min(LOOK_MAX, LOOK_DIST + look.r * 1.4) : DIALOG_DIST;
+    const pos = look ? { x: look.x + 0.5, z: look.y + 0.5 } : msg?.speaker ? this.speakerPos(msg.speaker) : null;
     if (pos) {
       if (!this.dialogCam || this.dialogCam.taken) this.dialogCam = { x: rig.target.x, z: rig.target.z, dist: rig.dist, yaw: rig.yaw, pitch: rig.pitch, taken: false };
       // already close (same speaker, conversation partner next door): do not approach again
-      if (Math.hypot(rig.target.x - pos.x, rig.target.z - pos.z) < 1.5 && Math.abs(rig.dist - DIALOG_DIST) < 0.5) return;
-      const td = Math.min(rig.dist, DIALOG_DIST);
-      this.camFly = { fx: rig.target.x, fz: rig.target.z, tx: pos.x, tz: pos.z, fd: rig.dist, td, view: this.viewTurn(pos.x, pos.z, td, [pos]), t0: performance.now(), ms: DIALOG_FLY_MS };
+      if (Math.hypot(rig.target.x - pos.x, rig.target.z - pos.z) < 1.5 && Math.abs(rig.dist - want) < 0.5) return;
+      const td = look ? want : Math.min(rig.dist, want);
+      this.camFly = { fx: rig.target.x, fz: rig.target.z, tx: pos.x, tz: pos.z, fd: rig.dist, td, view: look ? null : this.viewTurn(pos.x, pos.z, td, [pos]), t0: performance.now(), ms: DIALOG_FLY_MS };
       return;
     }
     // no (visible) speaker any more: back after a short pause – if the next sentence follows right away, it stays

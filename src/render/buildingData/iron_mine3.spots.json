@@ -1,0 +1,26 @@
+[
+ {
+  "x": -0.77,
+  "z": 1.07,
+  "y": 0,
+  "yaw": -1.571,
+  "clip": "hammer",
+  "what": "turns the crank of the winch"
+ },
+ {
+  "x": 1.14,
+  "z": 0.52,
+  "y": 0,
+  "yaw": -1.9,
+  "clip": "hammer",
+  "what": "loads the mine cart"
+ },
+ {
+  "x": 1.1,
+  "z": -0.46,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "picks waste rock out of the cart below the chute"
+ }
+]

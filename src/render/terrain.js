@@ -5,29 +5,39 @@
 // is computed by the simulation (sim/systems/terrain.js); updateArea() takes changed heights into the mesh.
 
 import * as THREE from 'three';
-import { WATER, CLIFF } from '../sim/map.js';
+import { WATER, CLIFF, OCCUPIED } from '../sim/map.js';
 import { terrainTextures, TEX_REPEAT, ROCK_REPEAT } from './textures.js';
 import { getQuality } from './quality.js';
+import { smooth, vnoise } from './noise.js';
+import { tileShoreDistance, sampleField } from './waterField.js';
+import { GRASS_TONE_GLSL } from './meadow.js';
 
 /** Centimetres per world unit in height. */
 export const HEIGHT_SCALE = 360;
 
-const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-
-/** Small rendering noise (not used in the simulation). */
-function vnoise(x, y, seed) {
-  const h = (i, j) => {
-    let n = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(seed, 1442695041)) | 0;
-    n = Math.imul(n ^ (n >>> 13), 1274126177);
-    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-  };
-  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
-  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-  const a = h(xi, yi) + (h(xi + 1, yi) - h(xi, yi)) * sx;
-  const b = h(xi, yi + 1) + (h(xi + 1, yi + 1) - h(xi, yi + 1)) * sx;
-  return a + (b - a) * sy;
-}
 const fbm2 = (x, y, seed) => vnoise(x, y, seed) * 0.6 + vnoise(x * 2.1, y * 2.1, seed + 1) * 0.3 + vnoise(x * 4.3, y * 4.3, seed + 2) * 0.1;
+
+/**
+ * How deep in the woods a tile lies (0 open … 1 dense): share of trees within two tiles. Buildings occupy several tiles with
+ * the same owner and do not count.
+ * @param {import('../sim/map.js').TileMap} map @returns {Float32Array}
+ */
+export function forestCover(map) {
+  const { width: W, height: H, flags, owner } = map;
+  const tree = new Uint8Array(W * H), out = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const k = y * W + x, o = owner?.[k];
+    if (!(flags[k] & OCCUPIED) || (flags[k] & WATER)) continue;
+    const same = o && ((x > 0 && owner[k - 1] === o) || (x < W - 1 && owner[k + 1] === o) || (y > 0 && owner[k - W] === o) || (y < H - 1 && owner[k + W] === o));
+    if (!same) tree[k] = 1;
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let n = 0;
+    for (let j = Math.max(0, y - 2); j <= Math.min(H - 1, y + 2); j++) for (let i = Math.max(0, x - 2); i <= Math.min(W - 1, x + 2); i++) n += tree[j * W + i];
+    out[y * W + x] = smooth(2, 9, n);
+  }
+  return out;
+}
 
 export class Terrain {
   /**
@@ -44,8 +54,12 @@ export class Terrain {
     this.M = quality.margin;                 // border terrain in tiles
     this.waterY = waterLevel / HEIGHT_SCALE - 0.12;
     this.waterLevelY = waterLevel / HEIGHT_SCALE;
+    /** Height of the drawn water surface: a little above the water line, the water shader draws the bank (water.js) */
+    this.surfaceY = this.waterY + 0.08;
 
-    /** Building surfaces whose edge corners lie exactly on the plane (id → rectangle) */
+    /** Called after updateArea() with the affected world area @type {((a: any) => void)|null} */
+    this.onArea = null;
+    /** Building surfaces whose edge corners lie exactly on the plane (id → rectangle, y0: fixed height instead of that of the map) */
     this.pads = new Map();
     // corner heights = mean of the adjacent tiles
     this.corners = new Float32Array((W + 1) * (H + 1));
@@ -76,7 +90,7 @@ export class Terrain {
     let acc = null;
     for (const r of this.pads.values()) {
       if (r.x > i1 || r.x + r.w < i0 || r.y > j1 || r.y + r.h < j0) continue;
-      const v = map.heights[map.idx(r.x, r.y)] / HEIGHT_SCALE;
+      const v = r.y0 ?? map.heights[map.idx(r.x, r.y)] / HEIGHT_SCALE;
       for (let j = Math.max(j0, r.y); j <= Math.min(j1, r.y + r.h); j++) for (let i = Math.max(i0, r.x); i <= Math.min(i1, r.x + r.w); i++) {
         const k = j * (W + 1) + i;
         acc ??= new Map();
@@ -158,7 +172,20 @@ export class Terrain {
     return this.gridY((i + this.M) * this.R, (j + this.M) * this.R);
   }
 
-  /** Height at any world position (bilinear on the fine grid, matches the mesh). */
+  /** Values of a mesh attribute (`size` per point) between the points, split into triangles like the mesh. @returns {number[]} */
+  sample(x, z, data, size) {
+    const { GW, GH, R, M } = this;
+    const fx = Math.max(0, Math.min(GW - 1, (x + M) * R)), fz = Math.max(0, Math.min(GH - 1, (z + M) * R));
+    const i = Math.min(GW - 2, Math.floor(fx)), j = Math.min(GH - 2, Math.floor(fz)), u = fx - i, v = fz - j, k = j * GW + i;
+    const lower = u + v <= 1, out = [];
+    for (let q = 0; q < size; q++) {
+      const a = data[k * size + q], b = data[(k + 1) * size + q], c = data[(k + GW) * size + q], d = data[(k + GW + 1) * size + q];
+      out.push(lower ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v));
+    }
+    return out;
+  }
+
+  /** Height at any world position (matches the triangles of the mesh): the one height for everything that stands on the ground. */
   heightAt(x, z) {
     const fx = (x + this.M) * this.R, fz = (z + this.M) * this.R;
     const i = Math.floor(fx), j = Math.floor(fz);
@@ -222,33 +249,12 @@ export class Terrain {
     const nrm = this.geometry.attributes.normal.array;
     const wl = this.waterLevelY;
     const snowLine = wl + 9.2;
-    // precompute water and cliff proximity per tile once
-    if (!this.tileInfo) {
-      const info = new Float32Array(W * H * 2);
-      const S = W;
-      // distance to the water (tiles, up to 4)
-      const dist = new Int8Array(W * H).fill(9);
-      const q = [];
-      for (let k = 0; k < W * H; k++) if (map.flags[k] & WATER) { dist[k] = 0; q.push(k); }
-      for (let qi = 0; qi < q.length; qi++) {
-        const k = q[qi], x = k % S, y = (k / S) | 0;
-        if (dist[k] >= 4) continue;
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const nx = x + dx, ny = y + dy;
-          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
-          const n = ny * S + nx;
-          if (dist[n] > dist[k] + 1) { dist[n] = dist[k] + 1; q.push(n); }
-        }
-      }
-      for (let k = 0; k < W * H; k++) {
-        info[k * 2] = dist[k];
-        info[k * 2 + 1] = map.flags[k] & CLIFF ? 1 : 0;
-      }
-      this.tileInfo = info;
-    }
-    const tileAt = (x, z, ch) => {
+    // distance to the water border, once and from the flags: stays the same when the ground is levelled
+    this.shore ??= tileShoreDistance(map);
+    this.forest ??= forestCover(map); // as at the start: felled woods keep their floor
+    const cliffAt = (x, z) => {
       const tx = Math.max(0, Math.min(W - 1, Math.floor(x))), tz = Math.max(0, Math.min(H - 1, Math.floor(z)));
-      return this.tileInfo[(tz * W + tx) * 2 + ch];
+      return map.flags[tz * W + tx] & CLIFF ? 1 : 0;
     };
     for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
       const k = gy * GW + gx;
@@ -259,23 +265,28 @@ export class Terrain {
       const n1 = fbm2(x * 0.09, z * 0.09, 3), n2 = fbm2(x * 0.23, z * 0.23, 5), n3 = fbm2(x * 0.5, z * 0.5, 7);
       // cliff proximity from the tiles of the corner
       let cliff = 0;
-      for (const [dx, dz] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) cliff += tileAt(x + dx, z + dz, 1);
+      for (const [dx, dz] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) cliff += cliffAt(x + dx, z + dz);
       cliff /= 4;
-      let wdist = 9;
-      for (const [dx, dz] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) wdist = Math.min(wdist, tileAt(x + dx, z + dz, 0));
+      let forest = 0;
+      if (x > -0.5 && z > -0.5 && x < W + 0.5 && z < H + 0.5) for (const [dx, dz] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
+        forest += this.forest[Math.max(0, Math.min(H - 1, Math.floor(z + dz))) * W + Math.max(0, Math.min(W - 1, Math.floor(x + dx)))] / 4;
+      }
       const above = y - wl;
-      let rock = Math.max(smooth(0.2, 0.4, slope + (n3 - 0.5) * 0.12), cliff * smooth(0.08, 0.2, slope) * 0.95);
+      const outside = Math.max(-x, -z, x - W, z - H);
+      // bare rock only where the map has a cliff (and beyond its edge); short steep steps in the meadow – the edge of a
+      // levelled plot – are banks of earth and grass instead of strips of asphalt
+      const steep = outside > 0 || cliff > 0 ? 0 : 0.16;
+      let rock = Math.max(smooth(0.2 + steep, 0.4 + steep, slope + (n3 - 0.5) * 0.12), cliff * smooth(0.08, 0.2, slope) * 0.95);
       let snow = smooth(snowLine - 1.2, snowLine + 1.0, y + (n2 - 0.5) * 2.5) * (1 - smooth(0.38, 0.6, slope) * 0.75);
       let sand = 0;
-      // sand only on the shore: narrow strip, width varies with noise
-      if (above < 0.05 && wdist <= 1) sand = 1;
-      else if (wdist <= 1 && above < 0.16 + n2 * 0.2) sand = smooth(0.16 + n2 * 0.2, 0.03, above);
-      else if (wdist === 2 && n2 > 0.55 && above < 0.18) sand = smooth(0.18, 0.05, above) * smooth(0.55, 0.7, n2);
+      // sand only on the shore: strip along the rounded bank (no tile steps), its width varies with noise – in places the
+      // grass comes down to the water, in bays there is a small beach
+      const land = -sampleField(this.shore, x, z), width = 0.1 + 1.5 * smooth(0.35, 0.75, n2);
+      if (land < 2) sand = smooth(width + 0.55, width - 0.5, land) * smooth(0.55, 0.25, above);
       // earth: scattered patches, slope feet, scree below cliffs
-      let dirt = smooth(0.66, 0.8, n1 * 0.6 + n3 * 0.4) * 0.8 + smooth(0.12, 0.22, slope) * (1 - rock) * 0.45;
+      let dirt = smooth(0.66, 0.8, n1 * 0.6 + n3 * 0.4) * 0.7 + smooth(0.12, 0.26, slope) * (1 - rock) * 0.42;
       const meadow = smooth(0.48, 0.66, n2 * 0.7 + n1 * 0.3);
       // outside the map: more rock/forest ground so the edge stays readable
-      const outside = Math.max(-x, -z, x - W, z - H);
       if (outside > 0) dirt = Math.max(dirt, smooth(0, 6, outside) * 0.25);
       snow = Math.min(snow, 1);
       rock = Math.min(rock, 1 - snow * 0.6);
@@ -286,8 +297,7 @@ export class Terrain {
       this.splatA[k * 4 + 3] = rock;
       this.splatB[k * 4] = snow;
       this.splatB[k * 4 + 1] = Math.max(0, Math.min(1, -above * 1.2 + 0.1)); // wet/under water
-      this.splatB[k * 4 + 2] = cliff;
-      this.splatB[k * 4 + 3] = n3;
+      this.splatB[k * 4 + 2] = forest;
     }
     this.geometry.attributes.splatA.needsUpdate = true;
     this.geometry.attributes.splatB.needsUpdate = true;
@@ -295,7 +305,9 @@ export class Terrain {
 
   // ---------- Height changes from the simulation ----------
 
-  /** Remember a building surface: its edge corners lie exactly on the plane. Returns true if new. */
+  /**
+   * Remember a building surface: its edge corners lie exactly on the plane. Returns true if new.
+   */
   setPad(id, x, y, w, h) {
     if (this.pads.has(id)) return false;
     this.pads.set(id, { x, y, w, h });
@@ -340,12 +352,14 @@ export class Terrain {
     this.computeSplat(nx0, ny0, nx1, ny1);
     const start = ny0 * GW, count = (ny1 - ny0 + 1) * GW;
     for (const [attr, n] of [[pos, 3], [this.geometry.attributes.normal, 3], [this.geometry.attributes.splatA, 4], [this.geometry.attributes.splatB, 4]]) {
-      attr.clearUpdateRanges?.();
+      // several areas can change in one frame: three.js drops the ranges after the upload
       attr.addUpdateRange?.(start * n, count * n);
       attr.needsUpdate = true;
     }
     this.version = (this.version ?? 0) + 1;
-    return { x0: gx0 / R - M, z0: gy0 / R - M, x1: gx1 / R - M, z1: gy1 / R - M };
+    const area = { x0: gx0 / R - M, z0: gy0 / R - M, x1: gx1 / R - M, z1: gy1 / R - M };
+    this.onArea?.(area);
+    return area;
   }
 
   /**
@@ -425,6 +439,7 @@ vec3 kSample(sampler2D t, vec2 uv, float m) {
   return mix(a, b, smoothstep(0.35, 0.65, m));
 #endif
 }
+${GRASS_TONE_GLSL}
 float kLum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 float kHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // Walking direction from the track texture (G/A = cos 2θ, sin 2θ, see ground.js packTracks); east without one
@@ -494,18 +509,41 @@ vec3 kPerturb(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float faceDirection) {
 }`)
         .replace('#include <map_fragment>', `
 vec2 uv = vWPos.xz * uRep;
-vec4 macro = texture2D(tMacro, vWPos.xz * 0.012);
+// Three scales of the same noise: landscape (~80 tiles), patches (~16), edges (~5). Everything below shares these lookups.
+vec4 macro = kMacro0(tMacro, vWPos.xz), kN1 = kMacro1(tMacro, vWPos.xz), kN2 = kMacro2(tMacro, vWPos.xz);
 float m = macro.g;
-vec3 cGrass = kSample(tGrass, uv, m);
+float kSteep = 1.0 - normalize(vWNrm).y;
+float kWinter = step(0.5, uSnow);
 #if ${lite}
-vec3 cMeadow = mix(cGrass, cGrass * vec3(1.12, 1.08, 0.82), 0.6);
+// second lookup, turned and coarser, only as light and shade: hides the repetition of the single tile
+vec3 cGrass = texture2D(tGrass, uv).rgb * (0.55 + 1.7 * texture2D(tGrass, mat2(0.8, -0.6, 0.6, 0.8) * uv * 0.37).g);
 #else
-vec3 cMeadow = kSample(tMeadow, uv * 0.9 + 0.5, macro.b);
+vec3 cGrass = kSample(tGrass, uv, m);
 #endif
-vec3 cDirt = kSample(tDirt, uv, m);
+// Painted meadow in two large tones with straw-coloured dabs (meadow.js, shared with the tufts of grass)
+float kSun;
+vec3 kTone = kGrassTone(macro, kN1, kN2, kSun);
+#if !${lite}
+// flowers of the painted meadow only in drifts, and small enough not to outgrow the figures
+vec3 cMeadow = texture2D(tMeadow, uv * 1.7 + 0.5).rgb;
+cMeadow = mix(vec3(kLum(cMeadow)), cMeadow, 0.85) * mix(kTone, vec3(1.0), 0.4);
+#endif
+// less speckle and a touch less green than the picture file: soft strokes instead of noise
+cGrass = mix(vec3(0.138, 0.3, 0.045), cGrass, 0.72);
+cGrass = mix(vec3(kLum(cGrass)), cGrass, 0.87) * kTone;
+// Under trees: darker, brownish-green floor with bare spots
+float kWood = smoothstep(0.2, 0.75, vSplatB.z + (kN2.g - 0.5) * 0.5);
+cGrass = mix(cGrass, cGrass * vec3(0.86, 0.66, 0.8), kWood);
+// Winter: what shows through the snow is dead grass
+cGrass = mix(cGrass, vec3(kLum(cGrass)) * vec3(1.22, 1.07, 0.78), kWinter * 0.85);
+#if ${lite}
+vec3 cMeadow = cGrass * vec3(1.12, 1.06, 0.9);
+#endif
+vec3 cDirt = kSample(tDirt, uv, m) * vec3(1.05, 1.13, 1.24);
 vec3 cSand = kSample(tSand, uv * 0.8, m);
 #if ${lite}
-vec3 cSnow = vec3(0.93, 0.95, 0.98);
+// soft blue hollows instead of one flat white
+vec3 cSnow = mix(vec3(0.76, 0.84, 0.95), vec3(0.96, 0.97, 0.99), smoothstep(0.3, 0.58, kN2.g * 0.5 + kN1.b * 0.5));
 // Rock: one sample along the dominant axis
 vec3 an = abs(normalize(vWNrm));
 vec2 ruv = an.y > max(an.x, an.z) ? vWPos.xz : (an.x > an.z ? vWPos.zy : vWPos.xy);
@@ -519,17 +557,33 @@ vec3 cRock = texture2D(tRock, vWPos.zy * uRockRep).rgb * bw.x
            + texture2D(tRock, vWPos.xz * uRockRep).rgb * bw.y
            + texture2D(tRock, vWPos.xy * uRockRep).rgb * bw.z;
 #endif
-// Weights: grass is the rest (buildings do not change the ground colour)
-float wMeadow = vSplatA.x, wDirt = vSplatA.y, wSand = vSplatA.z, wRock = vSplatA.w;
+cSnow *= mix(vec3(0.94, 0.965, 1.0), vec3(1.02, 1.0, 0.985), kSun);
+// Rock: warm stone, on steep faces in layers with dark joints and lighter ledges
+float kLay = vWPos.y * 1.5 + kN1.g * 2.6 + kN2.b * 0.5;
+float kFace = smoothstep(0.18, 0.42, kSteep);
+float kJoint = smoothstep(0.32, 0.5, abs(fract(kLay) - 0.5));
+cRock *= vec3(1.12, 1.03, 0.92) * (1.0 - kJoint * kFace * 0.34) * (1.0 + kFace * 0.22 * (fract(floor(kLay) * 0.618) - 0.4));
+// Weights: grass is the rest. The weights are only known at the mesh points: noise breaks their straight edges.
+float wMeadow = vSplatA.x * smoothstep(0.42, 0.66, kN1.b), wDirt = vSplatA.y, wSand = vSplatA.z, wRock = vSplatA.w;
+float kEdge = (kN2.g - 0.5) * 1.1 + (kN2.b - 0.5) * 0.7;
+wDirt = clamp(wDirt + kEdge * 2.6 * wDirt * (1.0 - wDirt), 0.0, 1.0);
+wRock = clamp(wRock + kEdge * 3.2 * wRock * (1.0 - wRock), 0.0, 1.0);
+// Grass grows in patches on gentle rock
+wRock *= 1.0 - (1.0 - smoothstep(0.1, 0.24, kSteep)) * smoothstep(0.5, 0.66, kN2.g * 0.6 + kN1.b * 0.4) * 0.9;
+// Scree and earth between rock and grass, bare spots in the woods
+wDirt = max(wDirt, smoothstep(0.08, 0.4, wRock) * (1.0 - smoothstep(0.45, 0.85, wRock)) * 0.6);
+wDirt = max(wDirt, kWood * smoothstep(0.5, 0.75, kN2.r) * 0.6);
 // Winter: snow on flat ground, rock on steep slopes and cliffs stays visible, paths shimmer through
 float flatness = 1.0 - smoothstep(0.18, 0.42, 1.0 - normalize(vWNrm).y);
-float wSnow = max(vSplatB.x, uSnow * flatness * (1.0 - wRock * 0.55) * smoothstep(0.0, 0.1, vWPos.y - uWaterY));
+// bare rock keeps snow on its gentle parts; here and there dead grass looks out
+float kThin = smoothstep(0.66, 0.84, kN2.g * 0.6 + kN1.r * 0.4) * 0.32;
+float wSnow = max(vSplatB.x, uSnow * flatness * (1.0 - wRock * mix(0.3, 0.6, smoothstep(0.06, 0.2, kSteep))) * (1.0 - kThin) * smoothstep(0.0, 0.1, vWPos.y - uWaterY));
 // Tracks (stages: ground.js TRACK_SHADE 16/96/176/255 → 0.06/0.38/0.69/1). Organic, never tile-shaped (the simulation
 // stays per tile): the smoothed channel B is looked up bicubically (round bends, diagonals as diagonals), shifted by
 // low-frequency world-space noise (the path meanders by up to half a tile); finer noise frays the edges, a slow one
 // lets the width and wear vary along the path, now and then a trodden spot beside it.
 vec2 kIn2 = step(vec2(0.0), vWPos.xz) * step(vWPos.xz, uMapSize);
-vec2 kWarp = (texture2D(tMacro, vWPos.xz * 0.061 + 0.37).gb - 0.5) * 1.3;
+vec2 kWarp = (kN1.gb - 0.5) * 1.3;
 #if ${lite}
 vec4 kTs = texture2D(tTrack, (vWPos.xz + kWarp) / uMapSize);
 #else
@@ -537,10 +591,12 @@ vec4 kTs = kBicubic(tTrack, vWPos.xz + kWarp, uMapSize);
 #endif
 float kOn = kIn2.x * kIn2.y * uTrackOn;
 float kTr = kTs.b * kOn;
-float kN = texture2D(tMacro, vWPos.xz * 0.21 + 0.11).b - 0.5;
-float kWide = texture2D(tMacro, vWPos.xz * 0.045 + 0.63).r - 0.5;
+float kN = kN2.b - 0.5;
+float kWide = kN1.r - 0.5;
+// Beach: frayed towards the grass instead of straight from mesh point to mesh point
+wSand *= smoothstep(0.28, 0.62, wSand + (kN * 0.9 + kWide * 0.5) * (1.0 - wSand));
 float kTrE = kTr + (kN * 0.22 + kWide * 0.18) * smoothstep(0.0, 0.15, kTr);
-float kSide = smoothstep(0.72, 0.86, texture2D(tMacro, vWPos.xz * 0.33 + 0.5).g) * smoothstep(0.05, 0.25, kTr) * (1.0 - smoothstep(0.4, 0.6, kTr));
+float kSide = smoothstep(0.72, 0.86, kN2.g) * smoothstep(0.05, 0.25, kTr) * (1.0 - smoothstep(0.4, 0.6, kTr));
 kTrE = max(kTrE, kSide * 0.45);
 // Marks (footprints, blades, worn spots): per tile direction, coordinates relative to the tile centre
 // (in the same shifted coordinates as the path, so the prints follow its meander)
@@ -553,7 +609,11 @@ float kSt = kTrE;
 // material differs: light = flattened, lighter grass; medium = earth showing through in patches; full = a narrow earth
 // core with a soft grass edge, about as wide as the trodden snow lane.
 // The summer field is calmer than kTrE (less noise on the strength), so the width stays even along the path.
+#if ${lite}
+float kNh = kN2.g - 0.5;
+#else
 float kNh = texture2D(tMacro, vWPos.xz * 0.53 + 0.21).g - 0.5;
+#endif
 float kTrS = kTr + kN * 0.07 + kWide * 0.05;
 float kFlat = 0.0, kSoil = 0.0, kPath = 0.0;
 if (uSnow < 0.5 && kTr > 0.05) {
@@ -577,12 +637,15 @@ vec4 hA = vec4(kLum(cMeadow), kLum(cDirt), kLum(cSand), kLum(cRock));
 float hG = kLum(cGrass);
 vec4 aA = vec4(wMeadow, wDirt, wSand, wRock) * 1.6 + hA * 0.5 * step(0.001, vec4(wMeadow, wDirt, wSand, wRock));
 float aG = wGrass * 1.6 + hG * 0.5 * step(0.001, wGrass);
-float aMax = max(max(max(aA.x, aA.y), max(aA.z, aA.w)), aG) - 0.25;
+float aMax = max(max(max(aA.x, aA.y), max(aA.z, aA.w)), aG) - 0.38;
 vec4 bA = max(aA - aMax, 0.0);
 float bG = max(aG - aMax, 0.0);
 float bSum = bA.x + bA.y + bA.z + bA.w + bG + 1e-4;
 vec3 albedo = (cGrass * bG + cMeadow * bA.x + cDirt * bA.y + cSand * bA.z + cRock * bA.w) / bSum;
 kH = (hG * bG + dot(hA, bA)) / bSum;
+// Grass next to bare earth is short and dry: the edge of a path or yard fades instead of being cut out
+float kDry = smoothstep(0.05, 0.45, wDirt) * (bG + bA.x) / bSum * (1.0 - kWinter);
+albedo = mix(albedo, albedo * vec3(1.4, 1.04, 1.0), kDry * 0.65);
 // Flattened grass: stalks lie down along the path – lighter, straw-coloured streaks, smoother (only on grass/meadow)
 float kGr = kFlat * (1.0 - kPath) * (bG + bA.x) / bSum;
 albedo = mix(albedo, albedo * vec3(1.25, 1.17, 0.68) + vec3(0.06, 0.05, 0.0), kGr * 0.8);
@@ -629,7 +692,6 @@ if (uSnow > 0.5 && kTr > 0.001) {
 albedo *= 1.0 - kPath * smoothstep(0.7, 1.0, kTrE) * 0.12;
 // Large-scale colour variation (sun patches, richer hollows)
 albedo *= 0.88 + macro.r * 0.24;
-albedo = mix(albedo, albedo * vec3(1.06, 1.0, 0.86), smoothstep(0.55, 0.85, macro.b) * (1.0 - sMask) * 0.6);
 // Under water and at the shore: darker, wet
 float wet = vSplatB.y;
 albedo *= mix(1.0, 0.62, wet);

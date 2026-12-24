@@ -3,10 +3,10 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildingAssetName, fittedModel, assetLods, hasAsset, isOwnBuildingModel, ownBuildingFill, ownBuildingPit, ownAsset, instancedParts, BRIDGE_ASSET } from './assets.js';
+import { buildingAssetName, fittedModel, assetLods, hasAsset, isOwnBuildingModel, ownBuildingPit, ownBuildingZero, ownAsset, instancedParts, floatGeometry, BRIDGE_ASSET } from './assets.js';
 import { MARKER_PARS } from './characters.js';
+import { modelEffects } from './buildingEffects.js';
 import { playerHex } from './playerColors.js';
-import { paintObject } from './painted.js';
 
 export { PLAYER_COLOR_HEX as PLAYER_COLORS } from './playerColors.js';
 export const RES_COLORS = {
@@ -44,6 +44,13 @@ ${MARKER_PARS}`)
   };
   m.customProgramCacheKey = () => 'kr-bld-team';
   teamCache.set(key, m);
+  return m;
+}
+/** Copy of a material that keeps its shader addition: clone() alone drops the team colour, magenta would show. */
+export function cloneMaterial(src) {
+  const m = src.clone();
+  m.onBeforeCompile = src.onBeforeCompile;
+  m.customProgramCacheKey = src.customProgramCacheKey;
   return m;
 }
 /** Team-colour materials (for Renderer.dispose). */
@@ -266,23 +273,23 @@ BUILDERS.ironMine = mineBuilder('iron');
 BUILDERS.sulfurMine = mineBuilder('sulfur');
 
 /**
- * Creates the model of a building. For KayKit models g.userData.lods holds the LOD levels
+ * Creates the model of a building. For loaded models g.userData.lods holds the LOD levels
  * (only one is visible; chosen in the renderer by distance), for procedural buildings one level.
  */
 export function buildingModel(type, w, d, level, owner) {
   if (type === 'bridge') return bridgeModel(w, d, owner);
   const g = new THREE.Group();
-  const asset = buildingAssetName(type, level, owner);
-  // stone base only for KayKit and procedural buildings; own models bring their foundation with them
+  const asset = buildingAssetName(type, level);
+  // stone base only for procedural buildings; own models bring their foundation with them
   if (!isOwnBuildingModel(asset)) foundation(g, w - 0.2, d - 0.2);
   if (asset) {
     // castle and towers fill their area, workshops leave some margin
-    const fill = (type === 'headquarters' ? 1.05 : type === 'tower' ? 1.0 : type.endsWith('Mine') ? 1.05 : 0.92) * ownBuildingFill(asset);
+    const fill = type === 'headquarters' ? 1.05 : type === 'tower' ? 1.0 : 0.92;
     const body = new THREE.Group();
     body.name = 'body';
     const own = isOwnBuildingModel(asset);
     const lods = assetLods(asset).map((n, i) => {
-      const m = fittedModel(n, w, d, fill, asset, ownBuildingPit(asset));
+      const m = fittedModel(n, w, d, fill, asset, ownBuildingZero(asset));
       // own models: pennant (magenta) is turned into the player colour when drawing
       if (own) m.traverse((o) => { if (o.isMesh && !o.userData.noTeam) o.material = teamMaterial(o.material, owner); });
       m.visible = i === 0;
@@ -293,6 +300,7 @@ export function buildingModel(type, w, d, level, owner) {
     });
     g.add(body);
     g.userData.lods = lods;
+    g.userData.pit = ownBuildingPit(asset); // hole in the ground (mineGround.js)
     return g;
   }
   const inner = new THREE.Group();
@@ -302,16 +310,18 @@ export function buildingModel(type, w, d, level, owner) {
   return g;
 }
 
-/** Construction phases (KayKit stage_A–C) available? */
+/** Construction phases (stage_A–C) available? */
 export const hasConstructionStages = () => hasAsset('buildings/stage_A') && hasAsset('buildings/stage_C');
 
 /**
- * Construction site in a phase: 0–2 = stage_A/B/C (foundation, walls, roof truss).
+ * Construction site in a phase: 0–2 = stage_A/B/C (marked-out ground, base wall with posts, raw walls with rafters). The three show
+ * the same house: fitted to the shorter side, its corners stay where they are from phase to phase, also on oblong plots.
  * @returns {THREE.Group|null}
  */
 export function constructionStage(stage, w, d) {
   const n = `buildings/stage_${'ABC'[stage]}`;
-  return paintObject(fittedModel(n, w, d, 0.92));
+  const m = Math.min(w, d);
+  return fittedModel(n, m, m, 0.92);
 }
 
 /** Own campfire model (assets-src/buildings/campfire). */
@@ -320,21 +330,22 @@ export const CAMPFIRE_ASSET = 'campfire';
 /** Own ruin models per building type (otherwise the general rubble). */
 export const RUIN_ASSETS = { villageCenter: 'village_ruin', residence: 'house_ruin' };
 
+/** Places for smoke and embers of a fitted ruin, moved and scaled along with the model (userData.effects). */
+function smoulder(g, file) {
+  const { position: p, scale: { x: s } } = g.children[0];
+  g.userData.effects = modelEffects(file).map((e) => ({ ...e, x: e.x * s + p.x, y: e.y * s + p.y, z: e.z * s + p.z, size: e.size * s }));
+  return g;
+}
+
 /**
  * Ruin on the footprint w × d (tiles). With an own model (RUIN_ASSETS) once it is loaded;
  * until then rubble and userData.pending (the renderer then rebuilds).
  */
 export function ruinModel(w, d, type) {
   const file = RUIN_ASSETS[type];
-  if (file) {
-    if (ownAsset(file)) {
-      const own = fittedModel(`buildings/${file}`, w, d, 0.92);
-      own.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
-      return own;
-    }
-  }
-  const g = paintObject(fittedModel('buildings/destroyed', w - 0.6, d - 0.6, 0.95));
-  if (g) { g.userData.pending = !!file; return g; }
+  if (file && ownAsset(file)) return smoulder(fittedModel(`buildings/${file}`, w, d, 0.92), file);
+  const g = fittedModel('buildings/destroyed', w, d, 0.82);
+  if (g) { g.userData.pending = !!file; return smoulder(g, 'destroyed'); }
   w -= 0.6; d -= 0.6;
   const r = new THREE.Group();
   for (let i = 0; i < 7; i++) {
@@ -346,8 +357,8 @@ export function ruinModel(w, d, type) {
 
 /** Scaffolding for construction sites. */
 export function scaffold(w, d) {
-  const kk = paintObject(fittedModel('buildings/scaffolding', w, d, 0.95));
-  if (kk) return kk;
+  const own = fittedModel('buildings/scaffolding', w, d, 0.95);
+  if (own) return own;
   const g = new THREE.Group();
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(box(0.08, 1.6, 0.08, 0xb08a5a, sx * (w / 2 - 0.4), 0, sz * (d / 2 - 0.4)));
   for (const y of [0.6, 1.3]) {
@@ -384,10 +395,9 @@ export const PROF_COLORS = {
 
 /** Campfire (workers without bed or dining spot, bandit camp). */
 export function campfireModel() {
-  // own model (stone ring, logs, pot): flames then come as particles from the renderer
+  // own model (stone ring, logs): flames then come as particles from the renderer
   if (ownAsset(CAMPFIRE_ASSET)) {
     const own = fittedModel(`buildings/${CAMPFIRE_ASSET}`, 1.15, 1.15, 1);
-    own.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
     own.userData.own = true;
     return own;
   }
@@ -612,7 +622,7 @@ export function gadgetModel(kind, owner) {
   return g;
 }
 
-// ---------- Bridge and ornaments (procedural, when no KayKit model is assigned) ----------
+// ---------- Bridge and ornaments (procedural, until the own model is loaded) ----------
 Object.assign(BUILDERS, {
   fountain(g, w, d) {
     g.add(cyl(w / 2 - 0.15, w / 2 - 0.1, 0.3, STONE));
@@ -662,8 +672,9 @@ export function bridgeModel(w, d, owner) {
 }
 
 /**
- * Own bridge model (Meshy): a whole bridge with two abutments. The ends (BRIDGE_END of the length)
+ * Own bridge model: a whole bridge with two abutments. The ends (BRIDGE_END of the length)
  * stay undistorted, only the uniform middle part is stretched to the length of the bridge site.
+ * Cloth (nodes with `wave`, in the ends) keeps waving: its swing is turned along with the geometry.
  * Deck top edge at BRIDGE_DECK of the model height → y = 0.
  */
 const BRIDGE_END = 0.17, BRIDGE_DECK = 0.36;
@@ -674,14 +685,22 @@ export function bridgeAssetModel(src, w, d, owner) {
   const meshes = [];
   src.traverse((m) => {
     if (!m.isMesh) return;
-    const mesh = new THREE.Mesh(m.geometry.clone().applyMatrix4(m.matrixWorld), teamMaterial(m.material, owner));
+    const mesh = new THREE.Mesh(floatGeometry(m.geometry).applyMatrix4(m.matrixWorld), teamMaterial(m.material, owner));
     mesh.castShadow = mesh.receiveShadow = true;
+    const cloth = mesh.geometry.attributes.aWave; // prepareWaves (wave.js)
+    if (cloth) {
+      const turn = new THREE.Matrix3().setFromMatrix4(m.matrixWorld), v = new THREE.Vector3();
+      for (let i = 0; i < cloth.count; i++) { v.fromBufferAttribute(cloth, i).applyMatrix3(turn); cloth.setXYZ(i, v.x, v.y, v.z); }
+      let node = m;
+      while (node && !node.userData.wave) node = node.parent;
+      mesh.userData.wave = node?.userData.wave;
+    }
     meshes.push(mesh);
   });
   const box = new THREE.Box3();
   for (const m of meshes) { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox); }
   const size = box.getSize(new THREE.Vector3());
-  // longitudinal axis of the model (Meshy delivers it in x or z depending on the view)
+  // longitudinal axis of the model (x or z)
   const ax = size.z >= size.x ? 2 : 0, cross = ax === 2 ? size.x : size.z, long = ax === 2 ? size.z : size.x;
   const lo = ax === 2 ? box.min.z : box.min.x;
   const len = Math.max(w, d) + 0.6, wid = Math.min(w, d) - 0.1;
@@ -698,6 +717,9 @@ export function bridgeAssetModel(src, w, d, owner) {
     pos.needsUpdate = true;
     m.geometry.computeVertexNormals();
     m.geometry.computeBoundingSphere();
+    // `amount` is in tiles, the body is drawn s times as large
+    const cloth = m.geometry.attributes.aWave;
+    if (cloth) for (let i = 0; i < cloth.count; i++) cloth.setXYZ(i, cloth.getX(i) / s, cloth.getY(i) / s, cloth.getZ(i) / s);
     body.add(m);
   }
   body.scale.setScalar(s);

@@ -1,0 +1,26 @@
+[
+ {
+  "x": -1.092,
+  "y": 0,
+  "z": 1.39,
+  "yaw": 3.1416,
+  "clip": "hammer",
+  "what": "lights the candles beside the portal"
+ },
+ {
+  "x": 0.578,
+  "y": 0,
+  "z": 1.55,
+  "yaw": 3.1416,
+  "clip": "hammer",
+  "what": "reads at the lectern"
+ },
+ {
+  "x": 0.978,
+  "y": 0,
+  "z": 0.97,
+  "yaw": 3.1416,
+  "clip": "hammer",
+  "what": "tends the herb bed by the old chapel"
+ }
+]

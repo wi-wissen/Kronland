@@ -1,0 +1,18 @@
+[
+ {
+  "x": 0.024,
+  "z": 0.906,
+  "y": 0,
+  "yaw": -0.35,
+  "clip": "hammer",
+  "what": "anvil: hammers glowing iron"
+ },
+ {
+  "x": -1.2,
+  "z": 0.967,
+  "y": 0,
+  "yaw": 2.637,
+  "clip": "idle",
+  "what": "bowl of embers: tends the fire"
+ }
+]

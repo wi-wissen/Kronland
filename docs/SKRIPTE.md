@@ -125,6 +125,7 @@ diplomacy(HUMAN, ENEMY)            # "allied", "neutral" oder "hostile"
 # Mission (zusätzlich)
 say("nelia", de="Da hinten!", en="Over there!")   # zweisprachig oder ein Text; wartet, bis die Zeile vorbei ist
 say("orrin", de="…", en="…", wait=False)          # nur einreihen, sofort weiter
+say("taran", de="Dort!", en="There!", look=place("camp"))   # Kamera zeigt während der Zeile den Ort statt den Sprecher
 step("farm", until=lambda: count("farm", placed=True) >= 1, de=…, en=…, hint={"ui": "build-farm"})   # Tutorial-Schritt
 camera.fly_to(place("camp"), seconds=3)   camera.jump_to(nelia)   reveal(ort)   message(de=…, en=…)
 objective("homes", lambda: (count("residence"), 2), de="Baue 2 Wohnhäuser", en="Build 2 residences")
@@ -132,6 +133,8 @@ objective("coin", lambda: len(items("coin")) == 0, all_worlds=True)   # zählt e
 complete(id)  fail(id)  show_objective(id)  objective_status(id)  victory("gold")  defeat("hq")
 world.id  world.stage              # welche Welt gebaut wird, ab welcher Etappe sie gestartet wurde (Welten)
 hint("homes", ui=["build-residence"], area="square", ui_until=lambda: count("residence", placed=True) >= 2)
+quiet()                            # volle Sekunden seit der letzten Dialogzeile
+remember("clay")   remembered("c2", "clay", default=True)   # Taten für spätere Kapitel merken und abfragen
 offer("buy", {"gold": 300}, de=…, en=…, group="way")   withdraw("buy")   unlock("barracks", "standingArmy")
 alchemist = npc("alchemist", look="worker.alchemist", at=place("tower"))   alchemist.stop_talking()
 program.status  program.runs  program.get("steps")   # das Spielerprogramm lesen (Kopie einer Variablen)
@@ -144,6 +147,7 @@ hero_of(HUMAN, "orrin")   set_diplomacy(HUMAN, ENEMY, "neutral")   orrin.telepor
 place_building(BANDITS, "banditCamp", ort, level=0, min_r=0, radius=20, fixed=False)   make_place("name", x, y, r)
 find_open(nahe, max_r=16, clear=2, reachable_from=hq(), avoid=[(x, y, 10)], on_ice=False)   toward(a, b, d)
 camp("outpost", ort, [("spear1", 2, 3)], r=7)   add_hero(HUMAN, "orrin", ort)   convert(trupps, HUMAN)
+thing("gate")                      # im Editor gesetztes Gebäude oder Figur mit Namen (siehe #dinge); place("gate") = seine Stelle
 add_shaft("clay", hq())   add_ruin("residence", ort)   player("moorbrook")   remove(fremder)  # spurlos
 count("farm", placed=True, level=1)   researched("conscription")   ai(ENEMY, forbid=["weatherPlant"])   give(ENEMY, energy=1000)
 plant_trees(ziel, anzahl)  add_tree(x, y, amount=None)  add_pile("stone", x, y)  clear_area(ziel, r)
@@ -298,7 +302,8 @@ Rolle des Figuren-Manifests (`"serf"`, `"worker.alchemist"`, `"hero.orrin"`) ode
 vorhanden); bis es geladen ist oder wenn es fehlt, steht die normale Figur da. Mit `name` oder `speakers` in
 scenario.json bekommt die Figur einen Namen im Dialogfenster; `speaker` lässt sie für jemand anderen sprechen (der Fremde auf dem
 Dorfplatz ist Orrin: `speaker="orrin"`, die Dialogkamera schaut zu ihr), `owner` gibt sie einem Spieler (einem
-Dorf).
+Dorf). `on_ice=True` lässt sie auf zugefrorenem Wasser stehen.
+`in_water=True` lässt die Figur im Eis einbrechen: Sie steckt bis zur Brust in einem Loch und winkt (`src/render/iceHole.js`).
 
 **Das Spielerprogramm lesen:** `program.status` (`"idle"`, `"running"`, `"paused"`, `"done"`, `"error"`,
 `"stopped"`), `program.runs` und `program.get(name, default)` – eine Kopie der Variablen (Zahlen, Texte, Listen,
@@ -326,6 +331,8 @@ Daten (Titel, Briefing, Texte je Ende, Spieler mit Dorf und Räubern, Vorrat, `a
 | `convert()`, `remove()`/`obj.kill()`, `player("moorbrook")` | Seitenwechsel, spurlos entfernen bzw. mit Ereignis, Dörfer |
 | `count(…, placed, level)`, `researched()`, `Serf.res`, `Building.max_hp`, `stock("energy")` | Abfragen für Bedingungen |
 | `objective(…, hold=True)`, `clock=True`, `(stand, ziel, erfüllt)` | Halteziele („Schütze …“), Countdown, Ladebalken |
+| `remember(key)`, `remembered(chapter, key, default=True)` | Entscheidungen früherer Kapitel (docs/MISSIONEN.md#entscheidungen-merken) |
+| `quiet()` | Stille messen: kurze Szenen, wenn lange niemand gesprochen hat |
 | `ending(reason)` | Nachgeschichte nach dem gewählten Weg, wenn die Ziele die Mission beenden |
 | `spawn(owner, [("sword1", 2, 4), …], at, spread=False)` | eine Welle aus mehreren Truppenarten, Trupps genau am Ort |
 | `Building.change_weather(state)`, `can_change_weather()`, `give(energy=)` | Wetterkraftwerk nach den Spielregeln (auch für Gegner) |
@@ -437,10 +444,12 @@ lindgrund/
 
 | Feld | Bedeutung |
 |---|---|
-| `kind` | `adventure` (Code-Panel sichtbar) oder `mission` (Code unsichtbar, normales Spiel) |
+| `kind` | `adventure` (Code-Panel sichtbar), `mission` (Code unsichtbar, normales Spiel) oder `map` (Karte für freie Spiele, ohne Code) |
 | `end` | `objectives` (Standard): gewonnen, wenn alle Hauptziele erfüllt sind; verloren mit der Burg oder einem gescheiterten Hauptziel. `script`: nur `victory()`/`defeat()` |
 | `world.base` | `flat` (Wiese, `width`/`height`), `generate` (Zufallskarte, `seed`/`size`) oder `terrain` (Editor-Karte in `world.terrain`) |
 | `world.places` | benannte Orte (Kreise), im Code `place("name")`; mit `make_place` eine gemeinsame Tabelle |
+| `world.things` | im Editor gesetzte Gebäude und Figuren, siehe [Dinge](#dinge) |
+| `world.startLayout` | `"things"`: die Dinge sind der ganze Startaufbau, Burg, Dorfzentrum, Leibeigene und Helden kommen nicht von selbst dazu (aus Code übernommene Welten) |
 | `players[i].hq` | `false`: ohne Burg, Dorfzentrum und Leibeigene – nur der Held (Kursmissionen); ohne `stock` mit leerem Lager |
 | `world.tracks` | Spuren im Level: `{ "mode": "permanent", "threshold": 16, "who": "heroes" }` – `mode` legt die Spieloption fest (`off`, `fading`, `permanent`; ohne `mode` gilt die Einstellung des Spielers, das Menü zeigt die Festlegung an), `threshold` 1 … 255 ab wann `"track"` gilt (Standard: Gras 48, Schnee 16), wer Spuren macht: `all`, `none`, `heroes`. Ältere Level: `"fade": 0` = `"mode": "permanent"`. Braucht ein Level eine Spur (Fährte, Kurs), immer `mode` setzen. |
 | `players[i].stock/techs/serfs` | Startvorrat, Technologien, Leibeigene (alle Spielerfelder: `docs/MISSIONEN.md`) |
@@ -461,7 +470,7 @@ oder bei mitgelieferten Leveln aus ihrem Ordner (mit Inhalts-Hash). Fremde Adres
 gibt es einen Ersatz: fehlt ein 3D-Modell, steht die normale Figur da; fehlt eine Aufnahme oder lädt sie nicht,
 liest die Sprachausgabe; fehlt ein Porträt, zeigt das Siegel den Anfangsbuchstaben.
 
-**Grenzen für Pakete** (`src/levels/package.js`): `scenario.json` bis 1 MB, `.py` bis 200 000 Zeichen,
+**Grenzen für Pakete** (`src/levels/package.js`): `scenario.json` bis 4 MB, `.py` bis 200 000 Zeichen,
 andere Dateien werden einfach nicht benutzt. Ein Link darf nur `http(s)` sein.
 
 Alle Missionsabschnitte bilden ein Programm (Zeilen laufen über die Abschnitte durch, Fehler werden dem
@@ -852,18 +861,40 @@ höchstens 200 KB, Windows-Zeilenenden und BOM werden bereinigt).
 
 ## Welteneditor
 
-Startmenü → Programmier-Abenteuer → **Welteneditor**. Die Vorschau-Simulation läuft nie; Werkzeuge ändern sie
+Zwei Eingänge, ein Werkzeug (`src/ui/editor/`): Startmenü → **Karteneditor** beginnt mit einer Karte für freie Spiele
+(`kind: "map"`, Reiter Code, Orte und Dateien ausgeblendet), Startmenü → Programmier-Abenteuer → **Welteneditor** mit
+einem Level mit Code. Jeder merkt sich seinen eigenen Entwurf. Die Vorschau-Simulation läuft nie; Werkzeuge ändern sie
 über `applyEdit()` (`src/sim/editor/edit.js`), der Renderer bekommt dieselben Ereignisse wie im Spiel.
 
-- **Werkzeuge:** Kamera, Heben, Senken, Ebnen, Glätten (gedrückt halten wirkt weiter), Wasser und Land (Wasser
+- **Auswahl:** antippen wählt Gebäude, Figuren, Bäume, Haufen, Plätze, Schächte, Brückenstellen und Startplätze, Ziehen
+  verschiebt, die Karte daneben zeigt die Eigenschaften, Entf löscht.
+- **Bereich:** Rahmen aufziehen kopiert ein Stück Karte (höchstens 64×64) mit allem darauf, Tippen setzt es ein; vorher
+  drehen oder spiegeln. Startplätze werden nicht kopiert (`src/sim/editor/area.js`).
+- **Aufbau:** Gebäude (Art, Stufe, Zustand fertig/Baustelle/Ruine, Besitzer) und Figuren (Trupp, Leibeigener, Held,
+  Gesprächsfigur). Es gelten die Bauregeln des Spiels: was nicht passt, ist rot und wird nicht gesetzt, eine Zeile nennt
+  den Grund. **Brücke** sucht die kürzeste gerade Überquerung am Zeiger und legt eine Brückenstelle an.
+- **Gelände für große Karten:** Ufer (flacher Übergang), Fluss (Bett mit begehbaren Ufern), Kamm (unpassierbarer
+  Höhenzug) und Rampe (von A nach B ziehen).
+- **Übersichtskarte:** ganze Karte mit Startplätzen, Plätzen, Gebäuden und Bildausschnitt; Tippen oder Ziehen springt.
+- **Weitere Werkzeuge:** Kamera, Heben, Senken, Ebnen, Glätten (gedrückt halten wirkt weiter), Wasser und Land (Wasser
   und Felsen folgen aus der Höhe wie im Kartengenerator), Wald, Radierer, Rohstoffhaufen, Schacht,
   Siedlungsplatz, **Gegenstand** (Taler oder Christrose auf die Kachel unter dem Zeiger, Ziehen legt eine Reihe),
   **Spur** (Pinsel mit Stärke 1 … 255: ab 16 Fußabdrücke im Schnee, ab 48 niedergetretenes Gras, ab 128 Erdpfad), Startplatz,
   Ort. Der Radierer nimmt auch Gegenstände und Spuren, Wasser und Felsen ebenso. Pinselgröße und Stärke. Rückgängig/Wiederholen (Strg+Z/Strg+Y), Raster (`#`).
 - **Panel:** Szenario (Titel, Art, Auftrag zweisprachig, Spieler mit/ohne Burg, Nebel), Orte,
   Code (Abschnitte mit Stufe, Sichtbarkeit, bearbeitbar; Befehlsreferenz), Dateien (Bilder, Töne, 3D-Modelle
-  hinzufügen und entfernen; sie gelten, solange die Seite offen ist, und reisen in der .zip), Beispiele
-  (mitgelieferte Level als Vorlage).
+  hinzufügen und entfernen; sie gelten, solange die Seite offen ist, und reisen in der .zip), Prüfen, Karten.
+- **Prüfen** (`src/sim/editor/check.js`): Liste der Probleme, Antippen springt hin. Fehler: kaum Bauland oder keine Burg
+  am Start, Startplätze voneinander getrennt, Gebäude oder Figur ohne Platz. Warnung: knappes Bauland, Siedlungsplatz,
+  Schacht, Haufen oder Brückenstelle unerreichbar, Verbindung nur über eine Brückenstelle, Rohstoffe stark ungleich
+  verteilt, zu wenig Bäume, Gebäudetür versperrt.
+- **Faire Karte** (Reiter Szenario, `mirrorMap`): eine Hälfte spiegeln oder drehen, oder die Ecke oben links viermal
+  (quadratische Karten); Startplatz, Rohstoffe, Gebäude und Figuren gehen mit, Brückenstellen auf der Mittellinie
+  werden neu gesucht.
+- **Karten:** „Meine Karten“ im Browser (`src/save/maps.js`, IndexedDB `kronland-maps`), Kampagnenkarten nur als Welt
+  („Karte“) oder mit Code, mitgelieferte Level als Vorlage. Eigene Karten erscheinen im Startmenü unter Freies Spiel →
+  **Eigene Karte**; dort lässt sich auch eine Datei öffnen. Es gibt höchstens so viele Gegner wie Startplätze minus eins
+  (`src/sim/ownMap.js`); übrige Startplätze samt ihren Dingen bleiben weg. Gewonnen ist mit der letzten Burg.
 - **Code aus der Karte:** Doppelklick (Handy: lange drücken, nicht mit Heben/Senken/Ebnen/Glätten, die beim Halten
   weiterwirken) fügt Code an der Schreibmarke des zuletzt bearbeiteten Abschnitts ein (sonst „Mission“, ans Ende).
   Ort → `place("camp")`, eigene Burg → `hq()`, Held → `nelia`, Gesprächsfigur (Vorschau) → `"id"`, Baum, Haufen,
@@ -884,17 +915,49 @@ Startmenü → Programmier-Abenteuer → **Welteneditor**. Die Vorschau-Simulati
   Handy (derselbe `CodeEditor`); in der Vorschau Fehler mit roter und Hinweise mit gelber Zeilenmarke (verschwinden,
   sobald der Abschnitt bearbeitet wird); beim Testspielen Debugger und Hinweise im Code-Panel.
 - **Welt aus Code:** „Weltaufbau ausführen“ zeigt das Ergebnis der Missionsabschnitte als Vorschau;
-  „Ins Gelände übernehmen“ macht es zur Karte (und kommentiert den Abschnitt `world` aus).
+  „Ins Gelände übernehmen“ macht es zur Karte samt Gebäuden, Figuren, Brückenstellen und Orten (und kommentiert den
+  Abschnitt `world` aus, `src/sim/editor/bake.js`). Benutzt der Missionscode Variablen aus dem Weltcode, muss man sie
+  danach selbst durch `thing("name")` oder `place("name")` ersetzen.
 - **Welten** (Reiter Szenario): Liste der Welten mit Kennung und Titel de/en, hinzufügen (die erste bringt `normal`
   mit) und entfernen, höchstens 6; „Vorschau und Testspielen in“ wählt die Welt für „Weltaufbau ausführen“ und
   Testspielen (`EditorView.world`, Startoption `world`). Der Weltcode verzweigt mit `world.id`.
+- **Speichern** legt eine Karte für freie Spiele unter „Meine Karten“ ab („Als Datei sichern“ macht die `.zip`), ein
+  Level mit Code wird gleich zur `.zip`.
 - **Speichern/Öffnen** als `.zip` (Level-Ordner mit Dateien; Öffnen nimmt auch eine `.json`); ein Entwurf wird im
   Browser gemerkt (ohne Dateien). **Testspielen** startet das
   Szenario mit allen Abschnitten im Code-Panel und Debugger fürs Missionsskript (Haltepunkte halten das Spiel an);
   danach geht es zurück in den Editor.
 - Gespeichert wird die Karte als `world.terrain` (Höhen und Flags Base64, Bäume/Haufen/Plätze/Schächte, Gegenstände
   `{kind: "coin"|"flower", x, y}` und Spuren `{kind: "track", x, y, strength}` in `features`, Startplätze); beim
-  Testspielen und Öffnen kommt alles zurück.
+  Testspielen und Öffnen kommt alles zurück. Siedlungsplätze stehen mit ihrer Größe darin
+  (`{kind: "spot", x, y, w, h}`); ohne `w`/`h` ist es ein alter Platz mit 4×4 Kacheln, der so bleibt.
+  Brückenstellen stehen in `terrain.bridges`, `terrain.leveled` heißt: der Boden unter Gebäuden ist schon eben.
+
+### Dinge
+
+Gebäude und Figuren der Karte sind Daten in `world.things` (`src/sim/things.js`), kein erzeugter Code; gesetzt werden
+sie vor dem Missionsskript. Höchstens 1000 je Karte.
+
+```json
+"things": [
+  { "kind": "building", "type": "tower", "x": 20, "y": 20, "owner": 0, "name": "gate" },
+  { "kind": "building", "type": "banditCamp", "x": 36, "y": 50, "owner": "bandits", "name": "lair", "r": 7 },
+  { "kind": "troop", "def": "sword1", "soldiers": 4, "x": 38, "y": 55, "owner": "bandits", "guards": "lair" },
+  { "kind": "hero", "hero": "orrin", "x": 12, "y": 9, "owner": 0 },
+  { "kind": "serf", "x": 13, "y": 9, "owner": 0 },
+  { "kind": "npc", "look": "npc.elder", "x": 15, "y": 9, "name": "elder", "title": { "de": "Älteste", "en": "Elder" } }
+]
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `x`, `y` | Kachel, bei Gebäuden die linke obere |
+| `owner` | Nummer des Spielers mit Startplatz (0 = Mensch), `"bandits"` oder Name eines Dorfs |
+| `level`, `state` | Stufe ab 0; `site` (Baustelle) oder `ruin` (verfällt nicht), sonst fertig |
+| `name` | eindeutig; im Skript `thing("gate")` und `place("gate")`, bei Gesprächsfiguren die Kennung für `@on_talk` |
+| `guards`, `r` | Trupp bewacht dieses Lager (sonst das nächste); Radius des Lagers |
+
+Ältere Karten ohne diese Felder laden unverändert (gleicher State-Hash, `tests/sim/worldFormat.test.js`).
 
 ## Tests
 
@@ -904,7 +967,8 @@ npx vitest run tests/sim/scripting.test.js tests/sim/scenarioV2.test.js tests/si
 npx vitest run tests/sim/ground.test.js tests/sim/figures.test.js tests/script/hints.test.js
 npx vitest run tests/sim/stage.test.js tests/sim/playerEvents.test.js tests/levels/blizzard.test.js tests/ui/editText.test.js tests/ui/codeInsert.test.js
 npx vitest run tests/sim/worlds.test.js
-E2E_PORT=4310 npx playwright test e2e/script.spec.js e2e/stage.spec.js e2e/editor-code.spec.js e2e/worlds.spec.js
+npx vitest run tests/sim/worldFormat.test.js tests/sim/editorThings.test.js tests/sim/editorArea.test.js tests/sim/editorBake.test.js tests/save/maps.test.js
+E2E_PORT=4310 npx playwright test e2e/script.spec.js e2e/stage.spec.js e2e/editor-code.spec.js e2e/worlds.spec.js e2e/map-editor.spec.js
 ```
 
 `tests/script/cases/*.py` laufen in der VM und müssen dieselbe Ausgabe liefern wie `*.out` (mit `python3`

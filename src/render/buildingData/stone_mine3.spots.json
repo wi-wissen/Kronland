@@ -1,0 +1,26 @@
+[
+ {
+  "x": 1.17,
+  "z": 0.98,
+  "y": 0,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "dresses a slab"
+ },
+ {
+  "x": 1.17,
+  "z": -0.14,
+  "y": 0,
+  "yaw": 0,
+  "clip": "hammer",
+  "what": "dresses a slab"
+ },
+ {
+  "x": -0.98,
+  "z": 0.66,
+  "y": -0.255,
+  "yaw": 3.142,
+  "clip": "hammer",
+  "what": "pushes the block on the ramp"
+ }
+]

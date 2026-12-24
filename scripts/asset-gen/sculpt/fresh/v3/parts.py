@@ -1,0 +1,35 @@
+import numpy as np, head as H, headcol as C, body as B, bodycol as BC, run_head as RH
+from sdf import mesh
+U=1.55/1183/4
+# head parts: 4 units per px ; body parts: px. (name, sdf, colour, lo, hi, voxel, rough, spec, sss, scale)
+P=[(n,f,c,lo,hi,q*3.5,r,sp,s,'h') for n,f,c,lo,hi,q,r,sp,s in RH.PARTS]
+b=lambda n,f,c,lo,hi,q=1.1,r=.7,sp=.25,s=0:P.append((n,f,c,lo,hi,q,r,sp,s,'b'))
+b('torso',B.torso,BC.torso,(-200,310,-180),(200,680,160),1.3,.9,.05)
+b('sleeve',B.sleeve,BC.sleeve,(-360,340,-210),(360,650,20),1.3,.9,.05)
+b('forearm',B.forearm,BC.forearm,(-380,480,-180),(380,745,0),1.4,.5,.35,.15)
+b('gloves',B.gloves,BC.gloves,(-420,560,-190),(420,880,80),1.2,.55,.2)
+b('handle',B.handle,BC.handle,(-500,740,-150),(-200,805,130),1.1,.55,.3)
+b('hammer',B.hammer,BC.hammer,(-500,680,-30),(-350,865,130),1.1,.45,.3)
+b('apron',B.apron,BC.apron,(-200,440,-10),(200,995,165),1.1,.6,.18)
+b('pockets',B.pockets,BC.pockets,(-130,505,60),(130,900,175),1.0,.6,.18)
+b('belt',B.beltf,BC.belt,(-170,635,-150),(170,715,165),1.1,.55,.3)
+b('straps',B.straps,BC.straps,(-150,320,-80),(150,500,150),1.1,.6,.18)
+b('buttons',B.buttons,BC.buttons,(-110,455,40),(110,486,150),.8,.35,.6)
+b('scarf',B.scarf,BC.scarf,(-150,270,-165),(150,480,170),1.1,.85,.04)
+b('pants',B.pants,BC.pants,(-210,645,-150),(210,1055,130),1.5,.9,.08)
+b('tcuff',B.tcuff,BC.tcuff,(-225,995,-135),(225,1115,75),1.2,.8,.1)
+b('boots',B.boots,BC.boots,(-265,1060,-135),(265,1232,130),1.2,.5,.25)
+b('bstrap',B.bstrap,BC.bstrap,(-265,1085,-60),(265,1225,130),1.1,.5,.25)
+b('sole',B.sole,BC.sole,(-270,1205,-140),(270,1256,135),1.2,.6,.18)
+b('anvil',B.anvil,BC.anvil,(-210,795,204),(90,915,324),1.4)
+b('block',B.block,BC.block,(-120,895,162),(80,1256,364),1.8)
+b('tongs',B.tongs,BC.tongs,(0,680,120),(270,860,315),1.0)
+b('hot',B.hot,BC.hot,(-70,785,238),(80,812,285),1.0)
+b('crate',B.crate,BC.crate,(-155,550,170),(155,726,355),1.4)
+MIRROR=('ear','brow','sleeve','forearm','straps','buttons','tcuff','boots','bstrap','sole')
+def toM(V,s):
+    if s=='h': return np.stack([V[:,0]*U,(4800-V[:,1])*U,V[:,2]*U],1)
+    return np.stack([V[:,0]*4*U,(1250-V[:,1])*4*U,V[:,2]*4*U],1)
+def fromM(M,s):
+    if s=='h': return np.stack([M[:,0]/U,4800-M[:,1]/U,M[:,2]/U],1)
+    return np.stack([M[:,0]/U/4,1250-M[:,1]/U/4,M[:,2]/U/4],1)

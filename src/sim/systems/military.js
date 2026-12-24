@@ -282,7 +282,8 @@ function attack(sim, e, st, t) {
   if (st.range > 2000) {
     const a = posOf(e), b = posOf(t);
     const line = UNITS[e.def]?.line;
-    const kind = e.kind === 'building' || e.kind === 'turret' ? 'bolt' : line === 'cannon' ? 'ball' : 'arrow';
+    // the cannon tower fires balls, ballista tower and turret bolts
+    const kind = line === 'cannon' || (e.type === 'tower' && e.level === 2) ? 'ball' : e.kind === 'building' || e.kind === 'turret' ? 'bolt' : 'arrow';
     sim.events.push({ type: 'shot', from: a, to: b, owner: e.owner, kind, by: e.id, target: t.id });
   } else {
     sim.events.push({ type: 'hit', by: e.id, target: t.id });
