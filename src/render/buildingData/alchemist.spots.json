@@ -4,7 +4,7 @@
   "z": 1.131,
   "y": 0,
   "yaw": 3.142,
-  "clip": "hammer",
+  "clip": "forge",
   "what": "stirs the great cauldron"
  },
  {
@@ -12,7 +12,7 @@
   "z": 1.171,
   "y": 0,
   "yaw": 1.571,
-  "clip": "hammer",
+  "clip": "forge",
   "what": "pounds sulphur in the mortar"
  }
 ]

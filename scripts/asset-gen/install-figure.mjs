@@ -14,7 +14,7 @@ import { CLIP_KEYS } from '../../src/render/characters.js';
 import sharp from 'sharp';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 
-const TOOL_CLIPS = { Axe: ['chop'], Pickaxe: ['mine'], Load: ['carry'], Hammer: ['hammer', 'build'], Hoe: ['hammer'], Soil: ['hammer'], Sword: ['attack'], Hilt: ['cheer', 'die', 'idle', 'run', 'walk'], Saw: ['hammer'], Work: ['hammer'], Rock: ['hammer'], Chisel: ['hammer'], Tool: ['hammer', 'build'], Quill: ['hammer', 'build'], Book: ['hammer', 'build'], Mast: ['hammer', 'build'], Vane: ['hammer', 'build'], Cups: ['hammer', 'build'], Arrow: ['attack'] };
+const TOOL_CLIPS = { Axe: ['chop'], Pickaxe: ['mine'], Load: ['carry'], Hammer: ['hammer', 'build'], Hoe: ['hammer'], Soil: ['hammer'], Sword: ['attack'], Hilt: ['cheer', 'die', 'idle', 'run', 'walk'], Saw: ['hammer'], Work: ['hammer', 'build'], Rock: ['hammer'], Chisel: ['hammer'], Tool: ['hammer', 'build'], Quill: ['hammer', 'build'], Book: ['hammer', 'build'], Mast: ['hammer', 'build'], Vane: ['hammer', 'build'], Cups: ['hammer', 'build'], Arrow: ['attack'], Flask: ['idle', 'walk', 'run', 'cheer', 'die'], Spoon: ['hammer', 'build'], Purse: ['idle', 'walk', 'run', 'hammer', 'build', 'cheer', 'die'], Coin: ['hammer', 'build', 'carry'] };
 // Weapons stay in the hand in every clip. A sword with a separate hilt (Nelia: sheathed outside the attack) does not.
 const HELD = new Set(['Spear', 'Shield', 'Crossbow', 'Sword', 'Bow']);
 const BUDGET = { near: 1.2e6, far: 0.35e6 }; // bytes per texture

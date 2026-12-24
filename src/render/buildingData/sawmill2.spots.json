@@ -4,7 +4,7 @@
   "z": 0.605,
   "y": 0,
   "yaw": 0,
-  "clip": "hammer",
+  "clip": "forge",
   "what": "log on the saw horse"
  },
  {
@@ -20,7 +20,7 @@
   "z": 0.245,
   "y": 0.6,
   "yaw": 1.571,
-  "clip": "hammer",
+  "clip": "forge",
   "what": "log in the frame saw"
  }
 ]

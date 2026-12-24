@@ -765,10 +765,10 @@ der Mitte des Grundstücks, `y` über dem Boden, `yaw`, `clip`). Ein weiteres Ge
 
 Bringt das Gebäude das Werkzeug mit (Amboss), leitet das Manifest einen Clip ab, in dem die Knochen der Figur
 verschwinden: `"clips": { "forge": "forge" }` und `"clipHide": { "forge": { "from": "hammer", "bones": ["anvil", …] } }`.
-Er wird beim Backen erzeugt und kostet nur Zeilen in der Knochentextur. Plätze mit einem solchen Clip bekommen nur Figuren, die ihn haben. Bisher kann
-das nur der neue Schmied; die Schmiedin schlägt weiter vorn und tiefer, sie steht darum nur an den übrigen Plätzen.
-Arbeiten in einer Schmiede nur Frauen, bleibt der Amboss frei, bis es auch sie neu gibt. Am Amboss der Schmiede steht in der
-Datei darum `forge`, nicht `hammer`.
+Genauso lässt sich ein eigenes Teil aus `props` weglassen (`"bones": ["Work"]`: Zähltisch, Kessel, Sägebock, Steinblock).
+Er wird beim Backen erzeugt und kostet nur Zeilen in der Knochentextur. Plätze mit einem solchen Clip bekommen nur Figuren, die
+ihn haben, darum tragen ihn auch die Frauen dieser Berufe, die noch kein eigenes Werkstück haben. Am Amboss der Schmiede, an
+Sägebock, Steinblock, Ziegeltisch, Zähltisch und Kessel steht in der Datei darum `forge`, nicht `hammer`.
 
 ### Leben im Gebäude
 

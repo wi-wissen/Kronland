@@ -100,6 +100,21 @@ describe('Figures: baked animation = three.js skinning', () => {
     }, 60_000);
   }
 
+  it('leaves out the own work piece where the building brings one, the tool stays', async () => {
+    const def = manifest.models.Alchemist, anim = await loadGlb('Alchemist.lod1.glb');
+    const bake = bakeGltfAnimations(anim, clipNamesFor(manifest, 'Alchemist'), 12, propClipNames(def.props, def.clips), def.clipHide);
+    const include = Object.keys(def.props), geo = mergeCharacterGeometry(anim.scene, bake, { include }, [8, 4]);
+    // corners per tool in the first frame of a clip: how far they reach from each other
+    const size = (clip, part) => {
+      const bone = bake.boneIndex.get('@prop:' + part), si = geo.attributes.aBoneIdx, box = new THREE.Box3();
+      for (let i = 0; i < si.count; i++) if (si.getX(i) === bone) box.expandByPoint(bakedPosition(geo, bake, bake.clips[clip].start, i));
+      return box.getSize(new THREE.Vector3()).length();
+    };
+    expect(size('hammer', 'Work')).toBeGreaterThan(0.1);
+    expect(size('forge', 'Work')).toBeLessThan(1e-3);
+    expect(size('forge', 'Spoon')).toBeCloseTo(size('hammer', 'Spoon'), 3);
+  }, 60_000);
+
   for (const model of Object.keys(manifest.models).filter((m) => manifest.models[m].props)) it(`Tools: ${model}`, async () => {
     const def = manifest.models[model];
     const near = await loadGlb(`${model}.glb`);

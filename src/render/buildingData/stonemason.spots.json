@@ -4,7 +4,7 @@
   "z": 0.319,
   "y": 0,
   "yaw": 1.35,
-  "clip": "hammer",
+  "clip": "forge",
   "what": "carves the lion out of the block"
  },
  {
@@ -12,7 +12,7 @@
   "z": 0.619,
   "y": 0,
   "yaw": 1.571,
-  "clip": "hammer",
+  "clip": "forge",
   "what": "squares the block on the skids"
  }
 ]

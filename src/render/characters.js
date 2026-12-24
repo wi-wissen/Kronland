@@ -124,7 +124,7 @@ export function propClipNames(props, clips) {
  * Clips in which bones with tools are collapsed because the building brings the tool (manifest `clipHide`: new
  * animation name → { from, bones }), e.g. hammering without the anvil of the figure at the anvil of the smithy.
  * @param {string} name @param {Record<string, { from: string, bones: string[] }>|undefined} hide
- * @returns {{ source: string, bones: string[] }} animation in the file, bones to collapse
+ * @returns {{ source: string, bones: string[] }} animation in the file, bones and tools (`props`) to collapse
  */
 export function clipSource(name, hide) {
   const h = hide?.[name];
@@ -433,7 +433,7 @@ export function bakeGltfAnimations(gltf, clipNames, fps, props = [], hide = unde
   scene.updateMatrixWorld(true);
   const rootInv = scene.matrixWorld.clone().invert();
   let current = null; // name of the clip currently being sampled (for tool visibility)
-  let gone = new Set(); // bones collapsed in the current clip
+  let gone = new Set(); // bones and tools collapsed in the current clip
   const sample = () => {
     scene.updateMatrixWorld(true);
     const row = bones.map((b, i) => {
@@ -442,7 +442,7 @@ export function bakeGltfAnimations(gltf, clipNames, fps, props = [], hide = unde
     });
     for (const vb of virtual) {
       const m = new THREE.Matrix4().multiplyMatrices(rootInv, tmp.multiplyMatrices(vb.node.matrixWorld, vb.inv));
-      if (!vb.names.has(current)) {
+      if (!vb.names.has(current) || gone.has(vb.node.name)) {
         collapsed(m, tmp.multiplyMatrices(rootInv, vb.node.matrixWorld));
       }
       row.push(m);

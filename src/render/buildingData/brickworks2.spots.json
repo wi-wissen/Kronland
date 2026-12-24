@@ -4,7 +4,7 @@
   "z": 0.24,
   "y": 0,
   "yaw": 2.9,
-  "clip": "hammer",
+  "clip": "forge",
   "what": "tends the fire in the third arch of the ring kiln"
  },
  {
@@ -12,7 +12,7 @@
   "z": 0.72,
   "y": 0,
   "yaw": 0.0,
-  "clip": "hammer",
+  "clip": "forge",
   "what": "fills the brick mould on the table"
  },
  {
