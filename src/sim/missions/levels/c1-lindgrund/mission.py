@@ -108,7 +108,7 @@ def prong(id, status):
                  en="This one was under our tree.")
     say("orrin", de="Unter eurem … Moment. He! Ihr da im Wald, ich seh euch doch! Die verlorene Prinzessin ist wieder da!",
                  en="Under your … Hang on. Hey! You in the woods, I can see you! The lost princess is back!")
-    say("nelia", de="Wer?", en="Who?")
+    say("nelia", de="Welche Prinzessin?", en="What princess?")
     say("orrin", de="Du. Lächeln.", en="You. Smile.")
     spawn_serfs(HUMAN, 3)
     say("villager", de="Eine Prinzessin? In Lindgrund? Ich hab’s immer gesagt! Wartet, wir kommen raus!",

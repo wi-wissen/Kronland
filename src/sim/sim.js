@@ -13,6 +13,7 @@ import { Hasher } from './hash.js';
 import { updateSerf, clearJob, assignJob, assignGather } from './systems/serfs.js';
 import { updateUpgrades } from './systems/upgrades.js';
 import { unstickAll, nearestWalkable, formationTiles, takenTiles } from './systems/movement.js';
+import { exitTile } from './systems/doors.js';
 import { updatePayday } from './systems/payday.js';
 import { updateSpawning, updateWorker, removeWorker, workersOf, maxMotivation, updateCamps } from './systems/workers.js';
 import { updateMilitary, setMilitia, useAbility, slotOffset } from './systems/military.js';
@@ -790,8 +791,7 @@ export class Sim {
     const cost = cmd.full ? fullCost(def) : def.leaderCost;
     if (this.popUsed(cmd.player) + def.pop * (1 + soldiers) > this.popLimit(cmd.player)) return this.reject(cmd, 'err.popLimit');
     if (!this.pay(cmd.player, cost)) return this.reject(cmd, 'err.notEnoughResources');
-    const ring = this.map.ring(b.x, b.y, b.w, b.h);
-    const t = ring[(this.tick + b.id) % ring.length];
+    const t = exitTile(this, b);
     const leader = this.spawnLeader(cmd.player, def.id, t % this.map.width, (t / this.map.width) | 0, soldiers);
     this.events.push({ type: 'recruited', player: cmd.player, leader: leader.id, def: def.id });
     return true;

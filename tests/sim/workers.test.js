@@ -233,9 +233,9 @@ describe('Motivation and house/farm (comparison refiner analysis)', () => {
     const sim = newSim();
     for (const h of housing) quickBuild(sim, h);
     const wp = quickBuild(sim, 'stonemason');
-    sim.run(300);
     const p = sim.players[0];
     p.raw.stone = 100000;
+    sim.run(1200); // moved in, and the stamina everybody starts with is used up
     const s0 = p.stock.stone;
     for (let t = 0; t < 1800; t++) {
       for (const id of wp.workers) sim.entities.get(id).motivation = motivation;

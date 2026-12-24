@@ -138,9 +138,16 @@ steht an einem festen Platz auf dem Grundstück, statt zu verschwinden – bishe
 Blasebalg). Essende und Schlafende bleiben unsichtbar, ebenso Arbeiter ohne freien Platz. `WorkPlaces` vergibt je
 Gebäude den ersten freien Platz; wer einen hat, behält ihn, solange er arbeitet. `Renderer.syncAtWork()` zeichnet die
 Figur dort (Höhe und Drehung vom Gebäude, ohne Versatz und Ausweichen), sobald das Gebäudemodell geladen ist; im Umbau,
-bei zuletzt gesehenen Feindgebäuden und nach der Zerstörung steht niemand da. Kommen und Gehen ist ein einfacher Wechsel
-zwischen Tür und Platz. Ein Klick auf die Figur meint das Gebäude (sie gilt als drinnen und ist nicht angreifbar). Am
+bei zuletzt gesehenen Feindgebäuden und nach der Zerstörung steht niemand da. Kommen und Gehen: siehe
+Türen. Ein Klick auf die Figur meint das Gebäude (sie gilt als drinnen und ist nicht angreifbar). Am
 sichtbaren Amboss folgt der Ton dem Hammer. Neue Gebäude: [MODELLE.md](MODELLE.md#arbeitsplätze-am-gebäude).
+
+Türen (`src/sim/data/doors.js`, je Gebäudeart und Stufe Seite, Lage und Tiefe der Schwelle): Arbeiter betreten und
+verlassen ein Gebäude auf der Kachel vor der Tür (`src/sim/systems/doors.js`), neue Siedler und Rekruten treten dort
+heraus. Ist die Kachel verbaut oder nicht erreichbar, gilt wie früher jede Seite. Gebäude ohne Eintrag (Burg, Türme,
+Brunnen) sind rundum offen. Die Darstellung (`doorWalk.js`) führt die Spur der Kachel vor der Tür auf dem Grundstück bis
+zur Schwelle weiter (`tracksToDoors`, nur Bild, nie Abnutzung ohne Schritte) und lässt die Arbeiter die letzten Schritte
+bis zur Tür und zum Arbeitsplatz gehen (`DoorWalks`). Neues Modell mit anderer Tür: Eintrag dort anpassen.
 
 Nebel des Krieges in der Darstellung: Der Renderer zeichnet aus Sicht von `opts.player`. Feindliche Figuren,
 Fallen, Geschosse, Treffer und Explosionen nur in sichtbaren Kacheln; feindliche Gebäude außerhalb der Sicht

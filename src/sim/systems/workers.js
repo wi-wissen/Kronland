@@ -6,6 +6,7 @@ import { PROFESSIONS, WORKER as W, professionFor, motivationEffect } from '../da
 import { researchPoints, TECHS } from '../data/technologies.js';
 import { moveAlong, pathTo, isAdjacent } from './movement.js';
 import { tileCenter, toTile } from '../fixed.js';
+import { reachableDoor, exitTile } from './doors.js';
 import { WATER, OCCUPIED, RESERVED, CLIFF, BRIDGE } from '../map.js';
 import { techBonus, boosted } from './techs.js';
 import { addWeatherEnergy } from './weather.js';
@@ -118,9 +119,8 @@ export function updateSpawning(sim) {
     if (averageMotivation(sim, owner) < W.noNewSettlersBelow) continue;
     const wp = nearestDone(sim, owner, Object.keys(BUILDINGS), center(vc), (b) => !!professionFor(b.type) && b.workers.length < workerSlots(b));
     if (!wp) continue;
-    const ring = sim.map.ring(vc.x, vc.y, vc.w, vc.h);
-    if (!ring.length) continue;
-    const t = ring[sim.tick % ring.length];
+    const t = exitTile(sim, vc);
+    if (t < 0) continue;
     /** @type {Worker} */
     const w = {
       id: sim.nextId++, kind: 'worker', prof: professionFor(wp.type), owner,
@@ -156,10 +156,12 @@ function walkTo(sim, w, b, intent) {
   w.slot = OUTSIDE.has(intent) ? pickSlot(sim, w, b, keep) : -1;
   const pt = w.slot >= 0 ? slotPoint(b, w.slot) : null;
   const k = pt ? slotTile(m, pt) : -1;
-  if (pt ? w.px === pt.x && w.py === pt.y : isAdjacent(w, b)) { w.path = []; arrive(sim, w); return; }
+  // Whoever goes in (or fetches something) uses the door, if one can walk there
+  const door = pt || OUTSIDE.has(intent) ? -1 : reachableDoor(sim, w, b);
+  if (pt ? w.px === pt.x && w.py === pt.y : door >= 0 ? m.idx(toTile(w.px), toTile(w.py)) === door : isAdjacent(w, b)) { w.path = []; arrive(sim, w); return; }
   // Already in the spot's tile: only straight to the point (in walking state)
   if (pt && m.idx(toTile(w.px), toTile(w.py)) === k) { w.path = []; w.state = 'walk'; return; }
-  const p = pathTo(sim, w, pt ? [k] : m.ring(b.x, b.y, b.w, b.h));
+  const p = pathTo(sim, w, pt ? [k] : door >= 0 ? [door] : m.ring(b.x, b.y, b.w, b.h));
   if (!p) { w.state = 'waiting'; w.timer = 20; w.slot = -1; return; }
   w.path = p;
   w.state = 'walk';

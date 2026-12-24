@@ -91,6 +91,9 @@ sie sind Balancing-Stellschrauben und stehen gebündelt in `src/sim/data/`.
   Bevölkerungslimit es zulässt. Nicht steuerbar.
 - Zyklus: arbeiten → Ausdauer sinkt → essen (Bauernhof) → schlafen (Wohnhaus) → weiter.
   Ohne Platz: Lagerfeuer, deutlich langsamer. Haus + Hof machen ca. 7× schneller.
+- **Türen**: Wer arbeitet, isst oder schläft, geht durch die Tür des Gebäudes – vor ihr wird der Boden abgetreten, die
+  übrigen Seiten bleiben grün. Neue Siedler und Rekruten treten dort heraus. Steht etwas vor der Tür, nehmen sie eine
+  andere Seite. Offen von allen Seiten: Burg, Türme, Brunnen (`src/sim/data/doors.js`).
 - **Lagerfeuer entstehen nur bei Bedarf**: Braucht ein Arbeiter ohne Bett oder Essplatz Rast, nimmt er das
   nächste eigene Lagerfeuer bis 12 Kacheln um seinen Arbeitsplatz. Gibt es keins, wird auf einer freien Kachel
   3–10 Kacheln um den Arbeitsplatz eins entzündet (mit einer Kachel Luft zu Gebäuden, Bäumen, Wasser und
@@ -111,7 +114,7 @@ sie sind Balancing-Stellschrauben und stehen gebündelt in `src/sim/data/`.
   früher irgendwo dazu.
 - Wohnhaus 6/9/12 Betten, Bauernhof 8/10/12 Essplätze (Stufe 1/2/3).
 - Umsetzung (Werte in `src/sim/data/professions.js`): Ausdauer max. 2000 (neue Arbeiter 600),
-  ein Arbeitsgang kostet 100. Essen +200, Schlafen +400 – jeweils × Motivationswirkung; Lagerfeuer
+  ein Arbeitsgang kostet 100. Essen +260, Schlafen +520 – jeweils × Motivationswirkung; Lagerfeuer
   fest +25. Motivationswirkung (linear dazwischen): 25 % → 10 %, 50 % → 45 %, 100 % → 100 %, 300 % → 300 %.
 - **Abgleich mit der Veredleranalyse des Vorbilds** (dedk.de, Produktion je Veredler und Minute bei
   Motivation 30…300 % und Haus/Hof/beides/nichts). Nachmessen: `node scripts/refiner-analysis.js`.

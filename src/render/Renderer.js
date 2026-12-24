@@ -42,6 +42,7 @@ import { HintMarker, NpcMarks } from './hints.js';
 import { FogOfWar, patchFog, patchFogTree } from './fog.js';
 import { snowObject, snowUniforms, snowMaterials, setSnowMelt, settleSnow } from './snow.js';
 import { TrackLayer } from './ground.js';
+import { DoorWalks, doorstep, SPEED as DOOR_SPEED } from './doorWalk.js';
 import { MineGround } from './mineGround.js';
 import { ItemLayer, itemScale } from './items.js';
 import { TileGrid, overviewDist } from './grid.js';
@@ -147,6 +148,7 @@ export class Renderer {
     this.units = new Map();
     /** Visible work places at buildings (workSpots.js); showWork = false draws nobody there (measurements) */
     this.workPlaces = new WorkPlaces();
+    this.doorWalks = new DoorWalks();
     this.showWork = true;
     this.lastPos = new Map();
     this.selectionGroup = new THREE.Group();
@@ -1045,8 +1047,9 @@ export class Renderer {
     for (const [id, g] of this.camps ?? []) if (!seen.has(id)) { this.scene.remove(g); this.camps.delete(id); }
     // clean up per-unit markers (occasionally is enough)
     if ((this.frameNo = (this.frameNo ?? 0) + 1) % 120 === 0) {
-      for (const m of [this.unitYaw, this.hitAt, this.shotAt, this.jitterW]) if (m) for (const id of m.keys()) if (!seen.has(id)) m.delete(id);
+      for (const m of [this.unitYaw, this.hitAt, this.shotAt, this.jitterW, this.lastIn]) if (m) for (const id of m.keys()) if (!seen.has(id)) m.delete(id);
       this.workPlaces.prune((id) => seen.has(id));
+      this.doorWalks.prune((id) => this.sim.entities.has(id));
     }
     // figures close to each other step aside (rendering only, applied in the next frame)
     updateSeparation(this.sepPts ?? [], (this.sepOff ??= new Map()), dt);
@@ -1477,13 +1480,9 @@ export class Renderer {
    * @returns {boolean} drawn at a place
    */
   syncAtWork(e) {
-    if (!this.showWork) return false;
-    const b = this.sim.entities.get(e.workplace), g = b && this.buildings.get(b.id);
-    if (!g || g.userData.ghost || !assetState(b.type, b.level)) return false;
-    const role = this.roleOf(e);
-    const spot = this.workPlaces.spotFor(e, b, (id) => this.sim.entities.get(id), (s) => s.clip === 'idle' || this.chars.ownsClip(role, e.id, s.clip));
-    if (!spot) return false;
-    const p = placeSpot(spot, g.position, g.rotation.y);
+    const at = this.workPlaceOf(e);
+    if (!at) return false;
+    const { role, spot, b, p } = at;
     // exact place: no offset, no sidestep; both fade in again on the way out
     (this.jitterW ??= new Map()).set(e.id, 0);
     (this.unitYaw ??= new Map()).set(e.id, p.yaw);
@@ -1491,10 +1490,37 @@ export class Renderer {
     return true;
   }
 
+  /** Visible work place of a worker inside: figure role, place, building and world position, or null. */
+  workPlaceOf(e) {
+    if (!this.showWork || !e.inside) return null;
+    const b = this.sim.entities.get(e.workplace), g = b && this.buildings.get(b.id);
+    if (!g || g.userData.ghost || !assetState(b.type, b.level)) return null;
+    const role = this.roleOf(e);
+    const spot = this.workPlaces.spotFor(e, b, (id) => this.sim.entities.get(id), (s) => s.clip === 'idle' || this.chars.ownsClip(role, e.id, s.clip));
+    return spot ? { role, spot, b, p: placeSpot(spot, g.position, g.rotation.y) } : null;
+  }
+
+  /**
+   * Worker on the steps between the ground in front of the door and the doorstep (doorWalk.js).
+   * @returns {boolean} drawn on the way
+   */
+  syncDoorWalk(e, px, py, dt) {
+    const b = this.sim.entities.get(e.inside ? e.target || e.workplace : this.lastIn?.get(e.id));
+    if (e.inside && b) (this.lastIn ??= new Map()).set(e.id, b.id);
+    const at = { x: px / UNIT, z: py / UNIT };
+    const p = this.doorWalks.update(e.id, !!e.inside, at, () => (b?.kind === 'building' && b.done ? doorstep(b) : null), this.workPlaceOf(e)?.p ?? null, (dt ?? 0) * (this.gameSpeed ?? 1));
+    if (!p) return false;
+    (this.jitterW ??= new Map()).set(e.id, 0);
+    (this.unitYaw ??= new Map()).set(e.id, p.yaw);
+    this.chars.set(e.id, this.roleOf(e), { x: p.x, y: this.groundY(p.x, p.z), z: p.z, yaw: p.yaw, clip: 'walk', team: playerHex(e.owner), tint: PROF_COLORS[e.prof] ?? null, visible: true, speed: 1, ground: DOOR_SPEED * (this.gameSpeed ?? 1) });
+    return true;
+  }
+
   syncUnit(e, alpha, prev, dt) {
-    if (e.inside && this.syncAtWork(e)) return;
     const px = prev ? prev.px + (e.px - prev.px) * alpha : e.px;
     const py = prev ? prev.py + (e.py - prev.py) * alpha : e.py;
+    if (e.kind === 'worker' && this.syncDoorWalk(e, px, py, dt)) return;
+    if (e.inside && this.syncAtWork(e)) return;
     const moving = prev && (prev.px !== e.px || prev.py !== e.py);
     const j = this.drawOffset(e, moving, prev, px, py);
     const x = px / UNIT + j.dx, z = py / UNIT + j.dz;
