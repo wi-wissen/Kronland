@@ -17,12 +17,11 @@ nicht im Repository (siehe [docs/ROHDATEIEN.md](docs/ROHDATEIEN.md)).
   Wetterkraftwerk, Räuberlager, Lagerfeuer, Brücke, Ruinen, Trümmer, Baugerüst und Bauphasen): vollständig per Programm nach eigener Beschreibung modelliert und
   bemalt, ohne Bild- oder 3D-Generator. Eigene Erzeugnisse des Projekts.
 
-- **Selbst generierte Figuren** (Leibeigener, Leibeigene, weitere folgen): Konzeptbilder mit ChatGPT bzw.
-  OpenRouter-Bildmodellen (Google Gemini 3 Pro Image) erstellt und bearbeitet, 3D-Modell, Rig und Animationen
-  mit [Meshy](https://www.meshy.ai) (Mehransichten → 3D, Auto-Rig, Animationsbibliothek, Text → Bewegung),
-  Nachbearbeitung mit eigenen Skripten (`scripts/asset-gen/`). Eigene Erzeugnisse des Projekts.
-  Herkunft je Figur – Konzeptbögen, Prompts (`concept.json`), Meshy-Task-IDs (`job.json`) und Vorschauen –
-  unter `assets-src/characters/<id>/`. Werkzeuge (Axt, Hammer, Spitzhacke) prozedural (`scripts/asset-gen/props.mjs`).
+- **Figuren** (alle 46, `public/models/characters/`): Körper, Skelett, Werkzeuge, Lasten und Bewegungen der heutigen Fassung mit eigenen
+  Skripten gerechnet, ohne 3D-Generator. Gesichter und Farben sind von den ersten Fassungen übernommen: Konzeptbilder mit
+  ChatGPT bzw. OpenRouter-Bildmodellen (Google Gemini 3 Pro Image), 3D-Modell mit [Meshy](https://www.meshy.ai). Einige
+  Bewegungen beruhen auf den damaligen aus Meshy (Animationsbibliothek, Text → Bewegung). Herkunft der ersten Fassungen – Konzeptbögen,
+  Prompts (`concept.json`), Meshy-Task-IDs (`job.json`) – unter `assets-src/characters/<id>/`. Eigene Erzeugnisse des Projekts.
 - **Schmiede, beide Stufen** (`smithy*.glb`) und der **Schmied** (`Smith*.glb`): Form, Farben und Bewegungen vollständig mit eigenen
   Skripten gerechnet (`scripts/asset-gen/sculpt/`), ohne 3D-Generator. Eigene Erzeugnisse des Projekts.
 - **Pferd** (Reittier): Konzeptbogen mit OpenRouter (`google/gemini-3-pro-image`), 3D-Modell mit Meshy 7.1, Rig von Hand
@@ -32,7 +31,7 @@ nicht im Repository (siehe [docs/ROHDATEIEN.md](docs/ROHDATEIEN.md)).
   der Leibeigenen erzeugt, Prompts in `assets-src/characters/hero-prompts.json` und je Figur in `concept.json`.
   Nelia (Fassung 2) per Bildbearbeitung (`google/gemini-3-pro-image`) aus dem Bogen der Leibeigenen
   (`assets-src/characters/serf_f/sheet.png`, selbst erzeugt), Magenta lokal nachgefärbt.
-  Eigene Erzeugnisse des Projekts; die 3D-Figuren folgen.
+  Eigene Erzeugnisse des Projekts.
 
 Alle übrigen Modelle (Figuren der Soldaten als Rückfall, einige Gebäude) sind prozedural im Code
 erzeugt (`src/render/models.js`).

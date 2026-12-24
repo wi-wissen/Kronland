@@ -1,7 +1,7 @@
 ---
 title: Ein Dorf aus Formeln, Szenen statt Sätze, Karten zum Selberbauen
 date: 2026-12-24T18:00:00+01:00
-teaser: Gebäude, Bäume und Felsen entstehen jetzt als Code aus einer Beschreibung, 44 Figuren haben neue Körper unter dem alten Gesicht, Dialoge sind als ganze Gespräche aufgenommen, und jeder kann eigene Karten bauen. Wie man mit Abstandsfunktionen modelliert, wo man ein Gespräch zerschneidet und wie ein Editor weiß, ob eine Karte spielbar ist.
+teaser: Gebäude, Bäume und Felsen entstehen jetzt als Code aus einer Beschreibung, alle 46 Figuren haben neue Körper unter dem alten Gesicht, Dialoge sind als ganze Gespräche aufgenommen, und jeder kann eigene Karten bauen. Wie man mit Abstandsfunktionen modelliert, wo man ein Gespräch zerschneidet und wie ein Editor weiß, ob eine Karte spielbar ist.
 ---
 
 ## Worum es geht {#what}
@@ -11,7 +11,7 @@ und hört, ist neu:
 
 - **Alle Gebäude** sind neu gebaut, jedes mit eigenem Dach, eigener Farbe und einem Erkennungszeichen.
 - **Bäume, Büsche, Felsen und Rohstoffhaufen** kommen aus Code, Wasser und Wiese sind neu gemalt.
-- **25 der 46 Figuren** sind erneuert. Jeder Handwerker arbeitet jetzt mit dem Werkzeug seines Berufs.
+- **Alle 46 Figuren** sind erneuert. Jeder Handwerker arbeitet jetzt mit dem Werkzeug seines Berufs.
 - **Die Kampagne** ist neu geschrieben und auf Deutsch und Englisch in ganzen Gesprächen aufgenommen.
 - **Ein Karteneditor** steht im Startmenü, und auf eigenen Karten kann man frei spielen.
 

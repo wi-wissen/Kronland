@@ -386,6 +386,16 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Cane": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "run",
+          "walk"
+        ]
       }
     },
     "Nelia": {
@@ -439,6 +449,28 @@
         "rideAttack": "rideAttack",
         "run": "run",
         "walk": "walk"
+      },
+      "props": {
+        "Shield": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "ride",
+          "rideAttack",
+          "run",
+          "walk"
+        ],
+        "Sword": [
+          "attack",
+          "cheer",
+          "die",
+          "idle",
+          "ride",
+          "rideAttack",
+          "run",
+          "walk"
+        ]
       }
     },
     "HeavyRiderF": {

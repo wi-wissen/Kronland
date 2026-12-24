@@ -267,7 +267,7 @@ einen Punkt zusammengezogen. Kein Shader-Zweig, keine zusätzlichen Zeichenaufru
 und nur beim Tragen (`carry`) zu sehen; Arbeiter mit eigener Last tragen den Rohstoff damit sichtbar vom Lager zur Werkstatt.
 Steckt die Last im Körpernetz (Knochen `prop_*`, nur in `carry` sichtbar), setzt das Skript `load: true`; bei älteren Figuren von Hand eintragen. Bringt das Gebäude das Werkstück mit (Amboss), braucht die Figur einen Eintrag `clipHide` für `forge` (Vorbild `Smith`).
 
-**Bögen und Armbrüste** sind dagegen Teil des Meshy-Netzes (kein `props`-Teil, an die Hand gewichtet): Form und Lage
+**Bögen und Armbrüste** sind bei allen heutigen Figuren eigene Teile (`Bow` mit Sehne, `Arrow`, `Crossbow` in `props`). Der Rest dieses Absatzes gilt nur für die älteren Meshy-Fassungen. Dort waren sie Teil des Netzes (kein `props`-Teil, an die Hand gewichtet): Form und Lage
 in der Hand kommen aus Konzept und Meshy-Modell. Der Bogen der Bogenschützen und Bogenräuber ist ein flaches, geknicktes
 Band ohne Sehne, der Griff sitzt im oberen Drittel. Im Spielmodell (lod1) ist er mit Hand und Körper zu einem Netz
 verschweißt, ein sauberer Tausch geht nur über die Rohdateien (`assets-src/`, lokal): Bogen im Nahmodell abtrennen bzw.

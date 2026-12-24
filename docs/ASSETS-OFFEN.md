@@ -11,8 +11,6 @@ Stand: alle Gebäudetypen und Figuren haben eigene Modelle, seit Dezember 2026 a
 
 ## Figuren
 
-- **Händler:** mit Waage bricht das Rig in jeder Bewegung den Kopf weg (zweimal gerigged). Im Spiel jetzt die Fassung
-  ohne Waage; die mit Waage liegt in `assets-src/characters/worker_trader/with-scales/`.
 - **Pferd:** fertig – Rig von Hand in der Meshy-Oberfläche, Bewegungen selbst geschrieben (`scripts/asset-gen/horse.mjs`,
   docs/MODELLE.md#pferd-reittier), Spielmodell per Meshy-Remesh (~2 000 Dreiecke). Offen: kein eigener Angriffs-Clip
   (Pferd steht). `rigged.glb` ist Handarbeit und nur lokal – sichern.
@@ -26,8 +24,6 @@ Stand: alle Gebäudetypen und Figuren haben eigene Modelle, seit Dezember 2026 a
 - Herold (Dialog) ohne Porträt; Titel-/Ladebild, Kampagnenbilder fehlen. Website-Bilder (`public/site/*.webp`) sind
   im Oktober 2026 mit Meshy-Pferd und neuer Oberfläche neu aufgenommen (`programming.webp` mit dem geteilten
   Programmierfenster).
-- Bäume: Prototyp mit gemalter Struktur (`?nature=off` zum Vergleich) wirkt nur dezent – Entscheidung offen:
-  eigene Blatttextur oder Meshy-Bäume (~5 Arten, ~150 Credits).
 
 ## Technik
 

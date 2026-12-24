@@ -1,7 +1,7 @@
 ---
 title: A village made of formulas, scenes instead of sentences, maps to build yourself
 date: 2026-12-24T18:00:00+01:00
-teaser: Buildings, trees and rocks are now written as code from a description, 44 figures have new bodies under their old faces, dialogues are recorded as whole conversations, and everyone can build their own maps. How to model with distance functions, where to cut a conversation and how an editor knows whether a map can be played.
+teaser: Buildings, trees and rocks are now written as code from a description, all 46 figures have new bodies under their old faces, dialogues are recorded as whole conversations, and everyone can build their own maps. How to model with distance functions, where to cut a conversation and how an editor knows whether a map can be played.
 ---
 
 ## What this is about {#what}
@@ -11,7 +11,7 @@ game is new:
 
 - **All buildings** are rebuilt, each with its own roof, its own colour and one landmark.
 - **Trees, bushes, rocks and resource piles** come from code; water and meadow are painted anew.
-- **25 of the 46 figures** are renewed. Every craftsman now works with the tool of his trade.
+- **All 46 figures** are renewed. Every craftsman now works with the tool of his trade.
 - **The campaign** is rewritten and recorded in German and English as whole conversations.
 - **A map editor** is in the start menu, and you can play free games on your own maps.
 
