@@ -44,7 +44,7 @@ test('without image files: ground is painted in code as before', async ({ page }
   expect(errors).toEqual([]);
 });
 
-test('Buildings stand on a soft patch of trodden earth that fades into the grass', async ({ page }, info) => {
+test('Buildings stand right in the grass, without a painted patch of earth', async ({ page }, info) => {
   test.setTimeout(120_000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -85,8 +85,8 @@ test('Buildings stand on a soft patch of trodden earth that fades into the grass
   })), [b, off]);
   const green = (cols) => cols.filter(([r, g]) => g > r + 10).length;
   const near = await colours(0.15), far = await colours(2.2);
-  // brown at the walls, grass again two tiles further (one side can naturally be earth or rock)
-  expect(green(near), JSON.stringify(near)).toBeLessThanOrEqual(1);
+  // nobody has walked here yet: green up to the walls and two tiles further (one side can naturally be earth or rock)
+  expect(green(near), JSON.stringify(near)).toBeGreaterThanOrEqual(3);
   expect(green(far), JSON.stringify(far)).toBeGreaterThanOrEqual(3);
   await page.screenshot({ path: `test-results/buildings-ground-${info.project.name}.png` });
   expect(errors).toEqual([]);

@@ -21,6 +21,9 @@ const phone = (page) => page.viewportSize().width < 900;
 const lookAt = async (page, x, y, dist = 34) => {
   await page.evaluate(([x, y, dist]) => { const v = window.__kronlandEditor; v.renderer.rig.dist = dist; v.jumpTo(x, y); }, [x, y, dist]);
   await page.waitForTimeout(700);
+  // screenOf() uses the camera of the last drawn frame, which takes long on a slow machine
+  const n = await page.evaluate(() => window.__kronlandEditor.renderer.frameNo);
+  await page.waitForFunction((n) => window.__kronlandEditor.renderer.frameNo > n + 1, n, SLOW);
 };
 const posOf = (page, x, y) => page.evaluate(([x, y]) => { const p = window.__kronlandEditor.screenOf(x, y); return { x: p.x, y: p.y }; }, [x, y]);
 async function tapTile(page, x, y) {
