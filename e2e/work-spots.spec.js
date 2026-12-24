@@ -62,9 +62,9 @@ test('Smiths work visibly at their smithy', async ({ page }) => {
   });
   expect(picked).toBe(true);
 
-  // he goes to eat: gone from the anvil, nobody else moves
+  // he goes to eat: the third smith comes out and takes over the anvil, the one at the fire stays
   await page.evaluate(() => { window.__kronland.sim.entities.get(window.t.w[0]).state = 'eating'; window.__kronland.sim.entities.get(window.t.w[0]).timer = 1e6; });
-  await expect.poll(shown).toEqual([null, 'idle -1.20 0.97', null]);
+  await expect.poll(shown).toEqual([null, 'idle -1.20 0.97', 'forge 0.02 0.91']);
   // nobody works any more: the fire goes out
   await page.evaluate(() => { const s = window.__kronland.sim; for (const i of window.t.w) { s.entities.get(i).state = 'eating'; s.entities.get(i).timer = 1e6; } });
   await expect.poll(() => page.evaluate(() => window.__kronland.renderer.fx.tongues.alive), { timeout: 30_000 }).toBe(0);

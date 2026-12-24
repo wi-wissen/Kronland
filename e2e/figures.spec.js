@@ -64,13 +64,15 @@ test('Serfs appear as male and female variant with tools', async ({ page }) => {
     const clips = [...c.records.values()].filter((r) => r.roleKey.startsWith('serf#')).map((r) => r.clip);
     // Tool vertices in every LOD level (near and game model)
     const v = c.variants.get('serf#0');
-    const propVerts = ['Axe', 'Hammer', 'Pickaxe'].map((p) => {
-      const bi = bake.boneIndex.get('@prop:' + p);
+    // (his tools are part of the body mesh, each on a bone of its own that only grows in its clip)
+    const TOOLS = ['tool_axe', 'tool_hammer', 'tool_pickaxe'];
+    const propVerts = TOOLS.map((p) => {
+      const bi = bake.boneIndex.get(p);
       return v.levels.map((g) => { let n = 0; const b = g.attributes.aBoneIdx; for (let i = 0; i < b.count; i++) if (b.getX(i) === bi) n++; return n; });
     });
     return {
       models: [c.variants.get('serf#0').model, c.variants.get('serf#1').model],
-      props: ['Axe', 'Hammer', 'Pickaxe'].map((p) => bake.boneIndex.has('@prop:' + p)),
+      props: TOOLS.map((p) => bake.boneIndex.has(p)),
       propVerts,
       levels: v.levels.length,
       // Team area: mask texture or magenta directly in the texture (teamMarker)
