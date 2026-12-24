@@ -8,6 +8,7 @@
 //           "Auswahl" tool: click selects, dragging moves a building, figure, tree or site; Del removes it.
 //           Double-click (touch: long press) = code for what is there (onCode), the tool's clicks are undone.
 
+import { longPress } from './longPress.js';
 import * as THREE from 'three';
 import { Renderer } from '../render/Renderer.js';
 import { applyEdit, editorSim, withTerrain, tileInfo, deriveFlags, groundSnapshot, restoreGround } from '../sim/editor/edit.js';
@@ -137,7 +138,7 @@ export class EditorView {
   dispose() {
     this.running = false;
     cancelAnimationFrame(this.raf);
-    clearTimeout(this.pressTimer);
+    this.cancelPress?.();
     this.ro?.disconnect();
     for (const f of this.off ?? []) f();
     this.disposeRenderer();
@@ -524,22 +525,22 @@ export class EditorView {
 
   down(e) {
     this.canvas.setPointerCapture?.(e.pointerId);
-    const p = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, button: e.button, type: e.pointerType, moved: false };
+    const p = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, button: e.button, type: e.pointerType, moved: false, t: performance.now() };
     this.pointers.set(e.pointerId, p);
     this.lastPointerType = e.pointerType;
-    clearTimeout(this.pressTimer);
+    this.cancelPress?.();
     if (e.pointerType !== 'mouse' && this.pointers.size === 1 && (this.preview || !REPEAT_TOOLS.has(this.tool.tool))) {
       // Long press: code for the point (the tool's touch is undone)
-      this.pressTimer = setTimeout(() => {
+      this.cancelPress = longPress(PRESS_MS, () => {
         if (this.pointers.get(e.pointerId) !== p || p.moved || this.pointers.size !== 1) return;
         p.pressed = true;
         if (this.stroke) { clearInterval(this.stroke.timer); this.stroke = null; }
         this.clickTool = null;
         this.drag = null;
         this.span = null;
-        if (!['start', 'place'].includes(this.tool.tool)) this.undoRecent(PRESS_MS + 400);
+        if (!['start', 'place'].includes(this.tool.tool)) this.undoRecent(performance.now() - p.t + 1); // everything since the touch, however long it took
         this.codeAt(p.x, p.y);
-      }, PRESS_MS);
+      });
     }
     if (e.pointerType === 'touch' && this.pointers.size === 2) {
       // second finger: abort the brush, gesture begins
@@ -618,7 +619,7 @@ export class EditorView {
     const p = this.pointers.get(e.pointerId);
     if (!p) return;
     this.pointers.delete(e.pointerId);
-    clearTimeout(this.pressTimer);
+    this.cancelPress?.();
     if (this.pointers.size < 2) this.pinch = null;
     if (p.pressed) { this.clickTool = null; return; }
     if (this.drag) { if (p.moved) this.dropDrag(); else this.drag = null; this.updateBrush(); this.emit(); return; }
