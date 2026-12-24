@@ -29,6 +29,7 @@ import { createVision, updateVision, revealStart, hashVision } from './systems/v
 import { setupBridges, hashBridges, checkBridgeSite, bridgeSiteAt, bridgeDone, bridgeGone } from './systems/bridges.js';
 import { levelSite } from './systems/terrain.js';
 import { updateTracks, thawGround, takeItem, putItem, addItem, setTrack, ITEM_KINDS, TRACK_MODES, levelTrackMode, setTrackMode, weatherTracks } from './systems/ground.js';
+import { addSideSlot, placeThings, ownerResolver, sidesOf } from './things.js';
 import { addAi, runAi, hashAi } from '../ai/runner.js';
 
 /** Own key of a data table? Protects against commands like { building: 'constructor' }. */
@@ -163,9 +164,11 @@ export class Sim {
       const setup = opts.playerSetup?.[p] ?? {};
       if (setup.hq !== false) {
         const hq = gen.hqs[p];
-        this.createBuilding(p, 'headquarters', hq.x, hq.y, true);
+        // Maps of the editor come with their sites levelled: only uneven ones (moved start) are levelled again
+        const level = gen.leveled ? 'uneven' : 'always';
+        this.createBuilding(p, 'headquarters', hq.x, hq.y, true, { level });
         const spot = this.spots.find((s) => this.isOwnStartSpot(s, gen.starts[p]));
-        if (spot) this.createBuilding(p, 'villageCenter', spot.x, spot.y, true);
+        if (spot) this.createBuilding(p, 'villageCenter', spot.x, spot.y, true, { level });
         for (let i = 0; i < BALANCE.startSerfs; i++) this.spawnSerf(p);
       }
       // Heroes: one (name), several (list, first = main hero) or none (null)
@@ -174,6 +177,12 @@ export class Sim {
     }
     // Bridge sites (keep bridgeheads free)
     setupBridges(this, gen.bridges);
+    // Things of the map (world.things). With a mission the runtime places them: it knows bandits, villages and names
+    if (!this.mission && opts.world?.things?.length) {
+      const real = this.players.length;
+      for (const s of sidesOf(opts.world.things)) addSideSlot(this, s);
+      placeThings(this, opts.world.things, { ownerOf: ownerResolver(this, real) });
+    }
     /** Weather: state and tick of the next change */
     this.weatherCycle = opts.weatherCycle ?? WEATHER_CYCLE;
     this.weather = { state: this.weatherCycle[0][0], index: 0, until: this.weatherCycle[0][1] };
@@ -274,8 +283,12 @@ export class Sim {
     return { w: site?.w ?? def.w, h: site?.h ?? def.h };
   }
 
-  /** @returns {Building} */
-  createBuilding(owner, type, x, y, done = false) {
+  /**
+   * @param {{ level?: 'always'|'uneven'|'never' }} [o] level: level the terrain under the footprint – always (building),
+   *   only if it is uneven, or never (saved map: the heights are final)
+   * @returns {Building}
+   */
+  createBuilding(owner, type, x, y, done = false, { level = 'always' } = {}) {
     const def = BUILDINGS[type];
     const lvl = def.levels[0];
     const size = this.siteSize(type, x, y);
@@ -290,7 +303,7 @@ export class Sim {
     this.entities.set(b.id, b);
     // Building on slopes: permanently level the terrain under the footprint (docs/SPIELREGELN.md §6a).
     // Not bridges: they span the water, river bed and banks (bridgeheads) stay as they are.
-    if (def.placement !== 'bridge') levelSite(this, x, y, b.w, b.h);
+    if (def.placement !== 'bridge' && (level === 'always' || (level === 'uneven' && this.map.slope(x, y, b.w, b.h) !== 0))) levelSite(this, x, y, b.w, b.h);
     this.map.occupy(x, y, b.w, b.h, b.id);
     this.ejectUnits(b);
     if (done && type === 'bridge') bridgeDone(this, b);
@@ -359,10 +372,15 @@ export class Sim {
     if (!ring.length) return null;
     const count = this.countUnits(owner);
     const t = ring[(count * 7) % ring.length];
+    return this.addSerf(owner, t % this.map.width, (t / this.map.width) | 0);
+  }
+
+  /** Serf on a tile. */
+  addSerf(owner, x, y) {
     /** @type {Unit} */
     const u = {
       id: this.nextId++, kind: 'unit', type: 'serf', owner,
-      px: tileCenter(t % this.map.width), py: tileCenter((t / this.map.width) | 0),
+      px: tileCenter(x), py: tileCenter(y),
       path: [], job: null, timer: 0, hp: BALANCE.serf.hp,
     };
     this.entities.set(u.id, u);

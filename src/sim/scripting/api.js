@@ -256,6 +256,7 @@ export const API_DOC = [
   { name: 'attack', sig: 'attack(units, target)', level: 'mission', group: 'power' },
   { name: 'move', sig: 'move(units, target)', level: 'mission', group: 'power' },
   { name: 'alive', sig: 'alive(units)', level: 'mission', group: 'power', query: true },
+  { name: 'thing', sig: 'thing(name)', level: 'mission', group: 'power', query: true },
   { name: 'hero_of', sig: 'hero_of(player, name=None)', level: 'mission', group: 'power', query: true },
   { name: 'set_weather', sig: 'set_weather(state, seconds=120)', level: 'mission', group: 'power' },
   { name: 'ai', sig: 'ai(player, difficulty=None, aggression=None, start_in=None, attack_now=False, forbid=None)', level: 'mission', group: 'power' },
@@ -1261,6 +1262,14 @@ export function makeApi(host, level) {
   def('alive', (ctx, a, kw) => {
     const [u] = args('alive', a, kw, ['units']);
     return listOfHandles(u).filter((x) => alive(entityOf(x, false))).length;
+  }, true);
+  /** thing(name): building or figure of the map with this name (world editor); None once it is gone. */
+  def('thing', (ctx, a, kw) => {
+    const [n] = args('thing', a, kw, ['name']);
+    const name = strArg(n, 'name'), named = host.runtime.state.named ?? {};
+    if (!Object.hasOwn(named, name)) throw gameErr('thingUnknown', { name: name.slice(0, 40), suggestion: suggest(name, Object.keys(named)) });
+    const e = host.runtime.namedThing(sim(), name);
+    return e ? handle(e) : null;
   }, true);
   def('hero_of', (ctx, a, kw) => {
     const [p, n = null] = args('hero_of', a, kw, ['player', '?name']);
