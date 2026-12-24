@@ -1,7 +1,7 @@
 # Auftrag: Gebäude direkt in 3D bauen (für weitere Sitzungen)
 
 Ziel: Die übrigen Gebäude des Spiels neu bauen, nur aus der Beschreibung unten, in der Art der abgenommenen Schmiede. Fertig sind Schmiede, Bank,
-Lager, Ziegelei, Steinmetz, Hof, Kapelle, Lehmgrube, Burg und Turm 3, dort nichts ändern. Das Wohnhaus bleibt.
+Lager, Ziegelei, Steinmetz, Hof, Kapelle, Lehmgrube, Burg und Turm 3, dort nichts ändern. Das Wohnhaus wird als letztes neu gebaut (eigener Auftrag im Ablage-Repo).
 
 ## Start
 1. Den Stand nur lesend holen, in einen Ordner neben dem eigenen Ablage-Repo:
@@ -91,7 +91,7 @@ Gleiche Regeln, gleiche Abnahme. Die heutigen Modelle liegen in `public/models/b
 | `ruins` (`house_ruin`, `village_ruin` 5×5, `destroyed`) | House: burnt lower walls and roof beams of the dwelling house (`house.glb`, stays as it is). Village: the walls of the new `village` with its well and a charred tree trunk. `destroyed`: a low rubble heap that suits every building. |
 | `site` (`scaffolding`, `stage_A`, `stage_B`, `stage_C`) | Construction site pieces in the style of the new buildings: scaffolding, then three stages from marked-out ground to raw walls. Look first at how the game stacks and stretches them, keep origin, size and names exactly. |
 
-Wohnhaus, Burg und Turm sind nicht dabei: Das Wohnhaus bleibt, Burg und Turm sind schon fertig. Den Einbau der vier Bergwerke ins Gelände macht die andere Sitzung.
+Wohnhaus, Burg und Turm sind nicht dabei: Das Wohnhaus hat einen eigenen Auftrag im Ablage-Repo, Burg und Turm sind schon fertig. Den Einbau der vier Bergwerke ins Gelände macht die andere Sitzung.
 
 ## Was sich in der ersten Runde bewährt hat
 - Eine starke eigene Idee je Gebäude, und die erste Stufe bleibt in der nächsten sichtbar stehen.
