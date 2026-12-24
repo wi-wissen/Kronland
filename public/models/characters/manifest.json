@@ -1070,6 +1070,15 @@
       "model": "Malvor",
       "procedural": "hero:malvor"
     },
+    "npc.elder": {
+      "model": "SerfF",
+      "procedural": "serf",
+      "sex": "f"
+    },
+    "npc.woodcutter": {
+      "model": "Sawyer",
+      "procedural": "worker"
+    },
     "worker.farmer": {
       "variants": [
         {

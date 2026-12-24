@@ -11,20 +11,20 @@
     "en": "The Throne Lake"
   },
   "summary": {
-    "de": "Lass den Thronsee zufrieren und stürme Malvors Inselschloss über das Eis.",
-    "en": "Freeze the Throne Lake and storm Malvor’s island castle across the ice."
+    "de": "Lass den Thronsee zufrieren, hol Nelias Vater vom Holzplatz und nimm Malvors Inselschloss.",
+    "en": "Freeze the Throne Lake, fetch Nelia’s father from the wood yard and take Malvor’s island castle."
   },
   "briefing": {
-    "de": "Malvor hat sich im Inselschloss verschanzt, mitten im Thronsee. Kein Boot kommt dort an, keine Brücke führt hinüber. Nelia hat Hrimgars Bauplan-Bruchstücke. Mit ihnen kann sie selbst ein Wetterkraftwerk bauen und den See zufrieren lassen. Aber Malvor kennt die Technik auch. Und um den Hals trägt er die fünfte Zacke.",
-    "en": "Malvor has entrenched himself in the island castle in the middle of the Throne Lake. No boat can reach it, no bridge leads across. Nelia has Hrimgar’s plan fragments. With them she can build a weather plant of her own and make the lake freeze. But Malvor knows the technique too. And around his neck he wears the fifth shard."
+    "de": "Malvor sitzt in seinem Inselschloss mitten im Thronsee. Keine Brücke führt hinüber, und das letzte Boot hat er verheizt. Nelia hat Hrimgars Pläne: Mit einem eigenen Wetterkraftwerk kann sie den See zufrieren lassen. Malvor hat auch eins, und um den Hals trägt er die fünfte Zacke. Auf dem Holzplatz vor dem Schloss hackt einer Holz, sehr langsam.",
+    "en": "Malvor sits in his island castle in the middle of the Throne Lake. There is no bridge, and he has burned the last boat for firewood. Nelia has Hrimgar’s plans: with a weather plant of her own she can make the lake freeze. Malvor has one too, and round his neck he wears the fifth shard. On the wood yard in front of the castle someone is chopping wood, very slowly."
   },
   "victoryText": {
-    "de": "Malvor ist gefallen. Die fünf Zacken sind vereint.",
-    "en": "Malvor has fallen. The five shards are united."
+    "de": "Das Schloss ist offen, der Speicher auch. Da sind wirklich nur drei Säcke.",
+    "en": "The castle is open, and so is the granary. There really are only three sacks."
   },
   "debrief": {
-    "de": "Nach dem alten Recht krönen die Provinzen Nelia zur Königin des Kronlands – die erste, die ihre Krone nicht geerbt hat. Orrin erlebt die Krönung noch. „Meine Prinzessin“, flüstert er, „ich wusste es immer.“ Nelia hält seine Hand und schweigt. In der Nacht stirbt er. Am nächsten Morgen hebt Königin Nelia die Leibeigenschaft auf. Das Wetterkraftwerk lässt sie stehen: Die Technik, mit der Hrimgar und Malvor das Land aushungerten, soll es künftig vor Missernten schützen. Ende der Kampagne – danke fürs Spielen!",
-    "en": "By the old law, the provinces crown Nelia queen of the Crownland – the first who did not inherit her crown. Orrin lives to see the coronation. “My princess,” he whispers, “I always knew.” Nelia holds his hand and stays silent. He dies in the night. The next morning Queen Nelia abolishes serfdom. She leaves the weather plant standing: the technique Hrimgar and Malvor used to starve the land shall protect it from failed harvests from now on. End of the campaign – thank you for playing!"
+    "de": "Altes Recht ist altes Recht: fünf Zacken, eine Krone. Bei der Krönung liest der Herold aus dem Formular vor. Bei „Tochter des Königs“ stockt er und fragt in den Saal, wessen Tochter sie denn nun ist. „Meine“, sagt ihr Vater. Orrin sitzt in der ersten Reihe, in drei Decken. „Meine Prinzessin“, flüstert er, „ich wusste es immer.“ In der Nacht stirbt er. In seiner Tasche findet Nelia einen Knopf und die Liste: drei Wagen Korn, bezahlt bis auf zwei Säcke. Am Morgen hebt Königin Nelia die Leibeigenschaft auf. Das Wetterkraftwerk bleibt stehen, für Jahre mit zu wenig Regen. Das Holz dafür hat ihr Vater schon gestapelt, oben trocken und unten auch. Ende der Kampagne – danke fürs Spielen!",
+    "en": "Old law is old law: five shards, one crown. At the coronation the herald reads from the form. At “daughter of the king” he falters and asks the hall whose daughter she is, then. “Mine,” says her father. Orrin sits in the front row, in three blankets. “My princess,” he whispers, “I always knew.” He dies in the night. In his pocket Nelia finds a button and the list: three carts of grain, paid off but for two sacks. In the morning Queen Nelia abolishes serfdom. The weather plant stays, for years with too little rain. Her father has already stacked the wood for it, dry on top and dry underneath. End of the campaign – thank you for playing!"
   },
   "defeatText": {
     "de": "Malvor hat gesiegt.",
@@ -126,5 +126,11 @@
       "editable": false,
       "file": "mission.py"
     }
-  ]
+  ],
+  "debriefs": {
+    "orrinLost": {
+      "de": "Altes Recht ist altes Recht: fünf Zacken, eine Krone. Bei der Krönung liest der Herold aus dem Formular vor. Bei „Tochter des Königs“ stockt er und fragt in den Saal, wessen Tochter sie denn nun ist. „Meine“, sagt ihr Vater. In der ersten Reihe bleibt ein Stuhl leer. Taran hat einen Knopf daraufgelegt, er lag im Karren, neben einer Liste: drei Wagen Korn, bezahlt bis auf zwei Säcke. Am Morgen hebt Königin Nelia die Leibeigenschaft auf. Das Wetterkraftwerk bleibt stehen, für Jahre mit zu wenig Regen. Das Holz dafür hat ihr Vater schon gestapelt, oben trocken und unten auch. Ende der Kampagne – danke fürs Spielen!",
+      "en": "Old law is old law: five shards, one crown. At the coronation the herald reads from the form. At “daughter of the king” he falters and asks the hall whose daughter she is, then. “Mine,” says her father. In the front row one chair stays empty. Taran has put a button on it; it was in the cart, next to a list: three carts of grain, paid off but for two sacks. In the morning Queen Nelia abolishes serfdom. The weather plant stays, for years with too little rain. Her father has already stacked the wood for it, dry on top and dry underneath. End of the campaign – thank you for playing!"
+    }
+  }
 }

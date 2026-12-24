@@ -1,6 +1,8 @@
-# Flow (also the introduction, Orrin explains): meet Orrin → old tree (prong, Orrin's lie, three serfs return)
+# Flow (also the introduction, Orrin explains): meet Orrin → old tree (Nelia's father hid the prong there in his glove;
+# Orrin's lie, three serfs return)
 # → beams from the rubble → village centre → houses → farms → workers; payday explains taxes; only then Malvor's
-# collectors come. Whoever is further along fulfils revealed objectives at once.
+# collectors come – they know of the tree from the woodcutter who swore there was none, and he is "up north".
+# Whoever is further along fulfils revealed objectives at once.
 
 met = False          # Nelia has talked to the stranger on the square
 helped = False       # the neighbouring village sends people and wood
@@ -74,14 +76,14 @@ def meet_orrin(visitor):
     met = True
     say("orrin", de="Endlich ein Gesicht! Orrin, Händler in Bändern, Knöpfen und guten Ratschlägen. Mein Karrenrad ist gebrochen – und hier kauft keiner mehr.",
                  en="Finally a face! Orrin, merchant of ribbons, buttons and good advice. My cart wheel is broken – and nobody here buys anything.")
-    say("nelia", de="Ich bin Nelia. Hier bin ich geboren. Ich bin aus Malvors Kornlager weggelaufen.",
-                 en="I’m Nelia. I was born here. I ran away from Malvor’s granary.")
-    say("orrin", de="Weggelaufen? Dann such dir Freunde, bevor er dich sucht. Ich bleibe – ein Händler ohne Kunden hat Zeit.",
-                 en="Ran away? Then find friends before he finds you. I’ll stay – a merchant without customers has time.")
-    say("nelia", de="Wenn die Eintreiber kamen, hat mein Vater unter dem alten Baum am Waldrand versteckt, was wir hatten. Vielleicht ist noch etwas da.",
-                 en="When the collectors came, my father hid what we had under the old tree at the edge of the forest. Maybe something is still there.")
-    say("orrin", de="Dann sieh nach. Der goldene Ring zeigt dir den Weg.",
-                 en="Then go and look. The golden ring shows the way.")
+    say("nelia", de="Ich bin Nelia. Ich wohne hier. Also – früher.",
+                 en="I’m Nelia. I live here. Well – I used to.")
+    say("orrin", de="Vor drei Wintern hab ich auf dem Platz noch Kuchen bekommen. Wo sind denn alle?",
+                 en="Three winters ago I had cake on this square. Where has everyone gone?")
+    say("nelia", de="In Malvors Kornlager. Ich bin raus, mein Vater hat die Tür aufgehalten. „Lauf heim“, hat er gesagt, „und schau unter den alten Baum.“",
+                 en="Malvor’s granary. I got out, my father held the door. “Run home,” he said, “and look under the old tree.”")
+    say("orrin", de="Dann schau, bevor es ein anderer tut. Der goldene Ring zeigt dir, wo.",
+                 en="Then look before somebody else does. The golden ring shows you where.")
     remove(stranger)
     add_hero(HUMAN, "orrin", place("orrinSeat"))
     show_objective("root")
@@ -96,34 +98,35 @@ def prong(id, status):
     global elder
     if "villageArea" in places():
         show_objective("neighbors")
-        elder = npc("elder", look="serf", at=place("villageArea"), owner=player("neighbors"))
+        elder = npc("elder", look="npc.elder", at=place("villageArea"), owner=player("neighbors"))
         reveal(place("villageArea"), seconds=40)
-    say("nelia", de="Unter der Wurzel glänzt etwas … ein Stück Metall, wie eine Zacke. Kalt wie Eis.",
-                 en="Something glitters under the root … a piece of metal, like a spike. Cold as ice.")
-    say("orrin", de="Bei allen Märkten! Das ist eine Zacke der Krone! Nur das Königsblut findet so etwas!",
-                 en="By all the markets! That’s a shard of the crown! Only royal blood finds such a thing!")
-    say("nelia", de="Ich bin eine Leibeigene, Orrin. Mein Vater schlägt Holz.",
-                 en="I’m a serf, Orrin. My father chops wood.")
-    say("orrin", de="Pflegeeltern, Kind! König Edrian ertrank, aber seine kleine Tochter … He, ihr da im Wald! Die verlorene Prinzessin ist zurück!",
-                 en="Foster parents, child! King Edrian drowned, but his little daughter … You people in the woods, listen: the lost princess has returned!")
+    say("nelia", de="Vaters Handschuh. Und da steckt was drin … Au! Ist das kalt.",
+                 en="Father’s glove. And there’s something in it … Ow! That’s freezing.")
+    say("orrin", de="Halt es mal ins Licht. – Kind! Das ist eine Zacke von König Edrians Krone! Die liegt doch im Thronsee, mitsamt dem König!",
+                 en="Hold it up to the light. – Child! That’s a shard of King Edrian’s crown! That’s supposed to be in the Throne Lake, along with the king!")
+    say("nelia", de="Die hier lag unter unserem Baum.",
+                 en="This one was under our tree.")
+    say("orrin", de="Unter eurem … Moment. He! Ihr da im Wald, ich seh euch doch! Die verlorene Prinzessin ist wieder da!",
+                 en="Under your … Hang on. Hey! You in the woods, I can see you! The lost princess is back!")
+    say("nelia", de="Wer?", en="Who?")
+    say("orrin", de="Du. Lächeln.", en="You. Smile.")
     spawn_serfs(HUMAN, 3)
-    say("villager", de="Eine Prinzessin? In Lindgrund? Dann kommen wir aus dem Wald zurück – dann wird alles gut!",
-                    en="A princess? In Lindgrund? Then we’re coming back out of the woods – then all will be well!")
+    say("villager", de="Eine Prinzessin? In Lindgrund? Ich hab’s immer gesagt! Wartet, wir kommen raus!",
+                    en="A princess? In Lindgrund? I’ve always said so! Wait, we’re coming out!")
     # Only now, quietly between the two of them: why the shard matters (and why Malvor wants it)
-    say("nelia", de="Orrin! Warum erzählst du so etwas?",
-                 en="Orrin! Why would you say such a thing?")
-    say("orrin", de="Weil sie es glauben wollen. Und weil dieses Ding mehr wert ist als alles Korn in Malvors Speichern.",
-                 en="Because they want to believe it. And because this thing is worth more than all the grain in Malvor’s storehouses.")
-    say("orrin", de="König Edrians Krone zerbrach in fünf Zacken. Wer alle fünf vereint, den müssen die Provinzen krönen – so will es das alte Recht.",
-                 en="King Edrian’s crown broke into five shards. Whoever unites all five must be crowned by the provinces – so the old law says.")
-    say("nelia", de="Und Malvor? Er herrscht doch längst.",
-                 en="And Malvor? He rules already.")
-    say("orrin", de="Als Statthalter. Mit der Krone wäre er König, und keiner dürfte ihm mehr widersprechen. Glaub mir: Er sucht die Zacken auch.",
-                 en="As governor. With the crown he would be king, and no one could gainsay him any more. Believe me: he is looking for the shards too.")
-    say("orrin", de="Drei Leute sind schon zurückgekommen. Leibeigene tun, was man ihnen sagt: auswählen, dann zeigen, wohin.",
-                 en="Three people have come back already. Serfs do what they’re told: select them, then point where.")
-    say("orrin", de="Holz zuerst – ohne Holz kein Dach. Schick sie an die Trümmer der alten Häuser, die Balken dort sind trocken.",
-                 en="Wood first – no wood, no roof. Send them to the ruins of the old houses, the beams there are dry.")
+    say("nelia", de="Orrin. Mein Vater schlägt Holz.",
+                 en="Orrin. My father chops wood.")
+    say("orrin", de="Und die drei saßen bis eben im Gebüsch. Jetzt stehen sie hier. Willst du es ihnen sagen?",
+                 en="And those three were sitting in a bush until just now. Look at them. Do you want to tell them?")
+    say("nelia", de="… Morgen.", en="… Tomorrow.")
+    say("orrin", de="Eben. Und steck das Ding gut weg. Die Krone ist in fünf Zacken zerbrochen. Wer alle fünf hat, den müssen die Provinzen krönen, das ist altes Recht. Malvor sucht sie auch.",
+                 en="Thought so. And keep that thing out of sight. The crown broke into five shards. Whoever has all five, the provinces must crown – old law. Malvor is looking for them too.")
+    say("nelia", de="Wozu? Er hat doch schon alles.",
+                 en="What for? He’s got everything already.")
+    say("orrin", de="Er ist Statthalter. Den kann man absetzen. Einen König hat man, bis er ertrinkt.",
+                 en="He’s a governor. You can sack a governor. A king you’re stuck with until he drowns.")
+    say("orrin", de="So, drei Paar Hände. Wähl sie aus und zeig ihnen, wohin: Bei den Trümmern liegen trockene Balken. Ohne Holz kein Dach.",
+                 en="Right, three pairs of hands. Select them and point where: there are dry beams by the ruins. No wood, no roof.")
     show_objective("wood")
 
 
@@ -131,33 +134,31 @@ def prong(id, status):
 
 @on_objective("wood", "done")
 def beams(id, status):
-    say("orrin", de="Gut. Jetzt der Dorfplatz. Nur wo ein Dorfzentrum steht, ziehen Leute her – ohne kommt kein einziger Arbeiter.",
-                 en="Good. Now the square. People only settle where a village centre stands – without one, not a single worker comes.")
-    say("orrin", de="Öffne das Baumenü und setz es auf die alten Grundmauern. Wer gerade ausgewählt ist, fängt gleich an zu bauen.",
-                 en="Open the build menu and set it on the old foundations. Whoever is selected starts building right away.")
+    say("orrin", de="Jetzt das Dorfzentrum, sonst zieht hier keiner her. Öffne das Baumenü und setz es auf die alten Grundmauern. Wer ausgewählt ist, baut gleich los.",
+                 en="Now the village centre, or nobody will move here. Open the build menu and set it on the old foundations. Whoever is selected starts building at once.")
     show_objective("center")
 
 
 @on_objective("center", "done")
 def centre(id, status):
-    say("nelia", de="Das Dorfzentrum steht wieder. Wie früher.",
-                 en="The village centre stands again. Like it used to.")
-    say("orrin", de="Und jetzt Betten. Wer hier arbeiten soll, muss schlafen können – sonst hockt er am Lagerfeuer und schafft kaum etwas.",
-                 en="And now beds. Whoever works here needs somewhere to sleep – otherwise he huddles at the campfire and gets little done.")
+    say("nelia", de="Da oben hing mal die Glocke. Die hat immer zu früh geläutet.",
+                 en="The bell used to hang up there. It always rang too early.")
+    say("orrin", de="Schön. Jetzt fehlen Betten. Bau zwei Wohnhäuser – wer am Lagerfeuer schläft, schafft am Tag nicht viel.",
+                 en="Lovely. Now for beds. Build two residences – anyone who sleeps by a campfire won’t get much done by day.")
     show_objective("homes")
 
 
 @on_objective("homes", "done")
 def homes(id, status):
-    say("orrin", de="Wer geschlafen hat, will essen. Bau Bauernhöfe – der Bauer ist gleich unser erster Arbeiter.",
-                 en="Whoever has slept wants to eat. Build farms – and the farmer is our very first worker.")
+    say("orrin", de="Geschlafen haben sie. Jetzt wollen sie essen, das hört bei Leuten nie auf. Zwei Bauernhöfe, bitte. Der Bauer zieht gleich mit ein.",
+                 en="They’ve slept. Now they want to eat – there’s no end to it with people. Two farms, please. The farmer moves in with them.")
     show_objective("farms")
 
 
 @on_objective("farms", "done")
 def farms(id, status):
-    say("orrin", de="Arbeiter kommen von selbst, sobald es Arbeit gibt. Bau beim Lehm dort drüben eine Lehmgrube – die braucht Leute.",
-                 en="Workers come on their own when there’s work. Build a clay pit by the clay over there – it needs hands.")
+    say("orrin", de="Arbeiter kommen von selbst, wenn es Arbeit gibt. Da drüben liegt Lehm. Setz eine Lehmgrube drauf.",
+                 en="Workers turn up by themselves when there’s work. There’s clay over there. Put a clay pit on it.")
     show_objective("workers")
     # Only when the village lives again, Malvor's collectors come
     collectors_come()
@@ -167,8 +168,8 @@ def farms(id, status):
 def first_worker():
     # only once there really is a bed and a farm to eat at – the line speaks of both
     wait_until(lambda: count("worker") >= 1 and count("residence") >= 1 and count("farm") >= 1)
-    say("nelia", de="Der erste Arbeiter! Wer ein Bett und eine warme Suppe hat, bleibt.",
-                 en="Our first worker! Whoever has a bed and warm soup stays.")
+    say("nelia", de="Da ist einer! Er hat gefragt, ob das Bett noch frei ist.",
+                 en="Here’s one! He asked if the bed was taken.")
 
 
 # First payday with workers: taxes and new serfs
@@ -178,10 +179,10 @@ def payday(income, wages):
     if paid or count("worker") < 1:
         return
     paid = True
-    say("orrin", de="Hörst du das Klimpern? Zahltag! Jeder Arbeiter zahlt Steuern – endlich Taler in Lindgrund.",
-                 en="Hear that jingle? Payday! Every worker pays taxes – coin in Lindgrund at last.")
-    say("orrin", de="Davon kaufst du in der Burg neue Leibeigene. Und die Steuern stellst du dort auch ein – aber drück die Leute nicht zu sehr.",
-                 en="With it you buy new serfs at the castle. You set the taxes there too – but don’t squeeze the people too hard.")
+    say("orrin", de="Hörst du das Klimpern? Zahltag! Jeder Arbeiter zahlt Steuern, und in der Burg holst du davon neue Leibeigene.",
+                 en="Hear that jingle? Payday! Every worker pays taxes, and at the castle you get new serfs for it.")
+    say("orrin", de="Da stellst du auch ein, wie hoch die Steuern sind. Wird’s zu viel, laufen sie weg. Kennst du ja.",
+                 en="That’s where you set the taxes, too. Ask too much and they run away. You know how that goes.")
 
 
 # ---------- Malvor's collectors ----------
@@ -196,12 +197,14 @@ def collectors_come():
     if collectors:
         reveal(collectors[0], seconds=30)
         camera.jump_to(collectors[0])
-    say("collector", de="Im Namen des Statthalters! Jeder zehnte Sack Korn gehört Malvor – und was ihr unter dem alten Baum gefunden habt, auch.",
-                     en="In the name of the governor! Every tenth sack of grain belongs to Malvor – and so does what you found under the old tree.")
-    say("orrin", de="Eintreiber! Nelia, das sind nur ein paar Speerträger. Ruf deine Leute zusammen – und mach ihnen Mut!",
-                 en="Collectors! Nelia, those are only a few spearmen. Gather your people – and rally them!")
-    say("orrin", de="In der Burg rufst du „Zu den Waffen!“ – dann greifen die Leibeigenen zu Mistgabeln. Und du, Nelia, hast ein Herz, das andere mitreißt.",
-                 en="At the castle you call “To arms!” – then the serfs grab their pitchforks. And you, Nelia, have a heart that carries others along.")
+    say("collector", de="Eintreibung im Namen des Statthalters! Jeder zehnte Sack Korn. Und ein Stück Metall, gelagert unter einem Baum.",
+                     en="Collection in the name of the governor! Every tenth sack of grain. And one piece of metal, stored under a tree.")
+    say("nelia", de="Woher wisst ihr von dem Baum?",
+                 en="How do you know about the tree?")
+    say("collector", de="Von einem Holzfäller. Der hat drei Wochen lang geschworen, dass da kein Baum ist.",
+                     en="From a woodcutter. He swore for three weeks that there was no tree.")
+    say("orrin", de="Reden könnt ihr später! Ruf in der Burg „Zu den Waffen!“, dann nehmen die Leibeigenen ihre Mistgabeln. Und geh mit, das macht ihnen Mut.",
+                 en="Chat later! Call “To arms!” at the castle and the serfs will grab their pitchforks. And go with them, it’ll give them courage.")
 
 
 # After 25 minutes they come in any case
@@ -213,10 +216,12 @@ def deadline():
 
 @on_objective("collectors", "done")
 def driven_off(id, status):
-    say("collector", de="Das wird Malvor erfahren! Ihr werdet um sein Korn betteln!",
-                     en="Malvor will hear of this! You’ll beg for his grain!")
-    say("nelia", de="Wir betteln nicht. Wir bauen.",
-                 en="We don’t beg. We build.")
+    say("nelia", de="Halt! Der Holzfäller! Wo ist er?",
+                 en="Wait! The woodcutter! Where is he?")
+    say("collector", de="Im Norden! Da brauchen sie Holz! Und das hier kommt alles in die Liste!",
+                     en="Up north! They need wood there! And all of this is going on the list!")
+    say("orrin", de="Im Norden ist es bloß noch kälter. In Beaucroix ist Markt. Da weiß immer einer was.",
+                 en="Up north it’s only colder. In Beaucroix there’s a market. Somebody there always knows something.")
 
 
 # ---------- The neighbouring village ----------
@@ -229,11 +234,32 @@ def elder_talk(visitor):
                      en="Send me the merchant, child. He talks enough for two.")
         return
     elder.stop_talking()
-    say("orrin", de="Ehrwürdige Mutter! Ihr habt es gehört: Die Prinzessin ist zurück, und sie friert in Lindgrund.",
-                 en="Honoured mother! You have heard: the princess has returned, and she is freezing in Lindgrund.")
-    say("elder", de="Ob Prinzessin oder nicht – sie ist Malvor davongelaufen und baut ihr Dorf wieder auf. Wir schicken Leute und Holz.",
-                 en="Princess or not – she ran away from Malvor and is rebuilding her village. We’ll send people and wood.")
+    say("orrin", de="Ehrwürdige Mutter! Die Prinzessin ist zurück, und sie friert in Lindgrund.",
+                 en="Honoured mother! The princess has returned, and she is freezing in Lindgrund.")
+    say("elder", de="Das ist die Kleine vom Holzfäller. Der hat mir das Dach gemacht. Was braucht sie?",
+                 en="That’s the woodcutter’s little one. He did my roof. What does she need?")
+    say("orrin", de="Äh. Holz. Und Leute.",
+                 en="Er. Wood. And people.")
+    say("elder", de="Dann sag das doch. Drei Mann und die Balken hinter der Scheune. Die Prinzessin kannst du behalten.",
+                 en="Then say so. Three hands and the beams behind the barn. You can keep the princess.")
     set_diplomacy(HUMAN, player("neighbors"), "allied")
     spawn_serfs(HUMAN, 3)
     give(HUMAN, wood=300)
     helped = True
+    remember("neighbors")
+
+
+# ---------- Small talk when nobody has spoken for a while ----------
+
+@on_start
+def small_talk():
+    wait_until(lambda: met and quiet() >= 200)
+    say("nelia", de="Du könntest das Rad doch reparieren.",
+                 en="You could always mend that wheel.")
+    say("orrin", de="Könnte ich. Aber dann müsste ich ja weiter.",
+                 en="I could. But then I’d have to move on.")
+    wait_until(lambda: quiet() >= 200)
+    say("orrin", de="Was hat dein Vater eigentlich noch vergraben?",
+                 en="What else has your father buried, by the way?")
+    say("nelia", de="Eine Axt. Und Rüben. Die Rüben hat er nie wiedergefunden.",
+                 en="An axe. And turnips. He never found the turnips again.")

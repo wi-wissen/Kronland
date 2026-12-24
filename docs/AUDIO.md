@@ -375,7 +375,8 @@ Kursmissionen mitnahm):
   entfernt – sonst liefert das Spiel sie weiter aus.
 - Nebenfiguren ohne eigene Stimme leihen sich eine vorhandene Rolle (`SPEAKER_VOICE` in `src/audio/voiceLines.js`,
   dieselbe Tabelle in `voice.mjs`): Kunz den Räuber, Wachen den Eintreiber, die Mägde der Kursmissionen die Leibeigene,
-  Ilse die Dorfbewohnerin, die Geflohenen den Leibeigenen, der Holzfäller den Bergmeister, der Fremde Orrin.
+  Ilse die Dorfbewohnerin, die Geflohenen den Leibeigenen, der Holzfäller den Bergmeister, der Fremde Orrin,
+  Nelias Vater (`father`) den Gefangenen.
 
 Neue oder geänderte Texte: `lines` erzeugt nur, was fehlt (der Schlüssel hängt am Text). Fehlt eine Aufnahme,
 liest der Browser den Dialog vor (Einstellung „Dialoge vorlesen“), Sprüche bleiben dann still.

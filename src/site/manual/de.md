@@ -369,7 +369,8 @@ Fortschritt und Bestzeiten merkt sich der Browser.
 In vielen Kapiteln führst du **mehrere Helden** (Nelia, Orrin, später Taran). Figuren mit einem **Ausrufezeichen**
 wollen reden – schick den richtigen Helden hin. Unter **Angebote** stehen Tribute: Wer bezahlt, kauft zum Beispiel
 eine Zacke frei oder heuert Söldner an. Zwei Angebote derselben Sache sind eine Wahl – nach dem Bezahlen
-verschwindet das andere. **Dörfer** können verbündet, neutral oder feindlich sein; Lieferungen gewinnen sie zurück.
+verschwindet das andere. **Entscheidungen zählen später:** Wem du unterwegs hilfst und was du bezahlst, das bestimmt mit,
+wer dir im letzten Kapitel beisteht; es gilt jeweils dein letzter Sieg in einem Kapitel. **Dörfer** können verbündet, neutral oder feindlich sein; Lieferungen gewinnen sie zurück.
 Wer zu wem steht, zeigt ein Klick auf eine fremde Figur oder ein fremdes Gebäude: ein **roter** Punkt heißt Feind,
 ein **goldener** neutral, ein **grüner** verbündet. Bei fremden Gebäuden siehst du nur Stufe und Lebenspunkte.
 

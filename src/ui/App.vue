@@ -144,7 +144,7 @@ import SpecialMapsMenu from './mission/SpecialMapsMenu.vue';
 import MissionHud from './mission/MissionHud.vue';
 import MissionResult from './mission/MissionResult.vue';
 import AdventureMenu from './script/AdventureMenu.vue';
-import { recordWin, loadProgress } from './mission/progress.js';
+import { recordWin, loadProgress, pastDeeds } from './mission/progress.js';
 import { getMission, SPECIAL_MAPS } from '../sim/missions/registry.js';
 import { setMenuMusic } from '../audio/index.js';
 import { settings, applyPlayerColor } from './settings.js';
@@ -295,7 +295,7 @@ export default {
       const id = this.ui.mission.id;
       const before = loadProgress().done[id]?.best;
       const optional = this.ui.mission.objectives.filter((o) => !o.primary && o.status === 'done').length;
-      recordWin(id, r.tick, optional);
+      recordWin(id, r.tick, optional, r.deeds);
       this.record = id !== 'tutorial' && before !== undefined && r.tick < before;
     },
   },
@@ -427,7 +427,7 @@ export default {
       const seed = extra.seed !== undefined && extra.seed !== def.seed ? extra.seed : undefined;
       this.setStart({ kind: 'mission', id, ...(seed !== undefined ? { seed } : {}) });
       useLevelAssets(null, def.scenario ?? null);
-      this.boot({ mission: { id, seed: extra.seed }, players, noAssets: extra.noAssets, ...(extra.world ? { world: extra.world } : {}) });
+      this.boot({ mission: { id, seed: extra.seed, ...(def.kind === 'campaign' ? { past: pastDeeds() } : {}) }, players, noAssets: extra.noAssets, ...(extra.world ? { world: extra.world } : {}) });
     },
     /**
      * Play a level from a .zip, a scenario file, a link or the world editor.

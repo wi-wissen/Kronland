@@ -15,16 +15,16 @@
     "en": "Hold the moor villages – even when they no longer believe you."
   },
   "briefing": {
-    "de": "Morvale: Wälder, Moore und Dörfer, die niemandem gehorchen. Sie folgen Nelia, weil sie die verlorene Prinzessin sein soll. In der Nähe lagert Hauptmann Taran mit seinen Männern. Malvor hat einen Herold geschickt. Was er verkünden wird, ahnt Nelia schon.",
-    "en": "Morvale: forests, moors and villages that obey no one. They follow Nelia because she is said to be the lost princess. Nearby, Captain Taran is camped with his men. Malvor has sent a herald. Nelia already suspects what he will proclaim."
+    "de": "Morvale, das sind Moore, Wälder und drei Dörfer, die noch nie auf jemanden gehört haben. Auf Nelia hören sie, weil sie die verlorene Prinzessin sein soll. In Erlenhof liegt die vierte Zacke. Hauptmann Taran lagert ganz in der Nähe, und ein Herold ist auch schon unterwegs. Nelia kennt ihn. Beim letzten Mal hatte er einen Brief dabei.",
+    "en": "Morvale is moors, woods and three villages that have never listened to anybody. They listen to Nelia, because she is supposed to be the lost princess. The fourth shard is in Alderfarm. Captain Taran is camped close by, and a herald is on his way as well. Nelia knows him. Last time he brought a letter."
   },
   "victoryText": {
-    "de": "Die Dörfer stehen wieder hinter Nelia – diesmal ihrer Taten wegen.",
-    "en": "The villages stand behind Nelia again – this time for what she has done."
+    "de": "Die Dörfer stehen wieder zu Nelia. Diesmal wissen sie, wer sie ist.",
+    "en": "The villages stand by Nelia again. This time they know who she is."
   },
   "debrief": {
-    "de": "Taran steht abseits. Er hat nicht gelächelt, seit er hier ist. Aber er ist geblieben. Nelia hält vier Zacken in der Hand. Die fünfte trägt Malvor.",
-    "en": "Taran stands apart. He hasn’t smiled since he arrived. But he has stayed. Nelia holds four shards in her hand. The fifth is worn by Malvor."
+    "de": "Vier Zacken. Die fünfte trägt Malvor um den Hals, am Thronsee, wo auch ein Holzfäller sitzt und sehr langsam Holz hackt. Orrin führt jetzt eine Liste: drei Wagen Korn, davon abgezogen ein Beutel Saatgut. Taran sitzt etwas abseits und rückt seinen Sattel gerade.",
+    "en": "Four shards. Malvor wears the fifth round his neck, at the Throne Lake, where there is also a woodcutter chopping wood very slowly. Orrin keeps a list now: three carts of grain, minus one bag of seed. Taran sits a little apart and straightens his saddle."
   },
   "defeatText": {
     "de": "Morvale ist verloren.",
@@ -36,8 +36,8 @@
       "en": "Your camp has fallen."
     },
     "granaries": {
-      "de": "Die Höfe von Moorbrook sind niedergebrannt. Die Dörfer werden Nelia nie wieder folgen.",
-      "en": "Moorbrook’s farms have burned down. The villages will never follow Nelia again."
+      "de": "Die Höfe von Moorbrook sind abgebrannt. Den Dörfern ist es egal, wer dein Vater ist. Sie fragen, wo du warst.",
+      "en": "Moorbrook’s farms have burned down. The villages don’t care who your father is. They ask where you were."
     }
   },
   "world": {

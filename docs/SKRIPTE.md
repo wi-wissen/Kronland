@@ -132,6 +132,8 @@ objective("coin", lambda: len(items("coin")) == 0, all_worlds=True)   # zählt e
 complete(id)  fail(id)  show_objective(id)  objective_status(id)  victory("gold")  defeat("hq")
 world.id  world.stage              # welche Welt gebaut wird, ab welcher Etappe sie gestartet wurde (Welten)
 hint("homes", ui=["build-residence"], area="square", ui_until=lambda: count("residence", placed=True) >= 2)
+quiet()                            # volle Sekunden seit der letzten Dialogzeile
+remember("clay")   remembered("c2", "clay", default=True)   # Taten für spätere Kapitel merken und abfragen
 offer("buy", {"gold": 300}, de=…, en=…, group="way")   withdraw("buy")   unlock("barracks", "standingArmy")
 alchemist = npc("alchemist", look="worker.alchemist", at=place("tower"))   alchemist.stop_talking()
 program.status  program.runs  program.get("steps")   # das Spielerprogramm lesen (Kopie einer Variablen)
@@ -298,7 +300,7 @@ Rolle des Figuren-Manifests (`"serf"`, `"worker.alchemist"`, `"hero.orrin"`) ode
 vorhanden); bis es geladen ist oder wenn es fehlt, steht die normale Figur da. Mit `name` oder `speakers` in
 scenario.json bekommt die Figur einen Namen im Dialogfenster; `speaker` lässt sie für jemand anderen sprechen (der Fremde auf dem
 Dorfplatz ist Orrin: `speaker="orrin"`, die Dialogkamera schaut zu ihr), `owner` gibt sie einem Spieler (einem
-Dorf).
+Dorf). `on_ice=True` lässt sie auf zugefrorenem Wasser stehen.
 
 **Das Spielerprogramm lesen:** `program.status` (`"idle"`, `"running"`, `"paused"`, `"done"`, `"error"`,
 `"stopped"`), `program.runs` und `program.get(name, default)` – eine Kopie der Variablen (Zahlen, Texte, Listen,
@@ -326,6 +328,8 @@ Daten (Titel, Briefing, Texte je Ende, Spieler mit Dorf und Räubern, Vorrat, `a
 | `convert()`, `remove()`/`obj.kill()`, `player("moorbrook")` | Seitenwechsel, spurlos entfernen bzw. mit Ereignis, Dörfer |
 | `count(…, placed, level)`, `researched()`, `Serf.res`, `Building.max_hp`, `stock("energy")` | Abfragen für Bedingungen |
 | `objective(…, hold=True)`, `clock=True`, `(stand, ziel, erfüllt)` | Halteziele („Schütze …“), Countdown, Ladebalken |
+| `remember(key)`, `remembered(chapter, key, default=True)` | Entscheidungen früherer Kapitel (docs/MISSIONEN.md#entscheidungen-merken) |
+| `quiet()` | Stille messen: kurze Szenen, wenn lange niemand gesprochen hat |
 | `ending(reason)` | Nachgeschichte nach dem gewählten Weg, wenn die Ziele die Mission beenden |
 | `spawn(owner, [("sword1", 2, 4), …], at, spread=False)` | eine Welle aus mehreren Truppenarten, Trupps genau am Ort |
 | `Building.change_weather(state)`, `can_change_weather()`, `give(energy=)` | Wetterkraftwerk nach den Spielregeln (auch für Gegner) |

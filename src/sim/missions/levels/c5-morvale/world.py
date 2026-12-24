@@ -46,3 +46,7 @@ camp_guards = camp("taranCamp", toward(home, moor, int(distance(home, moor)) + 1
 taran_foe = None
 if "taranCamp" in places():
     taran_foe = add_hero(BANDITS, "taran", (place("taranCamp").x, place("taranCamp").y + 2))
+
+# Later Taran stands in front of our camp and waits for Nelia
+gate = find_open(toward(home, middle, 9), max_r=8, reachable_from=home) or home
+make_place("campGate", gate.x, gate.y, 3)
