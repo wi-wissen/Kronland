@@ -33,7 +33,7 @@ import { LevelModels } from './levelModels.js';
 import { sharedModelMaterials } from './models.js';
 import { playerHex } from './playerColors.js';
 import { WorkPlaces, placeSpot } from './workSpots.js';
-import { BOULDERS, PEAKS, PEBBLES, rockSeat } from './rockModels.js';
+import { BOULDERS, PEAKS, PEBBLES, BOULDER_SLOPE, peakSeat, rockSeat } from './rockModels.js';
 import { sharedAssetRoots, assetState, hasAsset, ownAsset, loadNatureModels } from './assets.js';
 import { pickTreeVariant, neighborCount, forestType, treeHash, treeTint, applySeason, WINTER_NATURE_MODELS, MODEL_STUMP_SCALE, TREE_LOD_HEIGHT } from './treeModels.js';
 import { sharedMarkerMaterials } from './nature.js';
@@ -578,6 +578,8 @@ export class Renderer {
     /** @type {Record<string, {x:number,z:number,s:number,rot:number,tile:number}[]>} */
     const lists = Object.fromEntries(Object.keys(kinds).map((k) => [k, []]));
     const kk = BOULDERS.filter((k) => kinds[k]), mt = PEAKS.filter((k) => kinds[k]);
+    /** peaks placed so far @type {{x:number,z:number}[]} */
+    const peaks = [];
     const splat = (x, z) => {
       const gx = Math.round((x + t.M) * t.R), gz = Math.round((z + t.M) * t.R);
       const k = Math.max(0, Math.min(t.GH - 1, gz)) * t.GW + Math.max(0, Math.min(t.GW - 1, gx));
@@ -625,19 +627,22 @@ export class Renderer {
         continue;
       }
       if (f & CLIFF) {
-        // boulders at cliffs and peaks
-        // on steep flanks more scree than on the peak surfaces
+        // boulders at cliffs and peaks: they lie where the rock is flat and at the foot of the walls. That the tile is
+        // blocked shows in the rock ground itself (terrain.js), not in the boulders
         const steep = this.slopeAt(x + 0.5, y + 0.5);
         // rock peaks scattered on high ridges
         const mh = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0;
-        if (mt.length && this.altitude(x + 0.5, y + 0.5) > 6.5 && mh % 61 === 0) {
-          add(mt[(r() * mt.length) | 0], x + 0.5, y + 0.5, 1.2 + r() * 0.9, k);
+        if (mt.length && this.altitude(x + 0.5, y + 0.5) > 6.5 && mh % 47 === 0) {
+          const name = mt[(r() * mt.length) | 0], s = 1.2 + r() * 0.9, turn = r() < 0.5 ? 0 : Math.PI, spot = this.peakSpot(x + 0.5, y + 0.5, s, peaks);
+          if (spot) { peaks.push(spot); lists[name].push({ ...spot, rot: spot.rot + turn, tile: (spot.z | 0) * W + (spot.x | 0) }); }
           continue;
         }
         const chance = (steep > 0.7 ? 0.42 : 0.14) * Math.max(0.5, dens);
         if (r() < chance) {
           const kind = kk.length && r() < 0.6 ? kk[(r() * kk.length) | 0] : r() < 0.5 ? 'rock' : 'rockB';
-          add(kind, x + r(), y + r(), kk.includes(kind) ? 0.7 + r() * 0.75 : 0.8 + r() * 0.9, k);
+          const px = x + r(), pz = y + r(), s = kk.includes(kind) ? 0.7 + r() * 0.75 : 0.8 + r() * 0.9, turn = r() * 6.283;
+          // (none on the snow domes either: there only the peaks look out)
+          if (this.altitude(px, pz) < 6.5 && this.fallAround(px, pz, 0.5 * s) < BOULDER_SLOPE * 0.5 * s) lists[kind].push({ x: px, z: pz, s, rot: turn, tile: k });
         }
         continue;
       }
@@ -660,6 +665,8 @@ export class Renderer {
         else if (roll < 0.88) add('rock', px, pz, 0.35 + r() * 0.3, k);
       }
     }
+    // every second one is enough: the meadow must stay calm (dropped here so that the seeded order above stays as it is)
+    lists.pebbles = lists.pebbles.filter((_, i) => i % 2 === 0);
     /** Per tile the instances (for fading out under buildings) */
     this.scatterByTile = new Map();
     this.scatter = [];
@@ -669,7 +676,7 @@ export class Renderer {
     for (const [name, list] of Object.entries(lists)) {
       if (!list.length) continue;
       const kind = kinds[name];
-      const boulder = kk.includes(name) || mt.includes(name), stone = boulder || name.startsWith('rock') || name === PEBBLES;
+      const peak = mt.includes(name), boulder = peak || kk.includes(name), stone = boulder || name.startsWith('rock') || name === PEBBLES;
       const big = boulder || name.startsWith('rock') || name.startsWith('bush'), seat = stone ? rockSeat(name) : null;
       // small decoration (grass, flowers, pebbles) in tight chunks that drop out entirely in the distance
       const level = { geometry: kind.geometry, material: kind.material, castShadow: big, receiveShadow: true };
@@ -683,7 +690,8 @@ export class Renderer {
       for (const it of list) {
         // let rocks sink in a little
         const n = seat && this.groundNormal(it.x, it.z, 0.4 * it.s, seat.lean); // the steeper, the deeper
-        const y = t.heightAt(it.x, it.z) - (seat ? (seat.sink + (name === PEBBLES ? 0 : 0.9 * (1 - n.y))) * it.s : big ? 0.06 * it.s : 0.01);
+        let y = t.heightAt(it.x, it.z) - (seat ? (seat.sink + (name === PEBBLES ? 0 : 0.9 * (1 - n.y))) * it.s : big ? 0.06 * it.s : 0.01);
+        if (peak) y = it.y;
         tmpP.set(it.x, y, it.z);
         tmpQ.setFromAxisAngle(up, it.rot);
         // stones lie along the slope, so that they neither float downhill nor stand on an edge
@@ -706,6 +714,40 @@ export class Renderer {
       this.chunked.push(ci);
       this.scatter.push(ci);
     }
+  }
+
+  /** How far the ground falls away around a point (two circles). */
+  fallAround(x, z, radius) {
+    const t = this.terrain;
+    let low = Infinity;
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 12) * Math.PI * 2, d = i < 12 ? radius : radius * 0.6;
+      low = Math.min(low, t.heightAt(x + Math.cos(a) * d, z + Math.sin(a) * d));
+    }
+    return t.heightAt(x, z) - low;
+  }
+
+  /**
+   * Place for a peak near a point: on the crest of the ridge, its long side along it, never on a flank (there the foot
+   * would show); smaller where the crest is narrow, none where it is too narrow.
+   * @param {number} x @param {number} z @param {number} s size @param {{x:number,z:number}[]} others peaks already placed
+   * @returns {{x:number,z:number,y:number,s:number,rot:number}|null}
+   */
+  peakSpot(x, z, s, others) {
+    const { width, height } = this.sim.map, t = this.terrain;
+    let best = null, score = -Infinity;
+    for (let dz = -5; dz <= 5; dz += 0.5) for (let dx = -5; dx <= 5; dx += 0.5) {
+      const px = x + dx, pz = z + dz;
+      if (px < 1 || pz < 1 || px > width - 1 || pz > height - 1) continue;
+      const alt = this.altitude(px, pz);
+      if (alt < 5.5 || !(this.sim.map.flags[(pz | 0) * width + (px | 0)] & CLIFF) || others.some((o) => Math.hypot(o.x - px, o.z - pz) < 4)) continue;
+      for (const size of [s, s * 0.8, s * 0.65, s * 0.5]) for (let i = 0; i < 6; i++) {
+        const rot = (i * Math.PI) / 6, seat = peakSeat((u, v) => t.heightAt(px + u, pz + v), size, rot);
+        const v = seat ? alt * 0.25 - seat.lean * 3 + size - Math.hypot(dx, dz) * 0.1 : -Infinity;
+        if (v > score) { score = v; best = { x: px, z: pz, y: seat.y, s: size, rot }; }
+      }
+    }
+    return best;
   }
 
   /** Direction a stone stands in: straight up (lean 0) to the normal of the ground, measured over ±d tiles (lean 1). */

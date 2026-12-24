@@ -6,7 +6,7 @@ await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTEN
 const d = new Document(), bf = d.createBuffer(), sc = d.createScene(), b = fs.readFileSync(`${D}/rocks.bin`), A = (t, a) => d.createAccessor().setType(t).setArray(a).setBuffer(bf);
 d.createExtension(EXTTextureWebP).setRequired(true);
 const tex = async (k, q, w = 1024) => d.createTexture(k).setMimeType('image/webp').setImage(new Uint8Array(await sharp(`${D}/rocks_${k}.png`).resize(w, w, { kernel: 'lanczos3' }).webp({ quality: q, effort: 6, smartSubsample: true }).toBuffer()));
-const mat = d.createMaterial('rocks').setMetallicFactor(0).setRoughnessFactor(0.9).setBaseColorTexture(await tex('color', +(process.env.QC || 85))).setNormalTexture(await tex('normal', +(process.env.QN || 74), +(process.env.WN || 512)));
+const mat = d.createMaterial('rocks').setMetallicFactor(0).setRoughnessFactor(0.9).setBaseColorTexture(await tex('color', +(process.env.QC || 77))).setNormalTexture(await tex('normal', +(process.env.QN || 60), +(process.env.WN || 512)));
 for (const i of [mat.getNormalTextureInfo(), mat.getBaseColorTextureInfo()]) i.setMagFilter(9729).setMinFilter(9987);
 for (const m of JSON.parse(fs.readFileSync(`${D}/rocks.json`))) {
   let at = m.at; const f = (n, T = Float32Array) => { const v = new T(b.buffer.slice(b.byteOffset + at, b.byteOffset + at + n * 4)); at += n * 4; return v; };

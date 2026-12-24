@@ -1,7 +1,7 @@
 // Own rocks and resource piles: the file holds every model, small enough and with few triangles; seat in the ground.
 import { readFileSync, statSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { ROCK_FILE, BOULDERS, PEAKS, SMALL_ROCKS, PEBBLES, PILE_RES, pileName, rockSeat, swatchUv } from '../../src/render/rockModels.js';
+import { ROCK_FILE, BOULDERS, PEAKS, SMALL_ROCKS, PEBBLES, PILE_RES, PEAK_FOOT, peakSeat, pileName, rockSeat, swatchUv } from '../../src/render/rockModels.js';
 import { LOD_PROFILES } from '../../src/render/lod.js';
 
 const path = `public/models/buildings/${ROCK_FILE}.glb`;
@@ -24,7 +24,7 @@ describe('rock file', () => {
   });
 
   it('holds every model; stones have a coarser level', () => {
-    for (const n of [...BOULDERS, ...PEAKS, ...SMALL_ROCKS]) expect(model(`${n}_far`).tris, n).toBeLessThan(model(n).tris * 0.6);
+    for (const n of [...BOULDERS, ...PEAKS, ...SMALL_ROCKS]) expect(model(`${n}_far`).tris, n).toBeLessThan(model(n).tris * 0.65);
     for (const n of [PEBBLES, ...PILE_RES.map(pileName)]) expect(model(n), n).not.toBeNull();
   });
 
@@ -48,6 +48,15 @@ describe('rock data', () => {
   it('peaks stand upright and deep, boulders lie on the slope', () => {
     expect(rockSeat('peak_tooth').lean).toBeLessThan(rockSeat('boulder_slab').lean);
     expect(rockSeat('peak_tooth').sink).toBeGreaterThan(rockSeat('rock').sink);
+  });
+  it('a peak stands on a crest with its foot in the ground, never on a flank', () => {
+    const crest = (u, v) => 9 - 0.5 * v * v, seat = peakSeat(crest, 1, 0);
+    expect(seat.y).toBeLessThan(crest(0, 0));
+    for (let a = 0; a < 6.3; a += 0.3) expect(seat.y - PEAK_FOOT.deep).toBeLessThan(crest(Math.cos(a) * PEAK_FOOT.x, Math.sin(a) * PEAK_FOOT.z));
+    expect(peakSeat(crest, 1, Math.PI / 2)).toBeNull(); // across the crest its ends would hang over the slopes
+    expect(peakSeat((u) => 9 - u, 1, 0)).toBeNull(); // flank
+    expect(peakSeat((u, v) => 9 - 2 * (u * u + v * v), 1, 0)).toBeNull(); // needle too narrow
+    expect(model(PEAKS[0]).min[1]).toBeLessThan(-PEAK_FOOT.deep + 0.1);
   });
   it('unknown resources fall back to stone; plain colours lie in the bottom strip', () => {
     expect(pileName('sulfur')).toBe('pile_sulfur');

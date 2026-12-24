@@ -29,7 +29,7 @@ Spielmodell bis zu doppelt so groß wie vorgesehen (Handy „hoch“, Zoom „na
 | Bäume | Bildschirmhöhe 80 / 40 px, gerechnet mit einem Teil der Baumhöhe (`TREE_LOD_HEIGHT`: hoch 0,5, mittel 0,4, niedrig 0,6) – Modellbäume sind doppelt so hoch wie die früheren und wechseln so bei denselben Abständen (Desktop ~30 / 62 Kacheln), mittel früher; niedrig spart über die gröberen Stufen und den Stufenfaktor 0,8 (0,6 · 0,8 ≈ 0,5), sonst wären auf dem Handy hochkant in Spielhöhe alle Bäume Fernform | Modell (~1000–2100 Dreiecke) → `.lod2` (~550–1400) → **Impostor** (Bildtafel, 2 Dreiecke, ohne Schattenwurf; siehe [unten](#ferne-bäume-als-impostor); Rückfall `.lod3` mit eigener 128er-Textur). Auf „niedrig“ fehlt das Original: `.lod2`, dann Impostor. Prozeduraler Rückfall: detailliert → einfach → Fernform (≈20–40 Dreiecke) |
 | Busch (Modell) | 26 | `.lod2` (~950 Dreiecke, mit Schatten) → Impostor (2 Dreiecke, ohne Schattenwurf; Rückfall `.lod3`) |
 | Figuren | Bildschirmhöhe 80 / 28 / 12 gerenderte px (unter 3 px weg) | **Nahmodell**, flüssig → **Spielmodell** (lod1), 24 Bilder/s ohne Mischung → Spielmodell, 8 Bilder/s → starr. Wechsel Nah ↔ Spiel mit 0,35 s Dither-Überblendung |
-| Felsen | 45 | Modell (~40–80 Dreiecke, mit Schatten) → Fernform (~12–41, ohne Schattenwurf). Rückfall ohne Modelle und prozedurale Büsche: 62, gleiche Geometrie ohne Schattenwurf |
+| Felsen | 45 | Modell (~40–80 Dreiecke, mit Schatten) → Fernform (~12–57, ohne Schattenwurf). Rückfall ohne Modelle und prozedurale Büsche: 62, gleiche Geometrie ohne Schattenwurf |
 | Kleine Deko (Gras, Blumen, Kiesel) | 21, ab 66 weg | Gras und Blumen: voll → einfache Halme (7 Dreiecke, auf „niedrig“ immer); schrumpft vorher im Shader in den Boden (kein Aufploppen); ein Chunk fällt weg, sobald er ganz hinter dem Ende des Schrumpfens liegt |
 
 Faktor je Grafikstufe: hoch 1, mittel 0,8, niedrig 0,55 (Figuren, Bäume, Felsen und Büsche mindestens 0,8).
@@ -124,8 +124,8 @@ Netz mit eigenem Namen, `<name>_far` die Fernform mit denselben Ecken. Namen und
 | Modelle | Was | Dreiecke nah / fern |
 |---|---|---|
 | `boulder_slab`, `_split`, `_lean`, `_round`, `_group` | breite Platte, gespaltener Block, lehnendes Paar, runder bemooster, kleine Gruppe | 49–77 / 18–23 |
-| `peak_tooth`, `_ridge`, `_steps` | Felsgipfel auf hohen Kämmen: schräg stehende Bänke | 69–76 / 37–41 |
-| `rock`, `rockB`, `pebbles` | kleine Steine, Kiesel | 39, 56, 18 / 12, 17, – |
+| `peak_tooth`, `_ridge`, `_steps` | Felsgipfel auf hohen Kämmen: fünf bis sechs ungleich hohe, gebrochene Zacken (`Kit.crag`), fein geschichtet bemalt | 85–91 / 50–57 |
+| `rock`, `rockB`, `pebbles` | kleine Steine, Kiesel | 39, 56, 23 / 12, 17, – |
 | `pile_clay`, `_stone`, `_iron`, `_sulfur`, `_gold` | Lehmklumpen (orange, rund), helle behauene Blöcke, dunkle Brocken mit rostrotem Erz, gelbe Kristalle, Goldklumpen (nur aus Skripten) | 190–245 |
 
 - **Bauweise** (`rocks.py`): Ein Stein ist eine Menge von Ebenen (`Kit.block`, `round`, `crystal`, `mound`). Das Spielnetz ist seine
@@ -136,7 +136,11 @@ Netz mit eigenem Namen, `<name>_far` die Fernform mit denselben Ecken. Namen und
   PY=python REPO=$PWD scripts/asset-gen/sculpt/rocks/build.sh   # → rocks/out/rocks.glb, nach public/models/buildings/ kopieren
   ```
 - **Im Gelände** (`Renderer.buildScatter`, `rockSeat`): Felsen legen sich mit dem Hang schräg und sinken am steilen Hang tiefer ein, damit
-  nichts schwebt; Gipfel stehen fast aufrecht. Haufen folgen dem Hang ebenso und schrumpfen beim Abbau (0,55–1).
+  nichts schwebt. An steilen Wänden liegen **keine** Felsen (`BOULDER_SLOPE`: Abfall des Bodens rund um den Stein), nur auf flachen Stellen
+  und am Fuß; auf Schneekuppen auch nicht. Dass die Kachel gesperrt ist, zeigt der Felsboden selbst – die Felsen sind reine Deko, die Sperre
+  ist das `CLIFF`-Flag der Simulation. **Gipfel** sucht `peakSpot` bis 5 Kacheln um ihre Stelle auf dem Kamm: längs ausgerichtet, nur wo der
+  Boden auf beiden Seiten etwa gleich abfällt (`peakSeat`), so tief, dass der Fuß ringsum im Boden bleibt, auf schmalen Kämmen kleiner,
+  sonst gar nicht. Haufen folgen dem Hang ebenso und schrumpfen beim Abbau (0,55–1).
 - **Winter**: keine eigene Fassung. Der Schnee des Shaders richtet sich hier nach der Normalen-Textur (`normalSnow` in `natureMaterial`),
   liegt also auf Oberseiten und Simsen mit scharfer Kante; auf Rohstoffhaufen nur halb (`uSnowCap` 0,5), am Schacht gar nicht,
   damit die Farbe lesbar bleibt.

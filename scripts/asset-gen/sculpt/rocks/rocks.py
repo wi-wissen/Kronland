@@ -19,7 +19,7 @@ class Stone:
     def __init__(s, n, d, inside, mat, corners, bevel=.02, far=8, seed=0, weight=1., layer=None, **k):
         s.n = N(n); s.d = np.asarray(d, float); s.mat = mat; s.bevel = bevel; s.far = far; s.seed = seed; s.weight = weight; s.layer = N([0, 1, 0] if layer is None else layer); s.k = k
         P = HalfspaceIntersection(np.c_[s.n, -s.d], inside).intersections
-        P = merge(P, (.03 if k.get('exact') else .09) * np.ptp(P, 0).max()); s.v = reduce(P, corners); s.span = np.ptp(s.v, 0)
+        P = merge(P, (.03 if k.get('exact') else .09) * np.ptp(P, 0).max()); s.v = reduce(P, corners, 1 if mat == 'crag' else 2.5); s.span = np.ptp(s.v, 0)
         lo, hi = s.v.min(0), s.v.max(0); s.c = (lo + hi) / 2
 def merge(P, eps):
     out = []
@@ -28,11 +28,11 @@ def merge(P, eps):
             if np.linalg.norm(p - q[0] / q[1]) < eps: q[0] += p; q[1] += 1; break
         else: out.append([p.copy(), 1])
     P = np.array([a / b for a, b in out]); return P[np.unique(ConvexHull(P).simplices)]
-def reduce(P, n):
+def reduce(P, n, foot=2.5):
     """drop the corners whose loss changes the volume least"""
-    P = P.copy(); low = P[:, 1].min() + .3 * np.ptp(P[:, 1])  # the foot counts double: a stone must not taper towards the ground
+    P = P.copy(); low = P[:, 1].min() + .3 * np.ptp(P[:, 1])  # the foot counts more: a stone must not taper towards the ground
     while len(P) > n:
-        full = ConvexHull(P).volume; loss = [(full - ConvexHull(np.delete(P, i, 0)).volume) * (2.5 if P[i, 1] < low else 1) for i in range(len(P))]; P = np.delete(P, int(np.argmin(loss)), 0); P = P[np.unique(ConvexHull(P).simplices)]
+        full = ConvexHull(P).volume; loss = [(full - ConvexHull(np.delete(P, i, 0)).volume) * (foot if P[i, 1] < low else 1) for i in range(len(P))]; P = np.delete(P, int(np.argmin(loss)), 0); P = P[np.unique(ConvexHull(P).simplices)]
     return P
 def hull(P):
     """triangles, outside anticlockwise, without the buried underside"""
@@ -56,6 +56,16 @@ class Kit:
         for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # top edges
             e = w if sx else d; v = N([sx * .8, 1.0, sz * .8]); n.append(J(v, .08)); D.append(abs(v[0] + v[2]) * e / 2 + v[1] * ay - min(e, 2 * ay) * cut * s.u(.12, .5))
         return s.add(n, D, (x, oy, z), R, mat=mat, corners=corners, far=far, bevel=k.pop('bevel', .022), layer=R @ [0, 1, 0], **k)
+    def crag(s, x, z, w, h, d, yaw=0, tilt=(0, 0), bury=.85, corners=14, far=8, beds=4.2):
+        """broken spur of an outcrop: sides leaning in unevenly, shoulders knocked off, a slanting top with its point off the middle"""
+        u = s.u; v = N([-.10 * x + tilt[0] / 90, 1, -.16 * z + tilt[1] / 90]); a = N(np.cross(rot(yaw, 0, 0) @ [0, 0, 1], v)); R = np.stack([a, v, np.cross(a, v)], 1)  # the outer spurs lean against the middle
+        x *= .84; z *= .72; n, D = [], []; tx, tz = u(-.3, .3) * w, u(-.3, .3) * d; o = np.array([x, 0, z])
+        P = lambda v, p: (n.append(N(v)), D.append(float(N(v) @ np.asarray(p, float))))
+        for i in range(7): a = (i + u(-.28, .28)) * 2 * np.pi / 7; c = np.array([np.cos(a), 0, np.sin(a)]); r = 1 / np.hypot(c[0] / w * 2, c[2] / d * 2); P(c + [0, u(.16, .40), 0], c * r * u(.94, 1.06))
+        for i in range(3): a = u(0, .7) + i * 2.2; P((np.cos(a) * u(.2, .55), 1, np.sin(a) * u(.2, .55)), (tx, h, tz))  # planes through the point
+        for i in range(2): a = u(0, 6.28); c = np.array([np.cos(a) * w / 2, 0, np.sin(a) * d / 2]); P((np.cos(a), u(.5, .9), np.sin(a)), c * .62 + [0, h * u(.62, .84), 0])  # knocked-off shoulders
+        n.append(np.array([0, -1., 0])); D.append(bury); n = np.array(n) @ R.T; D = np.array(D) + n @ o; s.n += 1
+        s.S.append(Stone(n, D, o + R @ [tx * .3, h * .3, tz * .3], seed=s.n * 7.13 + len(s.name) * 3.7, mat='crag', corners=corners, far=far, bevel=.02, layer=R @ N([.10, 1, -.06]), beds=beds)); return s
     def round(s, x, z, w, h, d, yaw=0, y=0., bury=.22, planes=16, mat='rock', corners=16, far=9, wob=.1, bevel=.05, tilt=(0, 0), **k):
         """river boulder or lump: planes from all sides on an ellipsoid"""
         i = np.arange(planes) + .5; ph = np.arccos(1 - 2 * i / planes); th = np.pi * (1 + 5 ** .5) * i; v = np.stack([np.cos(th) * np.sin(ph), np.cos(ph), np.sin(th) * np.sin(ph)], 1) + s.r.normal(0, wob, (planes, 3)); v = N(v)
@@ -83,16 +93,18 @@ def models():
     k = new('boulder_lean', 8); k.block(-.22, 0, .50, .84, .58, 14, (4, -19), cut=.46, corners=17, far=9, taper=.2); k.block(.33, .08, .60, .40, .62, -18, (-4, 6), cut=.42, corners=16, far=8); k.block(-.52, .34, .26, .16, .24, 10, corners=11, far=0)
     k = new('boulder_round', 6); k.round(-.08, 0, 1.0, .60, .86, 10, mat='mossy', corners=22, far=10); k.round(.50, .24, .42, .27, .38, 40, mat='mossy', corners=14, far=6)
     k = new('boulder_group', 9); k.block(-.24, -.10, .56, .50, .50, 20, (5, 5), cut=.44, corners=16, far=8); k.block(.30, -.16, .44, .32, .46, -25, (0, -7), cut=.44, corners=14, far=7); k.block(.10, .30, .42, .24, .34, 5, (6, 0), cut=.42, corners=13, far=6); k.block(-.46, .32, .24, .15, .22, 60, corners=11, far=0)
-    # peaks on high ridges: outcrops of thick beds, all dipping the same way and broken off in steps
-    B = dict(bury=.6, taper=.13, bevel=.03, cut=.46, beds=2.4, mat='crag', wob=.13)
-    k = new('peak_tooth', 21); k.block(-.08, 0, 1.02, 1.62, .84, 12, (4, -17), corners=17, far=11, **B); k.block(.60, .10, .74, .92, .82, -10, (2, -21), corners=15, far=9, **B); k.block(-.70, .10, .62, .66, .74, 24, (4, -9), corners=14, far=8, **B); k.block(.02, .52, .92, .50, .56, 4, (14, -14), corners=13, far=7, **B)
-    k = new('peak_ridge', 27); k.block(-.44, .02, 1.00, 1.16, .80, -10, (5, 14), corners=16, far=10, **B); k.block(.44, -.06, .92, 1.50, .74, 8, (-2, 17), corners=17, far=11, **B); k.block(1.02, .10, .50, .74, .64, 16, (0, 12), corners=13, far=7, **B); k.block(-.10, .50, .96, .46, .50, -4, (13, 12), corners=13, far=7, **B)
-    k = new('peak_steps', 33); k.block(-.34, -.06, .94, 1.40, .84, 22, (-3, 20), corners=17, far=11, **B); k.block(.34, .06, .86, .92, .92, 10, (2, 23), corners=15, far=10, **B); k.block(.90, .20, .58, .50, .70, 26, (4, 18), corners=13, far=7, **B); k.block(-.22, .54, .80, .56, .50, 34, (15, 10), corners=13, far=7, **B)
+    # peaks on high ridges: a broken outcrop. The foot goes deep (steep ridges fall away below it), every spur has its own height, tilt and top
+    k = new('peak_tooth', 21)
+    k.crag(-.12, .02, 1.30, 1.36, 1.02, 14, (3, -10), corners=18, far=12); k.crag(.50, -.06, .92, .94, .96, -28, (-4, -17), corners=15, far=9); k.crag(-.74, .16, .80, .58, .84, 38, (4, 9), corners=13, far=8); k.crag(.10, .56, 1.12, .50, .64, 6, (15, -5), corners=13, far=8); k.crag(1.04, .22, .60, .40, .66, 20, (8, -20), corners=11, far=7); k.crag(-.30, -.52, .80, .72, .58, -12, (-12, 3), corners=11, far=7)
+    k = new('peak_ridge', 28)
+    k.crag(-.46, .02, 1.12, .98, .96, -22, (5, 13), corners=16, far=10); k.crag(.34, -.04, 1.16, 1.26, .98, 16, (-3, 8), corners=18, far=12); k.crag(1.06, .10, .78, .56, .80, 42, (3, -14), corners=13, far=8); k.crag(-.02, .54, 1.18, .46, .66, -8, (14, 6), corners=13, far=8); k.crag(-1.10, .10, .66, .44, .70, 26, (2, 18), corners=11, far=7); k.crag(.60, -.50, .84, .62, .58, 10, (-14, 2), corners=11, far=7)
+    k = new('peak_steps', 35)
+    k.crag(-.42, -.02, 1.18, 1.16, 1.04, 28, (-4, 9), corners=18, far=12); k.crag(.26, .04, 1.08, .80, 1.06, -10, (4, 10), corners=15, far=9); k.crag(.94, .14, .84, .46, .86, 32, (4, 12), corners=13, far=8); k.crag(-.14, .58, 1.06, .52, .68, 46, (15, 3), corners=12, far=7); k.crag(-1.02, .14, .62, .62, .72, 4, (2, 17), corners=11, far=7)
     # small stones in the meadow and between the boulders
     k = new('rock', 14); k.block(-.10, 0, .60, .42, .50, 15, (3, 6), cut=.46, corners=16, far=8); k.block(.32, .16, .28, .20, .28, -30, corners=11, far=5, cut=.42)
     k = new('rockB', 18); k.round(-.16, -.02, .84, .52, .70, 20, corners=18, far=9, planes=13, bevel=.03); k.block(.44, .10, .42, .30, .44, 30, (0, -8), cut=.45, corners=14, far=7); k.block(.06, .46, .28, .16, .24, 0, corners=11, far=0)
     k = new('pebbles', 2)
-    for x, z, w, h in ((-.10, -.05, .17, .075), (.10, .03, .12, .06), (-.01, .13, .10, .045)): k.round(x, z, w, h, w * .8, k.u(0, 180), bury=.03, corners=6, far=6, planes=9, bevel=.02, mat='pebble', weight=1.5)
+    for x, z, w, h in ((-.06, -.03, .17, .085), (.10, .06, .12, .06)): k.round(x, z, w, h, w * .86, k.u(0, 180), bury=.03, corners=10, far=6, planes=18, bevel=.05, wob=.03, mat='pebble', weight=1.5)
     # resource piles: footprint about 1.3 tiles, all on a low mound of their own rubble
     def pile(name, seed, mound, crumbs, m=6, h=.13):
         k = new('pile_' + name, seed); k.mound(1.18, h, 1.08, mound, weight=.75)
@@ -168,7 +180,7 @@ def mix(a, b, t): return a + (b - a) * (t[:, None] if np.ndim(t) else t)
 # paint per kind: dark, middle, light; layers = strength of the bands, crack, moss, lichen, speck
 ROCK = dict(hewn=1., c=(C(88, 77, 64), C(146, 133, 112), C(190, 178, 154)), layers=1., crack=1., moss=.35, lichen=.5)
 PAINT = dict(
-    rock=ROCK, mossy={**ROCK, 'layers': .3, 'moss': .9, 'crack': .7, 'hewn': .6}, crag={**ROCK, 'moss': 0, 'lichen': .8, 'layers': 1.2}, pebble=dict(c=(C(96, 86, 72), C(134, 122, 104), C(164, 152, 132)), lichen=0),
+    rock=ROCK, mossy={**ROCK, 'layers': .3, 'moss': .9, 'crack': .7, 'hewn': .6}, crag={**ROCK, 'moss': 0, 'lichen': .45, 'layers': 1.3, 'crack': 1.1, 'wide': .034, 'fine': 1.}, pebble=dict(c=(C(96, 86, 72), C(134, 122, 104), C(164, 152, 132)), lichen=0),
     clay=dict(c=(C(128, 52, 24), C(206, 100, 48), C(240, 156, 92)), smear=1.), claymound=dict(c=(C(104, 48, 26), C(164, 82, 44), C(200, 116, 68)), smear=.6),
     ashlar=dict(hewn=.5, c=(C(134, 124, 108), C(206, 198, 180), C(244, 238, 222)), chisel=1., crack=.5), stonemound=dict(c=(C(110, 100, 86), C(166, 156, 138), C(204, 196, 178)), grain=1.),
     iron=dict(hewn=.8, c=(C(36, 35, 42), C(74, 73, 84), C(126, 126, 142)), crack=.5, ore=1.), ironmound=dict(c=(C(46, 38, 36), C(82, 66, 60), C(120, 96, 84)), grain=1., ore=.3),
@@ -190,12 +202,15 @@ def relief(s, m, P):
     if m.get('hewn'):
         q = P + np.stack([noise(P, 5, sd + 50 + i, 2) for i in range(3)], 1) * .035; c = cells(q * [1, 1.5, 1], s.k.get('beds', 5.) * .8, sd); L['cell'] = c[:, 0] * m['hewn']; L['chip'] = c[:, 2] * m['hewn']; h = h + (c[:, 1] * .55 - c[:, 2] * .006) * m['hewn']
     if m.get('layers'):  # bedding: flat steps with dark joints, like the cliff faces
-        q = (P @ s.layer + noise(P, 2.2, sd + 1, 2) * .05) * s.k.get('beds', 5.) + sd; f = q - np.floor(q); i = np.floor(q); show = st(-.25, .25, noise(np.stack([i * 3.1, P[:, 0] * 2.3 + sd, P[:, 2] * 2.3], 1), 1., 3, 1)); L['joint'] = (1 - st(.0, .03 * s.k.get('beds', 5.), np.minimum(f, 1 - f))) * show * s.side * m['layers']; L['band'] = (np.sin(i * 12.9 + sd) * .5) * m['layers']; h = h - L['joint'] * .016 + f * .05 / s.k.get('beds', 5.) * m['layers']
+        q = (P @ s.layer + noise(P, 2.2, sd + 1, 2) * .05) * s.k.get('beds', 5.) + sd; f = q - np.floor(q); i = np.floor(q); show = st(-.25, .25, noise(np.stack([i * 3.1, P[:, 0] * 2.3 + sd, P[:, 2] * 2.3], 1), 1., 3, 1)); L['joint'] = (1 - st(.0, m.get('wide', .024) * 1.25 * s.k.get('beds', 5.), np.minimum(f, 1 - f))) * show * s.side * m['layers']; L['band'] = (np.sin(i * 12.9 + sd) * .5) * m['layers']; h = h - L['joint'] * .016 + f * .05 / s.k.get('beds', 5.) * m['layers']
     if m.get('crack'):
         c = z.copy()
         for j in range(3):
-            r = np.random.default_rng(int(sd * 100) + j); a = N(r.normal(0, 1, 3) * [1, .35, 1]); d = np.abs((P - s.c) @ a - r.uniform(-.25, .25) * size + noise(P, 6, sd + j * 3, 2) * .045); mask = st(.05, .4, noise(P, 2.4, sd + 20 + j, 1)); c = np.maximum(c, (1 - st(.004, .020, d)) * mask)
+            r = np.random.default_rng(int(sd * 100) + j); a = N(r.normal(0, 1, 3) * [1, .35, 1]); d = np.abs((P - s.c) @ a - r.uniform(-.25, .25) * size + noise(P, 6, sd + j * 3, 2) * .045); mask = st(.05, .4, noise(P, 2.4, sd + 20 + j, 1)); c = np.maximum(c, (1 - st(.004, m.get('wide', .020), d)) * mask)
         L['crack'] = c * m['crack']; h = h - L['crack'] * .020
+    if m.get('fine'):  # peaks are seen from close by at up to twice their size: thin laminae and hairline cracks between the beds
+        q = (P @ s.layer + noise(P, 3.5, sd + 90, 2) * .035) * 26; g = noise(np.stack([np.floor(q) * 5.7, P[:, 0] * 1.6 + sd, P[:, 2] * 1.6], 1), 1., 8, 1); L['lam'] = np.clip(g * 1.5, -1, 1) * s.side * m['fine']; h = h + L['lam'] * .007
+        a = cells((P + np.stack([noise(P, 4, sd + 92 + i, 2) for i in range(3)], 1) * .05) * [1, .8, 1], 5.5, sd + 9); L['hair'] = a[:, 2] * st(-.05, .3, noise(P, 2.2, sd + 95, 1)) * m['fine']; h = h - L['hair'] * .010
     if m.get('moss'):
         t = noise(P, 3.2, sd + 40, 3); t = t + noise(P, 26, sd + 41, 2) * .22; L['mossn'] = t; k = st(.10, .26, t); h = h + k * .008 * m['moss'] + noise(P, 34, sd, 2) * .004 * k * m['moss']
     if m.get('smear'): L['smear'] = noise(P * [1, 2.4, 1], 8, sd + 3, 3); h = h + L['smear'] * .014 * m['smear']
@@ -208,13 +223,14 @@ def colour(s, P, n, nn, edge, face, L, ao, own_y):
     m = PAINT[s.mat]; d, c, l = m['c']; sd = s.seed; up = n[:, 1]; hgt = np.clip((P[:, 1] - own_y[0]) / (own_y[1] - own_y[0]), 0, 1); rf = np.random.default_rng(int(sd * 50)).uniform(-1, 1, len(s.n) + 1)[face]
     brush = noise(P * [1, 1.6, 1], 6, sd + 11, 3); fine = noise(P, 30, sd + 12, 2)
     v = .30 + .40 * st(-.1, .95, up) + .20 * (hgt - .5) + rf * .07 + brush * .16 + fine * .05 + L.get('band', 0) * .16 + L.get('cell', 0) * .09 - L.get('chip', 0) * .07  # light from above, dark foot, each face its own tone
+    if 'lam' in L: v += L['lam'] * .17 - L['hair'] * .20 + L.get('band', 0) * .12 + noise(P, 44, sd + 13, 1) * .07
     if m.get('smear'): v += L['smear'] * .16
     if m.get('chisel'): v += L['chisel'] * .10
     if m.get('grain'): v += L['grain'] * .30
     if m.get('crystal'): v = .34 + .30 * rf + .34 * (hgt - .4) + brush * .06 + .12 * up
     v += edge * (.26 if m.get('crystal') else .20) * st(-.3, .5, up + noise(P, 11, sd + 9, 2) * .6)  # worn bright edges
     v = np.clip(v, 0, 1); col = np.where((v < .5)[:, None], mix(d, c, v * 2), mix(c, l, v * 2 - 1))
-    if s.mat in ('rock', 'mossy', 'pebble'):  # warm and cool patches as in the ground texture
+    if s.mat in ('rock', 'mossy', 'pebble', 'crag'):  # warm and cool patches as in the ground texture
         t = noise(P, 2.6, sd + 30, 2); col = col * (1 + t[:, None] * C(.05, .0, -.07))
         k = st(.24, .34, noise(P, 5.5, sd + 70, 3) - .1 * (1 - up)) * m['lichen']; col = mix(col, C(188, 146, 72) * (.75 + .5 * v[:, None]), k * .75)
     if m.get('ore'): o = L['ore'] * (1 if m['ore'] == 1 else .7); col = mix(col, np.where((v < .5)[:, None], mix(C(96, 28, 14), C(172, 60, 30), v * 2), mix(C(172, 60, 30), C(228, 122, 66), v * 2 - 1)), o)
@@ -288,7 +304,7 @@ def main():
         s.vn = N(vn); s.T = T; s.area = np.linalg.norm(g, axis=1)[vis].sum() / 2
         a = s.uv[T]; flip = ((a[:, 1] - a[:, 0])[:, 0] * (a[:, 2] - a[:, 0])[:, 1] - (a[:, 1] - a[:, 0])[:, 1] * (a[:, 2] - a[:, 0])[:, 0]); s.flips = min((flip > 1e-6).sum(), (flip < -1e-6).sum())
         if s.flips: print('  flipped in the atlas:', name, s.flips, 'of', len(T))
-    A = SIZE * SS; pos, f = pack(np.array([np.sqrt(s.area) * s.weight * (1.05 if n.startswith('peak') else .95 if n.startswith('pile') else 1) for n, s in S]), A - SW * SS, 3 * SS); print('texels per tile', round(f / SS))
+    A = SIZE * SS; pos, f = pack(np.array([np.sqrt(s.area) * s.weight * (1.05 if n.startswith('peak') else .9 if n.startswith('pile') else .95) for n, s in S]), A - SW * SS, 3 * SS); print('texels per tile', round(f / SS))
     col = np.zeros((A, A, 3)); nor = np.full((A, A, 3), [.5, .5, 1.]); mask = np.zeros((A, A), bool); rays = N(np.random.default_rng(1).normal(0, 1, (40, 3)))
     for name in M:
         ids = [i for i, (n, _) in enumerate(S) if n == name]; st_ = [S[i][1] for i in ids]; eq = [ConvexHull(s.v).equations for s in st_]; off = np.cumsum([0] + [len(e) for e in eq]); pn = np.concatenate(eq)[:, :3].copy(); pd = -np.concatenate(eq)[:, 3]  # the meshes as drawn cast the shade
@@ -321,7 +337,7 @@ def main():
                 if lod == 0: T = s.T; use = np.unique(T)
                 else:
                     if not s.far: continue
-                    v = reduce(s.v, s.far); idx = np.array([np.abs(s.v - p).sum(1).argmin() for p in v]); h, e = hull(s.v[idx]); keep = e[:, 1] > -.6; T = idx[h[keep]]; use = np.unique(T)
+                    v = reduce(s.v, s.far, 1 if s.mat == 'crag' else 2.5); idx = np.array([np.abs(s.v - p).sum(1).argmin() for p in v]); h, e = hull(s.v[idx]); keep = e[:, 1] > -.6; T = idx[h[keep]]; use = np.unique(T)
                 re = np.full(len(s.v), -1); re[use] = np.arange(len(use)) + base; V.append(s.v[use]); NO.append(s.vn[use]); U.append(s.px[use] / A); I.append(re[T]); base += len(use)
             V, NO, U, I = map(np.concatenate, (V, NO, U, I)); b = [np.float32(V).tobytes(), np.float32(NO).tobytes(), np.float32(U).tobytes(), np.uint32(I).tobytes()]; J.append(dict(name=name + ('_far' if lod else ''), at=at, n=len(V), tris=len(I))); buf += b; at += sum(map(len, b))
             print(f'{J[-1]["name"]:20s} {len(I):4d} tris {len(V):4d} corners  {np.ptp(V[:, 0]):.2f} x {V[:, 1].max():.2f} x {np.ptp(V[:, 2]):.2f}')
