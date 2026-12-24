@@ -121,13 +121,13 @@ sie sind Balancing-Stellschrauben und stehen gebündelt in `src/sim/data/`.
   Gleiche Tendenzen, eigene Zahlen:
   - Motivation steigert die Leistung auch über 100 % gleichmäßig (Vorbild 300 %: ca. +35 %, hier ca. +30 %);
     unter 100 % sackt sie stark ab (30 %: Vorbild und hier rund ein Drittel von 100 %).
-  - Haus bringt mehr als Hof: bei 100 % leistet „nur Haus“ ca. 70 %, „nur Hof“ ca. 50 % von Haus + Hof.
+  - Haus bringt mehr als Hof: bei 100 % leistet „nur Haus“ ca. 65 %, „nur Hof“ ca. 45 % von Haus + Hof.
   - Ohne beides sind Veredler fast nur Steuerzahler (ca. 15 % Leistung), egal wie motiviert.
   - Steinmetze sind am ergiebigsten, Sägewerker am wenigsten; der Schatzmeister liegt knapp darüber
     (Vorbild: Schatzmeister mit Haus + Hof bringt etwa so viel wie seine Steuern noch einmal).
   - Lauftempo-Forschung bringt Veredlern wenig, Ausbau ändert die Leistung je Arbeiter nicht (nur mehr Plätze).
   - Messwerte Steinmetz, Stein/min (Haus + Hof / nur Haus / nur Hof / nichts):
-    300 %: 28 / 23 / 18 / 3 · 100 %: 22 / 15 / 11 / 3 · 30 %: 8 / 6 / 4 / 3.
+    300 %: 25 / 20 / 17 / 3 · 100 %: 20 / 13 / 9 / 3 · 30 %: 8 / 5 / 4 / 3 (mit Weg zur Tür).
 - Veredler holen 5 Rohware pro Gang; je Arbeitsgang wird 1 Rohware zu 2 veredelter Ware **(A)**.
 - Überstunden: 1,5× schneller, −1 % Motivation je Arbeitsgang **(A)**.
 - Segnung: 1000 Glaube, +25 % Motivation für die Berufsgruppe **(A)**.
