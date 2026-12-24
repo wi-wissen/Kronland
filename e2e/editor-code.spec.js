@@ -37,8 +37,8 @@ async function openEditor(page) {
   return errors;
 }
 
-/** Double-click (desktop) or long press (phone) on a screen point of the map. */
-async function codeGesture(page, x, y) {
+/** Double-click (desktop) or long press (phone) on a screen point of the map. `rest`: keep the finger down that much longer (ms). */
+async function codeGesture(page, x, y, rest = 0) {
   if (!isMobile(page)) { await page.mouse.dblclick(x, y); return; }
   const cdp = await page.context().newCDPSession(page);
   // A toast of the previous gesture must be gone, so the answer below is this gesture's
@@ -49,6 +49,7 @@ async function codeGesture(page, x, y) {
   const answered = page.getByTestId('editor-code-menu').or(page.getByTestId('editor-code-toast'));
   await page.waitForTimeout(700);
   await answered.first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+  if (rest) await page.waitForTimeout(rest);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
@@ -141,10 +142,20 @@ test('World editor: code from the map – place, talk figure, coordinates', asyn
   await ta.evaluate((el) => { el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
   await panel(page, false);
   await page.getByTestId('tool-forest').click();
-  await codeGesture(page, fx, fy);
+  // The menu survives a finger that stays down for long, only a tap beside it closes it
+  await codeGesture(page, fx, fy, 1000);
+  await page.waitForTimeout(300);
   await page.getByTestId('code-menu-coords').click();
   expect(await trees(page)).toBe(0);
   await expect(ta).toHaveValue(/\n\(\d+, \d+\)$/);
+
+  // A new tap beside the menu closes it
+  await panel(page, false);
+  await codeGesture(page, fx, fy);
+  await expect(page.getByTestId('editor-code-menu')).toBeVisible();
+  await page.waitForTimeout(700); // the menu ignores presses right after it opened
+  await page.getByTestId('editor-code-scrim').click({ position: { x: 20, y: 200 } });
+  await expect(page.getByTestId('editor-code-menu')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
