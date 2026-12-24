@@ -1,9 +1,9 @@
 // Direction for the spoken dialogue of mission 1: scenes recorded in one take each (dialogue.mjs).
-// One entry per say() line in the order of the script: [speaker, text as in mission.py, direction, spoken text if it
-// differs (sentence rhythm, exclamations)]. Directions are short stage words, no tempo orders ("fast, no pauses" made
+// One entry per say() line in the order of the script: [speaker, text as in mission.py, direction, { de, en } spoken
+// text if it differs (sentence rhythm, exclamations)]. Directions are short stage words, no tempo orders ("fast, no pauses" made
 // the characters sound rushed).
 export default {
-  mission: 'c1', lang: 'de',
+  mission: 'c1',
   scenes: [
     { id: 'arrival', lines: [
       ['nelia', 'Lindgrund. Kein Rauch, kein Hund, der bellt. Sie sind alle zu Malvor gegangen – für eine Schüssel Korn.', 'quiet, sad, to herself'],
@@ -17,10 +17,10 @@ export default {
       ['orrin', 'Dann schau, bevor es ein anderer tut. Der goldene Ring zeigt dir, wo.', 'eager'],
     ] },
     { id: 'prong', lines: [
-      ['nelia', 'Vaters Handschuh. Und da steckt was drin … Au! Ist das kalt.', 'surprised', 'Vaters Handschuh. Und da steckt was drin… [yelps] Au! Ist das kalt!'],
-      ['orrin', 'Halt es mal ins Licht. – Kind! Das ist eine Zacke von König Edrians Krone! Die liegt doch im Thronsee, mitsamt dem König!', 'eager', 'Halt es mal ins Licht. [gasps] Kind! Das ist eine Zacke von König Edrians Krone! Die liegt doch im Thronsee, mitsamt dem König!'],
+      ['nelia', 'Vaters Handschuh. Und da steckt was drin … Au! Ist das kalt.', 'surprised', { de: 'Vaters Handschuh. Und da steckt was drin… [yelps] Au! Ist das kalt!', en: 'Father’s glove. And there’s something in it… [yelps] Ow! That’s freezing!' }],
+      ['orrin', 'Halt es mal ins Licht. – Kind! Das ist eine Zacke von König Edrians Krone! Die liegt doch im Thronsee, mitsamt dem König!', 'eager', { de: 'Halt es mal ins Licht. [gasps] Kind! Das ist eine Zacke von König Edrians Krone! Die liegt doch im Thronsee, mitsamt dem König!', en: 'Hold it up to the light. [gasps] Child! That’s a shard of King Edrian’s crown! That’s supposed to be in the Throne Lake, along with the king!' }],
       ['nelia', 'Die hier lag unter unserem Baum.', 'dry'],
-      ['orrin', 'Unter eurem … Moment. He! Ihr da im Wald, ich seh euch doch! Die verlorene Prinzessin ist wieder da!', 'thinking', 'Unter eurem… Moment. [shouting] He! Ihr da im Wald, ich seh euch doch! Die verlorene Prinzessin ist wieder da!'],
+      ['orrin', 'Unter eurem … Moment. He! Ihr da im Wald, ich seh euch doch! Die verlorene Prinzessin ist wieder da!', 'thinking', { de: 'Unter eurem… Moment. [shouting] He! Ihr da im Wald, ich seh euch doch! Die verlorene Prinzessin ist wieder da!', en: 'Under your… Hang on. [shouting] Hey! You in the woods, I can see you! The lost princess is back!' }],
       ['nelia', 'Welche Prinzessin?', 'whispers, baffled'],
       ['orrin', 'Du. Lächeln.', 'whispers, amused'],
       ['villager', 'Eine Prinzessin? In Lindgrund? Ich hab’s immer gesagt! Wartet, wir kommen raus!', 'excited, calling from a distance'],
@@ -28,7 +28,7 @@ export default {
     { id: 'lie', lines: [
       ['nelia', 'Orrin. Mein Vater schlägt Holz.', 'low, urgent'],
       ['orrin', 'Und die drei saßen bis eben im Gebüsch. Jetzt stehen sie hier. Willst du es ihnen sagen?', 'low, calm'],
-      ['nelia', '… Morgen.', 'sighs', 'Morgen.'],
+      ['nelia', '… Morgen.', 'sighs', { de: 'Morgen.', en: 'Tomorrow.' }],
       ['orrin', 'Eben. Und steck das Ding gut weg. Die Krone ist in fünf Zacken zerbrochen. Wer alle fünf hat, den müssen die Provinzen krönen, das ist altes Recht. Malvor sucht sie auch.', 'satisfied, then confiding'],
       ['nelia', 'Wozu? Er hat doch schon alles.', 'puzzled'],
       ['orrin', 'Er ist Statthalter. Den kann man absetzen. Einen König hat man, bis er ertrinkt.', 'wry'],

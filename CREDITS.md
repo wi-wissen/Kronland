@@ -44,7 +44,7 @@ Beschreibung und Klonen mit ByteDance Seed Audio 1.0 (über OpenRouter), Hörpr�
 Vorlagen, Beschreibungen und unbearbeitete Aufnahmen unter `assets-src/voices/`, Ablauf in
 [docs/AUDIO.md](docs/AUDIO.md#stimmen). Eigene Erzeugnisse des Projekts, keine echten Sprecher.
 
-Dialoge der Mission 1 auf Deutsch: als ganze Szenen erzeugt mit ElevenLabs Eleven v4 (Text to Dialogue), Stimmen aus der
+Dialoge der Kampagne und des Tutorials sowie Rufe der Helden: als ganze Szenen erzeugt mit ElevenLabs Eleven v4 (Text to Dialogue), Stimmen aus der
 Bibliothek von ElevenLabs; Regie in `scripts/asset-gen/dialogue/`, Ablauf in [docs/AUDIO.md](docs/AUDIO.md#dialoge-als-ganze-szenen).
 
 ## Bodentexturen
