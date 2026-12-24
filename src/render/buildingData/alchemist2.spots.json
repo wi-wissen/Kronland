@@ -5,6 +5,7 @@
   "y": 0,
   "yaw": 3.142,
   "clip": "forge",
+  "drives": "paddle",
   "what": "stirs the old cauldron"
  },
  {
@@ -13,6 +14,7 @@
   "y": 0,
   "yaw": -1.571,
   "clip": "forge",
+  "drives": "paddle",
   "what": "stirs the old cauldron from the side"
  },
  {

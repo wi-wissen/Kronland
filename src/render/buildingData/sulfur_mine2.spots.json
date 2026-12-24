@@ -5,6 +5,7 @@
   "y": 0,
   "yaw": 3.142,
   "clip": "hammer",
+  "drives": "drum",
   "what": "dreht die Kurbel der Winde"
  },
  {

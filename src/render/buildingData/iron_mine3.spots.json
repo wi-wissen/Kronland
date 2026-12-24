@@ -5,6 +5,7 @@
   "y": 0,
   "yaw": -1.571,
   "clip": "hammer",
+  "drives": "drum",
   "what": "turns the crank of the winch"
  },
  {

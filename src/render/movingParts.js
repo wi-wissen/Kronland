@@ -19,17 +19,19 @@ export const easeOn = (on, active, dt) => (active ? Math.min(1, on + dt / EASE_S
 /**
  * Moves the parts of one building.
  * @param {THREE.Object3D[]} parts from findParts
- * @param {{ time: number, dt?: number, work?: boolean, seed?: number }} o animation time and step in seconds (0 while paused),
- *   is the building at work, seed: swinging parts of several buildings do not run in step
+ * @param {{ time: number, dt?: number, work?: boolean, seed?: number, places?: Map<string, boolean>|null }} o animation time and step in seconds (0 while paused),
+ *   is the building at work, seed: swinging parts of several buildings do not run in step; places: tools of a work place
+ *   (Renderer.busyParts), they only move while somebody stands there
  */
-export function moveParts(parts, { time, dt = 0, work = false, seed = 0 }) {
+export function moveParts(parts, { time, dt = 0, work = false, seed = 0, places = null }) {
   for (const g of parts) {
     const u = g.userData, def = u.turn ?? u.swing ?? u.wave;
     let on = 1, t = time;
     if (def.when === 'work') {
+      const active = places?.get(g.name) ?? work;
       // own clock that only runs while working: no jump when the work starts
-      const st = (u.motion ??= { on: work ? 1 : 0, t: 0 });
-      on = st.on = easeOn(st.on, work, dt);
+      const st = (u.motion ??= { on: active ? 1 : 0, t: 0 });
+      on = st.on = easeOn(st.on, active, dt);
       t = st.t += dt * on;
     }
     if (u.wave) { if (def.when === 'work') setWave(g, on); continue; }

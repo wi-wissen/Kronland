@@ -80,6 +80,11 @@
           "run",
           "walk"
         ]
+      },
+      "shots": {
+        "attack": {
+          "release": 0.35
+        }
       }
     },
     "SwordsmanF": {
@@ -111,6 +116,11 @@
           "run",
           "walk"
         ]
+      },
+      "shots": {
+        "attack": {
+          "release": 0.367
+        }
       }
     },
     "Spearman": {
@@ -142,6 +152,11 @@
           "run",
           "walk"
         ]
+      },
+      "shots": {
+        "attack": {
+          "release": 0.225
+        }
       }
     },
     "SpearmanF": {
@@ -173,6 +188,11 @@
           "run",
           "walk"
         ]
+      },
+      "shots": {
+        "attack": {
+          "release": 0.233
+        }
       }
     },
     "Archer": {
@@ -250,6 +270,11 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "shots": {
+        "attack": {
+          "release": 0.367
+        }
       }
     },
     "GunnerF": {
@@ -263,6 +288,11 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "shots": {
+        "attack": {
+          "release": 0.367
+        }
       }
     },
     "Bandit": {
@@ -286,6 +316,11 @@
           "run",
           "walk"
         ]
+      },
+      "shots": {
+        "attack": {
+          "release": 0.367
+        }
       }
     },
     "BanditArcher": {
@@ -373,6 +408,11 @@
           "run",
           "walk"
         ]
+      },
+      "shots": {
+        "attack": {
+          "release": 0.367
+        }
       }
     },
     "Malvor": {
@@ -396,6 +436,11 @@
           "run",
           "walk"
         ]
+      },
+      "shots": {
+        "attack": {
+          "release": 0.333
+        }
       }
     },
     "Nelia": {
@@ -421,6 +466,11 @@
         "Sword": [
           "attack"
         ]
+      },
+      "shots": {
+        "attack": {
+          "release": 0.35
+        }
       }
     },
     "Orrin": {
@@ -434,6 +484,11 @@
         "idle": "idle",
         "run": "run",
         "walk": "walk"
+      },
+      "shots": {
+        "attack": {
+          "release": 0.383
+        }
       }
     },
     "HeavyRider": {
@@ -471,6 +526,14 @@
           "run",
           "walk"
         ]
+      },
+      "shots": {
+        "attack": {
+          "release": 0.358
+        },
+        "rideAttack": {
+          "release": 0.358
+        }
       }
     },
     "HeavyRiderF": {
@@ -508,6 +571,14 @@
           "run",
           "walk"
         ]
+      },
+      "shots": {
+        "attack": {
+          "release": 0.346
+        },
+        "rideAttack": {
+          "release": 0.346
+        }
       }
     },
     "LightRider": {
@@ -609,6 +680,11 @@
           "run",
           "walk"
         ]
+      },
+      "shots": {
+        "attack": {
+          "release": 0.35
+        }
       }
     },
     "Alchemist": {

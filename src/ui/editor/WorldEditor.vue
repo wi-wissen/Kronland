@@ -266,7 +266,7 @@
     <p v-if="message && compact && !sideOpen" class="ed-code-toast" role="status">{{ message }}</p>
 
     <!-- Double-click/long press on a free tile: what to insert -->
-    <div v-if="codeMenu" class="ed-menu-scrim" data-testid="editor-code-scrim" @click="closeMenu" @contextmenu.prevent="closeMenu"></div>
+    <div v-if="codeMenu" class="ed-menu-scrim" data-testid="editor-code-scrim" @pointerdown="armMenu" @click="closeMenu" @contextmenu.prevent="closeMenu"></div>
     <div v-if="codeMenu" class="ed-code-menu frame" :style="codeMenu.style" role="menu" data-testid="editor-code-menu">
       <b class="ed-code-menu-title">{{ $t('editor.code.tile', { x: codeMenu.x, y: codeMenu.y }) }}</b>
       <button v-for="c in freeMenu" :key="c" role="menuitem" :data-testid="'code-menu-' + c" @click="menuChoice(c)">
@@ -646,9 +646,12 @@ export default {
       const left = Math.max(8, Math.min(W - 248, client.x + 8)), top = Math.max(8, Math.min(H - 220, client.y + 8));
       this.codeMenu = { x: target.x, y: target.y, at: Date.now(), style: { left: `${left}px`, top: `${top}px` } };
     },
-    /** Tap beside the menu closes it – not the click the browser sends when the long-press finger lifts. */
+    /** Only a new press beside the menu closes it – not the click the browser sends when the long-press finger lifts. */
+    armMenu() {
+      if (this.codeMenu && Date.now() - this.codeMenu.at > 600) this.codeMenu.armed = true;
+    },
     closeMenu() {
-      if (this.codeMenu && Date.now() - this.codeMenu.at > 600) this.codeMenu = null;
+      if (this.codeMenu?.armed) this.codeMenu = null;
     },
     menuSnippetOf(choice) {
       const at = { x: this.codeMenu.x, y: this.codeMenu.y };

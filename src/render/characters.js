@@ -25,6 +25,8 @@ import { trackLoad } from './lazyLoads.js';
 
 /** Animation keys the game uses. */
 export const CLIP_KEYS = ['idle', 'walk', 'run', 'chop', 'mine', 'hammer', 'build', 'carry', 'attack', 'shoot', 'die', 'cheer', 'sit', 'forge'];
+/** Clips that run in time with the attacks of the simulation (syncShot) */
+const LOOPED_ATTACK = new Set(['attack', 'shoot']);
 
 /** Fallback chain if a model does not have a clip. */
 export const CLIP_FALLBACK = {
@@ -1567,8 +1569,8 @@ export class CharacterSystem {
     // and phase-continuous (the legs do not jump when the pace changes)
     let rate = s.speed ?? 1;
     if (s.ground > 0 && r.variant && MOVE_CLIPS.has(r.clip)) rate = strideRate(r.variant.moveSpeed(r.clip), s.ground, rate);
-    // shot loop: one clip cycle per shot, the release frame on the arrow's departure
-    if (r.clip === 'shoot' && s.shotAt !== undefined && r.variant) syncShot(r, r.variant.clip('shoot'), s.shotAt, s.cycle);
+    // attack loop: one clip cycle per attack, the release frame on the arrow's departure, the blow on the hit
+    if (LOOPED_ATTACK.has(r.clip) && s.shotAt !== undefined && r.variant) syncShot(r, r.variant.clip(r.clip), s.shotAt, s.cycle);
     if (MOVE_CLIPS.has(r.clip)) {
       const old = r.speed ?? rate;
       const next = old + (rate - old) * 0.25;
@@ -1582,6 +1584,7 @@ export class CharacterSystem {
     if (r.clip) { r.prevClip = r.clip; r.prevT0 = r.clipT0; r.fadeT0 = this.time; }
     r.clip = clip;
     r.shotSync = undefined;
+    r.shotRate = undefined;
     // start looping clips phase-shifted (no masses moving in lockstep)
     r.clipT0 = this.time - (ONE_SHOT.has(clip) ? 0 : r.phase);
   }
@@ -1796,7 +1799,7 @@ export class CharacterSystem {
 function animFrames(v, r, a, step, time) {
   const key = a ? (a.alias[r.clip] ?? r.clip) : r.clip;
   const cur = v.clip(key);
-  let t = (time - r.clipT0) * (MOVE_CLIPS.has(cur.key) || MOVE_CLIPS.has(r.clip) ? r.speed : !a && r.clip === 'shoot' ? r.shotRate ?? 1 : 1);
+  let t = (time - r.clipT0) * (MOVE_CLIPS.has(cur.key) || MOVE_CLIPS.has(r.clip) ? r.speed : !a && LOOPED_ATTACK.has(r.clip) ? r.shotRate ?? 1 : 1);
   if (step === Infinity) t = cur.loop ? 0 : cur.duration;
   else if (step > 0) t = Math.floor(t / step + 1e-4) * step;
   const f = clipFrames(cur, t, v.bake.fps, cur.loop);
@@ -1805,7 +1808,7 @@ function animFrames(v, r, a, step, time) {
 }
 
 /**
- * Shot loop of a figure: playback rate so that one clip cycle lasts one shot interval (`cycle`, seconds) and, with a
+ * Attack loop of a figure (shot or strike): playback rate so that one clip cycle lasts one interval (`cycle`, seconds) and, with a
  * known release frame (manifest `shots`), the clip start so that the release falls on the shot at `shotAt`.
  * Without a new shot nothing changes – the loop keeps running in rhythm.
  * @param {{ clipT0: number, shotRate?: number, shotSync?: number }} r record
