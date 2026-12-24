@@ -378,6 +378,25 @@ Kursmissionen mitnahm):
   Ilse die Dorfbewohnerin, die Geflohenen den Leibeigenen, der Holzfäller den Bergmeister, der Fremde Orrin,
   Nelias Vater (`father`) den Gefangenen.
 
+#### Dialoge als ganze Szenen
+
+Missionsdialoge entstehen seit Dezember 2026 szenenweise mit ElevenLabs Eleven v4 (Text to Dialogue): Alle Sprecher einer Szene
+liegen in **einer** Aufnahme und antworten aufeinander, statt einzelne Sätze vorzulesen. Bisher so aufgenommen: Mission 1 auf Deutsch.
+
+```bash
+node scripts/asset-gen/dialogue.mjs c1 --dry      # Zeichen, die berechnet würden; prüft jede Zeile gegen das Missionsskript
+node scripts/asset-gen/dialogue.mjs c1 [szene …]  # aufnehmen, was fehlt (--again: neu)
+node scripts/asset-gen/dialogue.mjs c1 --cut      # vorhandene Aufnahmen neu aufteilen, ohne Anfrage
+```
+
+- Regie je Mission in `scripts/asset-gen/dialogue/<mission>.mjs`: Sprecher, Text wie im Skript, kurze englische Anweisung
+  (`dry`, `whispers, amused`). Anweisungen zum Tempo („fast, no pauses“) klangen gehetzt und bleiben weg.
+- Geschnitten wird nur in der Atempause zwischen zwei Sprechern, nie innerhalb einer Zeile. Die Lautheit wird je Szene
+  angeglichen, ein Flüstern bleibt ein Flüstern.
+- Die ungeteilten Aufnahmen liegen in `assets-src/voices/scenes/` (oder `DIALOGUE_DIR`), nicht in Git.
+- Kosten: rund 4.200 Zeichen für die 45 Zeilen der Mission 1. Schlüssel über `ELEVENLABS_API_KEY` oder den Proxy der Cloud-Umgebung.
+- Im Spiel folgt die nächste Zeile 0,2 s nach dem Ende der Aufnahme (`GAP_MS` in `src/ui/mission/DialogBox.vue`).
+
 Neue oder geänderte Texte: `lines` erzeugt nur, was fehlt (der Schlüssel hängt am Text). Fehlt eine Aufnahme,
 liest der Browser den Dialog vor (Einstellung „Dialoge vorlesen“), Sprüche bleiben dann still.
 
