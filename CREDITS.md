@@ -5,8 +5,8 @@ nicht im Repository (siehe [docs/ROHDATEIEN.md](docs/ROHDATEIEN.md)).
 
 ## 3D-Modelle
 
-- **KayKit Medieval Hexagon Pack 1.0** von Kay Lousberg, [www.kaylousberg.com](https://www.kaylousberg.com) –
-  Lizenz CC0. Genutzt nur noch für Felsen (`rock_single_*`) und Felsgipfel (`mountain_*`). Lizenztext unter `public/models/`. Erzeugt mit `scripts/build-assets.sh`.
+- **Felsen, Felsgipfel, Kiesel und Rohstoffhaufen** (Lehm, Stein, Eisen, Schwefel, Gold; `public/models/buildings/rocks.glb`):
+  vollständig per Programm modelliert und bemalt (`scripts/asset-gen/sculpt/rocks/`), ohne Bild- oder 3D-Generator. Eigene Erzeugnisse des Projekts.
 
 - **Bäume und Busch** (Eiche, Buche, Birke, Fichte, Kiefer, Busch, je mit Winterfassung;
   `public/models/buildings/tree_*.glb`, `bush*.glb`): vollständig per Programm modelliert und bemalt

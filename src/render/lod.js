@@ -33,8 +33,10 @@ export const LOD_PROFILES = {
   // shader) and only culls chunks once they lie entirely beyond it
   // Grass and flowers: from 21 tiles the simple plants (single-triangle blades); pebbles have one level
   scatterSmall: { thresholds: [21], cull: 66 },
-  // Rocks and bushes: from 62 tiles (effective distance) without shadow casting (same geometry)
+  // Procedural bushes and rocks: from 62 tiles (effective distance) without shadow casting (same geometry)
   scatterLarge: { thresholds: [62], cull: Infinity, minBias: 0.8 },
+  // Rock models (~60 triangles near, ~20 far): far also without shadow casting
+  rock: { thresholds: [45], cull: Infinity, minBias: 0.8 },
   // Bush model (~950 triangles near, ~200 far): far also without shadow casting
   bush: { thresholds: [26], cull: Infinity, minBias: 0.8 },
   effect: { thresholds: [], cull: 120 },

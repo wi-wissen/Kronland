@@ -1,6 +1,6 @@
 // Nature and markers: trees (own models, otherwise procedural: broadleaf, birch, conifer), tree stumps, decoration scatter
 // (grass tufts, flowers, bushes, pebbles, rocks), resource deposits, shaft and settlement-spot markers.
-// All low-poly and flat-shaded like the KayKit buildings. Origin = ground, 1 unit = 1 tile.
+// Trees, bush, rocks and resource piles are own models; without them simple flat-shaded shapes. Origin = ground, 1 unit = 1 tile.
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -9,21 +9,18 @@ import { getQuality } from './quality.js';
 import { natureDetailTexture } from './naturetex.js';
 import { terrainTextures } from './textures.js';
 import { GRASS_BASE, GRASS_TONE_GLSL } from './meadow.js';
+import { ROCK_FILE, BOULDERS, PEAKS, SMALL_ROCKS, PEBBLES, pileName, swatchUv } from './rockModels.js';
 import { TREE_MODELS, BUSH_MODEL, TREE_LOD_FILES, BUSH_LOD_FILES, seasonLevels } from './treeModels.js';
 
 /**
  * Texture per nature kind (bush also uses the broadleaf trees' texture): packed channels (R, G), repetitions per tile, strength per channel, mask and colour accent.
  * mask 'tree': channel R on green faces (crown), G on brown/light faces with red > green (trunk, branches);
- * 'all': channel R everywhere (rock). tint: colour shift per unit of texture (highlights warmer, shadows cooler).
+ * 'all': channel R everywhere (wood). tint: colour shift per unit of texture (highlights warmer, shadows cooler).
  */
 export const NATURE_DETAIL = {
   leafy: { spec: [{ kind: 'leaves' }, { kind: 'bark', rep: 3 }], scale: 0.8, k: [0.95, 0.8], mask: 'tree', tint: [0.10, 0.05, -0.10] },
   conifer: { spec: [{ kind: 'needles' }, { kind: 'bark', rep: 2 }], scale: 0.65, k: [0.95, 0.8], mask: 'tree', tint: [0.06, 0.06, -0.06] },
   bush: { spec: [{ kind: 'leaves' }, { kind: 'bark', rep: 3 }], scale: 0.95, k: [0.9, 0], mask: 'tree', tint: [0.10, 0.05, -0.10] },
-  rock: { spec: [{ kind: 'boulder' }], scale: 1.0, k: [0.75, 0], mask: 'all', tint: [0.03, 0.02, -0.03] },
-  kayRock: { spec: [{ kind: 'boulder' }], scale: 0.9, k: [0.7, 0], mask: 'all', tint: [0.03, 0.02, -0.03] },
-  // resource piles and stone ring of the shafts: small objects, hence finer and stronger rock texture
-  ore: { spec: [{ kind: 'boulder' }], scale: 2.4, k: [1.15, 0], mask: 'all', tint: [0.06, 0.03, -0.06] },
   // boards and beams (headframe, sign): fine grain
   timber: { spec: [{ kind: 'bark', rep: 2 }], scale: 1.5, k: [1.0, 0], mask: 'all', tint: [0.08, 0.04, -0.06] },
   // wood (tree stumps, root stock): bark everywhere
@@ -213,7 +210,7 @@ function stumpGeo() {
 export function natureMaterial(shared, opts = {}) {
   const {
     wind = 0.05, vertexColors = true, map = null, snowCap = true, upNormal = false, fade = null, detail = null,
-    normalMap = null, normalScale = null, flat = true, bend = 0.45, tintMix = null, meadow = null,
+    normalMap = null, normalScale = null, flat = true, bend = 0.45, tintMix = null, meadow = null, normalSnow = false,
   } = opts;
   const m = new THREE.MeshStandardMaterial({ vertexColors, map, roughness: 0.88, metalness: 0, flatShading: flat });
   if (normalMap) { m.normalMap = normalMap; if (normalScale) m.normalScale.copy(normalScale); }
@@ -303,12 +300,18 @@ ${detail ? `// painted texture from all sides (triplanar, 3 lookups): channels n
     : 'float d = t.x * uDetailK.x;'}
   // values count as in sRGB (painted): convert to linear colour space
   diffuseColor.rgb *= pow(max(1.0 + d, 0.2), 2.2) * max(vec3(0.0), 1.0 + d * uDetailTint); }` : ''}
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 1.0), uSnow * uSnowCap * smoothstep(0.25, 0.7, vUp));`);
+${normalSnow ? '' : 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 1.0), uSnow * uSnowCap * smoothstep(0.25, 0.7, vUp));'}`);
+    // rocks: the snow follows the painted relief (tops and ledges, sharp at the edges); uSnowCap < 1 leaves more of the stone free
+    if (normalSnow) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ float up = (vec4(normal, 0.0) * viewMatrix).y;
+  float cover = uSnow * step(0.01, uSnowCap) * smoothstep(0.42, 0.62, up - (1.0 - uSnowCap) * 0.4);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 1.0), cover);
+  normal = normalize(mix(normal, normalize(vNormal), 0.5 * cover)); }`);
     // blades: visible on both sides, but always lit like the ground (do not flip the back side)
     if (upNormal) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
 normal = normalize(vNormal);`);
   };
-  m.customProgramCacheKey = () => 'kr-nature' + (upNormal ? '-up' : '') + (fade ? '-fade' : '') + (detail ? `-d${detail.mask}` : '') + (tintMix !== null ? '-tm' : '') + (meadow ? '-mw' : '');
+  m.customProgramCacheKey = () => 'kr-nature' + (upNormal ? '-up' : '') + (fade ? '-fade' : '') + (detail ? `-d${detail.mask}` : '') + (tintMix !== null ? '-tm' : '') + (meadow ? '-mw' : '') + (normalSnow ? '-ns' : '');
   return m;
 }
 
@@ -690,9 +693,8 @@ export function scatterKinds(shared, opts = {}) {
   // near: full plants; from LOD_PROFILES.scatterSmall on (and always on "low") the simple ones
   const small = (make, winter = false) => ({ small: true, geometry: make(lite), far: lite ? null : make(true), material: soft, winter });
   const plant = natureMaterial(shared, { wind: 0.03, detail: natureDetail('bush') });
-  const rockDetail = natureDetail('rock');
-  const stone = natureMaterial(shared, { wind: 0, detail: rockDetail });
-  const stoneSmall = natureMaterial(shared, { wind: 0, fade, detail: rockDetail });
+  const stone = natureMaterial(shared, { wind: 0 });
+  const stoneSmall = natureMaterial(shared, { wind: 0, fade });
   const kinds = {
     grass: small((l) => grassTuft(3, { lite: l })),
     grassLush: lite ? null : small((l) => grassTuft(4, { n: 15, h: 0.23, spread: 0.12, tones: BLADE_LUSH, lite: l })),
@@ -710,23 +712,13 @@ export function scatterKinds(shared, opts = {}) {
     reeds: { small: true, geometry: reedsGeo(31), material: soft, winter: false },
   };
   for (const k of Object.keys(kinds)) if (!kinds[k]) delete kinds[k];
-  // KayKit models in addition (if loaded): rocks, rock peaks
-  const kayRock = natureDetail('kayRock');
-  const kay = (name, key, winter, snowCap = true, detail = null) => {
-    const parts = instancedParts(name);
-    if (!parts) return;
-    const g = mergeGeometries(parts.map((p) => {
-      const c = p.geometry.clone();
-      for (const k of Object.keys(c.attributes)) if (!['position', 'normal', 'uv'].includes(k)) c.deleteAttribute(k);
-      return c;
-    }));
-    if (!g) return;
-    const material = natureMaterial(shared, { wind: 0, vertexColors: false, map: parts[0].material.map, snowCap, detail });
-    material.color.setRGB(0.98, 0.86, 0.68); // the pack paints rock bluish; ours is a warm grey like the ground (terrain.js)
-    kinds[key] = { geometry: g, material, winter };
-  };
-  for (const n of ['A', 'B', 'C', 'D', 'E']) kay(`nature/rock_single_${n}`, 'kk' + n, true, true, kayRock);
-  for (const n of ['A', 'B', 'C']) kay(`nature/mountain_${n}`, 'mt' + n, true, true, kayRock);
+  // own rocks: boulders and peaks in addition, small rocks and pebbles instead of the procedural ones
+  const rocks = opts.models === false ? null : rockParts();
+  if (rocks) {
+    const material = rockMaterial(rocks.source, shared), faded = rockMaterial(rocks.source, shared, { fade });
+    for (const n of [...BOULDERS, ...PEAKS, ...SMALL_ROCKS]) kinds[n] = { geometry: rocks.near(n), far: rocks.near(`${n}_far`), material, winter: true };
+    kinds[PEBBLES] = { geometry: rocks.near(PEBBLES), material: faded, winter: true, small: true };
+  }
   // own bush model instead of the procedural bushes (LOD levels and winter version, see bushModelVariant)
   const bush = opts.models === false ? null : bushModelVariant(shared);
   if (bush) {
@@ -734,6 +726,21 @@ export function scatterKinds(shared, opts = {}) {
     delete kinds.bushB;
   }
   return kinds;
+}
+
+// ---------- Own rocks and resource piles ----------
+
+/** The rock file: near(name) = fresh geometry of one of its models, source = its material; or null if not loaded. */
+function rockParts() {
+  const parts = instancedParts(`buildings/${ROCK_FILE}`);
+  if (!parts) return null;
+  const by = new Map(parts.map((p) => [p.name, p.geometry]));
+  return { near: (n) => by.get(n)?.clone(), source: parts[0].material };
+}
+
+/** Material of all rocks and piles: atlas with colour and normals; snow by the relief. */
+function rockMaterial(src, shared, opts = {}) {
+  return natureMaterial(shared, { wind: 0, vertexColors: false, map: src.map, normalMap: src.normalMap, normalScale: src.normalScale, flat: false, normalSnow: true, ...opts });
 }
 
 function reedsGeo(seed) {
@@ -769,7 +776,32 @@ function mmat(key, opts) {
   if (!markerMats.has(key)) markerMats.set(key, natureMaterial(shared0, { wind: 0, ...opts }));
   return markerMats.get(key);
 }
-/** Mesh with vertex colours; detail: nature texture (e.g. 'rock' for piles and stone ring, 'wood' for wood). */
+/** Mesh on the rock atlas. snowCap: 1 like the boulders, less keeps the resource colour visible in winter, 0 no snow. */
+function rockMesh(geo, snowCap) {
+  const key = `rock${snowCap}`;
+  if (!markerMats.has(key)) {
+    const m = rockMaterial(rockParts().source, shared0);
+    m.userData.uSnowCap.value = snowCap;
+    markerMats.set(key, m);
+  }
+  const m = new THREE.Mesh(geo, markerMats.get(key));
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+/** @type {Map<string, THREE.BufferGeometry>} pile geometries, shared by all piles of a resource */
+const pileGeos = new Map();
+/** Pile of a resource from the own models, or null if they are not loaded. */
+function pileGeometry(res) {
+  const n = pileName(res);
+  if (!pileGeos.has(n)) {
+    const g = rockParts()?.near(n);
+    if (!g) return null;
+    pileGeos.set(n, g);
+  }
+  return pileGeos.get(n);
+}
+
+/** Mesh with vertex colours; detail: nature texture (e.g. 'wood' for wood). */
 function vmesh(geo, detail = null, bare = false) {
   // bare: no snow cap (resource colours must stay readable in winter)
   const key = `${detail ?? 'v'}${bare ? ':bare' : ''}`;
@@ -818,70 +850,25 @@ function woodPile(seed) {
 }
 
 /**
- * Resource deposit (wood: logs, see woodPile): flat earth mound with chunks in the resource colour, scree at the edge and veins/crystals.
- * Chunks with more faces and painted rock texture ('ore'), so that they look like rock even up close.
+ * Resource deposit (wood: logs, see woodPile): the pile model of the resource. Without models a mound with chunks in the
+ * resource colour. @param {string} res @param {number} [seed]
  */
 export function depositModel(res, seed = 1) {
   if (res === 'wood') return woodPile(seed);
+  const g = new THREE.Group(), own = pileGeometry(res);
+  if (own) { g.add(rockMesh(own, 0.5)); return g; }
   const d = DEPOSIT[res] ?? DEPOSIT.stone;
   const r = rng(seed * 31 + res.length);
-  const parts = [];
-  const mound = new THREE.IcosahedronGeometry(0.5, 2);
-  jitter(mound, 0.1, seed);
+  const mound = new THREE.IcosahedronGeometry(0.5, 1);
   mound.scale(1, 0.3, 1);
-  mound.translate(0, 0.02, 0);
-  parts.push(crownPaint(mound, d.base, d.chunks[0], -0.1, 0.18, seed));
-  const n = 9;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2 + r() * 0.6;
-    const dd = i === 0 ? 0 : 0.16 + r() * 0.24;
-    const rr = (i === 0 ? 0.21 : 0.08 + r() * 0.09);
-    let g;
-    if (res === 'sulfur' && i % 2 === 1) {
-      g = new THREE.OctahedronGeometry(rr * 0.8, 0); g.scale(0.6, 1.6, 0.6);
-      g.rotateZ((r() - 0.5) * 0.6);
-    } else if (res === 'clay') {
-      g = new THREE.BoxGeometry(rr * 1.6, rr * 0.8, rr * 1.1, 2, 1, 2); jitter(g, rr * 0.12, seed + i);
-      g.rotateY(r() * 3); g.rotateX((r() - 0.5) * 0.4);
-    } else {
-      g = new THREE.IcosahedronGeometry(rr, 1); jitter(g, rr * 0.38, seed + i);
-      g.scale(1, 0.75 + r() * 0.2, 1); g.rotateY(r() * 3);
-    }
-    g.translate(Math.cos(a) * dd, 0.1 + rr * 0.6 + (i === 0 ? 0.08 : 0), Math.sin(a) * dd);
-    parts.push(solid(g, d.chunks[i % d.chunks.length], 0.12, i + seed));
+  const parts = [crownPaint(jitter(mound, 0.1, seed), d.base, d.chunks[0], -0.1, 0.18, seed)];
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + r() * 0.6, dd = i ? 0.16 + r() * 0.24 : 0, rr = i ? 0.08 + r() * 0.09 : 0.21;
+    const c = jitter(new THREE.IcosahedronGeometry(rr, 0), rr * 0.38, seed + i);
+    c.translate(Math.cos(a) * dd, 0.1 + rr * 0.6, Math.sin(a) * dd);
+    parts.push(solid(c, i % 4 === 3 ? d.accent : d.chunks[i % d.chunks.length], 0.12, i + seed));
   }
-  // scree at the foot of the mound
-  for (let i = 0; i < 12; i++) {
-    const a = r() * Math.PI * 2, dd = 0.42 + r() * 0.16, rr = 0.03 + r() * 0.035;
-    const g = new THREE.DodecahedronGeometry(rr, 0); jitter(g, rr * 0.4, seed + 40 + i);
-    g.scale(1, 0.6, 1);
-    g.translate(Math.cos(a) * dd, rr * 0.3, Math.sin(a) * dd);
-    parts.push(solid(g, i % 3 ? d.chunks[(i + 1) % d.chunks.length] : d.base, 0.1, i + 7));
-  }
-  // small accents (veins, crystals)
-  for (let i = 0; i < 6; i++) {
-    const g = new THREE.TetrahedronGeometry(0.05 + r() * 0.03, 0);
-    const a = r() * Math.PI * 2, dd = 0.1 + r() * 0.3;
-    g.translate(Math.cos(a) * dd, 0.16 + r() * 0.12, Math.sin(a) * dd);
-    parts.push(solid(g, d.accent, 0.05, i));
-  }
-  const g = new THREE.Group();
-  g.add(vmesh(mergeGeometries(parts.map((p) => p.index ? p.toNonIndexed() : p)), 'ore'));
-  if (res === 'iron' || res === 'sulfur') {
-    // glitter: metallic or glowing splinters
-    const sp = [];
-    for (let i = 0; i < 4; i++) {
-      const s = new THREE.OctahedronGeometry(0.035, 0);
-      const a = r() * Math.PI * 2, dd = 0.1 + r() * 0.25;
-      s.translate(Math.cos(a) * dd, 0.22 + r() * 0.1, Math.sin(a) * dd);
-      sp.push(s);
-    }
-    const m = new THREE.Mesh(mergeGeometries(sp), new THREE.MeshStandardMaterial({
-      color: res === 'iron' ? 0xc0c6d0 : 0xfff07a, metalness: res === 'iron' ? 0.8 : 0, roughness: 0.3,
-      emissive: res === 'sulfur' ? 0x6a5a10 : 0x000000, flatShading: true,
-    }));
-    g.add(m);
-  }
+  g.add(vmesh(mergeGeometries(parts)));
   g.scale.setScalar(1.15);
   return g;
 }
@@ -906,6 +893,7 @@ export function shaftMarker(res) {
     s.translate(Math.cos(a) * 0.68, 0.08, Math.sin(a) * 0.68);
     stones.push(solid(s, 0x8f8a80, 0.12, i));
   }
+  const rocks = rockParts();
   // headframe
   const wood = 0x6b4a2e;
   for (const sx of [-1, 1]) {
@@ -924,7 +912,7 @@ export function shaftMarker(res) {
   // pile in resource colour: large enough to read from afar, never snowed over
   const d = DEPOSIT[res] ?? DEPOSIT.stone;
   const ore = [];
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 10 && !rocks; i++) {
     const s = new THREE.DodecahedronGeometry(0.11 + r() * 0.08, 0);
     const a = r() * Math.PI * 2, rr = r() * 0.28;
     s.translate(0.95 + Math.cos(a) * rr, 0.08 + (rr < 0.12 ? 0.1 : 0), 0.65 + Math.sin(a) * rr);
@@ -941,7 +929,7 @@ export function shaftMarker(res) {
   const flagBack = flag.clone();
   flagBack.setIndex([0, 2, 1]);
   const fc = SHAFT_FLAG[res] ?? d.chunks[0];
-  ore.push(solid(flag, fc, 0), solid(flagBack, fc, 0));
+  if (!rocks) ore.push(solid(flag, fc, 0), solid(flagBack, fc, 0));
   // sign
   parts.push(plank(0.05, 0.6, 0.05, wood, -0.95, 0, 0.75));
   parts.push(plank(0.36, 0.22, 0.04, 0xc8a878, -0.95, 0.42, 0.78));
@@ -949,8 +937,20 @@ export function shaftMarker(res) {
   badge.translate(-0.95, 0.53, 0.805);
   parts.push(solid(badge, d.chunks[0], 0));
   const flat = (list) => mergeGeometries(list.map((p) => p.index ? p.toNonIndexed() : p));
-  g.add(vmesh(flat(stones), 'ore'));
-  g.add(vmesh(flat(ore), null, true));
+  if (rocks) {
+    // ring of the small rocks; pile and pennant (plain colour field of the atlas) in one mesh without snow
+    const ring = Array.from({ length: 9 }, (_, i) => {
+      const a = (i / 9) * Math.PI * 2, s = rocks.near(i % 2 ? 'rock_far' : 'rockB_far'), k = (i % 2 ? 0.5 : 0.36) + r() * 0.08;
+      return s.rotateY(i * 2.1).scale(k, k * 1.1, k).translate(Math.cos(a) * 0.72, -0.01, Math.sin(a) * 0.72);
+    });
+    const [u, v] = swatchUv(res);
+    for (const f of [flag, flagBack]) { f.setAttribute('uv', new THREE.Float32BufferAttribute([u, v, u, v, u, v], 2)); if (!f.index) f.setIndex([0, 1, 2]); }
+    g.add(rockMesh(mergeGeometries(ring), 1));
+    g.add(rockMesh(mergeGeometries([rocks.near(pileName(res)).scale(0.72, 0.8, 0.72).translate(0.98, 0, 0.62), flag, flagBack]), 0));
+  } else {
+    g.add(vmesh(flat(stones)));
+    g.add(vmesh(flat(ore), null, true));
+  }
   g.add(vmesh(flat(parts), 'timber'));
   // pit: dark funnel instead of a flat disc, two boards above it
   const pit = new THREE.CylinderGeometry(0.6, 0.18, 0.5, 14, 1, true);

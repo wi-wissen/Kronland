@@ -9,7 +9,7 @@ Detailstufen (LOD) funktionieren.
 |---|---|---|
 | Gebäude | `public/models/buildings/*.glb` (+ `.lod1.glb`, `.lod2.glb`) | eigenes Objekt je Gebäude, Stufe nach Abstand |
 | Bäume, Busch | eigene, im Code gebaute Modelle `public/models/buildings/tree_*.glb`, `bush.glb` (+ Winterfassung, `.lod2`/`.lod3`), siehe [Bäume und Büsche](#bäume-und-büsche); ohne Modelle prozedural (`src/render/nature.js`) | instanziert in Chunks (8×8 Kacheln), Stufe je Chunk |
-| Deko | prozedural (`src/render/nature.js`) + KayKit-Felsen und -Felsgipfel; Felsbrocken, Stümpfe, Rohstoffhaufen und Schächte mit gemalter Struktur (Fels, Rinde; `natureDetail`, triplanar, [Naturtexturen](BODEN.md#naturtexturen-bäume-büsche-felsen); Vergleich: `?nature=off`) | instanziert in Chunks (12×12 bzw. 6×6 Kacheln) |
+| Deko | Felsen, Felsgipfel und Kiesel eigene, im Code gebaute Modelle (`public/models/buildings/rocks.glb`, siehe [Felsen und Rohstoffhaufen](#felsen-und-rohstoffhaufen)); Gras, Blumen, Schilf prozedural (`src/render/nature.js`); Stümpfe und Schachtgerüste mit gemalter Rinde (`natureDetail`, triplanar, [Naturtexturen](BODEN.md#naturtexturen-bäume-büsche-holz); Vergleich: `?nature=off`) | instanziert in Chunks (12×12 bzw. 6×6 Kacheln) |
 | Figuren | `public/models/characters/*.glb` + `manifest.json` | instanziert, GPU-Skinning aus gebackener Knochen-Textur |
 | Rückfall | `src/render/models.js` (prozedurale Figuren) | dieselbe Instanzierung, Körperteile als „Knochen“ |
 
@@ -29,7 +29,7 @@ Spielmodell bis zu doppelt so groß wie vorgesehen (Handy „hoch“, Zoom „na
 | Bäume | Bildschirmhöhe 80 / 40 px, gerechnet mit einem Teil der Baumhöhe (`TREE_LOD_HEIGHT`: hoch 0,5, mittel 0,4, niedrig 0,6) – Modellbäume sind doppelt so hoch wie die früheren und wechseln so bei denselben Abständen (Desktop ~30 / 62 Kacheln), mittel früher; niedrig spart über die gröberen Stufen und den Stufenfaktor 0,8 (0,6 · 0,8 ≈ 0,5), sonst wären auf dem Handy hochkant in Spielhöhe alle Bäume Fernform | Modell (~1000–2100 Dreiecke) → `.lod2` (~550–1400) → **Impostor** (Bildtafel, 2 Dreiecke, ohne Schattenwurf; siehe [unten](#ferne-bäume-als-impostor); Rückfall `.lod3` mit eigener 128er-Textur). Auf „niedrig“ fehlt das Original: `.lod2`, dann Impostor. Prozeduraler Rückfall: detailliert → einfach → Fernform (≈20–40 Dreiecke) |
 | Busch (Modell) | 26 | `.lod2` (~950 Dreiecke, mit Schatten) → Impostor (2 Dreiecke, ohne Schattenwurf; Rückfall `.lod3`) |
 | Figuren | Bildschirmhöhe 80 / 28 / 12 gerenderte px (unter 3 px weg) | **Nahmodell**, flüssig → **Spielmodell** (lod1), 24 Bilder/s ohne Mischung → Spielmodell, 8 Bilder/s → starr. Wechsel Nah ↔ Spiel mit 0,35 s Dither-Überblendung |
-| Felsen (prozedurale Büsche) | 62 | mit Schatten → ohne Schattenwurf (gleiche Geometrie) |
+| Felsen | 45 | Modell (~40–80 Dreiecke, mit Schatten) → Fernform (~12–41, ohne Schattenwurf). Rückfall ohne Modelle und prozedurale Büsche: 62, gleiche Geometrie ohne Schattenwurf |
 | Kleine Deko (Gras, Blumen, Kiesel) | 21, ab 66 weg | Gras und Blumen: voll → einfache Halme (7 Dreiecke, auf „niedrig“ immer); schrumpft vorher im Shader in den Boden (kein Aufploppen); ein Chunk fällt weg, sobald er ganz hinter dem Ende des Schrumpfens liegt |
 
 Faktor je Grafikstufe: hoch 1, mittel 0,8, niedrig 0,55 (Figuren, Bäume, Felsen und Büsche mindestens 0,8).
@@ -115,6 +115,34 @@ Wetterzyklus) oder mit `forest: 'conifer'` in der Mission überwiegend Nadelwald
 Kiefern (kahler Stamm, Krone oben) nur im dichten Wald (≥ 8 Nachbarbäume im Umkreis von 2 Kacheln), sonst Fichten;
 einzeln stehende Bäume sind meist Eichen, an Waldrändern Birken.
 
+## Felsen und Rohstoffhaufen
+
+Vollständig im Code gebaut wie die Bäume (`scripts/asset-gen/sculpt/rocks/`), ohne Bild- oder 3D-Generator. **Eine** Datei
+`public/models/buildings/rocks.glb` mit allen Modellen auf **einem** gemeinsamen Atlas (Farbe 1024, Normalen 512); jedes Modell ist ein
+Netz mit eigenem Namen, `<name>_far` die Fernform mit denselben Ecken. Namen und Sitz im Boden: `src/render/rockModels.js`.
+
+| Modelle | Was | Dreiecke nah / fern |
+|---|---|---|
+| `boulder_slab`, `_split`, `_lean`, `_round`, `_group` | breite Platte, gespaltener Block, lehnendes Paar, runder bemooster, kleine Gruppe | 49–77 / 18–23 |
+| `peak_tooth`, `_ridge`, `_steps` | Felsgipfel auf hohen Kämmen: schräg stehende Bänke | 69–76 / 37–41 |
+| `rock`, `rockB`, `pebbles` | kleine Steine, Kiesel | 39, 56, 18 / 12, 17, – |
+| `pile_clay`, `_stone`, `_iron`, `_sulfur`, `_gold` | Lehmklumpen (orange, rund), helle behauene Blöcke, dunkle Brocken mit rostrotem Erz, gelbe Kristalle, Goldklumpen (nur aus Skripten) | 190–245 |
+
+- **Bauweise** (`rocks.py`): Ein Stein ist eine Menge von Ebenen (`Kit.block`, `round`, `crystal`, `mound`). Das Spielnetz ist seine
+  Hülle mit wenigen Ecken; weiche Kanten, Bänke, behauene Flächen, Risse, Moos, Flechten, Schatten und dunkler Fuß stehen in Farbe und
+  Normalen des Atlas. Die Unterseite fehlt, die Seiten reichen in den Boden. Neu bauen (~30 s, Python mit numpy, scipy, numba, Pillow):
+
+  ```bash
+  PY=python REPO=$PWD scripts/asset-gen/sculpt/rocks/build.sh   # → rocks/out/rocks.glb, nach public/models/buildings/ kopieren
+  ```
+- **Im Gelände** (`Renderer.buildScatter`, `rockSeat`): Felsen legen sich mit dem Hang schräg und sinken am steilen Hang tiefer ein, damit
+  nichts schwebt; Gipfel stehen fast aufrecht. Haufen folgen dem Hang ebenso und schrumpfen beim Abbau (0,55–1).
+- **Winter**: keine eigene Fassung. Der Schnee des Shaders richtet sich hier nach der Normalen-Textur (`normalSnow` in `natureMaterial`),
+  liegt also auf Oberseiten und Simsen mit scharfer Kante; auf Rohstoffhaufen nur halb (`uSnowCap` 0,5), am Schacht gar nicht,
+  damit die Farbe lesbar bleibt.
+- **Schacht**: Steinring und Rohstoffhaufen aus denselben Modellen, der Wimpel nimmt ein Farbfeld am unteren Rand des Atlas (`swatchUv`).
+- **Rückfall**: Fehlt die Datei (`?no-models`, Ladefehler), zeichnet das Spiel einfache Vielflächner in Grau bzw. Rohstofffarbe.
+
 ## Detailstufen erzeugen
 
 ```bash
@@ -125,8 +153,7 @@ node scripts/build-lods.mjs --ratios 0.5,0.2 --errors 0.01,0.04 datei.glb
 
 Vereinfacht wird mit meshoptimizer (`simplifyWithAttributes`, Normalen und UV gewichtet, damit Farben der
 Paletten-Textur nicht verrutschen). Skinning bleibt erhalten. Die LOD-Dateien enthalten keine Animationen
-und keine Texturbilder – das Spiel nimmt Material und Clips vom Original. `scripts/build-assets.sh` ruft das
-Skript am Ende automatisch auf. Optionen: `--keep-textures` (Stufe behält eine eigene Textur),
+und keine Texturbilder – das Spiel nimmt Material und Clips vom Original. Optionen: `--keep-textures` (Stufe behält eine eigene Textur),
 `--strict-seams` (UV-Nähte nicht verschieben, sonst Farbstreifen über Inselgrenzen), `--bake` (letzte Stufe mit
 Eckfarben, siehe unten), `--out pfad/x.lod{n}.glb`. Gewicht der UV beim Vereinfachen: Gebäude 5, Figuren 2
 (`LOD_UV_WEIGHT` überschreibt).
@@ -157,7 +184,7 @@ nicht geladen werden, nimmt das Spiel die prozedurale Figur (`procedural`), eben
       "lods": 1,                     // Anzahl Farmer.lod1.glb … (Pipeline-Figuren: 1 = Spielmodell)
       "height": 0.95,                // Zielhöhe in Kacheln (1 Kachel ≈ 1 m im Spiel); oder "scale"
       "yaw": 0,                      // Drehung, falls das Modell nicht nach +Z schaut (Bogenmaß)
-      "uvGrid": [8, 4],              // Raster für uvCells (KayKit: 8×4 Farbfelder)
+      "uvGrid": [8, 4],              // Raster für uvCells (z. B. 8×4 Farbfelder)
       "clips": {                     // Spiel-Schlüssel → Clip-Name in der GLB
         "idle": "Idle", "walk": "Walk", "run": "Run",
         "chop": "Chop", "mine": "Pickaxe", "hammer": "Hammer", "build": "Build", "carry": "Carry",
@@ -629,7 +656,7 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
 - Teamfarbe: `build` färbt den Wimpel je Spielerfarbe um (Blau, Rot, Grün, Ocker) und schreibt vier Dateien.
   Lücken zwischen den UV-Inseln werden gefüllt.
 - Einbinden: `BUILDING_ASSETS` in `src/render/assets.js` (Typ → Datei je Stufe) und `OWN_BUILDING_MODELS` (eigene
-  Modelle stehen ohne den grauen Steinsockel, den das Spiel unter KayKit-Gebäude legt).
+  Modelle stehen ohne den grauen Steinsockel, den das Spiel unter prozedurale Gebäude legt).
 - Detailstufen: `build` schreibt `.lod1`/`.lod2` mit `build-lods.mjs`; danach `lodbake.mjs <name> --out review/lodbake` und
   je Stufe mit `lodbake/sheet.mjs` entscheiden (lod2 neu fast immer; lod1 neu nur bei Rissen/Fremdfarben in der alten oder
   starker Reduktion), gewählte Dateien nach `public/models/buildings/`.

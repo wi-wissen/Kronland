@@ -266,14 +266,14 @@ BUILDERS.ironMine = mineBuilder('iron');
 BUILDERS.sulfurMine = mineBuilder('sulfur');
 
 /**
- * Creates the model of a building. For KayKit models g.userData.lods holds the LOD levels
+ * Creates the model of a building. For loaded models g.userData.lods holds the LOD levels
  * (only one is visible; chosen in the renderer by distance), for procedural buildings one level.
  */
 export function buildingModel(type, w, d, level, owner) {
   if (type === 'bridge') return bridgeModel(w, d, owner);
   const g = new THREE.Group();
-  const asset = buildingAssetName(type, level, owner);
-  // stone base only for KayKit and procedural buildings; own models bring their foundation with them
+  const asset = buildingAssetName(type, level);
+  // stone base only for procedural buildings; own models bring their foundation with them
   if (!isOwnBuildingModel(asset)) foundation(g, w - 0.2, d - 0.2);
   if (asset) {
     // castle and towers fill their area, workshops leave some margin
@@ -615,7 +615,7 @@ export function gadgetModel(kind, owner) {
   return g;
 }
 
-// ---------- Bridge and ornaments (procedural, when no KayKit model is assigned) ----------
+// ---------- Bridge and ornaments (procedural, until the own model is loaded) ----------
 Object.assign(BUILDERS, {
   fountain(g, w, d) {
     g.add(cyl(w / 2 - 0.15, w / 2 - 0.1, 0.3, STONE));

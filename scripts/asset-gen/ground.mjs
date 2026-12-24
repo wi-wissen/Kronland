@@ -1,5 +1,5 @@
 // Ground textures via image AI: painted, seamlessly tileable textures for grass, meadow, earth, sand, rock and snow.
-// Plus nature textures (foliage, needles, bark, boulders) for the structure on trees, bushes and rocks
+// Plus nature textures (foliage, needles, bark) for the structure on trees, bushes and wood
 // (src/render/naturetex.js): same commands, sources under assets-src/nature/, output public/textures/nature/.
 //
 //   node scripts/asset-gen/ground.mjs gen <kind|all> [--model …] [--n 2] [--hi]
@@ -9,7 +9,7 @@
 //       → public/textures/ground/<kind>.webp (1024) and <kind>-512.webp
 //   node scripts/asset-gen/ground.mjs sheet [kind …]
 //       overview: each candidate tiled 2×2 (seams visible) → assets-src/ground/candidates.webp
-//   node scripts/asset-gen/ground.mjs gen nature --n 2     (nature kinds: leaves, needles, bark, boulder)
+//   node scripts/asset-gen/ground.mjs gen nature --n 2     (nature kinds: leaves, needles, bark)
 //   node scripts/asset-gen/ground.mjs sheet nature         → assets-src/nature/candidates.webp
 //   node scripts/asset-gen/ground.mjs use bark 1-seedream-5-0-flash.webp → public/textures/nature/bark-512.webp
 //
@@ -93,14 +93,10 @@ export const NATURE_KINDS = {
   bark: 'Content: rough bark of an old oak trunk seen face-on. Strictly vertical grain: long vertical ridges and deep '
     + 'furrows running from the top edge to the bottom edge, painted in warm browns with lighter ridge tops and dark '
     + 'furrows, a few small knots. No moss, no leaves, no horizontal cuts.',
-  boulder: 'Content: surface of a big weathered granite boulder seen face-on: broad flat facets and chunky planes '
-    + 'separated by a few bold dark cracks, lighter warm grey highlights on the facets and cool grey shadows in the '
-    + 'cracks, a few small lichen spots in muted olive. Large shapes only, about 4 to 6 facets across the image. No fine '
-    + 'gravel, no pebbles, no grass, no moss carpet.',
 };
 
 /** Mean target colour per nature kind (in the game only the brightness structure counts, the hue comes from the model). */
-export const NATURE_TARGETS = { leaves: [92, 132, 56], needles: [56, 94, 60], bark: [112, 82, 54], boulder: [138, 133, 122] };
+export const NATURE_TARGETS = { leaves: [92, 132, 56], needles: [56, 94, 60], bark: [112, 82, 54] };
 
 const setOf = (kind) => (NATURE_KINDS[kind] ? 'nature' : 'ground');
 const promptOf = (kind) => (setOf(kind) === 'nature' ? `${NATURE_STYLE}\n${NATURE_KINDS[kind]}` : `${GROUND_STYLE}\n${GROUND_KINDS[kind]}`);

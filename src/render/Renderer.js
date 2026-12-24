@@ -33,6 +33,7 @@ import { LevelModels } from './levelModels.js';
 import { sharedModelMaterials } from './models.js';
 import { playerHex } from './playerColors.js';
 import { WorkPlaces, placeSpot } from './workSpots.js';
+import { BOULDERS, PEAKS, PEBBLES, rockSeat } from './rockModels.js';
 import { sharedAssetRoots, assetState, hasAsset, ownAsset, loadNatureModels } from './assets.js';
 import { pickTreeVariant, neighborCount, forestType, treeHash, treeTint, applySeason, WINTER_NATURE_MODELS, MODEL_STUMP_SCALE, TREE_LOD_HEIGHT } from './treeModels.js';
 import { sharedMarkerMaterials } from './nature.js';
@@ -70,7 +71,7 @@ export const figureSync = (kind) => (kind === 'unit' || kind === 'worker' || kin
 const NO_JITTER = Object.freeze({ dx: 0, dz: 0 }), JITTER_TMP = { dx: 0, dz: 0 }, OFFSET_TMP = { dx: 0, dz: 0 };
 const FACE_YAW = [Math.PI, Math.PI / 2, 0, -Math.PI / 2];
 
-const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3();
+const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpN = new THREE.Vector3();
 const tmpBox = new THREE.Box3();
 
 export class Renderer {
@@ -576,8 +577,7 @@ export class Renderer {
     const r = rng(this.sim.seed * 13 + 1);
     /** @type {Record<string, {x:number,z:number,s:number,rot:number,tile:number}[]>} */
     const lists = Object.fromEntries(Object.keys(kinds).map((k) => [k, []]));
-    const kk = Object.keys(kinds).filter((k) => k.startsWith('kk'));
-    const mt = Object.keys(kinds).filter((k) => k.startsWith('mt'));
+    const kk = BOULDERS.filter((k) => kinds[k]), mt = PEAKS.filter((k) => kinds[k]);
     const splat = (x, z) => {
       const gx = Math.round((x + t.M) * t.R), gz = Math.round((z + t.M) * t.R);
       const k = Math.max(0, Math.min(t.GH - 1, gz)) * t.GW + Math.max(0, Math.min(t.GW - 1, gx));
@@ -628,7 +628,7 @@ export class Renderer {
         // boulders at cliffs and peaks
         // on steep flanks more scree than on the peak surfaces
         const steep = this.slopeAt(x + 0.5, y + 0.5);
-        // rock peaks (KayKit) scattered on high ridges
+        // rock peaks scattered on high ridges
         const mh = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0;
         if (mt.length && this.altitude(x + 0.5, y + 0.5) > 6.5 && mh % 61 === 0) {
           add(mt[(r() * mt.length) | 0], x + 0.5, y + 0.5, 1.2 + r() * 0.9, k);
@@ -637,7 +637,7 @@ export class Renderer {
         const chance = (steep > 0.7 ? 0.42 : 0.14) * Math.max(0.5, dens);
         if (r() < chance) {
           const kind = kk.length && r() < 0.6 ? kk[(r() * kk.length) | 0] : r() < 0.5 ? 'rock' : 'rockB';
-          add(kind, x + r(), y + r(), kind.startsWith('kk') ? 2.2 + r() * 2.5 : 0.8 + r() * 0.9, k);
+          add(kind, x + r(), y + r(), kk.includes(kind) ? 0.7 + r() * 0.75 : 0.8 + r() * 0.9, k);
         }
         continue;
       }
@@ -665,29 +665,33 @@ export class Renderer {
     this.scatter = [];
     /** Large boulders and rock peaks for the clear-view test of the camera: { x, z, r, y0, y1 } */
     this.boulders = [];
-    const up = new THREE.Vector3(0, 1, 0);
+    const up = new THREE.Vector3(0, 1, 0), tilt = new THREE.Quaternion();
     for (const [name, list] of Object.entries(lists)) {
       if (!list.length) continue;
       const kind = kinds[name];
-      const big = name.startsWith('kk') || name.startsWith('mt') || name.startsWith('rock') || name.startsWith('bush');
+      const boulder = kk.includes(name) || mt.includes(name), stone = boulder || name.startsWith('rock') || name === PEBBLES;
+      const big = boulder || name.startsWith('rock') || name.startsWith('bush'), seat = stone ? rockSeat(name) : null;
       // small decoration (grass, flowers, pebbles) in tight chunks that drop out entirely in the distance
       const level = { geometry: kind.geometry, material: kind.material, castShadow: big, receiveShadow: true };
       const ci = new ChunkedInstances({
-        name: 'scatter-' + name, chunkSize: kind.small ? 6 : 12, kind: kind.small ? 'scatterSmall' : kind.levels ? 'bush' : 'scatterLarge',
-        // bush model: own LOD levels (far without shadows); rocks and bushes otherwise without
-        // shadow casting in the distance (second level, same geometry)
+        name: 'scatter-' + name, chunkSize: kind.small ? 6 : 12, kind: kind.small ? 'scatterSmall' : kind.levels ? 'bush' : big && kind.far ? 'rock' : 'scatterLarge',
+        // bush model: own LOD levels (far without shadows); rocks: coarser and without shadow casting in
+        // the distance; procedural ones only without shadows (second level, same geometry)
         levels: kind.levels ? kind.levels.map((g, i) => ({ geometry: g, material: kind.materials?.[i] ?? kind.material, castShadow: i === 0, receiveShadow: true }))
-          : big ? [level, { ...level, castShadow: false }] : kind.far ? [level, { ...level, geometry: kind.far }] : [level],
+          : big ? [level, { ...level, geometry: kind.far ?? kind.geometry, castShadow: false }] : kind.far ? [level, { ...level, geometry: kind.far }] : [level],
       });
       for (const it of list) {
         // let rocks sink in a little
-        const y = t.heightAt(it.x, it.z) - (name.startsWith('mt') ? 0.35 * it.s : big ? 0.06 * it.s : 0.01);
+        const n = seat && this.groundNormal(it.x, it.z, 0.4 * it.s, seat.lean); // the steeper, the deeper
+        const y = t.heightAt(it.x, it.z) - (seat ? (seat.sink + (name === PEBBLES ? 0 : 0.9 * (1 - n.y))) * it.s : big ? 0.06 * it.s : 0.01);
         tmpP.set(it.x, y, it.z);
         tmpQ.setFromAxisAngle(up, it.rot);
-        tmpS.set(it.s, it.s * (name.startsWith('kk') ? 0.8 : 1), it.s);
+        // stones lie along the slope, so that they neither float downhill nor stand on an edge
+        if (seat) tmpQ.premultiply(tilt.setFromUnitVectors(up, n));
+        tmpS.set(it.s, it.s, it.s);
         tmpM.compose(tmpP, tmpQ, tmpS);
         const h = ci.add(it.x, it.z, tmpM);
-        if (name.startsWith('kk') || name.startsWith('mt')) {
+        if (boulder) {
           const bb = kind.geometry.boundingBox ?? (kind.geometry.computeBoundingBox(), kind.geometry.boundingBox);
           const r = 0.4 * Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * it.s;
           this.boulders.push({ x: it.x, z: it.z, r, y0: y + bb.min.y * tmpS.y, y1: y + bb.max.y * tmpS.y, tile: it.tile });
@@ -702,6 +706,12 @@ export class Renderer {
       this.chunked.push(ci);
       this.scatter.push(ci);
     }
+  }
+
+  /** Direction a stone stands in: straight up (lean 0) to the normal of the ground, measured over ±d tiles (lean 1). */
+  groundNormal(x, z, d, lean) {
+    const t = this.terrain, k = lean / (2 * d);
+    return tmpN.set((t.heightAt(x - d, z) - t.heightAt(x + d, z)) * k, 1, (t.heightAt(x, z - d) - t.heightAt(x, z + d)) * k).normalize();
   }
 
   /** Hide decoration under a surface (new buildings). */
@@ -722,6 +732,8 @@ export class Renderer {
     const g = new THREE.Group();
     const d = depositModel(e.res, e.id);
     d.rotation.y = (e.id * 1.7) % 6.28;
+    // the heap follows the slope, otherwise its rim would stand out downhill
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), this.groundNormal(e.x + 0.5, e.y + 0.5, 0.6, 0.9));
     g.add(d);
     g.position.set(e.x + 0.5, this.terrain.heightAt(e.x + 0.5, e.y + 0.5) - 0.03, e.y + 0.5);
     patchFogTree(g);

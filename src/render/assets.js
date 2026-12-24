@@ -1,4 +1,4 @@
-// Loading the CC0 models (KayKit by Kay Lousberg, www.kaylousberg.com).
+// Loading the models (all our own, see CREDITS.md).
 // The mapping game type → model is here; without loaded models the procedural placeholders take over.
 // Swapping graphics: replace files in public/assets and adjust the tables below.
 
@@ -10,18 +10,15 @@ import { loadGroundImages, GROUND_IMAGE_KINDS } from './textures.js';
 import { loadNatureImages, NATURE_IMAGE_KINDS } from './naturetex.js';
 import { getQuality } from './quality.js';
 import { siteUrl, assetUrl } from '../paths.js';
-import { playerColorIndex } from './playerColors.js';
+import { ROCK_FILE } from './rockModels.js';
 import { SUMMER_NATURE_MODELS, NATURE_MODEL_LODS } from './treeModels.js';
 import { trackLoad } from './lazyLoads.js';
 import { prepareWaves } from './wave.js';
 
-/** Colour versions of the models in palette order (player → colour: playerColorIndex in playerColors.js). */
-export const ASSET_COLORS = ['blue', 'red', 'green', 'yellow'];
-
 /**
  * Building type → model per level (last entry applies to higher levels). Own models (scripts/asset-gen/building.mjs)
  * exist ONCE (`buildings/<name>.glb`, pennant in magenta, the game colours it when drawing) and are only loaded
- * when the building appears; KayKit models per player colour (`<name>_<colour>.glb`) are preloaded.
+ * when the building appears.
  */
 export const OWN_BUILDING_ASSETS = {
   headquarters: ['castle', 'castle2', 'castle3'],
@@ -54,9 +51,6 @@ export const OWN_BUILDING_ASSETS = {
   fountain: ['fountain'],
   statue: ['statue'],
 };
-/** KayKit placeholders for types without their own model. */
-export const KAYKIT_BUILDING_ASSETS = {};
-export const BUILDING_ASSETS = { ...KAYKIT_BUILDING_ASSETS, ...OWN_BUILDING_ASSETS };
 
 /** File name (without folder) of a building's own model at a level, or null. */
 export const ownModelName = (type, level) => { const l = OWN_BUILDING_ASSETS[type]; return l ? l[Math.min(level, l.length - 1)] : null; };
@@ -102,8 +96,7 @@ export const BUILDING_LODS = 2;
 
 const NEUTRAL = [
   'buildings/scaffolding', 'buildings/stage_A', 'buildings/stage_B', 'buildings/stage_C', 'buildings/destroyed',
-  'nature/rock_single_A', 'nature/rock_single_B', 'nature/rock_single_C', 'nature/rock_single_D', 'nature/rock_single_E',
-  'nature/mountain_A', 'nature/mountain_B', 'nature/mountain_C',
+  `buildings/${ROCK_FILE}`,
 ];
 
 /** @type {Map<string, {scene: THREE.Object3D, animations: THREE.AnimationClip[]}>} */
@@ -122,22 +115,15 @@ function store(name, g) {
 export const sharedAssetRoots = () => [...cache.values()].map((a) => a.scene);
 
 /**
- * Loads all models for the given number of players. Errors are not fatal (placeholders remain).
- * @param {number} players
+ * Loads all models needed at the start. Errors are not fatal (placeholders remain).
  * @param {(done: number, total: number) => void} [onProgress]
  */
-export async function loadAssets(players, onProgress = () => {}, baseUrl = siteUrl('models/'), opts = {}) {
+export async function loadAssets(onProgress = () => {}, baseUrl = siteUrl('models/'), opts = {}) {
   base = baseUrl;
   const names = [...NEUTRAL];
   // own trees and bush (summer) immediately: original (texture) and the used LOD levels; winter on demand
   for (const f of SUMMER_NATURE_MODELS) names.push(...natureModelFiles(f));
-  const files = new Set(Object.values(KAYKIT_BUILDING_ASSETS).flat());
   const lods = opts.lods ?? true;
-  for (let p = 0; p < players; p++) for (const f of files) {
-    const n = `buildings/${f}_${ASSET_COLORS[playerColorIndex(p)]}`;
-    names.push(n);
-    if (lods) for (let k = 1; k <= BUILDING_LODS; k++) names.push(`${n}.lod${k}`);
-  }
   for (const f of OWN_PRELOAD) {
     names.push(`buildings/${f}`);
     if (lods) for (let k = 1; k <= BUILDING_LODS; k++) names.push(`buildings/${f}.lod${k}`);
@@ -151,7 +137,7 @@ export async function loadAssets(players, onProgress = () => {}, baseUrl = siteU
   // figure manifest first (small), so the total for the progress is known
   const manifest = opts.characters === false ? null : await loadCharacterManifest(base);
   const ground = opts.ground === false ? 0 : GROUND_IMAGE_KINDS.length;
-  // texture for trees, bushes, rocks: not on level "low" (switched off there, saves download and shader)
+  // texture for bushes and wood: not on level "low" (switched off there, saves download and shader)
   const nature = opts.ground === false || getQuality().tier === 'low' ? 0 : NATURE_IMAGE_KINDS.length;
   const total = names.length + (manifest ? characterFileCount() : 0) + ground + nature;
   let done = 0;
@@ -238,20 +224,14 @@ function standalone(name) {
  * Model name for a building, or null. If the original of an own model is missing, it is reloaded; if the
  * standalone far level is already there (it loads before the original), it stands in for the whole building until then.
  */
-export function buildingAssetName(type, level, owner) {
+export function buildingAssetName(type, level) {
   const own = OWN_BUILDING_ASSETS[type];
-  if (own) {
-    const n = `buildings/${own[Math.min(level, own.length - 1)]}`;
-    if (cache.has(n)) return n;
-    requestAsset(n);
-    const far = `${n}.lod${BUILDING_LODS}`;
-    if (standalone(far)) return far;
-    // until the own model is there: KayKit version if available, otherwise procedural
-  }
-  const list = KAYKIT_BUILDING_ASSETS[type];
-  if (!list) return null;
-  const n = `buildings/${list[Math.min(level, list.length - 1)]}_${ASSET_COLORS[playerColorIndex(owner)]}`;
-  return cache.has(n) ? n : null;
+  if (!own) return null;
+  const n = `buildings/${own[Math.min(level, own.length - 1)]}`;
+  if (cache.has(n)) return n;
+  requestAsset(n);
+  const far = `${n}.lod${BUILDING_LODS}`;
+  return standalone(far) ? far : null; // null: procedural until the model is there
 }
 
 /** Reload on demand (own building models including LOD levels); the building rebuilds at the next reconciliation. */
@@ -334,7 +314,7 @@ export function instancedParts(name) {
   const parts = [];
   a.scene.traverse((m) => {
     if (!m.isMesh) return;
-    parts.push({ geometry: floatGeometry(m.geometry).applyMatrix4(m.matrixWorld), material: m.material });
+    parts.push({ name: m.name, geometry: floatGeometry(m.geometry).applyMatrix4(m.matrixWorld), material: m.material });
   });
   return parts;
 }
