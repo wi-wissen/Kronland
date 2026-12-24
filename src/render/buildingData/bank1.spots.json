@@ -13,6 +13,7 @@
   "y": 0.0,
   "yaw": -1.571,
   "clip": "idle",
+  "drives": "scales",
   "what": "weighs money at the counter window"
  }
 ]

@@ -27,13 +27,13 @@ import {
   buildingModel, scaffold, serfModel, mat, PROF_COLORS, campfireModel,
   unitModel, heroModel, gadgetModel, horseModel, constructionStage, ruinModel, RUIN_ASSETS, CAMPFIRE_ASSET, hasConstructionStages, bridgeModel,
 } from './models.js';
-import { UNITS, HEROES, HERO_IDS } from '../sim/data/units.js';
+import { UNITS, HEROES, HERO_IDS, SERF_COMBAT } from '../sim/data/units.js';
 import { figureRole } from './variants.js';
 import { LevelModels } from './levelModels.js';
 import { cloneMaterial, sharedModelMaterials } from './models.js';
 import { setPeek } from './peek.js';
 import { playerHex } from './playerColors.js';
-import { WorkPlaces, placeSpot } from './workSpots.js';
+import { WorkPlaces, placeSpot, workSpots } from './workSpots.js';
 import { BOULDERS, PEAKS, PEBBLES, BOULDER_SLOPE, peakSeat, rockSeat } from './rockModels.js';
 import { sharedAssetRoots, assetState, hasAsset, ownAsset, loadNatureModels } from './assets.js';
 import { pickTreeVariant, neighborCount, forestType, treeHash, treeTint, applySeason, WINTER_NATURE_MODELS, MODEL_STUMP_SCALE, TREE_LOD_HEIGHT, PUZZLE_TREE_SCALE } from './treeModels.js';
@@ -926,7 +926,7 @@ export class Renderer {
       // fog: show shots, hits and explosions only where the player is looking
       if (ev.type === 'shot') { if (fog.visibleAt(ev.from.x / UNIT, ev.from.y / UNIT) || fog.visibleAt(ev.to.x / UNIT, ev.to.y / UNIT)) this.addProjectile(ev); }
       else if (ev.type === 'hit') {
-        (this.hitAt ??= new Map()).set(ev.by, this.time ?? 0);
+        noteStrike(this.hitAt ??= new Map(), ev.by, this.time ?? 0);
         const t = this.sim.entities.get(ev.target);
         if (t?.px !== undefined && fog.visibleAt(t.px / UNIT, t.py / UNIT) && this.fx.chance(0.5)) {
           const r = this.chars.records.get(t.id);
@@ -1357,7 +1357,7 @@ export class Renderer {
     const near = sphereVisible(this.frustum, g.position.x, g.position.y + 1, g.position.z, Math.max(e.w, e.h));
     // sails, wheels, bellows, cloth (movingParts.js); still while being built, seen from memory or out of the picture
     const parts = (g.userData.parts ??= findParts(g)), work = e.done && !ghost && near && this.atWork(e);
-    if (e.done && !ghost && near && parts.length) moveParts(parts, { time: this.time, dt: this.frameDt ?? 0, work, seed: e.id });
+    if (e.done && !ghost && near && parts.length) moveParts(parts, { time: this.time, dt: this.frameDt ?? 0, work, seed: e.id, places: this.busyParts(e) });
     if (ghost) {
       if (!e.done && (stage === 3 || stage < 0)) g.getObjectByName('body').scale.y = 0.08 + 0.92 * (stage === 3 ? Math.min(1, (p - 0.68) / 0.32 * 0.85 + 0.15) : p);
       return;
@@ -1422,6 +1422,22 @@ export class Renderer {
   }
 
   /** Is somebody working in this building right now? */
+  /**
+   * Tools of a building that belong to one of its work places (workSpots.js): is somebody standing there?
+   * @returns {Map<string, boolean>|null} part name → somebody works it
+   */
+  busyParts(e) {
+    let out = null;
+    const held = this.workPlaces.held.get(e.id);
+    workSpots(e.type, e.level).forEach((s, i) => {
+      const r = held?.level === e.level && held.who[i] ? this.chars.records.get(held.who[i]) : null;
+      for (const name of [s.drives ?? []].flat()) {
+        (out ??= new Map()).set(name, r?.workplace === e.id || !!out.get(name));
+      }
+    });
+    return out;
+  }
+
   atWork(e) { return !!e.workers?.some((id) => this.sim.entities.get(id)?.state === 'working'); }
 
   /** Ground height of a building surface: the plane from the simulation, otherwise (older save games) from the mesh. */
@@ -1630,6 +1646,9 @@ export class Renderer {
           clip = t.kind === 'building' ? 'build' : t.kind === 'tree' ? 'chop' : 'mine';
         }
       } else if (moving && e.carry) clip = 'carry';
+      // militia: strikes with the tool in hand
+      const hit = this.hitAt?.get(e.id), foe = hit && !moving && !working && this.time - hit.at < shotCycle(hit, SERF_COMBAT.cooldown) * 1.3 ? this.sim.entities.get(e.targetId) : null;
+      if (foe) { clip = 'chop'; yaw = Math.atan2((foe.px ?? foe.x * UNIT) / UNIT - x, (foe.py ?? foe.y * UNIT) / UNIT - z); }
     }
     st.set(e.id, yaw);
     const tint = e.kind === 'worker' ? PROF_COLORS[e.prof] ?? null : null;
@@ -1698,16 +1717,16 @@ export class Renderer {
     const shot = this.shotAt?.get(e.id);
     const line = e.kind === 'hero' ? null : UNITS[e.def]?.line;
     const ranged = line === 'bow' || line === 'lightCav';
-    // shooters stay in the shot loop while they keep firing (draw – release – reach for the next arrow, one cycle per
-    // shot, release in time with the arrow); melee strikes and single shots show briefly
-    const cycle = shot ? shotCycle(shot, UNITS[e.def]?.cooldown) : 0;
-    const attacking = (hit !== undefined && this.time - hit < 0.7) || (shot !== undefined && this.time - shot.at < (ranged ? Math.max(0.7, cycle * 1.6) : 0.7));
+    // fighters stay in the loop of their strike or shot while they keep attacking (one cycle per attack, the blow in time
+    // with the hit, the release in time with the arrow); the cannon's shot shows briefly
+    const last = ranged ? shot ?? hit : hit ?? shot, cycle = last ? shotCycle(last, (UNITS[e.def] ?? HEROES[e.hero])?.cooldown) : 0;
+    const attacking = !!last && this.time - last.at < (line === 'cannon' ? 0.7 : Math.max(0.7, cycle * (ranged ? 1.6 : 1.3)));
     const ground = this.groundSpeed(e, prev);
     // cavalry: walk when advancing slowly, otherwise gallop (horse and legs in time with the ground speed)
     const gait = line === 'lightCav' || line === 'heavyCav' ? cavalryGait(ground, this.chars.records.get(e.id)?.clip) : 'walk';
-    const clip = e.down ? 'die' : attacking && !(ranged && moving) ? (ranged ? 'shoot' : 'attack') : moving ? gait : 'idle';
+    const clip = e.down ? 'die' : attacking && !moving ? (ranged ? 'shoot' : 'attack') : moving ? gait : 'idle';
     const role = this.roleOf(e);
-    const rec = this.chars.set(e.id, role, { x, y, z, yaw, clip, team: playerHex(e.owner), speed: line === 'cannon' ? 0.6 : 1, ground, ...(clip === 'shoot' && shot ? { shotAt: shot.at, cycle } : {}) });
+    const rec = this.chars.set(e.id, role, { x, y, z, yaw, clip, team: playerHex(e.owner), speed: line === 'cannon' ? 0.6 : 1, ground, ...(attacking && last ? { shotAt: last.at, cycle } : {}) });
     // hoof dust
     if (moving && (line === 'lightCav' || line === 'heavyCav') && this.fx.chance(0.22) && rec.lod.level >= 0 && rec.lod.level <= 1) this.fx.hoofDust(x, y, z);
     // health bars: captains (squad as a whole) and heroes
@@ -1731,8 +1750,7 @@ export class Renderer {
     const by = this.sim.entities.get(ev.by);
     const shooter = by && (by.kind === 'leader' || by.kind === 'soldier' || by.kind === 'hero') ? by.id : this.nearestFighter(ev.from.x, ev.from.y, ev.owner);
     if (shooter) {
-      const m = (this.shotAt ??= new Map()), last = m.get(shooter), now = this.time ?? 0;
-      m.set(shooter, { at: now, gap: last && now - last.at < 6 ? now - last.at : last?.gap ?? 0 });
+      noteStrike(this.shotAt ??= new Map(), shooter, this.time ?? 0);
     }
     // arrows leave at chest height – riders from the saddle
     const seat = shooter ? this.chars.records.get(shooter)?.variant?.seat ?? 0 : 0;
@@ -2075,9 +2093,14 @@ const CHIMNEY = {
   sawmill: [-0.3, 0.9, -0.4], stonemason: [0.3, 0.95, -0.3], university: [-0.3, 0.95, -0.2], farm: [-0.45, 0.9, -0.2],
 };
 
-/** Arrow with tip and fletching (corners coloured). */
+/** Remember a hit or shot of a fighter with the gap to the one before (0 = unknown). @param {Map<number, {at: number, gap: number}>} m */
+export function noteStrike(m, id, now) {
+  const last = m.get(id);
+  m.set(id, { at: now, gap: last && now - last.at < 6 ? now - last.at : last?.gap ?? 0 });
+}
+
 /**
- * Seconds per shot of a shooter: the measured gap between its last two shots (follows the game speed), before that
+ * Seconds per attack of a fighter: the measured gap between the last two shots or strikes (follows the game speed), before that
  * the unit's cooldown (ticks of 100 ms).
  * @param {{ at: number, gap: number }} shot @param {number} [cooldown]
  */
@@ -2085,6 +2108,7 @@ export function shotCycle(shot, cooldown) {
   return shot.gap > 0.3 ? shot.gap : (cooldown ?? 20) / 10;
 }
 
+/** Arrow with tip and fletching (corners coloured). */
 function arrowGeometry() {
   const parts = [];
   const shaft = new THREE.CylinderGeometry(0.012, 0.012, 0.42, 4).rotateX(Math.PI / 2);

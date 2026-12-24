@@ -1,10 +1,11 @@
 [
  {
-  "x": -0.565,
+  "x": -0.66,
   "z": 0.501,
   "y": 0,
   "yaw": 0,
   "clip": "forge",
+  "drives": "bowsaw",
   "what": "log on the saw horse"
  },
  {

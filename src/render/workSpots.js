@@ -4,6 +4,7 @@
 // The places come from src/render/buildingData/<model>.spots.json, one file per model (level), most important place first:
 //   x, z  tiles from the centre of the footprint (building not rotated), y above its ground
 //   yaw   facing direction (0 = +z, towards the viewer), clip = animation key (characters.js), what = note only
+//   drives  moving part(s) of the model that the figure works from here (crank, frame saw): still while nobody is there
 // Clips with a tool that the building brings itself (anvil) have their own key: 'forge' is 'hammer' without the
 // anvil of the figure (manifest `clipHide`). Such a place is only for figures that have the clip: the others would strike
 // next to the anvil. They take the remaining places.
@@ -11,7 +12,7 @@
 import { ownModelName } from './assets.js';
 import { SPOTS } from './buildingData.js';
 
-/** @typedef {{ x: number, z: number, y: number, yaw: number, clip: string }} WorkSpot */
+/** @typedef {{ x: number, z: number, y: number, yaw: number, clip: string, drives?: string|string[] }} WorkSpot */
 
 const NONE = [];
 /** Work places of a building at a level (empty: workers stay invisible inside). @returns {WorkSpot[]} */

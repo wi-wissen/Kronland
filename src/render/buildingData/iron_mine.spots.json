@@ -5,6 +5,7 @@
   "y": 0,
   "yaw": -2.356,
   "clip": "hammer",
+  "drives": "drum",
   "what": "turns the crank of the windlass"
  },
  {

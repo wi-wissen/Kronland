@@ -342,6 +342,11 @@ Meshy-Bogenschützen stehen seitlich und zielen über die linke Schulter (~95° 
 Clip-Überblendung). `node scripts/asset-gen/shots.mjs` misst beides (Bogen: Hände auf Kopfhöhe am weitesten auseinander,
 Ende dieses Auszugs, Richtung Zughand → Bogenhand) und schreibt das Manifest; nach neuen Clips erneut laufen lassen.
 
+**Schlag-Clips:** Nahkämpfer laufen genauso: ein Durchlauf des `attack`-Clips je Hieb, solange sie kämpfen, und `release` =
+Anteil des Clips, bei dem die Waffe trifft, fällt auf den Treffer der Simulation. `node scripts/asset-gen/strikes.mjs [Modell]`
+misst ihn (Waffe zum ersten Mal am weitesten vorn) und schreibt das Manifest; nach neuen Clips erneut laufen lassen.
+Leibeigene in der Miliz schlagen mit `chop`.
+
 ## Format für eigene Figuren (Tripo u. a.)
 
 | Punkt | Vorgabe |
@@ -782,7 +787,8 @@ bewegen. Muster: die Schmiede (`scripts/asset-gen/sculpt/buildings/new/smithy_te
 | `swing: { axis, angle, speed }` | pendelt um ± `angle`: Blasebalg, Glocke, Schild |
 
 Mit `"when": "work"` läuft ein Teil nur, solange jemand im Gebäude arbeitet, mit weichem An- und Auslauf. Achsen gelten im
-eigenen Raum des Knotens.
+eigenen Raum des Knotens. Treibt eine Figur das Teil von Hand an (Säge, Kurbel, Blasebalg), bekommt ihr Arbeitsplatz in
+`<name>.spots.json` `"drives": "<teil>"` (auch eine Liste): Dann läuft es nur, solange dort jemand steht.
 Komprimiert wird das Netz in einem Kindknoten (`<teil>_mesh`), sonst landet die Skalierung der Komprimierung im bewegten Knoten.
 
 Feuer, Rauch, Dampf, Funken, Glühen und Wasserstrahlen kommen aus `src/render/buildingData/<name>.effects.json` (Achsen und Maße wie bei den

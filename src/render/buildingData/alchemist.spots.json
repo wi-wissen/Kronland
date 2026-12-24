@@ -5,6 +5,7 @@
   "y": 0,
   "yaw": 3.142,
   "clip": "forge",
+  "drives": "paddle",
   "what": "stirs the great cauldron"
  },
  {

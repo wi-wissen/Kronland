@@ -13,6 +13,7 @@
   "y": 0.24,
   "yaw": 1.22,
   "clip": "forge",
+  "drives": "scales",
   "what": "puts weights on the big scales at the corner of the terrace"
  },
  {
