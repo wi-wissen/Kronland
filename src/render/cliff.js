@@ -17,6 +17,8 @@ export const BED = 1.9;
 const TREAD = 0.5, TREAD_RISE = 0.06;
 /** Distance to walkable ground (tiles) from which the rock is fully broken. */
 const FULL = 0.85;
+/** Cliff tiles that differ less than this from the undivided mesh (tiles) are not divided. */
+const EVEN = 0.1;
 /** Farthest distance to walkable ground that is looked at (tiles). */
 const REACH = 3;
 
@@ -169,6 +171,18 @@ export class CliffForm {
     return s + (r - s) * (1 - u) + (q - s) * (1 - v);
   }
 
+  /** Largest distance between the fine heights of a tile and the undivided cells of the mesh. @param {Float32Array} a */
+  unevenness(a) {
+    const n = this.n, S = this.split, w = n + 1;
+    let most = 0;
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+      const ci = Math.min(n - S, i - (i % S)), cj = Math.min(n - S, j - (j % S)), u = (i - ci) / S, v = (j - cj) / S, k = cj * w + ci;
+      const p = a[k], q = a[k + S], r = a[k + S * w], s = a[k + S * w + S];
+      most = Math.max(most, Math.abs(a[j * w + i] - (u + v <= 1 ? p + (q - p) * u + (r - p) * v : s + (r - s) * (1 - u) + (q - s) * (1 - v))));
+    }
+    return most;
+  }
+
   /**
    * Index of the whole mesh: coarse cells as they are, cells on cliff tiles divided. Fine points on an edge towards a coarse
    * cell are merged into its ends, so that no gap can open there.
@@ -176,7 +190,7 @@ export class CliffForm {
    */
   index() {
     const { t, split: S, n } = this, { GW, GH, R, M, W, H } = t, base = GW * GH, out = [];
-    if (S > 1) for (const key of this.tiles.keys()) this.divided.add(key);
+    if (S > 1) for (const [key, a] of this.tiles) if (this.unevenness(a) > EVEN) this.divided.add(key);
     const fineCell = (gx, gy) => { const tx = Math.floor(gx / R) - M, tz = Math.floor(gy / R) - M; return tx >= 0 && tz >= 0 && tx < W && tz < H && this.divided.has(tz * W + tx); };
     const FW = (GW - 1) * S + 1;
     const vertex = (fx, fy) => {
@@ -228,7 +242,7 @@ export class CliffForm {
 export function rubble(form, tx, tz, density, rnd) {
   /** @type {ReturnType<typeof rubble>} */
   const out = [];
-  const tries = Math.round(6 * density), snow = form.t.waterLevelY + 7;
+  const tries = Math.round(6 * density * density), snow = form.t.waterLevelY + 7;
   for (let i = 0; i < tries; i++) {
     const x = tx + rnd(), z = tz + rnd(), size = rnd(), rot = rnd() * 6.283, pick = rnd(), roll = rnd(), d = form.inside(x, z), y = form.heightAt(x, z);
     if (y > snow) continue;

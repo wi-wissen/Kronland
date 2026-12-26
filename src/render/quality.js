@@ -44,7 +44,7 @@ export const QUALITY_PRESETS = {
   },
   medium: {
     tier: 'medium', maxPixelRatio: 1.5, antialias: true, shadowMapSize: 2048, shadowRadius: 2,
-    textureSize: 512, terrainDetail: 2, cliffDetail: 3, scatter: 0.6, treeDetail: true, waterDetail: true, terrainBump: true, anisotropy: 4, margin: 18, characterModels: 'models', characterTexture: 2048, finish: { shade: 0.5, glow: 1, tone: 1 },
+    textureSize: 512, terrainDetail: 2, cliffDetail: 2, scatter: 0.6, treeDetail: true, waterDetail: true, terrainBump: true, anisotropy: 4, margin: 18, characterModels: 'models', characterTexture: 2048, finish: { shade: 0.5, glow: 1, tone: 1 },
   },
   high: {
     tier: 'high', maxPixelRatio: 2, antialias: true, shadowMapSize: 4096, shadowRadius: 3,
