@@ -22,19 +22,21 @@ export const CELL = 2;
  */
 export const SWARD = {
   low: { reach: 0, dense: 0, blades: 0, wide: 0, shares: [] },
-  medium: { reach: 24, dense: 20, blades: 6, wide: 0.38, shares: [1, 0.55, 0.22] },
-  high: { reach: 32, dense: 34, blades: 7, wide: 0.38, shares: [1, 0.55, 0.22] },
+  medium: { reach: 28, dense: 19, blades: 6, wide: 0.38, shares: [1, 0.74, 0.32] },
+  high: { reach: 32, dense: 34, blades: 7, wide: 0.38, shares: [1, 0.74, 0.32] },
 };
 /** Height of a blade of tall grass in tiles (a figure is about 0.9 tall, its knee 0.25). */
 export const BLADE = 0.155;
 /** The first bundles end at this share of the reach, the last at the full reach. */
 const FIRST = 0.3;
+/** How quickly they become fewer: 1 evenly, more: quickly at first. */
+const FALL = 1.35;
 
 /**
- * Share of the bundles still seen at a distance, 1 … 0: what the shader does, for tests and for the choice of cells. It falls quickly at first;
- * the bundles that are left grow wider instead, so the lawn stays closed with far fewer corners.
+ * Share of the bundles still seen at a distance, 1 … 0: what the shader does, for tests and for the choice of cells. The bundles
+ * that are left grow wider and close the gaps.
  */
-export const shareAt = (dist, reach) => Math.max(0, Math.min(1, 1 - (dist / reach - FIRST) / (1 - FIRST))) ** 2;
+export const shareAt = (dist, reach) => Math.max(0, Math.min(1, 1 - (dist / reach - FIRST) / (1 - FIRST))) ** FALL;
 /** Which share of the bundles a cell needs whose nearest point is this far away: index in `shares`, −1 for none. */
 export function levelAt(dist, reach, shares) {
   const need = shareAt(dist, reach);
@@ -116,10 +118,10 @@ vec2 kFoot = aCell.xy + kTurn * (aFoot.xy - ${(CELL / 2).toFixed(1)});
 KGround kG = kGroundAt(kFoot);
 vec4 kCover = kCoverAt(kFoot);
 float kFar = distance(cameraPosition, vec3(kFoot.x, kG.y, kFoot.y)) / uLawn;
-float kEnd = ${FIRST.toFixed(2)} + ${(1 - FIRST).toFixed(2)} * (1.0 - sqrt(aFoot.z));
+float kEnd = ${FIRST.toFixed(2)} + ${(1 - FIRST).toFixed(2)} * (1.0 - pow(aFoot.z, ${(1 / FALL).toFixed(4)}));
 float kSize = smoothstep(0.04, 0.24, kCover.a) * (1.0 - smoothstep(0.24, 0.5, kTrackAt(kFoot))) * (1.0 - smoothstep(kEnd * 0.72, kEnd, kFar));
 // what is left grows wider and closes the gaps
-vec2 kOut = kTurn * position.xz * kSize * (1.0 + 1.1 * smoothstep(${(FIRST * 0.8).toFixed(2)}, 0.75, kFar));
+vec2 kOut = kTurn * position.xz * kSize * (1.0 + 0.6 * smoothstep(${(FIRST * 0.8).toFixed(2)}, 0.8, kFar));
 float kTall = (0.05 + kCover.a * ${(BLADE - 0.05).toFixed(3)}) * kSize, kHigh = position.y * kTall;
 vec3 objectNormal = kG.n;`)
       .replace('#include <begin_vertex>', `
@@ -333,7 +335,7 @@ export class Sward {
   /**
    * Choose the cells around the camera.
    * @param {THREE.Frustum} frustum @param {THREE.Vector3} cam
-   * @param {number} [zoom] shorter reach with a wide field of view (1 = 40°), where everything is smaller
+   * @param {number} [zoom] shorter reach with a wide field of view (1 = 40°), where everything is smaller; phone upright: about 0.75
    * @param {import('./lod.js').LodCounter} [counter]
    */
   update(frustum, cam, zoom = 1, counter) {

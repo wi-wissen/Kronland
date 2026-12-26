@@ -1315,7 +1315,7 @@ export class Renderer {
     if (this.view.changed(cam)) {
       const viewH = this.viewport?.h ?? 800;
       for (const c of this.chunked) {
-        if (c.kind === 'sward') { c.update(this.frustum, cam.position, 1 / wide, this.lodCounter); continue; }
+        if (c.kind === 'sward') { c.update(this.frustum, cam.position, 1 / Math.sqrt(wide), this.lodCounter); continue; }
         const s = lodSettings(c.kind, tier);
         const e = s.pixels
           ? (d) => pixelMetric(screenHeightPx(c.height, d, cam.fov, viewH) * s.bias)
