@@ -49,6 +49,7 @@ async function codeGesture(page, x, y) {
   const answered = page.getByTestId('editor-code-menu').or(page.getByTestId('editor-code-toast'));
   await page.waitForTimeout(700);
   await answered.first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(800); // a finger that rests on after the answer must not close the menu when it lifts
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
@@ -116,6 +117,11 @@ test('World editor: code from the map – place, talk figure, coordinates', asyn
   // Free tile: menu → talk figure; the block goes behind the function, at the tile
   await panel(page, false);
   const { x: fx, y: fy } = await freeTile(page);
+  await codeGesture(page, fx, fy);
+  await expect(page.getByTestId('editor-code-menu')).toBeVisible();
+  // A tap beside the menu closes it
+  if (isMobile(page)) await page.touchscreen.tap(20, fy); else await page.mouse.click(20, fy);
+  await expect(page.getByTestId('editor-code-menu')).toHaveCount(0);
   await codeGesture(page, fx, fy);
   await expect(page.getByTestId('editor-code-menu')).toBeVisible();
   await expect(page.getByTestId('code-menu-npc')).toContainText('npc("figure1"');
