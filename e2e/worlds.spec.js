@@ -162,3 +162,20 @@ test('World editor: worlds list in the scenario tab, test play in the chosen wor
   await expect(page.getByTestId('script-world-normal')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('Restarts leave no textures behind in the graphics context', async ({ page }) => {
+  test.setTimeout(300_000);
+  const errors = await fresh(page);
+  await page.goto(playUrl('?mission=r1-4&no-models&quality=medium'));
+  await page.waitForFunction(() => !!window.__kronland?.renderer?.warmed, null, { timeout: 60_000 });
+  const counts = [];
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate(() => { const e = window.__kronland; e.restart(e.sim); });
+    await page.waitForFunction(() => window.__kronland.renderer.warmed, null, { timeout: 60_000 });
+    await page.waitForTimeout(1500);
+    counts.push(await page.evaluate(() => { const e = window.__kronland; e.flushRetired(); return e.renderer.renderer.info.memory.textures; }));
+  }
+  // A texture that all worlds share may arrive late on a slow machine (one, once); a leak adds at least one with every restart
+  expect(counts[3] - counts[1], counts.join(' ')).toBeLessThan(2);
+  expect(errors).toEqual([]);
+});

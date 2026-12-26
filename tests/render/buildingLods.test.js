@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
+import sharp from 'sharp';
 import { existsSync } from 'node:fs';
 import { OWN_BUILDING_ASSETS, BUILDING_LODS, isBakedGeometry, hasOwnLook, assetState, assetPending } from '../../src/render/assets.js';
 
@@ -58,6 +59,27 @@ describe('Far level of the buildings', () => {
       }
       // clearly simpler than the original (~8,000–16,000 triangles)
       expect(tris, f).toBeLessThan(6500);
+    }
+  }, 60_000);
+
+  it('every building carries relief and a mask that marks a small part as light and spares the player colour', async () => {
+    await MeshoptDecoder.ready;
+    const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+    for (const f of new Set(Object.values(OWN_BUILDING_ASSETS).flat())) {
+      const root = (await io.read(`public/models/buildings/${f}.glb`)).getRoot(), m = root.listMaterials()[0];
+      expect(root.getAsset().extras.relief, f).toBe(1); // scripts/asset-gen/relief must not run on its own result
+      expect(m.getNormalTexture(), f).toBeTruthy();
+      expect([m.getRoughnessFactor(), m.getMetallicFactor()], f).toEqual([1, 1]);
+      const read = async (t, w) => sharp(t.getImage()).resize(w, w).removeAlpha().raw().toBuffer();
+      const mask = await read(m.getMetallicRoughnessTexture(), 256), color = await read(m.getBaseColorTexture(), 256);
+      let lit = 0, both = 0;
+      for (let i = 0; i < mask.length; i += 3) {
+        const l = mask[i] > 100, t = color[i] > 180 && color[i + 1] < 60 && color[i + 2] > 150;
+        lit += +l; both += +(l && t);
+      }
+      if (/^(house|farm|castle|village|chapel|smithy|foundry|university)/.test(f)) expect(lit, f).toBeGreaterThan(20);
+      expect(lit / (256 * 256), f).toBeLessThan(0.08);
+      expect(both, f).toBe(0);
     }
   }, 60_000);
 });
