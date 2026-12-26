@@ -702,7 +702,7 @@ float wet = vSplatB.y;
 albedo *= mix(1.0, 0.62, wet);
 albedo = mix(albedo, albedo * vec3(0.78, 0.9, 0.86), wet);
 albedo *= 1.0 - uWet * 0.18 * (1.0 - sMask);
-${GROUND_WATER(beach)}// Darken slightly outside the map so the playing field edge stays readable
+${GROUND_WATER}// Darken slightly outside the map so the playing field edge stays readable
 vec2 o = max(-vWPos.xz, vWPos.xz - uMapSize);
 float outside = smoothstep(0.0, 10.0, max(o.x, o.y));
 albedo = mix(albedo, albedo * vec3(0.72, 0.76, 0.8), outside);
