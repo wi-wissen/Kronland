@@ -2,7 +2,7 @@
 // sky in them and rings of drops; and the beach, where the waves run up, leave a seam of foam and a strip of wet sand.
 
 import * as THREE from 'three';
-import { RINGS_GLSL, SHORE_GLSL, BEAT_S } from './shore.js';
+import { RINGS_GLSL, SHORE_GLSL, BEAT_S, RUN_UP } from './shore.js';
 
 /** Seconds until the ground is soaked, and until it has dried. */
 export const SOAK_S = 8, DRY_S = 25;
@@ -52,6 +52,10 @@ void kBeach(inout vec3 colour, inout float height, vec3 p, float steep, vec4 n2,
       float seam = kLow * smoothstep(-0.015, 0.02, ahead) * (1.0 - smoothstep(wide * 0.4, wide, ahead)) * (0.55 + 0.45 * smoothstep(-0.25, 0.05, frayed));
       float scraps = kFilm * smoothstep(0.1, 0.22, frayed + 0.1 * (1.0 - smoothstep(0.0, 0.4, ahead))) * (1.0 - smoothstep(0.1, 0.4, ahead)) * 0.3;
       colour = mix(colour, vec3(0.93, 0.92, 0.86), clamp(max(seam, scraps), 0.0, 1.0) * 0.9);
+      // a wall gets no sheet, only a narrow restless foot of foam that rises and falls with the waves
+      float up = p.y - uWaterY - 0.08, foot = 0.03 + 0.09 * run.x / ${RUN_UP.toFixed(2)} * smoothstep(-0.3, 0.25, frayed) + 0.05 * frayed;
+      float splash = (1.0 - kLow) * (1.0 - smoothstep(foot * 0.5, max(foot, 0.012), up)) * smoothstep(-0.3, 0.05, frayed);
+      colour = mix(colour, vec3(0.9, 0.91, 0.87), clamp(splash, 0.0, 1.0) * 0.75);
       kDamp = max(kDamp, wetOn);
       kFilm *= 1.0 - max(seam, scraps);
       height = mix(height, 0.35, kFilm * 0.8);
@@ -64,20 +68,20 @@ void kBeach(inout vec3 colour, inout float height, vec3 p, float steep, vec4 n2,
 // Changes colour and height of the surface and leaves kPool, kFilm, kDamp and kRing for the light.
 void kGroundWater(inout vec3 colour, inout float height, vec3 p, float steep, vec4 n1, vec4 n2, float n3, float dirt, float rock, float sand, float snow) {
   if (uWet > 0.0 && steep < 0.12) {
-    // hollows of the noise; on trodden earth the water stands early, in the meadow only in the deepest ones
-    float kTrod = clamp(dirt * 1.25, 0.0, 1.0) * (1.0 - rock);
-    float kDeep = n2.g * 0.5 + n1.r * 0.28 + (n3 + 0.5) * 0.22;
-    float kLine = mix(0.7, 0.565, kTrod) + (1.0 - uWet) * 0.14 + steep * 0.5 + sand;
-    float kSoftE = max(0.012, fwidth(kDeep));
-    kPool = smoothstep(kLine, kLine + kSoftE, kDeep) * (1.0 - snow);
-    // the ground around a puddle is soaked
-    kDamp = smoothstep(kLine - 0.075, kLine, kDeep) * (1.0 - snow) * (0.35 + 0.65 * kTrod);
-    colour *= 1.0 - 0.38 * kDamp;
-    colour = mix(colour, colour * 0.5 + vec3(0.012, 0.014, 0.016), kPool);
-    height = mix(height, 0.3, kPool);
+    // water stands in the hollows of trodden earth; grass only shows dark wet hollows
+    float trod = smoothstep(0.3, 0.75, dirt) * (1.0 - rock) * (1.0 - snow) * (1.0 - smoothstep(0.1, 0.4, sand));
+    float deep = n2.g * 0.5 + n1.r * 0.28 + (n3 + 0.5) * 0.22 - (1.0 - uWet) * 0.14 - steep * 0.5;
+    // the earth darkens far around, more and more towards the water
+    float wet = smoothstep(0.44, 0.575, deep);
+    kDamp = wet * mix(0.3 * (1.0 - rock) * (1.0 - snow), 1.0, trod);
+    colour *= mix(vec3(1.0), vec3(0.47, 0.46, 0.48), kDamp);
+    // kPool: how much the sky covers the ground, hardly at the rim, most in the middle
+    kPool = smoothstep(0.565, 0.64, deep) * trod;
+    colour *= 1.0 - 0.35 * kPool;
+    height = mix(height, 0.3, smoothstep(0.0, 0.25, kPool));
 #if ${detail ? 1 : 0}
     float kEye = distance(cameraPosition, p);
-    if (kPool > 0.01 && kEye < 42.0) kRing = (dropRing(p.xz * 1.7, uShoreTime) + dropRing(p.zx * 2.6 + 0.4, uShoreTime)) * kPool * smoothstep(0.6, 1.0, uWet) * (1.0 - smoothstep(20.0, 42.0, kEye));
+    if (kPool > 0.01 && kEye < 42.0) kRing = 1.7 * (dropRing(p.xz * 1.7, uShoreTime) + dropRing(p.zx * 2.6 + 0.4, uShoreTime)) * smoothstep(0.0, 0.3, kPool) * smoothstep(0.6, 1.0, uWet) * (1.0 - smoothstep(20.0, 42.0, kEye));
 #endif
   }
 #if ${detail ? 1 : 0}
@@ -91,7 +95,7 @@ export const GROUND_WATER = 'kGroundWater(albedo, kH, vWPos, kSteep, kN1, kN2, k
 /** Roughness after that of the ground. */
 export const GROUND_WATER_ROUGH = `
 roughnessFactor = mix(roughnessFactor, 0.5, kDamp * 0.7);
-roughnessFactor = mix(roughnessFactor, 0.32, max(kPool, kFilm * 0.8));`;
+roughnessFactor = mix(roughnessFactor, 0.32, max(smoothstep(0.0, 0.4, kPool), kFilm * 0.8));`;
 
 /** The sky in puddles and in the sheet on the sand; painted, so a little more of it than a real mirror would show. */
 export const GROUND_WATER_SKY = `
@@ -99,5 +103,8 @@ if (max(kPool, kFilm) > 0.0) {
   vec3 kView = normalize(cameraPosition - vWPos);
   float kFace = clamp(kView.y + dot(kRing, vec2(0.55, 0.35)), 0.0, 1.0), kGrey = pow(1.0 - kFace, 3.0);
   vec3 kSky = mix(uSkyHi, uSkyLo, smoothstep(0.1, 0.9, 1.0 - kFace + (kN1.g - 0.5) * 0.9)) * (1.0 + uFlash);
-  totalEmissiveRadiance += kSky * (kPool * (0.36 + 0.62 * kGrey + dot(kRing, vec2(0.34, 0.22))) + kFilm * (0.02 + 0.22 * kGrey));
+  // clouds in it: less blue than the open sky, with one soft gleam that belongs to the place
+  kSky = mix(kSky, vec3(dot(kSky, vec3(0.3, 0.6, 0.1))) * vec3(0.94, 1.02, 1.0), 0.6);
+  float kGleam = smoothstep(0.5, 0.68, kN1.b * 0.35 + kNh * 0.45 + 0.225 + kN2.r * 0.2);
+  totalEmissiveRadiance += kSky * (kPool * (0.2 + 0.55 * kGrey + 0.55 * kGleam * kPool) + dot(kRing, vec2(0.5, 0.32)) * (0.35 + 0.65 * kPool) + kFilm * (0.02 + 0.22 * kGrey));
 }`;

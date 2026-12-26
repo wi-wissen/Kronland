@@ -202,12 +202,15 @@ if (uIce > 0.5) {
 #if WATER_DETAIL
   vec2 cuv = vec2(P.x * 0.8 - P.y * 0.6, P.y * 0.8 + P.x * 0.6); // across the view of the start camera
   cuv += (near.gg - 0.5) * 0.35;
+  cuv.y += 1.5 * sin(cuv.x * 0.13 + 2.0 * sin(cuv.y * 0.05)); // the strokes do not all lie the same way
   vec2 cs = vec2(0.085, 0.13), cm = uTime * vec2(0.004, 0.011);
   float swell = 0.5 + 0.5 * sin(cuv.y * 0.9 + uTime * 0.7 + patchN * 9.0);
   float crest = texture2D(uWaves, cuv * cs + cm).b;
   float crestLow = texture2D(uWaves, cuv * cs + cm - vec2(0.0, 0.016)).b;
   // in groups with calm water between them, so that the repetition of the pattern does not show
-  float crestOn = smoothstep(0.5, 1.4, shoreD) * (0.25 + 0.75 * swell) * smoothstep(0.36, 0.6, cross2.g * 0.6 + slow.g * 0.4);
+  float crestOn = smoothstep(0.5, 1.4, shoreD) * (0.12 + 0.88 * swell) * smoothstep(0.4, 0.61, cross2.g * 0.6 + slow.g * 0.4);
+  // some are cut short, some are faint
+  crestOn *= smoothstep(0.34, 0.5, near.g) * (0.45 + 0.55 * smoothstep(0.35, 0.65, slow.g * 0.5 + near.g * 0.5));
   col = mix(col, uDeep * 0.8, crestLow * crestOn * 0.28);
   col = mix(col, mix(uShallow, uFoam, 0.55), crest * crestOn * 0.55);
 #else

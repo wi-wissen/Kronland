@@ -11,7 +11,7 @@ import * as THREE from 'three';
 export const cloud = new Float32Array(4);
 
 /** Share of the sun taken in the middle of a shadow. In winter none: ice must not change (docs/SPIELREGELN.md). */
-export const CLOUDS = { summer: 0.5, rain: 0.6, winter: 0 };
+export const CLOUDS = { summer: 0.72, rain: 0.85, winter: 0 };
 /** Way of the clouds, tiles per second. */
 export const DRIFT = { x: 0.85, z: 0.5 };
 
@@ -24,7 +24,7 @@ float kCloudSun() {
   vec2 q = p * vec2(0.105, 0.118);
   q += 1.15 * sin(q.yx * 0.83 + vec2(1.3, 4.1));
   float n = sin(q.x) * sin(q.y + 0.6) + 0.3 * sin(q.x * 2.3 - q.y * 1.7);
-  return 1.0 - kCloud.z * smoothstep(0.02, 0.62, n);
+  return 1.0 - kCloud.z * smoothstep(0.0, 0.55, n);
 }`;
 const SUN = 'getDirectionalLightInfo( directionalLight, directLight );';
 

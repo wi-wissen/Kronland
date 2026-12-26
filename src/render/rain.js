@@ -34,7 +34,7 @@ float fowAt(vec2 p) {
 const VERT = `
 attribute vec4 aDrop;
 uniform vec3 uCenter; uniform vec4 uSteps; uniform float uTime, uSnow;
-varying float vShow; varying vec2 vAt;
+varying float vShow, vFar; varying vec2 vAt;
 ${FOW}
 const vec3 BOX = vec3(${BOX.map((v) => v.toFixed(1)).join(', ')});
 void main() {
@@ -52,20 +52,21 @@ void main() {
   vShow = smoothstep(0.0, 0.5, st.y) * (1.0 - smoothstep(0.7, 1.0, max(edge.x, max(edge.y, edge.z)))) * smoothstep(1.0, 4.0, dist);
   if (vShow > 0.01) vShow *= fowAt(p.xz);
   if (vShow < 0.01) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  vFar = 1.0 + 0.55 * smoothstep(20.0, 60.0, dist); // over the pattern of woods and roofs it has to be stronger
   vec3 dir = normalize(fall), side = normalize(cross(dir, p - cameraPosition) + vec3(0.0001));
   float len = mix(0.5 * s * (0.7 + 0.6 * aDrop.w), 0.03 + dist * 0.0034, uSnow);
-  float wide = mix(0.008 + dist * 0.001, 0.03 + dist * 0.0034, uSnow);
+  float wide = mix(0.008 + dist * mix(0.001, 0.0014, smoothstep(20.0, 60.0, dist)), 0.03 + dist * 0.0034, uSnow);
   if (uSnow > 0.5) dir = normalize(cross(side, p - cameraPosition));
   p += dir * position.y * len * mix(1.0, 0.6 + 0.8 * aDrop.w, uSnow) + side * position.x * wide * mix(1.0, 0.6 + 0.8 * aDrop.w, uSnow);
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
 }`;
 const FRAG = `
 uniform vec3 uColour; uniform float uSnow;
-varying float vShow; varying vec2 vAt;
+varying float vShow, vFar; varying vec2 vAt;
 void main() {
   // drops: pointed at the top, soft at the sides; flakes: soft dots
   float drop = (1.0 - vAt.x * vAt.x) * smoothstep(-1.0, 0.6, -vAt.y) * 0.62, flake = 1.0 - smoothstep(0.35, 1.0, length(vAt));
-  gl_FragColor = vec4(uColour, vShow * mix(drop, flake * 0.9, uSnow));
+  gl_FragColor = vec4(uColour, vShow * mix(drop * vFar, flake * 0.9, uSnow));
   #include <colorspace_fragment>
 }`;
 

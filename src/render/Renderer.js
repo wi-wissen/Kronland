@@ -234,6 +234,8 @@ export class Renderer {
    */
   dispose({ successor = null } = {}) {
     this.disposed = true;
+    this.rain?.dispose(); // before the sweep below: it reads the fog texture, which may be the successor's by now
+    this.rain = null;
     this.devHook = null;
     const seen = new Set();
     const free = (x) => { if (x && !seen.has(x)) { seen.add(x); x.dispose?.(); } };
