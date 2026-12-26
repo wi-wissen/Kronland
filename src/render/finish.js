@@ -90,7 +90,7 @@ export class Finish {
     /** @type {Record<string, { value: any }>} */
     const U = this.uniforms = {
       tScene: pic(main), tDepth: v(main.depthTexture), tNear: v(null), tShade: v(null), tGlow: v(null),
-      uNearFar: v2(), uTan: v2(), uPx: v2(), uHaze: v2(), uUp: v3(), uReach: v(REACH), uKeep: v(0),
+      uNearFar: v2(), uTan: v2(), uPx: v2(), uFull: v2(), uStep: v(1), uHaze: v2(), uUp: v3(), uReach: v(REACH), uKeep: v(0),
       uShadeTint: v3(), uGlow: v3(), uLights: v3(), uDarks: v3(), uTone: v2(), uShine: v2(),
     };
     const mat = (fragmentShader, uniforms = U, defines = {}) => {
@@ -131,7 +131,9 @@ export class Finish {
     const part = (n) => [Math.max(1, Math.ceil(s.x / n)), Math.max(1, Math.ceil(s.y / n))];
     this.main.setSize(s.x, s.y);
     if (this.near) {
-      const [w, h] = part(this.parts.shade === 1 && s.x * s.y <= MOST ? 1 : 2);
+      const step = this.parts.shade === 1 && s.x * s.y <= MOST ? 1 : 2, [w, h] = part(step);
+      this.uniforms.uStep.value = step;
+      this.uniforms.uFull.value.set(1 / s.x, 1 / s.y);
       for (const t of [this.near, this.raw, this.soft]) t.setSize(w, h);
       this.uniforms.uPx.value.set(1 / w, 1 / h);
     }
