@@ -38,7 +38,9 @@ import { BOULDERS, PEAKS, PEBBLES, BOULDER_SLOPE, peakSeat, rockSeat } from './r
 import { sharedAssetRoots, assetState, hasAsset, ownAsset, loadNatureModels } from './assets.js';
 import { pickTreeVariant, neighborCount, forestType, treeHash, treeTint, applySeason, WINTER_NATURE_MODELS, MODEL_STUMP_SCALE, TREE_LOD_HEIGHT, PUZZLE_TREE_SCALE } from './treeModels.js';
 import { sharedMarkerMaterials } from './nature.js';
-import { sharedTerrainTextures } from './textures.js';
+import { sharedTerrainTextures, terrainTextures } from './textures.js';
+import { Sward, SWARD, swardGeometry, swardMaterial } from './sward.js';
+import { blow } from './wind.js';
 import { sharedNatureTextures } from './naturetex.js';
 import { HintMarker, NpcMarks } from './hints.js';
 import { FogOfWar, patchFog, patchFogTree } from './fog.js';
@@ -122,6 +124,9 @@ export class Renderer {
     // tufts of grass give way on trodden paths
     (this.natureUniforms.tTrack ??= { value: null }).value = this.terrain.uniforms.tTrack.value;
     (this.natureUniforms.uTrackSize ??= { value: new THREE.Vector2() }).value.set(sim.map.width, sim.map.height);
+    // height, light and colour of the ground for grass and flowers (meadow.js)
+    const ground = this.terrain.groundTextures();
+    for (const [k, v] of Object.entries({ tGround: ground.tGround, tSplat: ground.tSplat, uGround: ground.size, uTrackOn: 1, uRain: 0 })) (this.natureUniforms[k] ??= { value: null }).value = v;
     this.items = new ItemLayer(this.scene, this.terrain, patchFogTree);
     // Draw terrain and water in tiles: areas outside the screen drop out
     this.terrainChunks = splitGridMesh(this.terrain.mesh, 24);
@@ -243,6 +248,7 @@ export class Renderer {
       this.wildlife?.dispose();
       this.grid?.dispose();
       this.terrain?.dispose?.();
+      this.lawnTexture?.dispose();
       this.water?.dispose?.();
       this.scene.environment = null;
       return;
@@ -261,6 +267,7 @@ export class Renderer {
     this.wildlife?.dispose();
     this.grid?.dispose();
     this.terrain?.dispose?.();
+    this.lawnTexture?.dispose();
     this.water?.dispose?.();
     this.scene.environment = null;
     this.renderer.renderLists.dispose();
@@ -348,8 +355,8 @@ export class Renderer {
   rebuildScatter() {
     const old = new Set(this.scatter);
     // Decoration geometries and materials are created anew per build (scatterKinds) and are disposed with it
-    for (const ci of this.scatter) for (const m of ci.meshes) { m.parent?.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose(); }
-    this.natureCache.scatter = null;
+    for (const ci of this.scatter) for (const m of ci.meshes) { m.parent?.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose?.(); }
+    this.natureCache.scatter = this.natureCache.sward = null;
     this.chunked = this.chunked.filter((c) => !old.has(c));
     this.buildScatter();
     for (const id of this.padIds) {
@@ -603,22 +610,24 @@ export class Renderer {
     // meadow plants choose their place by the patches in meadow.js; own random numbers, so that everything else stays put
     const r2 = rng(this.sim.seed * 17 + 5);
     const plant = (kind, x, z, s, tile) => lists[kind]?.push({ x, z, s, rot: r2() * 6.283, tile });
-    const close = dens < 0.5 ? 3 : 1;
     const tuft = (x, z, s, tile, dry) => {
       const g = grassPatch(x, z);
-      if (r2() > 0.22 + g * 0.8) return;
+      if (dry) { if (r2() < 0.22 + g * 0.8) plant('grassWinter', x, z, s * (0.75 + g * 0.35), tile); return; }
+      // the lawn (sward.js) closes the ground: taller tufts only in groups
+      if (r2() > g * 1.15 - 0.2) return;
       const lush = g > 0.7 && lists.grassLush;
-      plant(dry ? 'grassDry' : lush ? 'grassLush' : 'grass', x, z, s * (0.75 + g * 0.35), tile);
+      plant(lush ? 'grassLush' : 'grass', x, z, s * (0.75 + g * 0.35), tile);
       // thick patches close up: a second, smaller tuft next to it
-      // (more of them where few tufts are drawn, otherwise there would be no patch to see on a phone)
-      if (g > 0.5) for (let i = 0; i < close; i++) if (r2() < 0.7) plant('grass', x + (r2() - 0.5) * 0.7, z + (r2() - 0.5) * 0.7, s * 0.85, tile);
+      if (g > 0.5 && r2() < 0.7) plant('grass', x + (r2() - 0.5) * 0.7, z + (r2() - 0.5) * 0.7, s * 0.85, tile);
     };
+    const more = dens < 0.5 ? 1 : 5;
     const flower = (x, z, s, tile) => {
       const d = flowerDrift(x, z);
       if (r2() > 0.12 + d.amount) { tuft(x, z, s, tile, false); return; }
       const kind = r2() < 0.82 ? d.kind : 'flowerW';
       plant(lists[kind] ? kind : 'flowerW', x, z, s, tile);
-      if (d.amount > 0.5 && r2() < 0.6) plant(lists[kind] ? kind : 'flowerW', x + (r2() - 0.5) * 0.7, z + (r2() - 0.5) * 0.7, s * 0.85, tile);
+      // drifts close up: more of the same next to it (few on "low")
+      if (d.amount > 0.5) for (let i = 0; i < more; i++) if (r2() < 0.6) plant(lists[kind] ? kind : 'flowerW', x + (r2() - 0.5) * 1.1, z + (r2() - 0.5) * 1.1, s * 0.85, tile);
     };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const k = map.idx(x, y), f = map.flags[k];
@@ -678,6 +687,7 @@ export class Renderer {
     /** Per tile the instances (for fading out under buildings) */
     this.scatterByTile = new Map();
     this.scatter = [];
+    this.buildSward();
     /** Large boulders and rock peaks for the clear-view test of the camera: { x, z, r, y0, y1 } */
     this.boulders = [];
     const up = new THREE.Vector3(0, 1, 0), tilt = new THREE.Quaternion();
@@ -718,10 +728,30 @@ export class Renderer {
       ci.finalize(this.scene);
       for (const m of ci.meshes) patchFog(m.material);
       ci.userData.winter = kind.winter;
+      ci.userData.only = kind.only;
       if (kind.season) { ci.userData.summer = { levels: kind.levels, material: kind.material, materials: kind.materials }; ci.userData.season = kind.season; }
       this.chunked.push(ci);
       this.scatter.push(ci);
     }
+  }
+
+  /** The short lawn around the camera (sward.js); geometry and material live with the scatter kinds. */
+  buildSward() {
+    const q = this.quality, { natureUniforms: shared, natureCache: cache } = this;
+    if (q.software) return;
+    shared.uLawn ??= { value: 24 }; shared.tLawn ??= { value: null };
+    if (cache.sward?.tier !== q.tier) {
+      const macro = terrainTextures(q.textureSize, q.anisotropy).macro;
+      cache.sward = { tier: q.tier, geometry: swardGeometry(SWARD[q.tier]), material: swardMaterial(shared, macro) };
+      patchFog(cache.sward.material);
+    }
+    const { terrain, sim } = this;
+    const lawn = new Sward({ map: sim.map, terrain, shared, tier: q.tier, geometry: cache.sward.geometry, material: cache.sward.material, rects: () => terrain.pads.values() });
+    this.lawnTexture?.dispose();
+    shared.tLawn.value = terrain.uniforms.tLawn.value = this.lawnTexture = lawn.tex;
+    lawn.finalize(this.scene);
+    this.chunked.push(lawn);
+    this.scatter.push(lawn);
   }
 
   /** How far the ground falls away around a point (two circles). */
@@ -1238,16 +1268,23 @@ export class Renderer {
     const cam = this.camera;
     const bias = this.lodTier.bias, tier = this.quality.tier;
     const eff = (d) => effectiveDistance(d, cam.fov, bias);
+    blow(Math.max(0, Math.min(0.2, this.time - (this.windTime ?? this.time))));
+    this.windTime = this.time;
+    this.natureUniforms.uRain.value = this.terrain.uniforms.uWet.value;
+    this.terrain.uniforms.uLawn.value = this.lawnTexture ? this.natureUniforms.uLawn.value : 0;
     // small decoration: shrinks into the ground in the shader with distance; chunks drop out as soon as they lie entirely behind
     // the end of the shrinking (before, they were still drawn there invisibly)
+    const wide = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / Math.tan(THREE.MathUtils.degToRad(20));
     const fade = this.natureUniforms.uFade;
     if (fade) {
-      const cut = lodSettings('scatterSmall', tier).cull * bias / (Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / Math.tan(THREE.MathUtils.degToRad(20)));
+      const cut = lodSettings('scatterSmall', tier).cull * bias / wide;
       fade.value.set(cut * 0.72, cut * 0.97);
     }
+    for (const c of this.chunked) if (c.userData.only) c.visible = this.natureUniforms.uSnow.value > 0.5;
     if (this.view.changed(cam)) {
       const viewH = this.viewport?.h ?? 800;
       for (const c of this.chunked) {
+        if (c.kind === 'sward') { c.update(this.frustum, cam.position, 1 / wide, this.lodCounter); continue; }
         const s = lodSettings(c.kind, tier);
         const e = s.pixels
           ? (d) => pixelMetric(screenHeightPx(c.height, d, cam.fov, viewH) * s.bias)

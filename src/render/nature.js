@@ -9,7 +9,8 @@ import { getQuality } from './quality.js';
 import { natureDetailTexture } from './naturetex.js';
 import { terrainTextures } from './textures.js';
 import { injectPeek } from './peek.js';
-import { GRASS_BASE, GRASS_TONE_GLSL } from './meadow.js';
+import { GRASS_BASE, GRASS_TONE_GLSL, GROUND_GLSL } from './meadow.js';
+import { WIND_GLSL, windUniforms } from './wind.js';
 import { ROCK_FILE, BOULDERS, PEAKS, SMALL_ROCKS, PEBBLES, pileName, swatchUv } from './rockModels.js';
 import { TREE_MODELS, BUSH_MODEL, TREE_LOD_FILES, BUSH_LOD_FILES, seasonLevels } from './treeModels.js';
 
@@ -44,6 +45,9 @@ export function natureDetail(name) {
   const tex = natureDetailTexture(d.spec, getQuality().anisotropy);
   return tex ? { ...d, tex } : null;
 }
+
+/** Uniforms of the ground for plants (GROUND_GLSL), set per world by the renderer. */
+const MEADOW_UNIFORMS = { tGround: null, tSplat: null, uGround: null, tTrack: null, uTrackSize: null, uTrackOn: 0, uRain: 0 };
 
 /** Deterministic rendering random. */
 export function rng(seed) {
@@ -216,19 +220,23 @@ export function natureMaterial(shared, opts = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors, map, roughness: 0.88, metalness: 0, flatShading: flat });
   if (normalMap) { m.normalMap = normalMap; if (normalScale) m.normalScale.copy(normalScale); }
   // Wind, snow cap, bend height and colour variation as uniforms: all nature materials share a few shader programs
-  const uWind = { value: wind }, uSnowCap = { value: snowCap ? 1 : 0 }, uBend = { value: bend }, uTintMix = { value: tintMix ?? 1 };
-  m.userData.uWind = uWind;
+  const uSwing = { value: wind }, uSnowCap = { value: snowCap ? 1 : 0 }, uBend = { value: bend }, uTintMix = { value: tintMix ?? 1 };
+  m.userData.uSwing = uSwing;
   m.userData.uSnowCap = uSnowCap;
   m.userData.uTintMix = uTintMix;
+  if (meadow) { m.userData.thin = true; for (const [k, v] of Object.entries(MEADOW_UNIFORMS)) shared[k] ??= { value: v }; }
   m.onBeforeCompile = (s) => {
-    s.uniforms.uTime = shared.uTime;
+    Object.assign(s.uniforms, windUniforms);
     s.uniforms.uSnow = shared.uSnow;
-    s.uniforms.uWind = uWind;
+    s.uniforms.uSwing = uSwing;
     s.uniforms.uSnowCap = uSnowCap;
     s.uniforms.uBend = uBend;
     if (tintMix !== null) s.uniforms.uTintMix = uTintMix;
     if (fade) s.uniforms.uFade = fade;
-    if (meadow) { s.uniforms.tMacro = { value: meadow }; s.uniforms.tTrack = shared.tTrack; s.uniforms.uTrackSize = shared.uTrackSize; }
+    if (meadow) {
+      s.uniforms.tMacro = { value: meadow };
+      for (const k of ['tGround', 'tSplat', 'uGround', 'tTrack', 'uTrackSize', 'uTrackOn', 'uRain']) s.uniforms[k] = shared[k];
+    }
     if (detail) {
       s.uniforms.uDetail = { value: detail.tex };
       s.uniforms.uDetailS = { value: detail.scale };
@@ -237,30 +245,35 @@ export function natureMaterial(shared, opts = {}) {
     }
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
-uniform float uTime;
-uniform float uWind;
+${WIND_GLSL}
+uniform float uSwing;
 uniform float uBend;
 ${fade ? 'uniform vec2 uFade;' : ''}
-${meadow ? `uniform sampler2D tMacro, tTrack; uniform vec2 uTrackSize; uniform float uSnow;
-${GRASS_TONE_GLSL}` : ''}
+${meadow ? `uniform float uSnow;
+${GRASS_TONE_GLSL}
+${GROUND_GLSL}` : ''}
 varying float vUp;
 ${detail ? 'varying vec3 vWPos; varying vec3 vWN;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 #ifdef USE_INSTANCING
 ${meadow ? `// the tone of the ground at the foot (green parts only, blossoms keep their colour); worn away on trodden paths
-{ vec2 mp = instanceMatrix[3].xz; float sun;
-vec3 tone = kGrassTone(kMacro0(tMacro, mp), kMacro1(tMacro, mp), kMacro2(tMacro, mp), sun);
-vColor.rgb *= mix(vec3(1.0), tone, step(vColor.r, vColor.g * 0.9) * step(vColor.b, vColor.g * 0.6) * (1.0 - 0.7 * uSnow));
-transformed *= 1.0 - smoothstep(0.35, 0.6, texture2D(tTrack, mp / uTrackSize).b); }` : ''}
+{ vec3 tone = kG.c / vec3(${GRASS_BASE.join(', ')});
+float green = step(vColor.r, vColor.g * 0.9) * step(vColor.b, vColor.g * 0.6);
+vColor.rgb *= mix(vec3(1.0), tone, green * (1.0 - 0.7 * uSnow));
+transformed *= 1.0 - smoothstep(0.35, 0.6, texture2D(tTrack, instanceMatrix[3].xz / uTrackSize).b); }` : ''}
 ${fade ? `// shrink into the ground with distance (instead of suddenly disappearing)
 transformed *= 1.0 - smoothstep(uFade.x, uFade.y, distance((modelMatrix * instanceMatrix[3]).xyz, cameraPosition));` : ''}
 vec2 ip = vec2(instanceMatrix[3].x, instanceMatrix[3].z);
-float sway = sin(uTime * 1.4 + ip.x * 0.6 + ip.y * 0.45) + sin(uTime * 2.3 + ip.x * 1.3) * 0.35;
-float bend = max(0.0, position.y - uBend);
-transformed.x += sway * uWind * bend;
-transformed.z += sway * uWind * 0.6 * bend;
+vec2 sway = windAt(ip, 0.0) * uSwing * max(0.0, position.y - uBend);
+// world axes → axes of the turned instance
+transformed.xz += vec2(dot(instanceMatrix[0].xz, sway), dot(instanceMatrix[2].xz, sway)) / max(length(instanceMatrix[1].xyz), 0.001);
 #endif`)
       .replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>
+${meadow ? `// lit like the ground it stands on
+#ifdef USE_INSTANCING
+KGround kG = kGroundAt(instanceMatrix[3].xz);
+transformedNormal = (viewMatrix * vec4(kG.n, 0.0)).xyz;
+#endif` : ''}
 #ifdef USE_INSTANCING
 vUp = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal).y;
 #else
@@ -527,8 +540,8 @@ export function stumpVariant(shared) {
 /** Linear colour of the grass times a factor per channel. */
 const grassTone = (r, g, b) => new THREE.Color().setRGB(GRASS_BASE[0] * r, GRASS_BASE[1] * g, GRASS_BASE[2] * b);
 /** Blades from the ground up: foot in the shade of the tuft, middle in the colour of the ground, sunny tip. */
-const BLADE_GREEN = [grassTone(0.62, 0.7, 0.7), grassTone(1.05, 1.05, 1), grassTone(1.75, 1.42, 1.5)];
-const BLADE_LUSH = [grassTone(0.55, 0.66, 0.7), grassTone(0.92, 1.0, 1), grassTone(1.4, 1.3, 1.3)];
+const BLADE_GREEN = [grassTone(0.62, 0.7, 0.7), grassTone(1.05, 1.05, 1), grassTone(1.5, 1.32, 1.05)];
+const BLADE_LUSH = [grassTone(0.55, 0.66, 0.7), grassTone(0.92, 1.0, 1), grassTone(1.42, 1.28, 0.98)];
 /** Dry stalks: straw; stay visible above the snow. */
 const BLADE_DRY = [grassTone(1.0, 0.68, 0.8), grassTone(2.0, 1.0, 1.1), grassTone(3.1, 1.42, 1.9)];
 
@@ -676,7 +689,7 @@ function rockGeo(seed, size = 1) {
 }
 
 /**
- * Scatter kinds. Each: { name, geometry, far: simpler geometry for the distance, material, winter: visible in winter }; the bush model additionally with
+ * Scatter kinds. Each: { name, geometry, far: simpler geometry for the distance, material, winter: visible in winter, only: just then }; the bush model additionally with
  * levels (LOD levels) and season() (winter version).
  * @param {{ uTime: {value:number}, uSnow: {value:number} }} shared
  * @param {{ models?: boolean }} [opts] models: false = procedural bushes
@@ -697,13 +710,17 @@ export function scatterKinds(shared, opts = {}) {
   const plant = natureMaterial(shared, { wind: 0.03, detail: natureDetail('bush') });
   const stone = natureMaterial(shared, { wind: 0 });
   const stoneSmall = natureMaterial(shared, { wind: 0, fade });
+  const stalks = (l) => grassTuft(5, { n: 8, h: 0.21, w: 0.011, spread: 0.05, lean: 0.5, tones: BLADE_DRY, lite: l });
   const kinds = {
-    grass: small((l) => grassTuft(3, { lite: l })),
+    // on "low" the lawn alone (sward.js) forms the thick patches
+    grass: lite ? null : small((l) => grassTuft(3, { lite: l })),
     grassLush: lite ? null : small((l) => grassTuft(4, { n: 15, h: 0.23, spread: 0.12, tones: BLADE_LUSH, lite: l })),
-    grassDry: small((l) => grassTuft(5, { n: 8, h: 0.21, w: 0.011, spread: 0.05, lean: 0.5, tones: BLADE_DRY, lite: l }), true),
+    // dry stalks on sand and rock; those of the meadow only look out of the snow, in summer the lawn stands there
+    grassDry: lite ? null : small(stalks, true),
+    grassWinter: { ...small(stalks, true), only: true },
     flowerW: small((l) => flowerPatch(7, 0xfaf6ee, { lite: l })),
-    flowerY: small((l) => flowerPatch(9, 0xf7cb35, { petals: 5, rad: 0.032, lite: l })),
-    flowerP: small((l) => flowerPatch(11, 0xb08ae0, { petals: 5, rad: 0.034, lite: l })),
+    flowerY: lite ? null : small((l) => flowerPatch(9, 0xf7cb35, { petals: 5, rad: 0.032, lite: l })),
+    flowerP: lite ? null : small((l) => flowerPatch(11, 0xb08ae0, { petals: 5, rad: 0.034, lite: l })),
     flowerR: small((l) => flowerPatch(12, 0xe2583a, { petals: 4, rad: 0.04, heads: 4, lite: l })),
     clover: lite ? null : { small: true, geometry: cloverPatch(15), material: soft, winter: false },
     bush: { geometry: bushGeo(13, 0x2d5a24, 0x76a844), material: plant, winter: true },
