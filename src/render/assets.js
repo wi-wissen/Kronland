@@ -13,7 +13,7 @@ import { siteUrl, assetUrl } from '../paths.js';
 import { ROCK_FILE } from './rockModels.js';
 import { SUMMER_NATURE_MODELS, NATURE_MODEL_LODS } from './treeModels.js';
 import { trackLoad } from './lazyLoads.js';
-import { prepareWaves } from './wave.js';
+import { prepareFarFlags, prepareWaves } from './wave.js';
 
 /**
  * Building type → model per level (last entry applies to higher levels). Own models (scripts/asset-gen/building.mjs)
@@ -203,7 +203,9 @@ export const hasOwnLook = (m) => isBakedGeometry(m.geometry) || !!m.material?.ma
 
 /** Existing LOD levels of a model (names), level 0 = original. */
 export function assetLods(name) {
-  const out = [name];
+  const out = [name], near = cache.get(name), far = cache.get(`${name}.lod${BUILDING_LODS}`);
+  // once both are there: the flag of the far model flies like the near one
+  if (near && far && !far.flags) { far.flags = true; prepareFarFlags(near.scene, far.scene); }
   for (let k = 1; k <= BUILDING_LODS; k++) if (cache.has(`${name}.lod${k}`)) out.push(`${name}.lod${k}`);
   return out;
 }

@@ -24,6 +24,8 @@ export function waveOffset(t, time, phase = 0) {
 
 /** Cloth on a pole that turns with the wind, by the name of its node; everything else is tied at both ends or hangs. */
 export const flies = (name) => /^(flag|banner)/.test(name ?? '');
+/** The same for a node: a banner that hangs down from a bar does not turn. @param {THREE.Object3D} node with world matrix */
+export const flyingNode = (node) => flies(node.name) && Math.abs(new THREE.Vector3().copy(node.userData.wave.dir).transformDirection(node.matrixWorld).y) < 0.5;
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -49,7 +51,7 @@ export function prepareWaves(root) {
     for (const { m, t, toNode } of list) {
       // full swing: tiles → node → mesh (compressed meshes carry a scale)
       const s = side.clone().transformDirection(toNode.clone().invert()).multiplyScalar(w.amount / m.matrixWorld.getMaxScaleOnAxis());
-      const fly = flies(node.name) ? (len * node.matrixWorld.getMaxScaleOnAxis()) / w.amount : 0;
+      const fly = flyingNode(node) ? (len * node.matrixWorld.getMaxScaleOnAxis()) / w.amount : 0;
       const a = new Float32Array(t.length * 4);
       for (let i = 0; i < t.length; i++) a.set([s.x, s.y, s.z, Math.max(0, t[i] / len)], i * 4);
       m.geometry.setAttribute('aWave', new THREE.BufferAttribute(a, 4));
@@ -58,6 +60,68 @@ export function prepareWaves(root) {
       m.geometry.boundingSphere.radius += s.length() * (1 + fly); // in sight at the edge of the screen, whichever way it flies
       n++;
     }
+  });
+  return n;
+}
+
+/** Slack around the box of a flag when it is looked for in the far model (tiles). */
+const NEARBY = 0.03;
+/**
+ * The far model of a building is one piece, its flag stands still in it. Find that flag by the one of the near model – the
+ * same cloth in the same place – and give its corners the same motion, so that it does not turn when the levels change.
+ * Only patches of the mesh that lie in the box of the flag altogether count; walls and gables stay out.
+ * @param {THREE.Object3D} near model with wave nodes @param {THREE.Object3D} far model in one piece, same space
+ * @returns {number} corners that fly
+ */
+export function prepareFarFlags(near, far) {
+  const boxes = [], p = new THREE.Vector3(), o = new THREE.Vector3();
+  near.updateMatrixWorld(true); far.updateMatrixWorld(true);
+  near.traverse((node) => {
+    const w = node.userData.wave;
+    if (!w || !flyingNode(node)) return;
+    const dir = new THREE.Vector3().copy(w.dir).transformDirection(node.matrixWorld), side = new THREE.Vector3().crossVectors(dir, UP).normalize();
+    const b = { at: new THREE.Vector3().setFromMatrixPosition(node.matrixWorld), dir, side, amount: w.amount, len: 0, lo: Infinity, hi: -Infinity, thick: 0 };
+    node.traverse((m) => {
+      if (!m.isMesh) return;
+      const pos = m.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).sub(b.at);
+        b.len = Math.max(b.len, p.dot(dir)); b.lo = Math.min(b.lo, p.y); b.hi = Math.max(b.hi, p.y); b.thick = Math.max(b.thick, Math.abs(p.dot(side)));
+      }
+    });
+    if (b.len > 0) boxes.push(b);
+  });
+  let n = 0;
+  if (boxes.length) far.traverse((m) => {
+    if (!m.isMesh || m.geometry.attributes.aWave || !m.geometry.index) return;
+    const pos = m.geometry.attributes.position, idx = m.geometry.index, patch = Int32Array.from({ length: pos.count }, (_, i) => i);
+    const root = (i) => { while (patch[i] !== i) i = patch[i] = patch[patch[i]]; return i; };
+    for (let i = 0; i < idx.count; i += 3) { const a = root(idx.getX(i)); patch[root(idx.getX(i + 1))] = a; patch[root(idx.getX(i + 2))] = a; }
+    const a = new Float32Array(pos.count * 4), fly = new Float32Array(pos.count), scale = m.matrixWorld.getMaxScaleOnAxis(), inv = m.matrixWorld.clone().invert();
+    let found = 0, longest = 0;
+    for (const b of boxes) {
+      const out = new Set(), reach = new Map(), t = new Float32Array(pos.count);
+      for (let i = 0; i < pos.count; i++) {
+        o.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).sub(b.at);
+        const r = root(i); t[i] = o.dot(b.dir) / b.len;
+        if (t[i] < -0.1 || t[i] > 1.1 || o.y < b.lo - NEARBY || o.y > b.hi + NEARBY || Math.abs(o.dot(b.side)) > b.thick + NEARBY) out.add(r);
+        reach.set(r, Math.max(reach.get(r) ?? 0, t[i]));
+      }
+      const s = b.side.clone().transformDirection(inv).multiplyScalar(b.amount / scale);
+      for (let i = 0; i < pos.count; i++) {
+        const r = root(i);
+        if (out.has(r) || reach.get(r) < 0.2) continue; // knobs and rings of the pole stay
+        a.set([s.x, s.y, s.z, Math.min(1, Math.max(0, t[i]))], i * 4); fly[i] = b.len / b.amount;
+        found++; longest = Math.max(longest, (b.len + b.amount) / scale);
+      }
+    }
+    if (!found) return;
+    m.geometry.setAttribute('aWave', new THREE.BufferAttribute(a, 4));
+    m.geometry.setAttribute('aFly', new THREE.BufferAttribute(fly, 1));
+    m.geometry.computeBoundingSphere();
+    m.geometry.boundingSphere.radius += longest;
+    m.userData.farFlag = true;
+    n += found;
   });
   return n;
 }
@@ -83,7 +147,7 @@ const NORMAL = `#include <beginnormal_vertex>
 {
   // light runs over the folds
   float sl; kWave(sl);
-  vec3 sd = normalize(aWave.xyz);
+  vec3 sd = aWave.xyz / max(length(aWave.xyz), 1e-6); // zero for everything around a flag in the far model
   vec3 up = vec3(0.0, 1.0, 0.0), along = cross(up, sd);
   objectNormal = normalize(objectNormal - along * dot(objectNormal, sd) * sl * 0.75);
   if (aFly > 0.0) {
@@ -132,7 +196,7 @@ let depth = null;
  */
 export function waveObject(root) {
   root.traverse((node) => {
-    const w = node.userData.wave;
+    const w = node.userData.wave ?? (node.userData.farFlag ? {} : null);
     if (!w) return;
     node.traverse((m) => {
       if (!m.isMesh || !m.geometry.attributes.aWave) return;
