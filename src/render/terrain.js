@@ -600,6 +600,8 @@ float flatness = 1.0 - smoothstep(0.18, 0.42, 1.0 - normalize(vWNrm).y);
 float kThin = smoothstep(0.66, 0.84, kN2.g * 0.6 + kN1.r * 0.4) * 0.32;
 float wSnow = max(vSplatB.x, uSnow * flatness * (1.0 - wRock * mix(0.3, 0.6, smoothstep(0.06, 0.2, kSteep))) * (1.0 - kThin) * smoothstep(0.0, 0.1, vWPos.y - uWaterY));
 if (vSplatB.w != 0.0) wSnow = kRockSnow(kRock, max(vSplatB.x, kWinter), kSteep, kN2);
+// grass and sand hold snow on steeper ground than bare stone: no green banks in winter
+wSnow = max(wSnow, uSnow * (1.0 - smoothstep(0.25, 0.6, wRock)) * (1.0 - smoothstep(0.42, 0.62, kSteep)) * (1.0 - kThin) * smoothstep(0.0, 0.1, vWPos.y - uWaterY));
 // Tracks (stages: ground.js TRACK_SHADE 16/96/176/255 → 0.06/0.38/0.69/1). Organic, never tile-shaped (the simulation
 // stays per tile): the smoothed channel B is looked up bicubically (round bends, diagonals as diagonals), shifted by
 // low-frequency world-space noise (the path meanders by up to half a tile); finer noise frays the edges, a slow one

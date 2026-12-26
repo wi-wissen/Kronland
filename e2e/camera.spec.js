@@ -27,7 +27,7 @@ const camState = (page) => page.evaluate(() => new Promise((res) => requestAnima
   const dir = c.getWorldDirection(c.position.clone());
   res({
     dist: r.rig.dist, pitch: Math.asin(-dir.y), near: c.near,
-    clearance: c.position.y - r.terrain.heightAt(c.position.x, c.position.z),
+    clearance: c.position.y - r.terrain.surfaceAt(c.position.x, c.position.z),
     lod: r.lodStats().lod,
   });
 })));
@@ -123,12 +123,12 @@ test('Close zoom on a slope: camera stays above the terrain', async ({ page }) =
       const s = Math.abs(t.heightAt(x + 1, z) - t.heightAt(x - 1, z)) + Math.abs(t.heightAt(x, z + 1) - t.heightAt(x, z - 1));
       if (s > best.s) best = { s, x, z };
     }
-    let min = Infinity;
+    let min = Infinity; // above what is drawn (surfaceAt): on cliffs the rock is cut back from the height of the simulation
     for (let yaw = 0; yaw < 6.28; yaw += 0.4) {
       r.rig.lookAt(best.x, best.z); r.rig.yaw = yaw; r.rig.dist = 3; r.rig.pitch = 0.5;
       r.rig.update(0);
       const c = r.camera.position;
-      for (const [ox, oz] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) min = Math.min(min, c.y - t.heightAt(c.x + ox, c.z + oz) - r.camera.near);
+      for (const [ox, oz] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) min = Math.min(min, c.y - t.surfaceAt(c.x + ox, c.z + oz) - r.camera.near);
     }
     return { slope: best.s, min };
   });
