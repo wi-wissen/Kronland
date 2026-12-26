@@ -29,7 +29,7 @@ describe('patches of the meadow', () => {
 describe('plants', () => {
   it('stay cheap: on "low" and in the distance no more triangles than the earlier spiky tufts', () => {
     expect(tris(grassTuft(3, { lite: true }))).toBeLessThanOrEqual(7);
-    expect(tris(flowerPatch(7, 0xffffff, { lite: true }))).toBeLessThanOrEqual(24);
+    expect(tris(flowerPatch(7, 0xffffff, { lite: true }))).toBeLessThanOrEqual(30);
     expect(tris(grassTuft(3))).toBeLessThanOrEqual(36);
     expect(tris(cloverPatch(15))).toBeLessThanOrEqual(130);
     expect(tris(cloverPatch(15, true))).toBeLessThanOrEqual(60);

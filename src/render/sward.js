@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { CALM_GLSL, GRASS_TONE_GLSL, GROUND_GLSL, coverShader, grassPatch, flowerDrift } from './meadow.js';
 import { WIND_GLSL, windUniforms } from './wind.js';
 import { TEX_REPEAT } from './textures.js';
+import { smooth, vnoise } from './noise.js';
 import { SUN_DIR } from './environment.js';
 import { OCCUPIED, RESERVED, WATER, CLIFF } from '../sim/map.js';
 
@@ -21,16 +22,19 @@ export const CELL = 2;
  */
 export const SWARD = {
   low: { reach: 0, dense: 0, blades: 0, wide: 0, shares: [] },
-  medium: { reach: 24, dense: 18, blades: 6, wide: 0.44, shares: [1, 0.62, 0.3] },
-  high: { reach: 32, dense: 30, blades: 6, wide: 0.42, shares: [1, 0.62, 0.3] },
+  medium: { reach: 24, dense: 20, blades: 6, wide: 0.38, shares: [1, 0.55, 0.22] },
+  high: { reach: 32, dense: 34, blades: 7, wide: 0.38, shares: [1, 0.55, 0.22] },
 };
 /** Height of a blade of tall grass in tiles (a figure is about 0.9 tall, its knee 0.25). */
-export const BLADE = 0.2;
+export const BLADE = 0.155;
 /** The first bundles end at this share of the reach, the last at the full reach. */
 const FIRST = 0.3;
 
-/** Share of the bundles still seen at a distance, 1 … 0: what the shader does, for tests and for the choice of cells. */
-export const shareAt = (dist, reach) => Math.max(0, Math.min(1, 1 - (dist / reach - FIRST) / (1 - FIRST)));
+/**
+ * Share of the bundles still seen at a distance, 1 … 0: what the shader does, for tests and for the choice of cells. It falls quickly at first;
+ * the bundles that are left grow wider instead, so the lawn stays closed with far fewer corners.
+ */
+export const shareAt = (dist, reach) => Math.max(0, Math.min(1, 1 - (dist / reach - FIRST) / (1 - FIRST))) ** 2;
 /** Which share of the bundles a cell needs whose nearest point is this far away: index in `shares`, −1 for none. */
 export function levelAt(dist, reach, shares) {
   const need = shareAt(dist, reach);
@@ -70,7 +74,7 @@ export function swardGeometry({ dense, blades, wide }) {
       const h = long * (0.7 + 0.5 * r) * (1 - 0.5 * side * side), lean = (0.04 + 0.07 * r) * long, out = u * 0.85 + side * 0.05 * long + (r - 0.5) * step;
       const light = tone * (0.88 + 0.2 * hash(s + i * 5.1)) * (hash(s * 3 + i * 1.3) > 0.9 ? 1.3 : 1);
       const m = u * 0.85 + (out - u * 0.85) * 0.4, v = bow(u) + lean * 0.35;
-      const a = put(m - step * 0.42, v, h * 0.62, 0.55, light), b = put(m + step * 0.42, v, h * 0.62, 0.55, light), tip = put(out, bow(u) + lean * 1.25, h, 1, light);
+      const a = put(m - step * 0.33, v, h * 0.55, 0.5, light), b = put(m + step * 0.33, v, h * 0.55, 0.5, light), tip = put(out, bow(u) + lean * 1.25, h, 1, light);
       index.push(rim[i], rim[i + 1], b, rim[i], b, a, a, b, tip);
       far.push(rim[i], rim[i + 1], tip);
     }
@@ -112,10 +116,10 @@ vec2 kFoot = aCell.xy + kTurn * (aFoot.xy - ${(CELL / 2).toFixed(1)});
 KGround kG = kGroundAt(kFoot);
 vec4 kCover = kCoverAt(kFoot);
 float kFar = distance(cameraPosition, vec3(kFoot.x, kG.y, kFoot.y)) / uLawn;
-float kEnd = ${FIRST.toFixed(2)} + ${(1 - FIRST).toFixed(2)} * (1.0 - aFoot.z);
+float kEnd = ${FIRST.toFixed(2)} + ${(1 - FIRST).toFixed(2)} * (1.0 - sqrt(aFoot.z));
 float kSize = smoothstep(0.04, 0.24, kCover.a) * (1.0 - smoothstep(0.24, 0.5, kTrackAt(kFoot))) * (1.0 - smoothstep(kEnd * 0.72, kEnd, kFar));
 // what is left grows wider and closes the gaps
-vec2 kOut = kTurn * position.xz * kSize * (1.0 + 0.5 * smoothstep(${FIRST.toFixed(2)}, 0.9, kFar));
+vec2 kOut = kTurn * position.xz * kSize * (1.0 + 1.1 * smoothstep(${(FIRST * 0.8).toFixed(2)}, 0.75, kFar));
 float kTall = (0.05 + kCover.a * ${(BLADE - 0.05).toFixed(3)}) * kSize, kHigh = position.y * kTall;
 vec3 objectNormal = kG.n;`)
       .replace('#include <begin_vertex>', `
@@ -252,7 +256,12 @@ export class Sward {
       for (let j = Math.max(0, (y - ring) * FINE); j < Math.min(H, (y + h + ring) * FINE); j++) for (let i = Math.max(0, (x - ring) * FINE); i < Math.min(W, (x + w + ring) * FINE); i++) fn((j * W + i) * 4);
     };
     const all = [...this.rects()];
-    for (const r of all) spot(r.x, r.y, r.w, r.h, 1, (o) => { data[o + 1] *= 0.2; });
+    // (the short strip has a ragged rim: grass does not know the corners of a plot)
+    for (const r of all) spot(r.x, r.y, r.w, r.h, 3, (o) => {
+      const k = o / 4, x = ((k % W) + 0.5) / FINE, z = (Math.floor(k / W) + 0.5) / FINE;
+      const far = Math.hypot(Math.max(r.x - x, 0, x - r.x - r.w), Math.max(r.y - z, 0, z - r.y - r.h));
+      data[o + 1] *= 0.15 + 0.85 * smooth(0.3, 2.3, far + (vnoise(x * 0.9, z * 0.9, 77) - 0.5) * 2.2 + (vnoise(x * 2.7, z * 2.7, 78) - 0.5) * 0.7);
+    });
     for (const r of all) spot(r.x, r.y, r.w, r.h, 0, (o) => { data[o] = data[o + 1] = 0; });
     // tall grass and tufts throw a shade away from the sun: that is what shows the zones from above
     const len = Math.hypot(SUN_DIR.x, SUN_DIR.z), sx = Math.round((SUN_DIR.x / len) * FINE * 0.45), sz = Math.round((SUN_DIR.z / len) * FINE * 0.45);
@@ -268,6 +277,7 @@ export class Sward {
     }
     this.tex.needsUpdate = true;
     this.paint();
+    if (this.tier === 'low') this.zonesToMesh();
     // cells in which nothing grows are not drawn at all
     if (!this.meshes.length) return;
     const t = this.terrain, bare = (x, z) => {
@@ -284,6 +294,18 @@ export class Sward {
       this.midY[c] = t.heightAt(x + CELL / 2, z + CELL / 2);
       if (this.live[c]) this.count += this.strips;
     }
+  }
+
+  /** "low": the zones go into the corners of the terrain mesh (splatB.w), so that the ground needs no further texture for them. */
+  zonesToMesh() {
+    const { terrain: t, map, data, field: { w: W } } = this, attr = t.geometry.attributes.splatB;
+    for (let gy = 0, k = 0; gy < t.GH; gy++) for (let gx = 0; gx < t.GW; gx++, k++) {
+      const x = gx / t.R - t.M, z = gy / t.R - t.M;
+      if (x < 0 || z < 0 || x >= map.width || z >= map.height) { t.splatB[k * 4 + 3] = 0.35; continue; }
+      t.splatB[k * 4 + 3] = data[(Math.floor(z * FINE) * W + Math.floor(x * FINE)) * 4 + 1] / 255;
+    }
+    attr.clearUpdateRanges(); // all of it, not only the area that was levelled
+    attr.needsUpdate = true;
   }
 
   /** Draw the cover. */
@@ -320,7 +342,7 @@ export class Sward {
     if (this.terrain.version !== this.version) this.refresh();
     (this.shared.uLawn ??= { value: 0 }).value = reach;
     const lists = this.shares.map(() => /** @type {number[]} */ ([])), far = reach + 0.3;
-    if (this.visible && cam.y - far < this.terrain.waterY + 40) {
+    if (cam.y - far < this.terrain.waterY + 40) {
       const a = Math.max(0, Math.floor((cam.x - far) / CELL) - this.x0), b = Math.min(this.nx - 1, Math.floor((cam.x + far) / CELL) - this.x0);
       const c = Math.max(0, Math.floor((cam.z - far) / CELL) - this.z0), d = Math.min(this.nz - 1, Math.floor((cam.z + far) / CELL) - this.z0);
       for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) {

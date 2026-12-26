@@ -593,9 +593,10 @@ export function grassTuft(seed, { n = 11, h = 0.17, w = 0.017, spread = 0.075, l
   return upGeometry(pos, col);
 }
 
-/** Flower head seen from above: ring of petals (star with rounded notches) and a raised heart. */
-function blossom(pos, col, x, y, z, rad, petals, color, heart, turn, lite) {
-  const put = (px, py, pz, c) => { pos.push(px, py, pz); col.push(c.r, c.g, c.b); };
+/** Flower head seen from above: ring of petals (star with rounded notches) and a raised heart; tilt: slope of the head. */
+function blossom(pos, col, x, y, z, rad, petals, color, heart, turn, lite, tilt = 0) {
+  const tx = Math.cos(turn * 5) * tilt, tz = Math.sin(turn * 5) * tilt;
+  const put = (px, py, pz, c) => { pos.push(px, py + (px - x) * tx + (pz - z) * tz, pz); col.push(c.r, c.g, c.b); };
   const n = lite ? 5 : petals * 2;
   const rim = (i) => { const a = turn + (i / n) * Math.PI * 2, q = lite || i % 2 === 0 ? rad : rad * 0.62; return [x + Math.cos(a) * q, y + rad * 0.12, z + Math.sin(a) * q]; };
   const inner = color.clone().multiplyScalar(0.8);
@@ -612,10 +613,10 @@ export function flowerPatch(seed, color, { petals = 6, rad = 0.036, heads = 5, l
   const r = rng(seed), pos = [], col = [], c = C(color), heart = C(0xf0b52e);
   const tuft = grassTuft(seed + 1, { n: lite ? 4 : 7, h: 0.1, spread: 0.1, tones: BLADE_LUSH, lite });
   pos.push(...tuft.attributes.position.array); col.push(...tuft.attributes.color.array);
-  for (let i = 0; i < (lite ? 3 : heads); i++) {
-    const a = i * 2.4 + r(), d = 0.03 + r() * 0.15, h = 0.09 + r() * 0.09, x = Math.cos(a) * d, z = Math.sin(a) * d;
+  for (let i = 0; i < (lite ? 5 : heads); i++) {
+    const a = i * 2.4 + r(), d = 0.04 + r() * 0.2, h = 0.11 + r() * 0.13, x = Math.cos(a) * d, z = Math.sin(a) * d;
     if (!lite) blade(pos, col, { x: x * 0.8, z: z * 0.8, a, h: h * 1.2, w: 0.005, lean: d * 0.2 }, BLADE_LUSH, true);
-    blossom(pos, col, x, h, z, rad * (0.95 + r() * 0.45) * (lite ? 1.35 : 1.1), petals, c.clone().multiplyScalar(0.9 + r() * 0.15), heart, r() * 6.3, lite);
+    blossom(pos, col, x, h, z, rad * (0.75 + r() * 0.5) * (lite ? 1.4 : 1), petals, c.clone().multiplyScalar(0.9 + r() * 0.15), heart, r() * 6.3, lite, lite ? 0 : 0.3 + r() * 0.5);
   }
   return upGeometry(pos, col);
 }
@@ -715,14 +716,15 @@ export function scatterKinds(shared, opts = {}) {
   const stalks = (l) => grassTuft(5, { n: 8, h: 0.21, w: 0.011, spread: 0.05, lean: 0.5, tones: BLADE_DRY, lite: l });
   const kinds = {
     // groups of tall tufts, the short grass between them is the lawn (sward.js)
-    grassLush: small((l) => grassTuft(4, { n: 15, h: 0.23, spread: 0.12, tones: BLADE_LUSH, lite: l })),
+    grassLush: small((l) => grassTuft(4, { n: 15, h: 0.2, w: 0.013, spread: 0.12, tones: BLADE_LUSH, lite: l })),
     // dry stalks on sand and rock; those of the meadow only look out of the snow, in summer the lawn stands there
     grassDry: lite ? null : small(stalks, true),
     grassWinter: { ...small(stalks, true), only: true },
     flowerW: small((l) => flowerPatch(7, 0xfffaf0, { lite: l })),
     flowerY: lite ? null : small((l) => flowerPatch(9, 0xffc61e, { petals: 5, rad: 0.032, lite: l })),
     flowerP: lite ? null : small((l) => flowerPatch(11, 0x9a62e6, { petals: 5, rad: 0.034, lite: l })),
-    flowerR: small((l) => flowerPatch(12, 0xe8402a, { petals: 4, rad: 0.04, heads: 4, lite: l })),
+    // rose, not red: red is a player and a marker
+    flowerR: small((l) => flowerPatch(12, 0xf28bb0, { petals: 4, rad: 0.04, heads: 4, lite: l })),
     clover: lite ? null : small((l) => cloverPatch(15, l)),
     bush: { geometry: bushGeo(13, 0x2d5a24, 0x76a844), material: plant, winter: true },
     bushB: { geometry: bushGeo(17, 0x3e5c22, 0x9ab04c), material: plant, winter: true },

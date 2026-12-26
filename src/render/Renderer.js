@@ -60,7 +60,7 @@ import { findParts, moveParts } from './movingParts.js';
 import { waveObject, waveUniforms } from './wave.js';
 import { buildingEffects, emitEffects, modelEffects, runEffects } from './buildingEffects.js';
 import { Finish, finishParts } from './finish.js';
-import { grassPatch, flowerDrift } from './meadow.js';
+import { DRIFT_KINDS, grassPatch, flowerDrift } from './meadow.js';
 import { WildlifeLayer } from './wildlifeLayer.js';
 import { withImpostor, impostorsOff, impostorBake } from './impostor.js';
 
@@ -641,16 +641,17 @@ export class Renderer {
       // the lawn (sward.js) closes the ground: tufts only in the zones of tall grass, there in groups
       if (field.at(x, z) < 0.6 || r2() > 0.75) return;
       const n = dens < 0.5 ? 2 : 3;
-      for (let i = 0; i < n; i++) plant('grassLush', x + (i && (r2() - 0.5) * 0.6), z + (i && (r2() - 0.5) * 0.6), s * (i ? 0.8 : 1.15), tile);
+      for (let i = 0; i < n; i++) plant('grassLush', x + (i && (r2() - 0.5) * 0.6), z + (i && (r2() - 0.5) * 0.6), Math.min(1.1, s * (i ? 0.75 : 1)), tile);
     };
     // islands of flowers of one kind, strong enough to be seen from game height
     const island = (x, y, k) => {
       const mid = flowerDrift(x + 0.5, y + 0.5);
       if (mid.amount < 0.2) return;
-      for (let i = Math.round((dens < 0.5 ? 1 : 2 + 6 * dens) * mid.amount); i > 0; i--) {
+      for (let i = Math.round((dens < 0.5 ? 1 : 2 + 3 * dens) * mid.amount); i > 0; i--) {
         const px = x + r2(), pz = y + r2(), [, dirt, sand, rock, snow] = splat(px, pz), d = flowerDrift(px, pz);
-        if (d.amount < 0.3 || dirt > 0.4 || sand > 0.3 || rock > 0.3 || snow > 0.3) continue;
-        const kind = r2() < 0.88 ? d.kind : 'flowerW';
+        if (d.amount < r2() * 0.9 + 0.1 || dirt > 0.4 || sand > 0.3 || rock > 0.3 || snow > 0.3) continue;
+        // two or three colours together: the own one, one neighbour, some white
+        const pick = r2(), own = DRIFT_KINDS.indexOf(d.kind), kind = pick < 0.62 || d.kind === 'clover' ? d.kind : pick < 0.84 ? DRIFT_KINDS[(own + 1) % 4] : 'flowerW';
         if (kind === 'clover' && i % 2) continue; // a wide cushion, half as many close the place
         plant(lists[kind] ? kind : 'flowerW', px, pz, 0.9 + r2() * 0.4, k);
       }

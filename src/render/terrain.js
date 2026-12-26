@@ -581,8 +581,10 @@ float kWood = kWoodOf(vSplatB.z, kN2);
 // Below the lawn around the camera: in the shade of the blades, without strokes larger than they are
 float kUnder = 0.0, kClose = 0.0;
 vec4 kLawn = vec4(0.0, 0.4, 0.0, 0.0);
+#if ${lite}
+kLawn.g = clamp(vSplatB.w + (kN2.g - 0.5) * 0.7, 0.0, 1.0); // from the corners of the mesh (Sward.zonesToMesh)
+#else
 if (uZones > 0.5 && kWinter < 0.5) kLawn = kLawnAt(tLawn, vWPos.xz, uMapSize);
-#if !${lite}
 if (uLawn > 0.0 && kWinter < 0.5) {
   float far = distance(cameraPosition, vWPos) / uLawn;
   if (far < 1.0) kUnder = (1.0 - kCalmAt(far)) * smoothstep(0.3, 0.7, kLawn.r) * (1.0 - 0.45 * kWood);
