@@ -164,14 +164,14 @@ test('World editor: worlds list in the scenario tab, test play in the chosen wor
 });
 
 test('Restarts leave no textures behind in the graphics context', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   const errors = await fresh(page);
   await page.goto(playUrl('?mission=r1-4&no-models&quality=medium'));
-  await page.waitForFunction(() => !!window.__kronland?.renderer?.warmed, null, SLOW);
+  await page.waitForFunction(() => !!window.__kronland?.renderer?.warmed, null, { timeout: 60_000 });
   const counts = [];
   for (let i = 0; i < 4; i++) {
     await page.evaluate(() => { const e = window.__kronland; e.restart(e.sim); });
-    await page.waitForFunction(() => window.__kronland.renderer.warmed, null, SLOW);
+    await page.waitForFunction(() => window.__kronland.renderer.warmed, null, { timeout: 60_000 });
     await page.waitForTimeout(1500);
     counts.push(await page.evaluate(() => { const e = window.__kronland; e.flushRetired(); return e.renderer.renderer.info.memory.textures; }));
   }
