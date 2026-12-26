@@ -55,7 +55,7 @@ export function prepareWaves(root) {
       m.geometry.setAttribute('aWave', new THREE.BufferAttribute(a, 4));
       m.geometry.setAttribute('aFly', new THREE.BufferAttribute(new Float32Array(t.length).fill(fly), 1));
       m.geometry.computeBoundingSphere();
-      m.geometry.boundingSphere.radius += s.length() * (1 + 2 * fly); // stays visible at the edge of the screen
+      m.geometry.boundingSphere.radius += s.length() * (1 + fly); // in sight at the edge of the screen, whichever way it flies
       n++;
     }
   });

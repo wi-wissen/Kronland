@@ -81,7 +81,11 @@ describe('Cloth in the wind', () => {
     expect(m.geometry.attributes.aFly.getX(0) * swing).toBeCloseTo(2, 4); // the plane is 2 long in its own space
     expect(['flag', 'flag2', 'banner', 'wash1', 'sheet', 'valance3', undefined].map(flies)).toEqual([true, true, true, false, false, false, false]);
     // the sphere for the check of the view holds the cloth in any direction
-    expect(m.geometry.boundingSphere.radius).toBeGreaterThan(4);
+    const ball = m.geometry.boundingSphere, p = m.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) for (let k = 0; k < 16; k++) {
+      const turned = new THREE.Vector3(p.getX(i) * Math.cos(k * 0.4), p.getY(i), p.getX(i) * Math.sin(k * 0.4));
+      expect(turned.distanceTo(ball.center) + swing).toBeLessThanOrEqual(ball.radius + 1e-4);
+    }
   });
 
   it('shader: picture and shadow wave together, game time drives both, buildings share the material', () => {
