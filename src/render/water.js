@@ -8,9 +8,10 @@
 // where the water ends: a round, frayed edge without tile steps, also on the coarse terrain mesh of the low level.
 
 import * as THREE from 'three';
-import { shoreDistance, flowField, wavePattern, MAX_SHORE } from './waterField.js';
+import { blur121, shoreDistance, flowField, wavePattern, MAX_SHORE } from './waterField.js';
 import { vnoise } from './noise.js';
 import { WaterDecor } from './waterDecor.js';
+import { BEAT_S, RINGS_GLSL, SHORE_GLSL, WAVE_GAP, landStretch } from './shore.js';
 
 /** Field values per tile. */
 const RES = 2;
@@ -42,13 +43,23 @@ export function buildField(terrain) {
     if (Math.abs(shore[k]) < 1.5) shore[k] -= 0.45 * Math.max(0, vnoise(x * 0.24, y * 0.24, 61) * 0.7 + vnoise(x * 0.55, y * 0.55, 62) * 0.3 - 0.25) * (1 - Math.abs(shore[k]) / 1.5);
   }
   const flow = flowField(terrain.map);
+  // how wide the water is around a place: farthest distance to the bank within five tiles
+  const open = new Float32Array(w * h), reach = 5 * RES;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (shore[y * w + x] > 0.5 || shore[y * w + x] < -2) continue;
+    let far = 0;
+    for (let j = Math.max(0, y - reach); j <= Math.min(h - 1, y + reach); j += 2) for (let i = Math.max(0, x - reach); i <= Math.min(w - 1, x + reach); i += 2) far = Math.max(far, shore[j * w + i]);
+    open[y * w + x] = far;
+  }
+  blur121(open, w, h, 3);
   const half = THREE.DataUtils.toHalfFloat, data = new Uint16Array(w * h * 4);
   const mw = terrain.W, mh = terrain.H;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const k = y * w + x;
     const tx = Math.max(0, Math.min(mw - 1, Math.floor((x + 0.5) / RES - M))), tz = Math.max(0, Math.min(mh - 1, Math.floor((y + 0.5) / RES - M)));
     data[k * 4] = half(Math.max(0, Math.min(6, -level[k])));
-    data[k * 4 + 1] = half(shore[k]);
+    // small waters hardly run up their bank: land lies farther away for them
+    data[k * 4 + 1] = half(shore[k] < 0 ? Math.max(-12, shore[k] * landStretch(open[k])) : shore[k]);
     data[k * 4 + 2] = half(flow[(tz * mw + tx) * 2]);
     data[k * 4 + 3] = half(flow[(tz * mw + tx) * 2 + 1]);
   }
@@ -105,6 +116,10 @@ vec4 wFlow(vec2 p, vec2 v, float scale, float jump) {
   vec4 t = texture2D(uWaves, (p - v * b * 4.0) * scale + jump + 0.37);
   return mix(s, t, abs(a * 2.0 - 1.0));
 }
+#if WATER_DETAIL
+${SHORE_GLSL}
+${RINGS_GLSL}
+#endif
 // Rings of falling drops: one drop per cell and period
 float wRings(vec2 p, float t) {
   vec2 c = floor(p);
@@ -177,7 +192,12 @@ if (uIce > 0.5) {
 #if WATER_DETAIL
   net = min(near.r * 0.45 + cross2.r * 0.35 + near.r * cross2.r * 1.5, 1.0) * smoothstep(0.3, 0.6, near.g * 0.6 + slow.g * 0.5);
 #endif
+#if WATER_DETAIL
+  // only where the ground is seen: on deep water it would lie there like a net
+  col += (uFoam - col) * net * net * 0.2 * mix(1.0, 0.0, smoothstep(0.05, 0.4, body)) * smoothstep(0.02, 0.35, edge);
+#else
   col += (uFoam - col) * net * 0.27 * mix(1.0, 0.14, smoothstep(0.2, 0.62, body)) * smoothstep(0.02, 0.35, edge);
+#endif
   // Drawn crests: short light strokes on open water, each with a dark stroke below
 #if WATER_DETAIL
   vec2 cuv = vec2(P.x * 0.8 - P.y * 0.6, P.y * 0.8 + P.x * 0.6); // across the view of the start camera
@@ -193,18 +213,24 @@ if (uIce > 0.5) {
 #else
   col = mix(col, uShallow, near.b * smoothstep(0.5, 1.4, shoreD) * smoothstep(0.36, 0.56, slow.g) * 0.8);
 #endif
-  // Foam: a seam at the bank, behind it lines that roll towards it and break up
   float bubble = near.a;
+#if WATER_DETAIL
+  // Lines of foam roll in, sharp in front and torn behind; one that arrives runs up the bank as a thin sheet (puddles.js)
+  float turn = fract((edge + (bubble - 0.5) * 0.05 + (near.g - 0.5) * 0.3) / ${WAVE_GAP.toFixed(2)} + uTime / ${BEAT_S.toFixed(1)} + shoreOwn(P));
+  float line = smoothstep(0.0, 0.035, turn) * (1.0 - smoothstep(0.035, 0.24, turn));
+  float torn = smoothstep(0.36, 0.6, cross2.g * 0.8 + slow.g * 0.2) * (0.55 + 0.45 * smoothstep(0.25, 0.6, bubble + 0.5 * near.r));
+  float foam = line * torn * (1.0 - smoothstep(0.5, 2.3, edge)) * smoothstep(-0.02, 0.1, edge) * smoothstep(0.7, 2.2, depth + shoreD) * 0.85;
+  // the wave itself: a little lighter just before the foam
+  col = mix(col, uShallow, (1.0 - smoothstep(0.0, 0.3, 1.0 - turn)) * (1.0 - smoothstep(0.4, 1.8, edge)) * 0.3);
+#else
+  // Foam: a seam at the bank, behind it lines that roll towards it and break up
   float seamW = 0.13 + patchN * 0.16 + 0.03 * breathe;
   float foam = 1.0 - smoothstep(seamW * 0.45, seamW, edge + (0.5 - bubble) * 0.12);
   float roll = fract(edge * 1.05 + uTime * 0.13 + patchN * 1.3);
   float line = smoothstep(0.0, 0.05, roll) * (1.0 - smoothstep(0.05, 0.19, roll));
-#if WATER_DETAIL
-  float gaps = smoothstep(0.42, 0.62, cross2.g + (bubble - 0.5) * 0.35);
-#else
   float gaps = smoothstep(0.4, 0.62, near.g + (bubble - 0.5) * 0.35);
-#endif
   foam = max(foam, line * gaps * (1.0 - smoothstep(0.35, 1.35, edge)) * smoothstep(0.06, 0.2, edge) * 0.8);
+#endif
 #if WATER_DETAIL
   // fast water: torn white streaks
   float fast = smoothstep(0.55, 0.95, length(field.ba)) * smoothstep(0.3, 1.0, shoreD);
@@ -220,11 +246,28 @@ if (uIce > 0.5) {
     wSpark = min(star, 1.0) * smoothstep(0.72, 0.95, tw) * step(0.6, wHash(si + 3.0)) * smoothstep(0.35, 0.8, shoreD);
   }
 #endif
+#if WATER_DETAIL
+  if (uRain > 0.5) {
+    // drops draw rings, seen as a light and a dark side; from far away only a slight roughness remains
+    float eye = distance(cameraPosition, vWPos), fine = 1.0 - smoothstep(16.0, 34.0, eye);
+    vec2 ring = dropRing(P.yx * 0.95 + 0.4, uTime) * (1.0 - smoothstep(30.0, 60.0, eye));
+    if (fine > 0.0) ring += (dropRing(P * 1.7, uTime) + dropRing(P.yx * 2.7 + 7.7, uTime * 1.1)) * fine;
+    float k = dot(ring, vec2(0.75, 0.55)) * smoothstep(-0.05, 0.25, edge);
+    col = k > 0.0 ? mix(col, uSky, min(k * 0.75, 0.8)) : col * (1.0 + k * 0.4);
+  }
+#else
   if (uRain > 0.5) col += (uFoam - col) * 0.55 * smoothstep(0.0, 0.3, edge) * max(wRings(P * 1.3, uTime), wRings(P * 1.9 + 3.3, uTime * 1.13));
+#endif
   col = mix(col, uFoam, clamp(foam, 0.0, 1.0));
   // the sky at a flat viewing angle
   float flatView = 1.0 - normalize(cameraPosition - vWPos).y;
   col = mix(col, uSky, flatView * flatView * flatView * 0.45 * (1.0 - foam));
+#if WATER_DETAIL
+  // Clear at the bank: the ground shows until the water is deep enough. It begins with nothing, the sheet on the sand goes on
+  float way = max(depth, 0.0) * 1.5 + max(edge, 0.0) * 0.42;
+  float opaque = (1.0 - exp(-way * 1.6)) * mix(1.0, 1.25, flatView * flatView);
+  alpha = max(min(opaque, 0.96), foam * 0.95) * smoothstep(-0.02, 0.12, edge) * smoothstep(0.02, 0.16, depth);
+#else
   float opaque = mix(0.42, 0.95, smoothstep(0.0, 0.6, depth * 0.6 + shoreD * 0.14));
   opaque = max(opaque, foam * 0.95);
   // Wet sand where the water has just been
@@ -232,6 +275,7 @@ if (uIce > 0.5) {
   float wet = 0.3 * smoothstep(-0.4, -0.02, edge);
   alpha = max(opaque * inWater, wet);
   col = mix(vec3(0.17, 0.11, 0.055), col, inWater);
+#endif
 }
 diffuseColor.rgb = col;
 diffuseColor.a = alpha;
@@ -261,6 +305,9 @@ export class Water {
     this.waveTex = waves;
 
     const color = () => ({ value: new THREE.Color() });
+    // the ground draws the run-up of the waves from the same map and clock (puddles.js)
+    const g = terrain.uniforms;
+    g.uField.value = fieldTex; g.uFieldAt.value.set(-f.M, -f.M); g.uFieldSize.value.set(f.W, f.H); g.uShoreOn.value = quality.waterDetail ? 1 : 0;
     this.uniforms = {
       uTime: { value: 0 }, uIce: { value: 0 }, uRain: { value: 0 },
       uField: { value: fieldTex }, uWaves: { value: waves },
@@ -309,6 +356,7 @@ gl_FragColor = vec4(gl_FragColor.rgb + uSunColor * wSpark, max(gl_FragColor.a, w
   /** @param {number} t seconds @param {Map<number, THREE.Object3D>} [buildings] drawn buildings (foam around bridge piers) */
   update(t, buildings) {
     this.uniforms.uTime.value = t;
+    this.terrain.uniforms.uShoreTime.value = t;
     if (buildings) this.decor.syncBridges(buildings);
   }
 
@@ -326,6 +374,7 @@ gl_FragColor = vec4(gl_FragColor.rgb + uSunColor * wSpark, max(gl_FragColor.a, w
     this.mesh.geometry.dispose();
     this.material.dispose();
     this.fieldTex.dispose();
+    if (this.terrain.uniforms.uField.value === this.fieldTex) { this.terrain.uniforms.uField.value = null; this.terrain.uniforms.uShoreOn.value = 0; }
     this.waveTex.dispose();
     this.decor.dispose();
   }

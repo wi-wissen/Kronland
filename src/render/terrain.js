@@ -11,6 +11,7 @@ import { getQuality } from './quality.js';
 import { smooth, vnoise } from './noise.js';
 import { tileShoreDistance, sampleField } from './waterField.js';
 import { GRASS_TONE_GLSL } from './meadow.js';
+import { GROUND_WATER, GROUND_WATER_PARS, GROUND_WATER_ROUGH, GROUND_WATER_SKY, groundWaterUniforms } from './puddles.js';
 
 /** Centimetres per world unit in height. */
 export const HEIGHT_SCALE = 360;
@@ -70,6 +71,8 @@ export class Terrain {
       uMapSize: { value: new THREE.Vector2(W, H) }, uWaterY: { value: this.waterY },
       // Tracks (ground.js): one texel per tile, R = strength in the picture, G = axis of the footprints
       tTrack: { value: /** @type {THREE.Texture|null} */ (null) }, uTrackOn: { value: 0 },
+      // Puddles and the run-up of the waves (puddles.js)
+      ...groundWaterUniforms(),
     };
     this.mesh = this.buildMesh();
   }
@@ -404,6 +407,7 @@ export class Terrain {
     });
     const bump = q.terrainBump ? 1 : 0;
     const lite = q.tier === 'low' ? 1 : 0; // fewer texture samples for weak devices
+    const beach = !!q.waterDetail;
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, u);
       shader.vertexShader = shader.vertexShader
@@ -427,6 +431,7 @@ varying vec4 vSplatA;
 varying vec4 vSplatB;
 varying vec3 vWPos;
 varying vec3 vWNrm;
+${GROUND_WATER_PARS(beach)}
 float kH = 0.0;
 // Two counter-rotated samples against visible tile repetition
 vec3 kSample(sampler2D t, vec2 uv, float m) {
@@ -697,21 +702,22 @@ float wet = vSplatB.y;
 albedo *= mix(1.0, 0.62, wet);
 albedo = mix(albedo, albedo * vec3(0.78, 0.9, 0.86), wet);
 albedo *= 1.0 - uWet * 0.18 * (1.0 - sMask);
-// Darken slightly outside the map so the playing field edge stays readable
+${GROUND_WATER(beach)}// Darken slightly outside the map so the playing field edge stays readable
 vec2 o = max(-vWPos.xz, vWPos.xz - uMapSize);
 float outside = smoothstep(0.0, 10.0, max(o.x, o.y));
 albedo = mix(albedo, albedo * vec3(0.72, 0.76, 0.8), outside);
 diffuseColor.rgb *= albedo;
 `)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-roughnessFactor = mix(0.95, 0.55, wet * 0.8 + uWet * 0.35);
+roughnessFactor = mix(0.95, 0.55, wet * 0.8 + uWet * 0.35);${GROUND_WATER_ROUGH}
 roughnessFactor = mix(roughnessFactor, 0.6, sMask * 0.5);`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 #if ${bump}
 normal = kPerturb(-vViewPosition, normal, vec2(dFdx(kH), dFdy(kH)) * 1.4, faceDirection);
-#endif`);
+#endif`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>${GROUND_WATER_SKY}`);
     };
-    mat.customProgramCacheKey = () => `kronland-terrain-${bump}-${lite}`;
+    mat.customProgramCacheKey = () => `kronland-terrain-${bump}-${lite}-${beach ? 1 : 0}`;
     return mat;
   }
 
