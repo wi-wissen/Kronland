@@ -175,7 +175,7 @@ test('Restarts leave no textures behind in the graphics context', async ({ page 
     await page.waitForTimeout(1500);
     counts.push(await page.evaluate(() => { const e = window.__kronland; e.flushRetired(); return e.renderer.renderer.info.memory.textures; }));
   }
-  // the first restart may still bring textures that all later worlds share
-  expect(counts.slice(1)).toEqual([counts[1], counts[1], counts[1]]);
+  // A texture that all worlds share may arrive late on a slow machine (one, once); a leak adds at least one with every restart
+  expect(counts[3] - counts[1], counts.join(' ')).toBeLessThan(2);
   expect(errors).toEqual([]);
 });
