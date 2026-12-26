@@ -1,19 +1,20 @@
 // Sky, fog, light and tone mapping. Tuned to the bright painted models.
 
 import * as THREE from 'three';
+import './horizon.js'; // the haze goes into the shaders before the first one is compiled
 
 /** Weather-dependent mood: sky top/horizon, fog, light; env: strength of the sky in reflections (wet roofs in the rain). */
 export const MOODS = {
   summer: {
-    zenith: 0x4f8fd6, horizon: 0xcfe3ef, ground: 0xb9cdb0, fog: 0xc6dbe6, fogNear: 95, fogFar: 230,
+    zenith: 0x4f8fd6, horizon: 0xcfe3ef, ground: 0xb9cdb0, fog: 0xc6dbe6, fogNear: 88, fogFar: 330,
     hemiSky: 0xbfd8ff, hemiGround: 0x7a6040, hemi: 1.12, sun: 0xffe2b0, sunI: 3.0, exposure: 1.0, env: 0.35,
   },
   rain: {
-    zenith: 0x6a7c8c, horizon: 0xa9b4bc, ground: 0x8e989c, fog: 0x9eaab2, fogNear: 60, fogFar: 170,
+    zenith: 0x6a7c8c, horizon: 0xa9b4bc, ground: 0x8e989c, fog: 0x9eaab2, fogNear: 62, fogFar: 260,
     hemiSky: 0xc2d2e2, hemiGround: 0x5c5a58, hemi: 1.75, sun: 0xd4deea, sunI: 1.0, exposure: 1.12, env: 0.75,
   },
   winter: {
-    zenith: 0x7da6cf, horizon: 0xe4edf4, ground: 0xd6dee6, fog: 0xdbe5ee, fogNear: 85, fogFar: 210,
+    zenith: 0x7da6cf, horizon: 0xe4edf4, ground: 0xd6dee6, fog: 0xdbe5ee, fogNear: 82, fogFar: 310,
     hemiSky: 0xcfe0ff, hemiGround: 0x8a8c9c, hemi: 1.05, sun: 0xfff0dc, sunI: 2.3, exposure: 0.95, env: 0.35,
   },
 };
@@ -39,15 +40,17 @@ export class Environment {
     this.skyUniforms = {
       uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uGround: { value: new THREE.Color() },
       uSunDir: { value: SUN_DIR.clone() }, uSun: { value: new THREE.Color(0xfff1d8) },
+      uHazeOn: { value: 1 },
     };
     const sky = new THREE.Mesh(
       new THREE.SphereGeometry(380, 32, 16),
       new THREE.ShaderMaterial({
-        uniforms: this.skyUniforms,
-        side: THREE.BackSide, depthWrite: false, fog: false,
+        // fog: three.js hands over the colour of the haze in the space the picture is drawn in, the same as to every other material
+        uniforms: Object.assign(this.skyUniforms, THREE.UniformsUtils.clone(THREE.UniformsLib.fog)),
+        side: THREE.BackSide, depthWrite: false, fog: true,
         vertexShader: `varying vec3 vDir;
 void main() { vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }`,
-        fragmentShader: `uniform vec3 uZenith, uHorizon, uGround, uSunDir, uSun;
+        fragmentShader: `uniform vec3 uZenith, uHorizon, uGround, uSunDir, uSun, fogColor; uniform float uHazeOn;
 varying vec3 vDir;
 void main() {
   float h = vDir.y;
@@ -57,6 +60,8 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  // the horizon is the haze itself, mixed in at the same step as in every other material: no edge between sea and sky
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, uHazeOn * (1.0 - smoothstep(0.0, 0.14, h)));
 }`,
       }),
     );
@@ -120,8 +125,10 @@ void main() {
     const pm = new THREE.PMREMGenerator(this.renderer);
     const s = new THREE.Scene();
     const sky = this.sky.clone();
+    sky.visible = true; // the dome is hidden while it is out of the picture (horizon.js skyInView)
     sky.material = this.sky.material.clone();
     sky.material.uniforms = THREE.UniformsUtils.clone(this.skyUniforms);
+    sky.material.uniforms.uHazeOn.value = 0; // the light of the sky stays as it is
     s.add(sky);
     const rt = pm.fromScene(s, 0, 0.1, 1000);
     if (this.envTarget) this.envTarget.dispose();
