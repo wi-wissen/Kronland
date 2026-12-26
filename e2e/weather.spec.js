@@ -70,11 +70,12 @@ test('Snow falls in winter, and the ice stays blue behind the flakes', async ({ 
     r.rig.update(0);
     const mean = () => {
       r.renderer.render(r.scene, r.camera);
-      c.width = 160; c.height = 90;
+      // flakes are counted in the whole picture (few of them are in any small part), the colour is that of the ice in the middle
+      c.width = gl.width; c.height = gl.height;
       const g = c.getContext('2d');
-      g.drawImage(gl, gl.width / 2 - 80, gl.height / 2 - 45, 160, 90, 0, 0, 160, 90);
-      const d = g.getImageData(0, 0, 160, 90).data;
-      return [d, [0, 1, 2].map((k) => { let s = 0; for (let i = k; i < d.length; i += 4) s += d[i]; return s / 14400; })];
+      g.drawImage(gl, 0, 0);
+      const d = g.getImageData((gl.width >> 1) - 80, (gl.height >> 1) - 45, 160, 90).data;
+      return [g.getImageData(0, 0, gl.width, gl.height).data, [0, 1, 2].map((k) => { let s = 0; for (let i = k; i < d.length; i += 4) s += d[i]; return s / 14400; })];
     };
     const [withSnow, colour] = mean();
     r.rain.mesh.visible = false;
@@ -84,7 +85,7 @@ test('Snow falls in winter, and the ice stays blue behind the flakes', async ({ 
     for (let i = 0; i < withSnow.length; i += 4) if (Math.abs(withSnow[i] - without[i]) > 4) flakes++;
     res({ colour, flakes });
   })));
-  expect(got.flakes).toBeGreaterThan(0); // it really snows in the picture
+  expect(got.flakes).toBeGreaterThan(10); // it really snows in the picture
   expect(got.colour[2] - got.colour[0]).toBeGreaterThan(30);
   expect(got.colour[0]).toBeLessThan(170);
   expect(errors).toEqual([]);
