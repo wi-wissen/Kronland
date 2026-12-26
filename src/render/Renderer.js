@@ -4,6 +4,10 @@ import * as THREE from 'three';
 import { Terrain } from './terrain.js';
 import { collectHeld } from './retain.js';
 import { Water } from './water.js';
+import { setClouds, moveClouds } from './cloudShadow.js';
+import { Rain } from './rain.js';
+import { Lightning, STRENGTH as LIGHTNING } from './lightning.js';
+import { settleWet } from './puddles.js';
 import { Environment } from './environment.js';
 import { getQuality } from './quality.js';
 import {
@@ -115,6 +119,7 @@ export class Renderer {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(40, 1, 0.3, 700);
     this.env = new Environment(this.renderer, this.scene, q);
+    setClouds('summer', q);
     this.sun = this.env.sun;
     /** Snow on buildings (snow.js; shared by all renderers, read by tests) */
     this.snowUniforms = snowUniforms;
@@ -230,6 +235,8 @@ export class Renderer {
    */
   dispose({ successor = null } = {}) {
     this.disposed = true;
+    this.rain?.dispose(); // before the sweep below: it reads the fog texture, which may be the successor's by now
+    this.rain = null;
     this.devHook = null;
     const seen = new Set();
     const free = (x) => { if (x && !seen.has(x)) { seen.add(x); x.dispose?.(); } };
@@ -353,6 +360,7 @@ export class Renderer {
       });
     }
     this.chars.setQuality(q);
+    setClouds(this.weather ?? 'summer', q);
     const parts = finishParts(q);
     if (JSON.stringify(parts) !== JSON.stringify(this.finish?.parts ?? null)) {
       this.finish?.dispose();
@@ -1854,20 +1862,8 @@ export class Renderer {
       if (fade >= 1) { this.scene.remove(r.g); r.g.traverse((m) => { if (m.isMesh) m.material.dispose(); }); }
     }
     this.ruins = this.ruins.filter((r) => r.t < RUIN_TIME + 2.5);
-    if (this.rain) {
-      const pos = this.rain.geometry.attributes.position;
-      const t = this.rig.target;
-      for (let i = 0; i < pos.count; i += 2) {
-        let y = pos.getY(i) - dt * 18;
-        if (y < t.y - 2) {
-          y = t.y + 18;
-          const x = t.x + (Math.random() - 0.5) * 50, z = t.z + (Math.random() - 0.5) * 50;
-          pos.setX(i, x); pos.setZ(i, z); pos.setX(i + 1, x); pos.setZ(i + 1, z);
-        }
-        pos.setY(i, y); pos.setY(i + 1, y + 0.5);
-      }
-      pos.needsUpdate = true;
-    }
+    this.rain?.update(dt, this.camera.position, this.rig.target, this.rig.dist);
+    this.updateSky(dt);
   }
 
   /**
@@ -1875,7 +1871,8 @@ export class Renderer {
    * @param {string} state @param {boolean} [settle] change in the running game: snow on buildings fades in/out
    */
   applyWeather(state, settle = false) {
-    if (this.rain) { this.scene.remove(this.rain); this.rain.geometry.dispose(); this.rain = null; }
+    this.rain?.dispose();
+    this.rain = null;
     const snow = state === 'winter';
     // buildings: the snow settles and thaws over a few seconds when the weather changes in the running game
     this.snowTarget = snow ? 1 : 0;
@@ -1887,25 +1884,30 @@ export class Renderer {
     this.env.setMood(state);
     this.finish?.setMood(state);
     this.terrain.uniforms.uSnow.value = snow ? 1 : 0;
-    this.terrain.uniforms.uWet.value = state === 'rain' ? 1 : 0;
+    // the ground soaks and dries slowly; puddles stay for a while after the rain, but never under snow
+    this.wetTarget = state === 'rain' ? 1 : 0;
+    const ground = this.terrain.uniforms;
+    if (!settle || snow) ground.uWet.value = this.wetTarget;
+    ground.uSkyHi.value.copy(this.env.skyUniforms.uZenith.value); ground.uSkyLo.value.copy(this.env.skyUniforms.uHorizon.value);
+    setClouds(state, this.quality);
+    this.skyLight = this.env.hemi.intensity;
     this.natureUniforms.uSnow.value = snow ? 1 : 0;
     markerUniforms.uSnow.value = snow ? 1 : 0;
     this.water.setWeather(state);
     // hide grass and flowers in winter
     for (const m of this.scatter ?? []) m.visible = snow ? m.userData.winter : true;
     this.setNatureSeason(snow);
-    if (state === 'rain') {
-      const n = this.quality.tier === 'low' ? 600 : 1400, pos = new Float32Array(n * 6);
-      const c = this.rig.target;
-      for (let i = 0; i < n; i++) {
-        const x = c.x + (Math.random() - 0.5) * 50, z = c.z + (Math.random() - 0.5) * 50, y = c.y + Math.random() * 20;
-        pos.set([x, y, z, x + 0.06, y + 0.5, z + 0.03], i * 6);
-      }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      this.rain = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xd0dce8, transparent: true, opacity: 0.45 }));
-      this.rain.frustumCulled = false;
-      this.scene.add(this.rain);
-    }
+    if (state !== 'summer') this.rain = new Rain(this.scene, this.quality, snow, (x, z) => { const y = this.terrain.surfaceAt(x, z); return y > this.terrain.surfaceY ? y : -99; });
+  }
+
+  /** What moves above the land: clouds, far lightning; the ground gets wet or dries. @param {number} dt seconds */
+  updateSky(dt) {
+    const u = this.terrain.uniforms;
+    moveClouds(this.time);
+    u.uWet.value = settleWet(u.uWet.value, this.wetTarget ?? 0, dt);
+    const flash = (this.lightning ??= new Lightning()).update(dt, this.weather === 'rain');
+    u.uFlash.value = flash;
+    if (this.skyLight) this.env.hemi.intensity = this.skyLight * (1 + LIGHTNING * flash);
   }
 
   // ---------- Bridges ----------

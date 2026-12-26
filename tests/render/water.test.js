@@ -142,3 +142,18 @@ describe('Foam around bridge piers', () => {
     expect(water.decor.group.children).toHaveLength(0);
   });
 });
+
+it('the ground reads the field map of the water that is there: rebuilt in the map editor, none after disposal', () => {
+  const q = QUALITY_PRESETS.high, sim = new Sim({ seed: 42, players: 2 }), t = new Terrain(sim.map, sim.waterLevel, q), u = t.uniforms;
+  const first = new Water(t, q);
+  expect(u.uField.value).toBe(first.fieldTex);
+  first.update(3);
+  expect(u.uShoreTime.value).toBe(3);
+  first.dispose();
+  expect(u.uField.value).toBeNull();
+  const second = new Water(t, q);
+  first.dispose(); // late disposal of the old one leaves the new one alone
+  expect(u.uField.value).toBe(second.fieldTex);
+  expect(u.uShoreOn.value).toBe(1);
+  expect(new Water(t, QUALITY_PRESETS.low).terrain.uniforms.uShoreOn.value).toBe(0);
+});
