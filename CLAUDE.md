@@ -24,6 +24,7 @@ node scripts/asset-gen/pole.mjs <Modell>            # Speer durch runde Stange e
 node scripts/asset-gen/music.mjs gen|rate|process  # Musik per Lyria 3 (siehe docs/AUDIO.md#musik-lyria-3)
 node scripts/asset-gen/sfx-cc0.mjs                # CC0-Effekte (Kenney, Freesound) schneiden (docs/AUDIO.md)
 node scripts/load-report.mjs [szenario]           # geladene Datenmengen messen (nach npm run build, docs/PERFORMANCE.md)
+node scripts/look/settlement.mjs <ordner> 4 30     # Vergleichssiedlung bauen; Bilder und Kosten: scripts/look/shots.mjs (docs/PERFORMANCE.md#vergleichsbilder)
 node scripts/assets-src.mjs status|fetch|pack      # Rohdateien in assets-src/ (nur lokal, nicht in Git, docs/ROHDATEIEN.md)
 ```
 In der Cloud-Umgebung nimmt Node-`fetch` den Proxy (und damit die injizierten API-Schlüssel für OpenRouter/Meshy) nur mit `NODE_USE_ENV_PROXY=1`; `curl` geht direkt.

@@ -42,7 +42,7 @@ import { sharedTerrainTextures } from './textures.js';
 import { sharedNatureTextures } from './naturetex.js';
 import { HintMarker, NpcMarks } from './hints.js';
 import { FogOfWar, patchFog, patchFogTree } from './fog.js';
-import { snowObject, snowUniforms, snowMaterials, setSnowMelt, settleSnow } from './snow.js';
+import { snowObject, snowUniforms, LAMPS, snowMaterials, setSnowMelt, settleSnow } from './snow.js';
 import { TrackLayer } from './ground.js';
 import { DoorWalks, doorstep, SPEED as DOOR_SPEED } from './doorWalk.js';
 import { MineGround } from './mineGround.js';
@@ -57,6 +57,7 @@ import { pickFigure, inDepth } from './pick.js';
 import { findParts, moveParts } from './movingParts.js';
 import { waveObject, waveUniforms } from './wave.js';
 import { buildingEffects, emitEffects, modelEffects, runEffects } from './buildingEffects.js';
+import { Finish, finishParts } from './finish.js';
 import { grassPatch, flowerDrift } from './meadow.js';
 import { WildlifeLayer } from './wildlifeLayer.js';
 import { withImpostor, impostorsOff, impostorBake } from './impostor.js';
@@ -77,6 +78,16 @@ const FACE_YAW = [Math.PI, Math.PI / 2, 0, -Math.PI / 2];
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpN = new THREE.Vector3();
 const tmpBox = new THREE.Box3();
 
+/**
+ * WebGL context without alpha: the alpha of the picture tells the finish who takes part in the shade of corners
+ * (finish.js, fog.js) and must never let the page shine through. three.js itself always asks for a transparent canvas.
+ * @param {HTMLCanvasElement} canvas @param {boolean} antialias
+ * @returns {WebGL2RenderingContext|null} null: three.js tries itself and reports the error
+ */
+function opaqueContext(canvas, antialias) {
+  return canvas.getContext?.('webgl2', { alpha: false, antialias, depth: true, stencil: false, powerPreference: 'high-performance' }) ?? null;
+}
+
 export class Renderer {
   /**
    * @param {HTMLCanvasElement} canvas @param {import('../sim/sim.js').Sim} sim
@@ -90,7 +101,12 @@ export class Renderer {
     this.viewer = opts.player ?? 0;
     /** Graphics level (pixel density, shadows, textures, decoration density, water) */
     const q = this.quality = getQuality();
-    this.renderer = opts.from?.renderer ?? new THREE.WebGLRenderer({ canvas, antialias: q.antialias, powerPreference: 'high-performance' });
+    const parts = finishParts(q);
+    // with a finish the soft edges belong to its own picture, the screen needs none
+    this.renderer = opts.from?.renderer ?? new THREE.WebGLRenderer({ canvas, context: opaqueContext(canvas, q.antialias && !parts) ?? undefined });
+    /** Finish of the picture (finish.js), null: drawn straight to the screen. Does not depend on the world. @type {Finish|null} */
+    this.finish = opts.from ? opts.from.finish : parts && new Finish(this.renderer, parts, q.antialias);
+    this.finish?.setMood('summer');
     /** The WebGL renderer was taken over from the previous world: programs and uploaded textures are still there */
     this.adopted = !!opts.from;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, q.maxPixelRatio));
@@ -263,6 +279,7 @@ export class Renderer {
     this.terrain?.dispose?.();
     this.water?.dispose?.();
     this.scene.environment = null;
+    this.finish?.dispose();
     this.renderer.renderLists.dispose();
     this.renderer.dispose();
     // No forceContextLoss(): when loading from within the game the same canvas (and with it the same
@@ -300,7 +317,9 @@ export class Renderer {
       extras.position.copy(this.rig.target ?? new THREE.Vector3());
       this.scene.add(extras);
       this.scene.traverse((o) => { if (o.frustumCulled) { cull.push(o); o.frustumCulled = false; } });
-      r.render(this.scene, this.camera);
+      // a taken-over renderer has the programs of the finish already; those of the scene are the same with and without it
+      if (this.finish) { this.finish.looked = -Infinity; this.finish.look(this.scene); }
+      if (this.finish && !this.adopted) this.finish.render(this.scene, this.camera); else r.render(this.scene, this.camera);
       this.scene.remove(extras);
       // Only the buffers: the materials keep their compiled programs for the models that appear later in the game
       extras.traverse((o) => o.geometry?.dispose());
@@ -333,6 +352,12 @@ export class Renderer {
       });
     }
     this.chars.setQuality(q);
+    const parts = finishParts(q);
+    if (JSON.stringify(parts) !== JSON.stringify(this.finish?.parts ?? null)) {
+      this.finish?.dispose();
+      this.finish = parts && new Finish(this.renderer, parts, q.antialias);
+      this.finish?.setMood(this.weather ?? 'summer');
+    }
     if (old.scatter !== q.scatter && this.scatter.length) this.rebuildScatter();
     // choose LOD levels and chunks anew at the next frame
     this.view.pos.set(Infinity, 0, 0);
@@ -1159,7 +1184,7 @@ export class Renderer {
     this.env.tick();
     this.devHook?.beforeRender();
     this.syncPeek();
-    this.renderer.render(this.scene, this.camera);
+    if (this.finish) this.finish.render(this.scene, this.camera); else this.renderer.render(this.scene, this.camera);
     setPeek(null, this.camera, 0, 0); // impostor pictures and the like are rendered without it
     this.devHook?.afterRender();
   }
@@ -1849,9 +1874,12 @@ export class Renderer {
     // buildings: the snow settles and thaws over a few seconds when the weather changes in the running game
     this.snowTarget = snow ? 1 : 0;
     if (!settle) snowUniforms.uBldSnow.value = this.snowTarget;
+    snowUniforms.uBldWet.value = state === 'rain' ? 1 : 0;
+    snowUniforms.uLamp.value = LAMPS[state] ?? LAMPS.summer;
     this.weather = state;
     this.grid?.setSnow(snow);
     this.env.setMood(state);
+    this.finish?.setMood(state);
     this.terrain.uniforms.uSnow.value = snow ? 1 : 0;
     this.terrain.uniforms.uWet.value = state === 'rain' ? 1 : 0;
     this.natureUniforms.uSnow.value = snow ? 1 : 0;

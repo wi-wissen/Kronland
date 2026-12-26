@@ -690,6 +690,7 @@ export function scatterKinds(shared, opts = {}) {
   shared.uTrackSize ??= { value: new THREE.Vector2(1, 1) };
   const meadow = typeof document === 'undefined' ? null : terrainTextures(q.textureSize, q.anisotropy).macro;
   const soft = natureMaterial(shared, { wind: 0.12, bend: 0.03, snowCap: false, upNormal: true, fade, meadow });
+  soft.userData.thin = true; // takes shade of corners, gives none (finish.js)
   soft.flatShading = false;
   soft.side = THREE.DoubleSide;
   // near: full plants; from LOD_PROFILES.scatterSmall on (and always on "low") the simple ones

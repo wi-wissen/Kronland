@@ -346,3 +346,19 @@ Was jetzt gilt:
 
 Die Simulation ist unverändert (Zustands-Hashes, `tests/sim/stage.test.js`); alles, was der Renderer braucht, liest er
 nur aus ihr. Tests ohne WebGL: `tests/render/restartReuse.test.js`.
+
+## Vergleichsbilder
+
+Dieselbe Siedlung aus festen Blickpunkten, vorher und nachher, in Sommer, Regen und Winter:
+
+```bash
+node scripts/look/settlement.mjs test-results/look 4 30          # 30 Spielminuten bauen, drei Spielstände schreiben
+npm run build
+node scripts/look/shots.mjs dist test-results/look test-results/look/neu --tier high   # Bilder und costs.json
+python3 scripts/look/sheet.py bogen.jpg 2 900 vorher=alt/summer-play.png nachher=neu/summer-play.png
+```
+
+- Blickpunkte: `far` (Abstand 68), `play` (28), `near` (11), `flat` und `meadow` (6, flach über den Boden); weitere mit `--more`.
+- `costs.json`: Zeichenaufrufe und Dreiecke je Bild. `--time` misst die Bildzeit mit; ohne Grafikkarte zählt davon nur das
+  Verhältnis zweier Builds auf derselben, sonst unbelasteten Maschine.
+- Der Zufall ist festgelegt: Rauch und Haltungen sind in beiden Fassungen gleich. Ein älterer Build kommt aus einer Kopie von `dist/`.
