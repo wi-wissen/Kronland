@@ -3,6 +3,7 @@
 // The place in the world follows from the view position; no texture, no varying, no draw call.
 
 import * as THREE from 'three';
+import { windVelocity } from './wind.js';
 
 /**
  * Shared by all lit materials: way of the clouds (x, z in tiles), share of the sun they take (0: off), unused.
@@ -12,8 +13,8 @@ export const cloud = new Float32Array(4);
 
 /** Share of the sun taken in the middle of a shadow. In winter none: ice must not change (docs/SPIELREGELN.md). */
 export const CLOUDS = { summer: 0.5, rain: 0.85, winter: 0 };
-/** Way of the clouds, tiles per second. */
-export const DRIFT = { x: 0.85, z: 0.5 };
+/** Clouds go where the wind goes; seen from here they cross the land at this share of its speed. */
+export const CLOUD_SPEED = 0.34;
 
 /** Waves per tile. The pattern repeats after 100 turns of both: there the way starts over unseen and stays small enough for floats. */
 const FREQ = { x: 0.105, z: 0.118 };
@@ -50,5 +51,11 @@ installClouds();
 /** @param {string} weather @param {{ tier: string }} quality */
 export function setClouds(weather, quality) { cloud[2] = quality.tier === 'low' ? 0 : CLOUDS[weather] ?? CLOUDS.summer; }
 
-/** @param {number} time seconds of the running world */
-export function moveClouds(time) { cloud[0] = -((time * DRIFT.x) % REPEAT.x); cloud[1] = -((time * DRIFT.z) % REPEAT.z); }
+/** Way so far (tiles), kept apart from the uniform: that one only holds floats. */
+const way = { x: 0, z: 0 };
+/** One frame; step by step, so that a turning wind bends the way instead of throwing the clouds about. @param {number} dt seconds of the running world */
+export function moveClouds(dt) {
+  const v = windVelocity(CLOUD_SPEED);
+  for (const k of ['x', 'z']) way[k] = (way[k] + v[k] * dt) % REPEAT[k];
+  cloud[0] = -way.x; cloud[1] = -way.z;
+}

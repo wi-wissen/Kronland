@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { fowUniforms } from './fog.js';
+import { gustAt, windVelocity } from './wind.js';
 
 /** Drops, flakes and splashes per graphics level. */
 export const FALL = { low: { drops: 420, flakes: 200, splashes: 0 }, medium: { drops: 1300, flakes: 900, splashes: 90 }, high: { drops: 1900, flakes: 1300, splashes: 150 } };
@@ -24,9 +25,8 @@ export function fallSteps(dist) {
   });
 }
 
-/** Way of rain and flakes at scale 1 (tiles per second) and the speeds that occur, as shares of it. */
-const FALL_WAY = { rain: [1.7, -17, 0.9], snow: [0.55, -1.5, 0.3] }, SPEEDS = [0.85, 0.95, 1.05, 1.15];
-const vec = (a) => `vec3(${a.map((v) => v.toFixed(2)).join(', ')})`;
+/** Fall of rain and flakes at scale 1 (tiles per second), the share of the wind that carries them along, and the speeds that occur. */
+const FALLS = { rain: { down: -17, wind: 0.6 }, snow: { down: -1.5, wind: 0.2 } }, SPEEDS = [0.85, 0.95, 1.05, 1.15];
 /** After this time (s) both sways of the flakes (0.9 and 0.7 per second) are where they began. */
 export const SWAY_TURN = 20 * Math.PI;
 /** Splashes per second at one place. */
@@ -51,7 +51,7 @@ float fowAt(vec2 p) {
 }`;
 const VERT = `
 attribute vec4 aDrop;
-uniform vec3 uCenter, uWay[${2 * SPEEDS.length}]; uniform vec4 uSteps; uniform float uSway, uSnow;
+uniform vec3 uCenter, uFall, uWay[${2 * SPEEDS.length}]; uniform vec4 uSteps; uniform float uSway, uSnow;
 varying float vShow, vFar; varying vec2 vAt;
 ${FOW}
 const vec3 BOX = vec3(${BOX.map((v) => v.toFixed(1)).join(', ')});
@@ -60,7 +60,6 @@ void main() {
   vec2 st = odd == 0 ? uSteps.xy : uSteps.zw;
   float s = st.x;
   vAt = position.xy * 2.0;
-  vec3 fall = mix(${vec(FALL_WAY.rain)}, ${vec(FALL_WAY.snow)}, uSnow);
   vec3 p = aDrop.xyz * BOX * s + uWay[odd * ${SPEEDS.length} + min(int(aDrop.w * ${SPEEDS.length}.0), ${SPEEDS.length - 1})];
   p.xz += uSnow * 0.35 * s * sin(vec2(uSway * 0.9, uSway * 0.7) + aDrop.wx * 40.0);
   p = mod(p - uCenter, BOX * s) - BOX * s * 0.5;
@@ -71,7 +70,7 @@ void main() {
   if (vShow > 0.01) vShow *= fowAt(p.xz);
   if (vShow < 0.01) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
   vFar = 1.0 + 0.55 * smoothstep(20.0, 60.0, dist); // over the pattern of woods and roofs it has to be stronger
-  vec3 dir = normalize(fall), side = normalize(cross(dir, p - cameraPosition) + vec3(0.0001));
+  vec3 dir = normalize(uFall), side = normalize(cross(dir, p - cameraPosition) + vec3(0.0001));
   float len = mix(0.5 * s * (0.7 + 0.6 * aDrop.w), 0.03 + dist * 0.0034, uSnow);
   float wide = mix(0.008 + dist * mix(0.001, 0.0014, smoothstep(20.0, 60.0, dist)), 0.03 + dist * 0.0034, uSnow);
   if (uSnow > 0.5) dir = normalize(cross(side, p - cameraPosition));
@@ -137,11 +136,15 @@ export class Rain {
     const n = FALL[quality.tier] ?? FALL.high, count = snow ? n.flakes : n.drops;
     /** Seconds of falling; the shaders only get folded values */
     this.time = 0;
-    this.fall = snow ? FALL_WAY.snow : FALL_WAY.rain;
+    this.kind = snow ? FALLS.snow : FALLS.rain;
+    /** Speed now (x, y, z) and the gust in it, which swells and fades softly */
+    this.fall = [0, this.kind.down, 0];
+    /** @type {number|null} */
+    this.gust = null;
     this.ways = Array.from({ length: 2 * SPEEDS.length }, () => [0, 0, 0]);
     this.uBeat = { value: 0 };
     const colour = { value: new THREE.Color(snow ? 0xffffff : 0xd6e2ec) };
-    this.uniforms = { uCenter: { value: new THREE.Vector3() }, uSteps: { value: new THREE.Vector4(1, 1, 2, 0) }, uSway: { value: 0 }, uWay: { value: this.ways.map(() => new THREE.Vector3()) }, uSnow: { value: snow ? 1 : 0 }, uColour: colour, ...fowUniforms };
+    this.uniforms = { uCenter: { value: new THREE.Vector3() }, uSteps: { value: new THREE.Vector4(1, 1, 2, 0) }, uSway: { value: 0 }, uFall: { value: new THREE.Vector3(...this.fall) }, uWay: { value: this.ways.map(() => new THREE.Vector3()) }, uSnow: { value: snow ? 1 : 0 }, uColour: colour, ...fowUniforms };
     const add = (g, vertexShader, fragmentShader, uniforms, name) => {
       const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide }));
       m.name = name; m.frustumCulled = false; m.renderOrder = 6;
@@ -164,6 +167,11 @@ export class Rain {
     this.time += dt;
     this.uniforms.uSway.value = this.time % SWAY_TURN;
     this.uBeat.value = (this.time * SPLASH_RATE) % 1;
+    // the wind leans the fall. Only the speed changes, the way so far stays: nothing jumps
+    const gust = gustAt(target.x, target.z), v = windVelocity(this.kind.wind);
+    this.gust = this.gust === null ? gust : this.gust + (gust - this.gust) * Math.min(1, dt * 0.8);
+    this.fall[0] = v.x * (0.7 + 0.9 * this.gust); this.fall[2] = v.z * (0.7 + 0.9 * this.gust);
+    this.uniforms.uFall.value.fromArray(this.fall);
     const steps = fallSteps(dist), [a, b] = steps;
     this.ways.forEach((way, i) => {
       const share = SPEEDS[i % SPEEDS.length];

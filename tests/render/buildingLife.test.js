@@ -2,7 +2,9 @@ import { describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
 import { easeOn, findParts, moveParts } from '../../src/render/movingParts.js';
-import { injectWave, prepareWaves, setWave, waveObject, waveOffset, waveUniforms } from '../../src/render/wave.js';
+import { flies, injectWave, prepareWaves, setWave, waveObject, waveOffset, waveUniforms } from '../../src/render/wave.js';
+import { Particles } from '../../src/render/effects.js';
+import { USUAL_WIND, blow } from '../../src/render/wind.js';
 import { EFFECT_KINDS, GRAVITY, buildingEffects, emitEffects, jetOf, modelEffects, runEffects, strikerOf, times } from '../../src/render/buildingEffects.js';
 import { EFFECTS } from '../../src/render/buildingData.js';
 import { OWN_BUILDING_ASSETS, ownBuildingPit } from '../../src/render/assets.js';
@@ -70,6 +72,18 @@ describe('Cloth in the wind', () => {
     }
   });
 
+  it('flags fly with the wind, laundry stays on its line: the length of the cloth goes along with every scale', () => {
+    const { root, n, m } = flag();
+    prepareWaves(root);
+    expect(m.geometry.attributes.aFly.getX(0)).toBe(0); // a node without the name of a flag
+    n.name = 'flag2'; prepareWaves(root);
+    const a = m.geometry.attributes.aWave, swing = new THREE.Vector3().fromBufferAttribute(a, 0).length();
+    expect(m.geometry.attributes.aFly.getX(0) * swing).toBeCloseTo(2, 4); // the plane is 2 long in its own space
+    expect(['flag', 'flag2', 'banner', 'wash1', 'sheet', 'valance3', undefined].map(flies)).toEqual([true, true, true, false, false, false, false]);
+    // the sphere for the check of the view holds the cloth in any direction
+    expect(m.geometry.boundingSphere.radius).toBeGreaterThan(4);
+  });
+
   it('shader: picture and shadow wave together, game time drives both, buildings share the material', () => {
     const a = flag(), b = flag();
     b.m.material = a.m.material;
@@ -80,7 +94,7 @@ describe('Cloth in the wind', () => {
       const s = { uniforms: {}, vertexShader: THREE.ShaderLib[lib].vertexShader, fragmentShader: '' };
       mat.onBeforeCompile(s, null);
       expect(s.uniforms.uWaveTime).toBe(waveUniforms.uWaveTime);
-      expect(s.vertexShader).toContain('transformed += aWave.xyz * kWave(sl)');
+      expect(s.vertexShader).toContain('transformed += aWave.xyz * swing');
     }
     const s = { uniforms: {}, vertexShader: '', fragmentShader: '' };
     injectWave(s, new THREE.MeshStandardMaterial()); expect(s.uniforms.uWaveOn.value).toBe(1);
@@ -93,6 +107,22 @@ describe('Cloth in the wind', () => {
     expect(a.m.material).not.toBe(b.m.material);
     setWave(a.n, 0); setWave(b.n, 1);
     expect(a.m.material.userData.waveOn.value).toBe(0); expect(b.m.material.userData.waveOn.value).toBe(1);
+  });
+});
+
+describe('Smoke in the wind', () => {
+  it('drifts where the wind goes, a dust cloud does not; paused it stands', () => {
+    blow(0, { x: -2, z: 1 }, false);
+    const p = new Particles(new THREE.Scene(), { max: 8 });
+    p.emit({ x: 5, y: 0, z: 5, size: 1, life: 9, color: 0xffffff, drag: 0.35, wind: 0.3 });
+    p.emit({ x: 5, y: 0, z: 5, size: 1, life: 9, color: 0xffffff });
+    p.update(0); expect(p.px[0]).toBe(5);
+    let last = 0;
+    for (let i = 0; i < 120; i++) { p.update(1 / 60); const v = Math.hypot(p.vx[0], p.vz[0]); expect(Math.abs(v - last)).toBeLessThan(0.05); last = v; }
+    const dx = p.px[0] - 5, dz = p.pz[0] - 5;
+    expect(dx).toBeLessThan(-0.1); expect(dz / dx).toBeCloseTo(-0.5, 3);
+    expect(p.px[1]).toBe(5);
+    blow(0, USUAL_WIND, false);
   });
 });
 

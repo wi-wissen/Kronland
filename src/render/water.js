@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { blur121, shoreDistance, flowField, wavePattern, MAX_SHORE } from './waterField.js';
 import { vnoise } from './noise.js';
 import { WaterDecor } from './waterDecor.js';
+import { USUAL_WIND } from './wind.js';
 import { BEAT_S, RINGS_GLSL, SHORE_GLSL, SHORE_TURN, WAVE_GAP, landStretch } from './shore.js';
 
 /** Field values per tile. */
@@ -83,6 +84,8 @@ function waterPlane(f, cell = 8) {
   return g;
 }
 
+/** Direction of the usual wind (length 1), as text for the shader. */
+const WIND = (({ x, z }) => { const l = Math.hypot(x, z); return { x: +(x / l).toFixed(4), z: +(z / l).toFixed(4) }; })(USUAL_WIND);
 const VERT_PARS = 'varying vec3 vWPos;';
 
 const PARS = `
@@ -120,6 +123,9 @@ vec4 wFlow(vec2 p, vec2 v, float scale, float jump) {
 ${SHORE_GLSL}
 ${RINGS_GLSL}
 #endif
+// Place with y along the usual wind and x across it: strokes lie across the wind and run with it. Fixed on purpose: a
+// pattern that turned with the wind would swing around the corner of the map
+vec2 wAcross(vec2 p) { return vec2(dot(p, vec2(${WIND.z}, ${-WIND.x})), dot(p, vec2(${WIND.x}, ${WIND.z}))); }
 // Rings of falling drops: one drop per cell and period
 float wRings(vec2 p, float t) {
   vec2 c = floor(p);
@@ -180,7 +186,7 @@ if (uIce > 0.5) {
   vec4 near = wFlow(P, v, 0.17, 0.0);
   vec4 cross2 = texture2D(uWaves, P.yx * vec2(-0.105, 0.12) + uTime * vec2(0.006, -0.004));
 #else
-  vec4 near = texture2D(uWaves, vec2(P.x * 0.8 - P.y * 0.6, P.y * 0.8 + P.x * 0.6) * vec2(0.1, 0.14) + (slow.gg - 0.5) * 0.15 + uTime * vec2(0.004, 0.011));
+  vec4 near = texture2D(uWaves, wAcross(P) * vec2(0.1, 0.14) + (slow.gg - 0.5) * 0.15 - uTime * vec2(0.004, 0.011));
   vec4 cross2 = slow;
 #endif
   col = mix(uShallow, uMid, smoothstep(0.12, 0.55, body));
@@ -200,13 +206,13 @@ if (uIce > 0.5) {
 #endif
   // Drawn crests: short light strokes on open water, each with a dark stroke below
 #if WATER_DETAIL
-  vec2 cuv = vec2(P.x * 0.8 - P.y * 0.6, P.y * 0.8 + P.x * 0.6); // across the view of the start camera
+  vec2 cuv = wAcross(P);
   cuv += (near.gg - 0.5) * 0.35;
   cuv.y += 1.5 * sin(cuv.x * 0.13 + 2.0 * sin(cuv.y * 0.05)); // the strokes do not all lie the same way
   vec2 cs = vec2(0.085, 0.13), cm = uTime * vec2(0.004, 0.011);
-  float swell = 0.5 + 0.5 * sin(cuv.y * 0.9 + uTime * 0.7 + patchN * 9.0);
-  float crest = texture2D(uWaves, cuv * cs + cm).b;
-  float crestLow = texture2D(uWaves, cuv * cs + cm - vec2(0.0, 0.016)).b;
+  float swell = 0.5 + 0.5 * sin(cuv.y * 0.9 - uTime * 0.7 + patchN * 9.0);
+  float crest = texture2D(uWaves, cuv * cs - cm).b;
+  float crestLow = texture2D(uWaves, cuv * cs - cm - vec2(0.0, 0.016)).b;
   // in groups with calm water between them, so that the repetition of the pattern does not show
   float crestOn = smoothstep(0.5, 1.4, shoreD) * (0.12 + 0.88 * swell) * smoothstep(0.4, 0.61, cross2.g * 0.6 + slow.g * 0.4);
   // some are cut short, some are faint

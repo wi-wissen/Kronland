@@ -724,6 +724,9 @@ export function bridgeAssetModel(src, w, d, owner) {
     // `amount` is in tiles, the body is drawn s times as large
     const cloth = m.geometry.attributes.aWave;
     if (cloth) for (let i = 0; i < cloth.count; i++) cloth.setXYZ(i, cloth.getX(i) / s, cloth.getY(i) / s, cloth.getZ(i) / s);
+    // the length of a flag belongs to the geometry: against the smaller swing it counts more
+    const fly = m.geometry.attributes.aFly;
+    if (fly) for (let i = 0; i < fly.count; i++) fly.setX(i, fly.getX(i) * s);
     body.add(m);
   }
   body.scale.setScalar(s);

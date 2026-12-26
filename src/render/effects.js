@@ -2,6 +2,7 @@
 // All instanced: one draw call per particle kind or display kind, independent of the count.
 
 import * as THREE from 'three';
+import { gustAt, windUniforms, windVelocity } from './wind.js';
 
 // ---------- Particles ----------
 
@@ -115,6 +116,8 @@ void main() {
     this.r2 = new Float32Array(n); this.g2 = new Float32Array(n); this.b2 = new Float32Array(n);
     this.alpha = new Float32Array(n); this.rot = new Float32Array(n); this.spin = new Float32Array(n);
     this.drag = new Float32Array(n); this.lift = new Float32Array(n);
+    /** Share of the wind each particle takes on (0: heavy or sheltered) */
+    this.wind = new Float32Array(n);
     this.alive = 0;
     this.next = 0;
     this.color = new THREE.Color();
@@ -122,7 +125,7 @@ void main() {
 
   /**
    * @param {{ x:number, y:number, z:number, vx?:number, vy?:number, vz?:number, size:number, grow?:number, life:number,
-   *   color:number, color2?:number, alpha?:number, spin?:number, rot?:number, drag?:number, lift?:number }} p
+   *   color:number, color2?:number, alpha?:number, spin?:number, rot?:number, drag?:number, lift?:number, wind?:number }} p
    */
   emit(p) {
     // look for a free slot, otherwise overwrite the oldest
@@ -137,12 +140,13 @@ void main() {
     this.color.setHex(p.color2 ?? p.color);
     this.r2[i] = this.color.r; this.g2[i] = this.color.g; this.b2[i] = this.color.b;
     this.alpha[i] = p.alpha ?? 1; this.rot[i] = p.rot ?? Math.random() * 6.283; this.spin[i] = p.spin ?? (Math.random() - 0.5) * 1.2;
-    this.drag[i] = p.drag ?? 0.8; this.lift[i] = p.lift ?? 0;
+    this.drag[i] = p.drag ?? 0.8; this.lift[i] = p.lift ?? 0; this.wind[i] = p.wind ?? 0;
   }
 
   /** @param {number} dt */
   update(dt) {
     let n = this.alive;
+    const air = windVelocity(windUniforms.uWind.value.z), take = 1 - Math.exp(-1.6 * dt);
     const P = this.aPos.array, C = this.aCol.array, R = this.aRot.array;
     for (let i = 0; i < n; i++) {
       this.age[i] += dt;
@@ -155,6 +159,11 @@ void main() {
       }
       const k = Math.exp(-this.drag[i] * dt);
       this.vx[i] *= k; this.vz[i] *= k; this.vy[i] = this.vy[i] * k + this.lift[i] * dt;
+      if (this.wind[i] > 0) {
+        // light things take on the speed of the air around them, more in a gust
+        const w = this.wind[i] * gusty(this.px[i], this.pz[i]);
+        this.vx[i] += (air.x * w - this.vx[i]) * take; this.vz[i] += (air.z * w - this.vz[i]) * take;
+      }
       this.px[i] += this.vx[i] * dt; this.py[i] += this.vy[i] * dt; this.pz[i] += this.vz[i] * dt;
       this.rot[i] += this.spin[i] * dt;
       const t = this.age[i] / this.life[i];
@@ -177,9 +186,12 @@ void main() {
 
   move(from, to) {
     for (const f of [this.px, this.py, this.pz, this.vx, this.vy, this.vz, this.size, this.grow, this.age, this.life,
-      this.r, this.g, this.b, this.r2, this.g2, this.b2, this.alpha, this.rot, this.spin, this.drag, this.lift]) f[to] = f[from];
+      this.r, this.g, this.b, this.r2, this.g2, this.b2, this.alpha, this.rot, this.spin, this.drag, this.lift, this.wind]) f[to] = f[from];
   }
 }
+
+/** Strength of the wind at a place, about 1 on average: a lull still moves smoke. */
+const gusty = (x, z) => 0.45 + 1.3 * gustAt(x, z);
 
 /** Random in the range ±a. */
 const jit = (a) => (Math.random() - 0.5) * 2 * a;
@@ -230,15 +242,15 @@ export class Effects {
   /** Smoke plume (chimney, damage). dark 0…1 */
   smokePuff(x, y, z, dark = 0, size = 0.28) {
     const c = dark > 0.5 ? 0x3a3734 : dark > 0 ? 0x7a7570 : 0xe2e0dc;
-    this.smoke.emit({ x: x + jit(0.06), y, z: z + jit(0.06), vx: 0.22 + jit(0.1), vy: 0.6 + Math.random() * 0.3, vz: 0.1 + jit(0.1), size, grow: 0.5 + dark * 0.45, life: 2.6 + Math.random() * 1.4 + dark, color: c, color2: dark ? 0x75716c : 0xf4f4f4, alpha: dark ? 0.82 : 0.62, drag: 0.35, lift: 0.08 });
+    this.smoke.emit({ x: x + jit(0.06), y, z: z + jit(0.06), vx: jit(0.1), vy: 0.6 + Math.random() * 0.3, vz: jit(0.1), wind: 0.26, size, grow: 0.5 + dark * 0.45, life: 2.6 + Math.random() * 1.4 + dark, color: c, color2: dark ? 0x75716c : 0xf4f4f4, alpha: dark ? 0.82 : 0.62, drag: 0.35, lift: 0.08 });
   }
 
   /** Flame (burning buildings): bright core, plus an occasional spark. */
   flame(x, y, z, size = 0.32) {
     const s = size * (0.75 + Math.random() * 0.6);
-    this.flames.emit({ x: x + jit(0.15), y, z: z + jit(0.15), vx: jit(0.2), vy: 1.0 + Math.random() * 0.7, vz: jit(0.2), size: s, grow: -s * 0.8, life: 0.5 + Math.random() * 0.35, color: 0xffb030, color2: 0xc02a10, alpha: 0.95, drag: 1.1, spin: jit(2) });
-    this.fire.emit({ x: x + jit(0.1), y: y + 0.1, z: z + jit(0.1), vx: jit(0.15), vy: 1.1 + Math.random() * 0.6, vz: jit(0.15), size: s * 0.7, grow: -s * 0.5, life: 0.4 + Math.random() * 0.3, color: 0xfff6c0, color2: 0xff8a30, alpha: 0.9, drag: 1.1 });
-    if (Math.random() < 0.25) this.fire.emit({ x, y: y + 0.3, z, vx: jit(0.5), vy: 1.6 + Math.random(), vz: jit(0.5), size: 0.06, grow: -0.03, life: 0.9 + Math.random() * 0.6, color: 0xffe080, color2: 0xff7020, alpha: 1, drag: 0.6 });
+    this.flames.emit({ x: x + jit(0.15), y, z: z + jit(0.15), vx: jit(0.2), vy: 1.0 + Math.random() * 0.7, vz: jit(0.2), wind: 0.3, size: s, grow: -s * 0.8, life: 0.5 + Math.random() * 0.35, color: 0xffb030, color2: 0xc02a10, alpha: 0.95, drag: 1.1, spin: jit(2) });
+    this.fire.emit({ x: x + jit(0.1), y: y + 0.1, z: z + jit(0.1), vx: jit(0.15), vy: 1.1 + Math.random() * 0.6, vz: jit(0.15), wind: 0.3, size: s * 0.7, grow: -s * 0.5, life: 0.4 + Math.random() * 0.3, color: 0xfff6c0, color2: 0xff8a30, alpha: 0.9, drag: 1.1 });
+    if (Math.random() < 0.25) this.fire.emit({ x, y: y + 0.3, z, vx: jit(0.5), vy: 1.6 + Math.random(), vz: jit(0.5), wind: 0.4, size: 0.06, grow: -0.03, life: 0.9 + Math.random() * 0.6, color: 0xffe080, color2: 0xff7020, alpha: 1, drag: 0.6 });
   }
 
   /** Tongue of a small tame fire (forge, oven, fire place): stays within `size` tiles, slim towards the top. */
@@ -246,14 +258,14 @@ export class Effects {
     const a = Math.random() * 6.283, k = Math.sqrt(Math.random()), px = x + Math.cos(a) * k * size * 0.42, pz = z + Math.sin(a) * k * size * 0.42;
     // tallest in the middle; the foot stays on the embers: the centre rises half as fast as the tongue grows
     const life = 0.4 + Math.random() * 0.3, h = size * (1.25 - 0.6 * k) * (0.75 + Math.random() * 0.5), grow = (h * 0.55) / life;
-    this.tongues.emit({ x: px, y: y + h * 0.2, z: pz, vy: grow / 2 + size * 0.12, size: h * 0.55, grow, life, color: 0xffffff, color2: 0xffb890, alpha: 1.25, drag: 0, rot: jit(0.16), spin: jit(0.35) });
+    this.tongues.emit({ x: px, y: y + h * 0.2, z: pz, vy: grow / 2 + size * 0.12, wind: 0.09, size: h * 0.55, grow, life, color: 0xffffff, color2: 0xffb890, alpha: 1.25, drag: 0, rot: jit(0.16), spin: jit(0.35) });
     if (Math.random() < 0.3) this.fire.emit({ x: px, y: y + size * 0.15, z: pz, vy: size * 0.5, size: size * 1.1, life: 0.6, color: 0xff9a3c, color2: 0xff6a18, alpha: 0.22, drag: 0.3 });
-    if (Math.random() < 0.03) this.fire.emit({ x: px, y: y + size * 0.5, z: pz, vx: jit(0.15), vy: 0.7 + Math.random() * 0.4, vz: jit(0.15), size: 0.035, grow: -0.012, life: 0.9, color: 0xffe080, color2: 0xff7020, alpha: 1, drag: 0.5 });
+    if (Math.random() < 0.03) this.fire.emit({ x: px, y: y + size * 0.5, z: pz, vx: jit(0.15), vy: 0.7 + Math.random() * 0.4, vz: jit(0.15), wind: 0.3, size: 0.035, grow: -0.012, life: 0.9, color: 0xffe080, color2: 0xff7020, alpha: 1, drag: 0.5 });
   }
 
   /** Steam above a kettle: white, light, gone quickly. */
   steam(x, y, z, size = 0.2) {
-    this.smoke.emit({ x: x + jit(size * 0.4), y, z: z + jit(size * 0.4), vx: 0.08 + jit(0.06), vy: 0.35 + Math.random() * 0.2, vz: jit(0.06), size: size * 0.7, grow: size * 0.9, life: 1.1 + Math.random() * 0.5, color: 0xffffff, color2: 0xffffff, alpha: 0.4, drag: 0.6 });
+    this.smoke.emit({ x: x + jit(size * 0.4), y, z: z + jit(size * 0.4), vx: jit(0.06), vy: 0.35 + Math.random() * 0.2, vz: jit(0.06), wind: 0.16, size: size * 0.7, grow: size * 0.9, life: 1.1 + Math.random() * 0.5, color: 0xffffff, color2: 0xffffff, alpha: 0.4, drag: 0.6 });
   }
 
   /**

@@ -1,8 +1,11 @@
 // Cloth in the wind: flags, pennants, laundry. A node of a building model with `extras.wave = { dir, amount, when? }` has its
 // origin at the pole; `dir` points to the free end (own space of the node), `amount` is the swing in tiles. The motion
 // happens in the vertex shader (also in the shadow), so it costs nothing on the CPU and stops with the game time.
+// All cloth hangs in the one wind of wind.js: flags (nodes named flag…, banner…) fly from their pole with the wind however the
+// house is turned, laundry and awnings are pushed to its side; both stronger in a gust.
 
 import * as THREE from 'three';
+import { WIND_GLSL, windUniforms } from './wind.js';
 
 /** Shared clock (seconds of animation time, set once per frame by the renderer). */
 export const waveUniforms = { uWaveTime: { value: 0 } };
@@ -19,11 +22,14 @@ export function waveOffset(t, time, phase = 0) {
   return e * (Math.sin(WAVE.k1 * t - WAVE.w1 * time + phase) + WAVE.ripple * Math.sin(WAVE.k2 * t - WAVE.w2 * time + phase * 1.7)) / (1 + WAVE.ripple);
 }
 
+/** Cloth on a pole that turns with the wind, by the name of its node; everything else is tied at both ends or hangs. */
+export const flies = (name) => /^(flag|banner)/.test(name ?? '');
+
 const UP = new THREE.Vector3(0, 1, 0);
 
 /**
  * Give the meshes below every wave node the attribute aWave (xyz = full sideways swing in mesh space, w = place along the
- * cloth 0…1). Once per loaded model. @param {THREE.Object3D} root @returns {number} number of meshes
+ * cloth 0…1), and aFly: length of a flying cloth as a multiple of that swing (0: does not turn). Once per loaded model. @param {THREE.Object3D} root @returns {number} number of meshes
  */
 export function prepareWaves(root) {
   let n = 0;
@@ -43,11 +49,13 @@ export function prepareWaves(root) {
     for (const { m, t, toNode } of list) {
       // full swing: tiles → node → mesh (compressed meshes carry a scale)
       const s = side.clone().transformDirection(toNode.clone().invert()).multiplyScalar(w.amount / m.matrixWorld.getMaxScaleOnAxis());
+      const fly = flies(node.name) ? (len * node.matrixWorld.getMaxScaleOnAxis()) / w.amount : 0;
       const a = new Float32Array(t.length * 4);
       for (let i = 0; i < t.length; i++) a.set([s.x, s.y, s.z, Math.max(0, t[i] / len)], i * 4);
       m.geometry.setAttribute('aWave', new THREE.BufferAttribute(a, 4));
+      m.geometry.setAttribute('aFly', new THREE.BufferAttribute(new Float32Array(t.length).fill(fly), 1));
       m.geometry.computeBoundingSphere();
-      m.geometry.boundingSphere.radius += s.length(); // stays visible at the edge of the screen
+      m.geometry.boundingSphere.radius += s.length() * (1 + 2 * fly); // stays visible at the edge of the screen
       n++;
     }
   });
@@ -56,27 +64,49 @@ export function prepareWaves(root) {
 
 const f = (x) => x.toFixed(3);
 const PARS = `
-attribute vec4 aWave; uniform float uWaveTime; uniform float uWaveOn;
+attribute vec4 aWave; attribute float aFly; uniform float uWaveTime; uniform float uWaveOn;
+${WIND_GLSL}
 float kWave(out float slope) {
   float t = aWave.w, ph = modelMatrix[3].x * 1.7 + modelMatrix[3].z * 2.3;
   float a = ${f(WAVE.k1)} * t - ${f(WAVE.w1)} * uWaveTime + ph, b = ${f(WAVE.k2)} * t - ${f(WAVE.w2)} * uWaveTime + ph * 1.7;
-  float e = t * (1.6 - 0.6 * t) * uWaveOn / ${f(1 + WAVE.ripple)};
+  float e = t * (1.6 - 0.6 * t) * uWaveOn * uWind.z * (0.6 + 0.8 * windGust(modelMatrix[3].xz)) / ${f(1 + WAVE.ripple)};
   slope = e * (cos(a) + ${f(WAVE.ripple * WAVE.k2 / WAVE.k1)} * cos(b));
   return e * (sin(a) + ${f(WAVE.ripple)} * sin(b));
+}
+// Wind in the space of the mesh, for flags with a little searching to and fro that a gust pulls straight
+vec3 kWindHere(float search) {
+  float ph = modelMatrix[3].x * 1.7 + modelMatrix[3].z * 2.3, a = search * 0.3 * sin(uWindTime * 0.9 + ph) * (1.0 - 0.7 * windGust(modelMatrix[3].xz)) * min(uWind.z, 1.0);
+  vec2 w = uWind.xy * cos(a) + vec2(-uWind.y, uWind.x) * sin(a);
+  return normalize(vec3(w.x, 0.0, w.y) * mat3(modelMatrix));
 }`;
 const NORMAL = `#include <beginnormal_vertex>
 {
   // light runs over the folds
   float sl; kWave(sl);
   vec3 sd = normalize(aWave.xyz);
-  objectNormal = normalize(objectNormal - cross(vec3(0.0, 1.0, 0.0), sd) * dot(objectNormal, sd) * sl * 0.75);
+  vec3 up = vec3(0.0, 1.0, 0.0), along = cross(up, sd);
+  objectNormal = normalize(objectNormal - along * dot(objectNormal, sd) * sl * 0.75);
+  if (aFly > 0.0) {
+    vec3 w = kWindHere(1.0);
+    float c = dot(along, w), s = dot(cross(up, along), w);
+    objectNormal = objectNormal * c + cross(up, objectNormal) * s + up * objectNormal.y * (1.0 - c);
+  }
 }`;
 const POSITION = `#include <begin_vertex>
-{ float sl; transformed += aWave.xyz * kWave(sl); }`;
+{
+  float sl, swing = kWave(sl); transformed += aWave.xyz * swing;
+  float reach = length(aWave.xyz); vec3 sd = aWave.xyz / max(reach, 1e-6), up = vec3(0.0, 1.0, 0.0);
+  if (aFly > 0.0) {
+    // from the direction in the model to that of the wind; the pole (aWave.w = 0) stays where it is
+    vec3 w = kWindHere(1.0);
+    transformed += (w - cross(up, sd)) * aWave.w * aFly * reach + (cross(w, up) - sd) * reach * swing;
+  } else transformed += aWave.xyz * aWave.w * uWaveOn * dot(sd, kWindHere(0.0)) * uWind.z * (0.35 + 1.3 * windGust(modelMatrix[3].xz));
+}`;
 
 /** Add the motion to a compiled shader (exported for tests). */
 export function injectWave(shader, material) {
   shader.uniforms.uWaveTime = waveUniforms.uWaveTime;
+  Object.assign(shader.uniforms, windUniforms);
   shader.uniforms.uWaveOn = (material.userData.waveOn ??= { value: 1 });
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', `#include <common>${PARS}`)
@@ -89,7 +119,7 @@ function waving(src) {
   const m = src.clone(), prev = src.onBeforeCompile, key = src.customProgramCacheKey();
   // `this`: copies of this material (charred buildings) keep their own strength
   m.onBeforeCompile = function (s, r) { prev.call(this, s, r); injectWave(s, this); };
-  m.customProgramCacheKey = () => `${key}|kwave1`;
+  m.customProgramCacheKey = () => `${key}|kwave2`;
   return m;
 }
 const shared = new WeakMap();
