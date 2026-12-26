@@ -9,18 +9,29 @@ vec3 packZ(float z) { vec3 e = fract(z * vec3(1.0, 255.0, 65025.0)); e -= e.yzz 
 float unpackZ(vec3 e) { return dot(e, vec3(1.0, 1.0 / 255.0, 1.0 / 65025.0)); }`;
 const LINEAR = 'float linear(float d) { return uNearFar.x * uNearFar.y / (uNearFar.y - d * (uNearFar.y - uNearFar.x)); }';
 
-/** Distance and share in one small picture: the shade reads it many times. Beyond uReach everything counts as far away. */
+/**
+ * Distance and share in one small picture: the shade reads it many times. Beyond uReach everything counts as far away.
+ * At half size (uStep 2) the middle of a point is the corner of four pixels: which one a normal read returns changes from
+ * row to row and gives stripes. So exactly one pixel is taken by number, and SHADE counts with the place of that pixel.
+ */
 export const PREPARE = `
-uniform sampler2D tDepth, tScene; uniform vec2 uNearFar; uniform float uReach; varying vec2 vUv;
+uniform sampler2D tDepth, tScene; uniform vec2 uNearFar; uniform float uReach, uStep;
 ${PACK}
 ${LINEAR}
-void main() { gl_FragColor = vec4(packZ(min(linear(texture2D(tDepth, vUv).x) / uReach, 0.9999)), texture2D(tScene, vUv).a); }`;
+void main() {
+  ivec2 q = min(ivec2(gl_FragCoord.xy) * int(uStep), textureSize(tDepth, 0) - 1);
+  gl_FragColor = vec4(packZ(min(linear(texelFetch(tDepth, q, 0).x) / uReach, 0.9999)), texelFetch(tScene, q, 0).a);
+}`;
 
 /** Shade in corners in two sizes: folds, beams and feet; houses and trees on the ground. */
 export const SHADE = `
-uniform sampler2D tNear; uniform vec2 uTan, uPx; uniform vec3 uUp; uniform float uReach; varying vec2 vUv;
+uniform sampler2D tNear; uniform vec2 uTan, uPx, uFull; uniform vec3 uUp; uniform float uReach, uStep; varying vec2 vUv;
 ${PACK}
-vec4 at(vec2 p) { vec4 t = texture2D(tNear, p); float z = unpackZ(t.rgb) * uReach; return vec4((p * 2.0 - 1.0) * uTan * z, z, t.a); }
+vec4 at(vec2 p) {
+  vec2 i = floor(clamp(p, vec2(0.0), 1.0 - uPx * 0.5) / uPx); // the point that is read, and the pixel it stands for
+  vec4 t = texture2D(tNear, (i + 0.5) * uPx); float z = unpackZ(t.rgb) * uReach;
+  return vec4(((i * uStep + 0.5) * uFull * 2.0 - 1.0) * uTan * z, z, t.a);
+}
 void main() {
   vec4 me = at(vUv); vec3 p = me.xyz;
   if (p.z > uReach * 0.98 || me.w < 0.1) { gl_FragColor = vec4(1.0); return; }
