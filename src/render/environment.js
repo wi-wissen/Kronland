@@ -2,19 +2,19 @@
 
 import * as THREE from 'three';
 
-/** Weather-dependent mood: sky top/horizon, fog, light. */
+/** Weather-dependent mood: sky top/horizon, fog, light; env: strength of the sky in reflections (wet roofs in the rain). */
 export const MOODS = {
   summer: {
     zenith: 0x4f8fd6, horizon: 0xcfe3ef, ground: 0xb9cdb0, fog: 0xc6dbe6, fogNear: 95, fogFar: 230,
-    hemiSky: 0xdcebff, hemiGround: 0x7a6440, hemi: 1.05, sun: 0xfff1d8, sunI: 2.6, exposure: 1.0,
+    hemiSky: 0xbfd8ff, hemiGround: 0x7a6040, hemi: 1.12, sun: 0xffe2b0, sunI: 3.0, exposure: 1.0, env: 0.35,
   },
   rain: {
     zenith: 0x6a7c8c, horizon: 0xa9b4bc, ground: 0x8e989c, fog: 0x9eaab2, fogNear: 60, fogFar: 170,
-    hemiSky: 0xc4ccd4, hemiGround: 0x5a5448, hemi: 1.15, sun: 0xd8dde4, sunI: 1.25, exposure: 0.95,
+    hemiSky: 0xc2d2e2, hemiGround: 0x5c5a58, hemi: 1.75, sun: 0xd4deea, sunI: 1.0, exposure: 1.12, env: 0.75,
   },
   winter: {
     zenith: 0x7da6cf, horizon: 0xe4edf4, ground: 0xd6dee6, fog: 0xdbe5ee, fogNear: 85, fogFar: 210,
-    hemiSky: 0xe8f0ff, hemiGround: 0x8c8a90, hemi: 1.1, sun: 0xfff6ea, sunI: 2.1, exposure: 0.95,
+    hemiSky: 0xcfe0ff, hemiGround: 0x8a8c9c, hemi: 1.05, sun: 0xffe8c8, sunI: 2.3, exposure: 0.95, env: 0.35,
   },
 };
 
@@ -127,7 +127,7 @@ void main() {
     if (this.envTarget) this.envTarget.dispose();
     this.envTarget = rt;
     this.scene.environment = rt.texture;
-    this.scene.environmentIntensity = 0.35;
+    this.scene.environmentIntensity = this.mood.env;
     sky.material.dispose();
     pm.dispose();
   }
