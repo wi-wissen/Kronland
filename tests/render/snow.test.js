@@ -56,6 +56,15 @@ describe('Snow cover on buildings', () => {
     }
   });
 
+  it('takes the lit panes from the mask of the model, by colour only without one', () => {
+    const f = compile(snowMaterial(new THREE.MeshStandardMaterial())).fragmentShader;
+    expect(f.indexOf('smoothstep(0.74, 0.9, c.r)')).toBeGreaterThan(f.indexOf('#ifndef USE_ROUGHNESSMAP'));
+    // read once, after three.js has fetched it
+    expect(f.indexOf('texelRoughness.r')).toBeGreaterThan(f.indexOf('#include <roughnessmap_fragment>'));
+    expect(f).toContain('metalness * texelRoughness.b');
+    expect(f).not.toContain('texture2D(roughnessMap');
+  });
+
   it('keeps the player colour free of snow', () => {
     const s = compile(snowMaterial(teamMaterial(new THREE.MeshStandardMaterial(), 0)));
     expect(s.uniforms.uTeam).toBeTruthy();

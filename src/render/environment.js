@@ -186,6 +186,7 @@ void main() {
 
   dispose() {
     this.envTarget?.dispose();
+    this.sun.shadow.dispose(); // its map is no part of the scene graph: every restart left two textures behind
     this.sky.geometry.dispose();
     this.sky.material.dispose();
   }
