@@ -68,9 +68,15 @@ describe('lawn around the camera', () => {
   });
 
   it('"low" has the map for the ground, but no blades', () => {
-    const { lawn } = world('low');
+    const { lawn, terrain } = world('low');
     expect(lawn.meshes).toEqual([]);
     expect(lawn.data.some((v) => v > 0)).toBe(true);
+    // the zones reach every corner of the mesh: on "low" the rocks append none of their own (cliffDetail 1)
+    const { aTall, position } = terrain.geometry.attributes;
+    expect(terrain.cliff.points.length).toBe(0);
+    expect(aTall.count).toBe(position.count);
+    const k = Math.round((12 + terrain.M) * terrain.R) * terrain.GW + Math.round((12 + terrain.M) * terrain.R);
+    expect(aTall.array[k]).toBeCloseTo(texel(lawn, 12, 12)[1] / 255, 5);
     lawn.update(all, new THREE.Vector3(16, 8, 16));
   });
 });
