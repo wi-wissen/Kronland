@@ -9,6 +9,7 @@ import { Rain } from './rain.js';
 import { Lightning, STRENGTH as LIGHTNING } from './lightning.js';
 import { settleWet } from './puddles.js';
 import { Environment } from './environment.js';
+import { skyInView } from './horizon.js';
 import { getQuality } from './quality.js';
 import {
   treeLodVariants, stumpVariant, scatterKinds, depositModel, shaftMarker, spotMarker, markerUniforms, rng,
@@ -152,8 +153,8 @@ export class Renderer {
     this.items = new ItemLayer(this.scene, this.terrain, patchFogTree);
     // Draw terrain and water in tiles: areas outside the screen drop out
     this.terrainChunks = splitGridMesh(this.terrain.mesh, 24);
-    this.waterChunks = splitGridMesh(this.water.mesh, 32);
-    this.scene.add(this.terrainChunks, this.waterChunks);
+    this.waterChunks = splitGridMesh(this.water.mesh, 48);
+    this.scene.add(this.terrainChunks, this.waterChunks, this.water.far.mesh);
     this.scene.add(this.water.decor.build(sim.bridgeSites ?? []));
     patchFog(this.water.decor.material);
     patchFog(this.water.decor.ringMaterial);
@@ -1315,6 +1316,8 @@ export class Renderer {
     const eff = (d) => effectiveDistance(d, cam.fov, bias);
     blow(Math.max(0, Math.min(0.2, this.time - (this.windTime ?? this.time))));
     this.windTime = this.time;
+    this.water.far.update(this.frustum);
+    this.env.sky.visible = skyInView(cam, this.terrain.surfaceY);
     this.natureUniforms.uRain.value = this.terrain.uniforms.uWet.value;
     this.terrain.uniforms.uLawn.value = this.lawn?.reach ? this.natureUniforms.uLawn.value : 0;
     // small decoration: shrinks into the ground in the shader with distance; chunks drop out as soon as they lie entirely behind

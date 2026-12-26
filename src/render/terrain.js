@@ -124,11 +124,13 @@ export class Terrain {
       const d = Math.max(Math.abs(i - ci), Math.abs(j - cj));
       if (d === 0) return base;
       const n = fbm2(i * 0.11, j * 0.11, 9);
-      if (base < this.waterLevelY + 0.2) return Math.min(base, this.waterLevelY - 0.3) - d * 0.06; // sea continues
-      // land: gently rising hills as a map frame
+      if (base < this.waterLevelY + 0.2) return Math.min(base, this.waterLevelY - 0.3) - 2.5 * smooth(0, M, d); // sea continues, down to the depth of the open sea (water.js)
       // land: gently rising, wooded hills as a map frame (below the snow line)
       const v = base + Math.min(1, d / 10) * (1.2 + n * 3.5) * smooth(0, 14, d) + (n - 0.5) * 0.4 * Math.min(1, d / 3);
-      return Math.min(v, Math.max(base, this.waterLevelY + 6.5));
+      const hill = Math.min(v, Math.max(base, this.waterLevelY + 6.5));
+      // at its end the land goes down to the sea in a round, ragged coast (it used to be cut off in the air)
+      const left = M - Math.hypot(i - ci, j - cj) + (n - 0.5) * M * 0.35, coast = smooth(M * 0.04, M * 0.5, left), sea = this.waterLevelY - 2.9;
+      return sea + (hill - sea) * coast;
     };
     this.outer = outer;
     // compute the extended corner grid once (edge + 2 for the Catmull-Rom neighbours)
@@ -294,7 +296,9 @@ export class Terrain {
     let sand = 0;
     // sand only on the shore: strip along the rounded bank (no tile steps), its width varies with noise – in places the
     // grass comes down to the water, in bays there is a small beach
-    const land = -sampleField(this.shore, x, z), width = 0.1 + 1.5 * smooth(0.35, 0.75, n2);
+    const inland = -sampleField(this.shore, x, z), width = 0.1 + 1.5 * smooth(0.35, 0.75, n2);
+    // (the coast beyond the map is unknown to it: there the height tells)
+    const land = outside > 1 ? Math.min(3, above * 2.4) : inland;
     if (land < 2) sand = smooth(width + 0.55, width - 0.5, land) * smooth(0.55, 0.25, above);
     // earth: scattered patches, slope feet, scree below cliffs
     let dirt = smooth(0.66, 0.8, n1 * 0.6 + n3 * 0.4) * 0.7 + smooth(0.12, 0.26, slope) * (1 - rock) * 0.42;

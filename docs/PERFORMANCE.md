@@ -372,6 +372,10 @@ python3 scripts/look/sheet.py bogen.jpg 2 900 vorher=alt/summer-play.png nachher
 ```
 
 - Blickpunkte: `far` (Abstand 68), `play` (28), `near` (11), `flat` und `meadow` (6, flach über den Boden); weitere mit `--more`.
+- **Bildzeit:** `node scripts/look/ab.mjs <alt>,<neu> test-results/look --tier medium --views far,play` zeichnet mehrere Builds in einem
+  Browser Bild für Bild im Wechsel und nennt Median und Minimum. Getrennte Läufe desselben Builds unterscheiden sich ohne Grafikkarte um bis
+  zu ein Viertel, im Wechsel bleiben einige Prozent Unschärfe. Nichts anderes nebenher laufen lassen.
+- Eine Neigung (`pitch`) aus `--more` gilt auch für die folgenden Blickpunkte: flache Ansichten zuletzt nennen.
 - `costs.json`: Zeichenaufrufe und Dreiecke je Bild. `--time` misst die Bildzeit mit; ohne Grafikkarte zählt davon nur das
   Verhältnis zweier Builds auf derselben, sonst unbelasteten Maschine.
 - Der Zufall ist festgelegt: Rauch und Haltungen sind in beiden Fassungen gleich. Ein älterer Build kommt aus einer Kopie von `dist/`.

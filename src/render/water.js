@@ -11,6 +11,8 @@ import * as THREE from 'three';
 import { blur121, shoreDistance, flowField, wavePattern, MAX_SHORE } from './waterField.js';
 import { vnoise } from './noise.js';
 import { WaterDecor } from './waterDecor.js';
+import { FarSea } from './horizon.js';
+import './cloudShadow.js'; // kCloudSun()
 import { BEAT_S, RINGS_GLSL, SHORE_GLSL, SHORE_TURN, WAVE_GAP, landStretch } from './shore.js';
 
 /** Field values per tile. */
@@ -158,11 +160,15 @@ const COLOUR = `
 vec4 field = texture2D(uField, (vWPos.xz - uOrigin) / uSize);
 float depth = field.r, shoreD = field.g;
 vec2 P = vWPos.xz;
-float wSpark = 0.0;
+float wSpark = 0.0, wEye = distance(cameraPosition, vWPos);
 vec3 col;
 float alpha;
 if (uIce > 0.5) {
-  col = iceColour(P, depth, shoreD);
+  // Cracks and frost are finer than a pixel far away and would only flicker: there large pale fields on the mean blue of the ice
+  float calm = smoothstep(75.0, 150.0, wEye) * smoothstep(0.5, 2.0, shoreD);
+  col = vec3(0.0);
+  if (calm < 1.0) col = iceColour(P, depth, shoreD);
+  if (calm > 0.0) col = mix(col, mix(vec3(0.07, 0.2, 0.37), vec3(0.3, 0.48, 0.63), smoothstep(0.3, 0.8, wNoise(P * 0.035) * 0.65 + wNoise(P * 0.09 + 5.0) * 0.35)), calm);
   alpha = mix(0.86, 0.98, smoothstep(0.0, 1.2, depth));
   alpha = mix(1.0, alpha, smoothstep(0.1, 0.5, shoreD)) * smoothstep(-0.8, -0.5, shoreD);
 } else {
@@ -281,6 +287,11 @@ if (uIce > 0.5) {
 #endif
 }
 diffuseColor.rgb = col;
+// beyond the terrain there is no ground under the sea
+alpha = max(alpha, smoothstep(2.2, 2.9, depth));
+// far away the glitter would only flicker, and the shadows of the clouds lie there like a pattern: the sea calms down
+wSpark *= 1.0 - smoothstep(70.0, 150.0, wEye);
+if (wEye > 100.0) diffuseColor.rgb /= mix(1.0, mix(1.0, kCloudSun(), 0.6), smoothstep(100.0, 210.0, wEye));
 diffuseColor.a = alpha;
 if (alpha < 0.004) discard;
 `;
@@ -344,6 +355,8 @@ gl_FragColor = vec4(gl_FragColor.rgb + uSunColor * wSpark, max(gl_FragColor.a, w
     m.renderOrder = 2;
     m.name = 'water';
     this.mesh = m;
+    /** The sea beyond this plane */
+    this.far = new FarSea(mat, f, terrain.surfaceY);
     /** Water lilies, stones and foam rings */
     this.decor = new WaterDecor(this, quality);
     this.setWeather('summer');
@@ -375,6 +388,7 @@ gl_FragColor = vec4(gl_FragColor.rgb + uSunColor * wSpark, max(gl_FragColor.a, w
 
   dispose() {
     this.mesh.geometry.dispose();
+    this.far.dispose();
     this.material.dispose();
     this.fieldTex.dispose();
     if (this.terrain.uniforms.uField.value === this.fieldTex) { this.terrain.uniforms.uField.value = null; this.terrain.uniforms.uShoreOn.value = 0; }
