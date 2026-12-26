@@ -43,3 +43,33 @@ test('Finish: a picture on medium, straight to the screen on low, and back', asy
   expect(Math.abs(a.mean - c.mean)).toBeLessThan(6);
   expect(errors).toEqual([]);
 });
+
+test('Finish: a plain slope gets no shade of its own (half size, even and odd windows)', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto(playUrl('?seed=42&quality=medium&no-models'));
+  await page.waitForFunction(() => window.__kronland?.renderer?.frameNo > 2, null, { timeout: 120_000 });
+  const darkest = await page.evaluate(() => {
+    const e = window.__kronland, r = e.renderer, f = r.finish;
+    e.paused = true;
+    const { quad, flat, last } = f;
+    const scene = new flat.constructor();
+    const plain = new last.constructor({ vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }' });
+    scene.add(new quad.constructor(new quad.geometry.constructor(400, 400), plain));
+    const eye = r.rig.camera.clone();
+    eye.position.set(1, -9, 11); eye.lookAt(0, 0, 0); eye.updateMatrixWorld();
+    const out = [];
+    for (const [w, h] of [[640, 360], [641, 359]]) {
+      r.setSize(w, h);
+      f.render(scene, eye);
+      const { width, height } = f.soft, px = new Uint8Array(width * height * 4);
+      r.renderer.readRenderTargetPixels(f.soft, 0, 0, width, height, px);
+      let min = 255;
+      // without the outermost points: there the picture ends
+      for (let y = 2; y < height - 2; y++) for (let x = 2; x < width - 2; x++) min = Math.min(min, px[(y * width + x) * 4]);
+      out.push(min);
+    }
+    return out;
+  });
+  for (const min of darkest) expect(min).toBeGreaterThan(252);
+});
