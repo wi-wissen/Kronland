@@ -1,12 +1,21 @@
-// Snow cover on buildings in winter: surfaces facing up (roofs, wall tops, scaffolding boards) turn white, walls stay
+// Weather on buildings. Snow cover in winter: surfaces facing up (roofs, wall tops, scaffolding boards) turn white, walls stay
 // free. Shader addition on a copy of the material (the shared model materials are also used by things that must not
 // get snow: resource piles, figures). One shared uniform (`snowUniforms.uBldSnow`, 0…1) lets the snow settle and
 // thaw; charred buildings lose it (`userData.snowMelt`, set by the renderer), the player colour stays free.
+// Same shader: wet roofs in the rain (uBldWet) and light in the windows when the day is dark (uLamp).
 
 import * as THREE from 'three';
 
 /** Amount of snow on all buildings, 0 (none) … 1 (winter). */
-export const snowUniforms = { uBldSnow: { value: 0 } };
+export const snowUniforms = {
+  uBldSnow: { value: 0 },
+  /** Wetness of roofs and wall tops, 0…1 (rain) */
+  uBldWet: { value: 0 },
+  /** Light in the windows, 0…1 */
+  uLamp: { value: 0.25 },
+};
+/** Light in the windows per weather. */
+export const LAMPS = { summer: 0.25, rain: 1, winter: 0.7 };
 
 /** Seconds until the snow has settled or thawed after a change of weather. */
 export const SNOW_SETTLE_S = 5;
@@ -26,7 +35,7 @@ vSnowH = vSnowP.y - modelMatrix[3].y; // height above the ground of the building
   vSnowN = sm * (objectNormal / max(vec3(dot(sm[0], sm[0]), dot(sm[1], sm[1]), dot(sm[2], sm[2])), 1e-6));
 }`;
 const FRAG_PARS = `
-uniform float uBldSnow; uniform float uSnowMelt;
+uniform float uBldSnow; uniform float uSnowMelt; uniform float uBldWet; uniform float uLamp;
 varying vec3 vSnowP; varying vec3 vSnowN; varying float vSnowH;
 float kSnowHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float kSnowNoise(vec2 p) {
@@ -49,9 +58,30 @@ if (uBldSnow > 0.001) {
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 1.0), k * mix(0.8, 0.95, smoothstep(0.7, 0.95, up)));
 }`;
 
+/**
+ * Lit panes: the models have no material of their own for them, but only panes are both exactly upright and evenly
+ * painted in this warm yellow (thatch leans, sunflowers have less blue). Before the snow, on the painted colour.
+ */
+const LAMP = `
+float kLamp = 0.0;
+if (uLamp > 0.0) {
+  vec3 c = sqrt(diffuseColor.rgb);
+  kLamp = smoothstep(0.74, 0.9, c.r) * smoothstep(0.42, 0.6, c.g) * (1.0 - smoothstep(0.88, 0.94, c.g)) * smoothstep(0.26, 0.4, c.r - c.b)
+    * smoothstep(0.14, 0.26, c.b) * (1.0 - smoothstep(0.05, 0.14, abs(normalize(vSnowN).y))) * uLamp * (1.0 - uSnowMelt);
+}`;
+/** Rain: darker and smooth where water lies, so that roofs mirror the sky. */
+const WET = `
+if (uBldWet > 0.0) {
+  float kWet = uBldWet * smoothstep(0.1, 0.55, normalize(vSnowN).y);
+  roughnessFactor = mix(roughnessFactor, 0.3, kWet * 0.85);
+  diffuseColor.rgb *= 1.0 - 0.18 * kWet;
+}`;
+
 /** Add the snow to a compiled shader (exported for tests). */
 export function injectSnow(shader, material) {
   shader.uniforms.uBldSnow = snowUniforms.uBldSnow;
+  shader.uniforms.uBldWet = snowUniforms.uBldWet;
+  shader.uniforms.uLamp = snowUniforms.uLamp;
   shader.uniforms.uSnowMelt = (material.userData.snowMelt ??= { value: 0 });
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', `#include <common>${PARS}`)
@@ -59,7 +89,9 @@ export function injectSnow(shader, material) {
   // after map, vertex colour and player colour, before lighting
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>${FRAG_PARS}`)
-    .replace('#include <alphatest_fragment>', `${frag(shader.fragmentShader.includes('kTeamW'))}\n#include <alphatest_fragment>`);
+    .replace('#include <alphatest_fragment>', `${LAMP}${frag(shader.fragmentShader.includes('kTeamW'))}\n#include <alphatest_fragment>`)
+    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>${WET}`)
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(3.0, 1.55, 0.42) * kLamp;');
 }
 
 /**
@@ -78,7 +110,7 @@ export function snowMaterial(src) {
     prev.call(this, s, r);
     injectSnow(s, this);
   };
-  m.customProgramCacheKey = () => `${prevKey}|ksnow2`;
+  m.customProgramCacheKey = () => `${prevKey}|ksnow3`;
   mats.set(src, m);
   snowy.add(m);
   snowMaterials.push(m);

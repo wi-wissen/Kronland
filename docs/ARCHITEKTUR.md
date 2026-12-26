@@ -564,3 +564,19 @@ Schritte und seitliche Bewegung = Touchpad (verschiebt die Karte, Alt + Wischen 
 laufendes Wischen bleibt 600 ms ein Touchpad (Auslaufen). Das bleibt eine Schätzung: Die Einstellung `wheelDevice`
 (Automatisch, Maus, Touchpad) legt es fest. Alt + linke Taste ziehen dreht und neigt wie die rechte Taste, damit
 Laptops ohne mittlere und bequeme rechte Taste die Kamera ganz steuern können.
+
+## Licht und Bildabschluss
+
+- **Stimmung je Wetter** (`MOODS` in `src/render/environment.js`): warme Sonne gegen kühles Himmelslicht, gilt auf allen Grafikstufen.
+- **Fenster und Nässe** (`src/render/snow.js`, im selben Shader wie der Schnee): Scheiben leuchten je Wetter (`LAMPS`), im Regen sind
+  Dächer dunkler und spiegeln den Himmel. Die Modelle haben kein eigenes Scheibenmaterial; erkannt werden sie an ihrem Gelb **und** daran,
+  dass sie genau senkrecht stehen (Stroh ist geneigt). Verkohlte Häuser sind dunkel.
+- **Bildabschluss** (`src/render/finish.js`, `finishShaders.js`), nur „mittel“ und „hoch“: Die Szene wird in ein Zwischenbild mit Tiefe
+  gezeichnet, danach folgen sieben Vollbild-Schritte: weicher Schatten in Ecken (`shade`, auf „mittel“ in halber Größe), Leuchten von
+  Feuer und Fenstern (`glow`), Farbstimmung (`tone`, `FINISH_MOODS`). „Niedrig“ zeichnet direkt auf den Schirm.
+- **Wer am Eckenschatten teilnimmt**, steht im Alpha des Zwischenbilds: 1 feste Dinge, 0,5 dünne (`material.userData.thin = true`, z. B.
+  Gras: nimmt Schatten an, wirft keinen), 0 was darüberliegt. Rauch, Balken und Marker löschen ihn von selbst (`markMaterial`), der Nebel
+  des Krieges blendet ihn aus (`fog.js`). Die Zeichenfläche ist deshalb undurchsichtig angelegt.
+- **Ausprobieren:** `?finish=0` ohne alles, `?finish=shade,glow,tone` einzelne Teile.
+- **Kosten** (Vergleichssiedlung, 960×600, ohne Grafikkarte): „mittel“ +7 Zeichenaufrufe, Dreiecke und Bildzeit gleich
+  (984 → 982 ms), „niedrig“ unverändert. Auf echter Grafikkarte und echtem Handy nicht gemessen.

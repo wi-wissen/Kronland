@@ -45,6 +45,11 @@ try {
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block' });
     page.setDefaultTimeout(120_000);
     page.on('pageerror', (e) => console.error('page error:', e.message));
+    // files still on their way (models are fetched when they are first needed)
+    const open = new Set();
+    let last = Date.now();
+    page.on('request', (r) => { if (!r.url().startsWith('blob:')) { open.add(r); last = Date.now(); } });
+    for (const ev of /** @type {const} */ (['requestfinished', 'requestfailed'])) page.on(ev, (r) => { open.delete(r); last = Date.now(); });
     page.on('console', (m) => { if (m.type() === 'error' || /THREE|shader/i.test(m.text())) console.error('console:', m.text().slice(0, 1500)); });
     await page.addInitScript(() => {
       // Seeded random numbers; a graphics card by name, otherwise "low" is reduced further for software WebGL
@@ -69,15 +74,26 @@ try {
     for (const name of views) {
       const v = VIEWS[name];
       if (!v) throw new Error('Unknown view: ' + name);
-      const res = await page.evaluate(async ({ v, w, h, timed }) => {
+      await page.evaluate(({ v, w, h }) => {
         const e = /** @type {any} */ (window).__kronland, r = e.renderer, hq = e.sim.findBuilding(0, 'headquarters');
         cancelAnimationFrame(e.raf);
         r.rig.yaw = v.yaw; r.rig.dist = v.dist; if (v.pitch) r.rig.pitch = v.pitch;
         r.rig.lookAt(hq.x + hq.w / 2 + v.x, hq.y + hq.h / 2 + v.z);
-        const sleep = (ms) => new Promise((f) => setTimeout(f, ms));
-        // small pictures until smoke has risen and all models have arrived
-        r.setSize(w, h); window.draw(0.05); await sleep(2500);
+        r.setSize(w, h); window.draw(0.05);
         r.setSize(Math.round(w / 8), Math.round(h / 8));
+      }, { v, w, h });
+      // Small pictures until every model has arrived: one load can trigger the next (far levels first, then the original),
+      // and a missing near model would make the comparison unfair. Three quiet rounds in a row count as done.
+      let quiet = 0;
+      for (const end = Date.now() + 90_000; quiet < 3;) {
+        if (Date.now() > end) throw new Error(`${weather} ${name}: models still loading after 90 s`);
+        await page.evaluate(() => window.draw(0.0001));
+        await new Promise((f) => setTimeout(f, 700));
+        quiet = !open.size && Date.now() - last > 600 ? quiet + 1 : 0;
+      }
+      const res = await page.evaluate(async ({ w, h, timed }) => {
+        const e = /** @type {any} */ (window).__kronland, r = e.renderer;
+        const sleep = (ms) => new Promise((f) => setTimeout(f, ms));
         for (let i = 0; i < 24; i++) { window.draw(0.15); if (i % 8 === 0) await sleep(300); }
         r.setSize(w, h);
         for (let i = 0; i < 2; i++) { window.draw(0.05); await sleep(700); }
@@ -90,7 +106,7 @@ try {
           times.sort((a, b) => a - b);
         }
         return { png, calls: st.calls, triangles: st.triangles, ...(timed ? { ms: Math.round(times[2]) } : {}), programs: r.renderer.info.programs.length, textures: r.renderer.info.memory.textures };
-      }, { v, w, h, timed });
+      }, { w, h, timed });
       writeFileSync(join(out, `${weather}-${name}.png`), Buffer.from(res.png.split(',')[1], 'base64'));
       const { png: _png, ...cost } = res;
       costs[`${weather}-${name}`] = cost;

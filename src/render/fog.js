@@ -74,6 +74,9 @@ if (kFowOn > 0.5) {
   vec3 kDark = vec3(0.018, 0.02, 0.028) + vec3(0.035, 0.038, 0.05) * kN * kN;
   gl_FragColor.rgb = mix(kDark, kC, kExp);
   kFowShade = kExp * mix(0.35, 1.0, kVis);
+#ifdef OPAQUE
+  gl_FragColor.a = kFowShade; // no shade in corners inside the fog (finish.js); without a finish the alpha is not used
+#endif
 }`;
 
 /** Insert code before the last closing brace (end of main). */
