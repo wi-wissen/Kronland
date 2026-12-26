@@ -61,14 +61,57 @@ export const CALM_GLSL = /* glsl */`
 float kCalmAt(float far) { return smoothstep(0.25, 0.9, far); }`;
 
 /**
- * GLSL for the vertex shader of everything that grows: ground below a place from two textures of the terrain (Terrain.groundTextures)
- * and the colour of the grass there – the lines of the ground above, with the middle of the picture in place of its pixel.
+ * GLSL: the map of the lawn (sward.js) at a place – r: may grass grow, g: 0 short … 1 tall, b: shade that tall grass throws – and the colour of
+ * its zones: short lawn sunny and yellowish, tall grass deep green. Read by the ground and by the cover below, so blades and ground agree.
  */
+export const ZONE_GLSL = /* glsl */`
+vec4 kLawnAt(sampler2D t, vec2 p, vec2 mapSize) {
+  vec2 o = max(-p, p - mapSize);
+  return mix(texture2D(t, p / mapSize), vec4(1.0, 0.35, 0.0, 0.0), smoothstep(-0.5, 1.5, max(o.x, o.y)));
+}
+vec3 kZoneColour(vec3 c, vec4 lawn) {
+  c *= mix(vec3(1.17, 1.09, 0.84), vec3(0.72, 0.85, 0.78), smoothstep(0.2, 0.75, lawn.g));
+  return c * (1.0 - 0.5 * lawn.b);
+}`;
+
+/**
+ * Fragment shader that draws the cover: for every place the colour of the grass (as its root, 8 bit are enough then) and how high it grows.
+ * Nothing in it changes from frame to frame, so it is drawn once instead of being worked out at every corner of every blade. The colour comes from
+ * the lines of the ground above and from the same picture: dabs and patches of the painted ground live on in the blades.
+ */
+export const coverShader = (lite) => /* glsl */`
+precision highp float;
+varying vec2 vPlace;
+uniform sampler2D tSplat, tMacro, tGrass, tLawn;
+uniform vec4 uGround; uniform vec2 uMapSize; uniform float uRep, uLod;
+${GRASS_TONE_GLSL}
+${ZONE_GLSL}
+vec3 picture(vec2 uv) { return textureLod(tGrass, uv, uLod).rgb; }
+void main() {
+  vec2 p = vPlace;
+  // r: painted meadow, g: earth, b: nothing grows (sand, rock, snow, water), a: woods
+  vec4 s = texture2D(tSplat, ((p + uGround.x) * uGround.y + 0.5) / uGround.zw), lawn = kLawnAt(tLawn, p, uMapSize);
+  vec4 n0 = kMacro0(tMacro, p), n1 = kMacro1(tMacro, p), n2 = kMacro2(tMacro, p);
+  float sun, wood = kWoodOf(s.a, n2), dirt = kDirtOf(s.g, kEdgeOf(n2));
+  vec3 tone = kGrassTone(n0, n1, n2, sun), base = vec3(${GRASS_PICTURE.join(', ')});
+  vec2 uv = p * uRep;
+  ${lite ? 'vec3 c = picture(uv) * (0.55 + 1.7 * picture(mat2(0.8, -0.6, 0.6, 0.8) * uv * 0.37).g);' : 'vec3 c = mix(picture(uv), picture(mat2(0.8, -0.6, 0.6, 0.8) * uv * 0.43 + vec2(0.31, 0.17)), smoothstep(0.35, 0.65, n0.g));'}
+  // a strip of blades covers many strokes of the picture: more contrast makes up for the mean
+  c = max(base * 0.4, base + (c - base) * 1.6);
+  c = kGrassColour(c, tone, wood, 0.0);
+  c = mix(c, c * vec3(1.12, 1.06, 0.95), smoothstep(0.25, 0.65, s.r * smoothstep(0.42, 0.66, n1.b)));
+  c = kDryColour(c, smoothstep(0.05, 0.45, dirt));
+  c = kGroundShade(kZoneColour(c, lawn), p, n0, 0.0, 0.0, uMapSize);
+  float grow = (1.0 - smoothstep(0.42, 0.62, dirt)) * (1.0 - smoothstep(0.15, 0.5, s.b)) * (1.0 - 0.45 * wood) * smoothstep(0.3, 0.7, lawn.r);
+  gl_FragColor = vec4(sqrt(clamp(c, 0.0, 1.0)), grow * mix(0.3, 1.0, lawn.g));
+}`;
+
+/** GLSL for the vertex shader of everything that grows: height and normal of the ground (Terrain.groundTextures), colour and growth (cover above). */
 export const GROUND_GLSL = /* glsl */`
-uniform highp sampler2D tGround; uniform sampler2D tSplat, tMacro, tTrack;
-uniform vec4 uGround; // border in tiles, points per tile, size of the textures
+uniform highp sampler2D tGround; uniform sampler2D tCover, tMacro, tTrack;
+uniform vec4 uGround; // border in tiles, points per tile, size of the texture
 uniform vec2 uTrackSize; uniform float uTrackOn, uRain;
-struct KGround { float y; vec3 n; vec3 c; float grow; };
+struct KGround { float y; vec3 n; };
 KGround kGroundAt(vec2 p) {
   KGround g;
   // the same two triangles per field as the mesh
@@ -79,25 +122,21 @@ KGround kGroundAt(vec2 p) {
   else { e = texelFetch(tGround, k + ivec2(1, 1), 0); e += (c - e) * (1.0 - t.x) + (b - e) * (1.0 - t.y); }
   g.y = e.x;
   g.n = normalize(vec3(e.y, sqrt(max(0.05, 1.0 - dot(e.yz, e.yz))), e.z));
-  // r: painted meadow, g: earth, b: nothing grows (sand, rock, snow, water), a: woods
-  vec4 s = textureLod(tSplat, (f + 0.5) / uGround.zw, 0.0);
-  vec4 n0 = kMacro0(tMacro, p), n1 = kMacro1(tMacro, p), n2 = kMacro2(tMacro, p);
-  float sun, wood = kWoodOf(s.a, n2), dirt = kDirtOf(s.g, kEdgeOf(n2));
-  vec3 tone = kGrassTone(n0, n1, n2, sun);
-  g.c = kGrassColour(vec3(${GRASS_PICTURE.join(', ')}), tone, wood, 0.0);
-  g.c = mix(g.c, kMeadowColour(vec3(${MEADOW_PICTURE.join(', ')}), tone), smoothstep(0.25, 0.65, s.r * smoothstep(0.42, 0.66, n1.b)));
-  g.c = kDryColour(g.c, smoothstep(0.05, 0.45, dirt));
-  g.c = kGroundShade(g.c, p, n0, 0.0, uRain, uTrackSize);
-  float track = texture2D(tTrack, (p + kWarpOf(n1)) / uTrackSize).b * uTrackOn;
-  g.grow = (1.0 - smoothstep(0.42, 0.62, dirt)) * (1.0 - smoothstep(0.15, 0.5, s.b)) * (1.0 - smoothstep(0.24, 0.5, track)) * (1.0 - 0.45 * wood);
   return g;
-}`;
+}
+// rgb: colour of the grass, a: how high it grows
+vec4 kCoverAt(vec2 p) {
+  vec4 c = texture2D(tCover, (p + uGround.x) / (uTrackSize + 2.0 * uGround.x));
+  return vec4(c.rgb * c.rgb * (1.0 - 0.18 * uRain), c.a);
+}
+// Worn paths: 0 none
+float kTrackAt(vec2 p) { return texture2D(tTrack, (p + kWarpOf(kMacro1(tMacro, p))) / uTrackSize).b * uTrackOn; }`;
 
 const ramp = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-/** How densely tufts stand at a place, 0 (short lawn) … 1 (thick patch): patches of about three tiles with ragged edges. */
+/** Zones of tall grass, 0 short lawn … 1 tall: large shapes of three to eight tiles with ragged edges, to be read from game height. */
 export function grassPatch(x, z) {
-  return ramp(0.38, 0.62, valueNoise(x / 3.3, z / 3.3, 51) * 0.68 + valueNoise(x / 1.1, z / 1.1, 52) * 0.32);
+  return ramp(0.47, 0.57, valueNoise(x / 5.5, z / 5.5, 51) * 0.74 + valueNoise(x / 1.7, z / 1.7, 52) * 0.17 + valueNoise(x / 0.6, z / 0.6, 53) * 0.09);
 }
 
 /** Flowers of the drifts, in the order of flowerDrift().kind. */
@@ -108,7 +147,7 @@ export const DRIFT_KINDS = ['flowerW', 'flowerY', 'flowerP', 'flowerR', 'clover'
  * @returns {{ amount: number, kind: string }} amount 0…1
  */
 export function flowerDrift(x, z) {
-  const amount = ramp(0.46, 0.68, valueNoise(x / 4.2, z / 4.2, 61) * 0.7 + valueNoise(x / 1.4, z / 1.4, 62) * 0.3);
+  const amount = ramp(0.54, 0.64, valueNoise(x / 4.2, z / 4.2, 61) * 0.7 + valueNoise(x / 1.4, z / 1.4, 62) * 0.3);
   // value noise crowds around the middle: stretch it so that every kind gets its share
   const v = Math.max(0, Math.min(0.999, (valueNoise(x / 9, z / 9, 63) - 0.5) * 1.5 + 0.5));
   return { amount, kind: DRIFT_KINDS[Math.floor(v * DRIFT_KINDS.length)] };

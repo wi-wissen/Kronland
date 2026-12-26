@@ -10,7 +10,7 @@ import { terrainTextures, TEX_REPEAT, ROCK_REPEAT } from './textures.js';
 import { getQuality } from './quality.js';
 import { smooth, vnoise } from './noise.js';
 import { tileShoreDistance, sampleField } from './waterField.js';
-import { CALM_GLSL, GRASS_PICTURE, GRASS_TONE_GLSL } from './meadow.js';
+import { CALM_GLSL, GRASS_PICTURE, GRASS_TONE_GLSL, ZONE_GLSL } from './meadow.js';
 
 /** Centimetres per world unit in height. */
 export const HEIGHT_SCALE = 360;
@@ -70,8 +70,8 @@ export class Terrain {
       uMapSize: { value: new THREE.Vector2(W, H) }, uWaterY: { value: this.waterY },
       // Tracks (ground.js): one texel per tile, R = strength in the picture, G = axis of the footprints
       tTrack: { value: /** @type {THREE.Texture|null} */ (null) }, uTrackOn: { value: 0 },
-      // Lawn around the camera (sward.js): where it grows, how far it reaches (0: none)
-      tLawn: { value: /** @type {THREE.Texture|null} */ (null) }, uLawn: { value: 0 },
+      // Lawn (sward.js): its map with zones of short and tall grass (uZones 1: there is one), reach of the blades around the camera (0: none)
+      tLawn: { value: /** @type {THREE.Texture|null} */ (null) }, uZones: { value: 0 }, uLawn: { value: 0 },
     };
     this.mesh = this.buildMesh();
   }
@@ -465,7 +465,7 @@ vWNrm = normalize(mat3(modelMatrix) * objectNormal);`);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
 uniform sampler2D tGrass, tMeadow, tDirt, tSand, tRock, tSnow, tMacro, tTrack, tLawn;
-uniform float uLawn;
+uniform float uLawn, uZones;
 uniform float uRep, uRockRep, uSnow, uWet, uWaterY, uTrackOn;
 uniform vec2 uMapSize;
 varying vec4 vSplatA;
@@ -486,6 +486,7 @@ vec3 kSample(sampler2D t, vec2 uv, float m) {
 }
 ${GRASS_TONE_GLSL}
 ${CALM_GLSL}
+${ZONE_GLSL}
 float kHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // Walking direction from the track texture (G/A = cos 2θ, sin 2θ, see ground.js packTracks); east without one
 vec2 kDirOf(vec4 t) {
@@ -579,17 +580,22 @@ cGrass = mix(vec3(0.138, 0.3, 0.045), cGrass, 0.72);
 float kWood = kWoodOf(vSplatB.z, kN2);
 // Below the lawn around the camera: in the shade of the blades, without strokes larger than they are
 float kUnder = 0.0, kClose = 0.0;
+vec4 kLawn = vec4(0.0, 0.4, 0.0, 0.0);
+if (uZones > 0.5 && kWinter < 0.5) kLawn = kLawnAt(tLawn, vWPos.xz, uMapSize);
+#if !${lite}
 if (uLawn > 0.0 && kWinter < 0.5) {
   float far = distance(cameraPosition, vWPos) / uLawn;
-  if (far < 1.0) kUnder = (1.0 - kCalmAt(far)) * smoothstep(0.3, 0.7, texture2D(tLawn, vWPos.xz / uMapSize).r) * (1.0 - 0.45 * kWood);
+  if (far < 1.0) kUnder = (1.0 - kCalmAt(far)) * smoothstep(0.3, 0.7, kLawn.r) * (1.0 - 0.45 * kWood);
   kClose = kUnder * (1.0 - smoothstep(0.14, 0.34, far));
 }
-cGrass = kGrassColour(mix(cGrass, vec3(${GRASS_PICTURE.join(', ')}), kUnder * 0.6), kTone, kWood, kWinter) * (1.0 - 0.2 * kUnder);
+#endif
+cGrass = kGrassColour(mix(cGrass, vec3(${GRASS_PICTURE.join(', ')}), kUnder * 0.3), kTone, kWood, kWinter) * (1.0 - 0.32 * kUnder);
+if (uZones > 0.5 && kWinter < 0.5) cGrass = kZoneColour(cGrass, kLawn);
 #if ${lite}
 vec3 cMeadow = cGrass * vec3(1.12, 1.06, 0.9);
 #else
-// close by real flowers stand in the lawn: the painted ones make way
-cMeadow = mix(cMeadow, cGrass * vec3(1.12, 1.06, 0.95), kClose * 0.8);
+// real flowers stand in islands (Renderer.buildScatter): the painted ones stay a hint and make way close by
+if (kWinter < 0.5) cMeadow = mix(cMeadow, cGrass * vec3(1.12, 1.06, 0.95), max(0.55, kClose * 0.9));
 #endif
 vec3 cDirt = kSample(tDirt, uv, m) * vec3(1.05, 1.13, 1.24);
 vec3 cSand = kSample(tSand, uv * 0.8, m);

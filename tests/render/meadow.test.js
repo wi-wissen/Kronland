@@ -9,8 +9,8 @@ describe('patches of the meadow', () => {
   it('leaves short lawn and forms thick patches instead of an even spread', () => {
     let open = 0, thick = 0, n = 0;
     for (let z = 0; z < 60; z++) for (let x = 0; x < 60; x++) { const g = grassPatch(x + 0.3, z + 0.7); n++; if (g < 0.1) open++; if (g > 0.9) thick++; }
-    expect(open / n).toBeGreaterThan(0.12);
-    expect(thick / n).toBeGreaterThan(0.12);
+    expect(open / n).toBeGreaterThan(0.2);
+    expect(thick / n).toBeGreaterThan(0.2);
   });
 
   it('neighbouring flowers share a kind, every kind occurs', () => {
@@ -32,6 +32,7 @@ describe('plants', () => {
     expect(tris(flowerPatch(7, 0xffffff, { lite: true }))).toBeLessThanOrEqual(24);
     expect(tris(grassTuft(3))).toBeLessThanOrEqual(36);
     expect(tris(cloverPatch(15))).toBeLessThanOrEqual(130);
+    expect(tris(cloverPatch(15, true))).toBeLessThanOrEqual(60);
   });
 
   it('stand on the ground, are low and lit like it (normals up)', () => {

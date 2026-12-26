@@ -47,7 +47,7 @@ export function natureDetail(name) {
 }
 
 /** Uniforms of the ground for plants (GROUND_GLSL), set per world by the renderer. */
-const MEADOW_UNIFORMS = { tGround: null, tSplat: null, uGround: null, tTrack: null, uTrackSize: null, uTrackOn: 0, uRain: 0 };
+const MEADOW_UNIFORMS = { tGround: null, tCover: null, uGround: null, tTrack: null, uTrackSize: null, uTrackOn: 0, uRain: 0 };
 
 /** Deterministic rendering random. */
 export function rng(seed) {
@@ -235,7 +235,7 @@ export function natureMaterial(shared, opts = {}) {
     if (fade) s.uniforms.uFade = fade;
     if (meadow) {
       s.uniforms.tMacro = { value: meadow };
-      for (const k of ['tGround', 'tSplat', 'uGround', 'tTrack', 'uTrackSize', 'uTrackOn', 'uRain']) s.uniforms[k] = shared[k];
+      for (const k of ['tGround', 'tCover', 'uGround', 'tTrack', 'uTrackSize', 'uTrackOn', 'uRain']) s.uniforms[k] = shared[k];
     }
     if (detail) {
       s.uniforms.uDetail = { value: detail.tex };
@@ -257,10 +257,10 @@ ${detail ? 'varying vec3 vWPos; varying vec3 vWN;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 #ifdef USE_INSTANCING
 ${meadow ? `// the tone of the ground at the foot (green parts only, blossoms keep their colour); worn away on trodden paths
-{ vec3 tone = kG.c / vec3(${GRASS_BASE.join(', ')});
+{ vec3 tone = kCoverAt(instanceMatrix[3].xz).rgb / vec3(${GRASS_BASE.join(', ')});
 float green = step(vColor.r, vColor.g * 0.9) * step(vColor.b, vColor.g * 0.6);
 vColor.rgb *= mix(vec3(1.0), tone, green * (1.0 - 0.7 * uSnow));
-transformed *= 1.0 - smoothstep(0.35, 0.6, texture2D(tTrack, instanceMatrix[3].xz / uTrackSize).b); }` : ''}
+transformed *= 1.0 - smoothstep(0.35, 0.6, kTrackAt(instanceMatrix[3].xz)); }` : ''}
 ${fade ? `// shrink into the ground with distance (instead of suddenly disappearing)
 transformed *= 1.0 - smoothstep(uFade.x, uFade.y, distance((modelMatrix * instanceMatrix[3]).xyz, cameraPosition));` : ''}
 vec2 ip = vec2(instanceMatrix[3].x, instanceMatrix[3].z);
@@ -587,7 +587,7 @@ export function grassTuft(seed, { n = 11, h = 0.17, w = 0.017, spread = 0.075, l
     const bh = h * (1.12 - rim * 0.45) * (0.85 + r() * 0.35);
     // every blade in its own shade
     const v = 0.88 + r() * 0.24;
-    blade(pos, col, { x: Math.cos(a) * spread * rim, z: Math.sin(a) * spread * rim, a: a + (r() - 0.5) * 0.7, h: bh, w: w * (lite ? 1.5 : 1) * (0.85 + r() * 0.4), lean: bh * lean * (0.35 + rim * 0.8) },
+    blade(pos, col, { x: Math.cos(a) * spread * rim, z: Math.sin(a) * spread * rim, a: a + (r() - 0.5) * 0.7, h: bh, w: w * (lite ? 1.8 : 1) * (0.85 + r() * 0.4), lean: bh * lean * (0.35 + rim * 0.8) },
       tones.map((c) => c.clone().multiplyScalar(v)), lite);
   }
   return upGeometry(pos, col);
@@ -615,13 +615,13 @@ export function flowerPatch(seed, color, { petals = 6, rad = 0.036, heads = 5, l
   for (let i = 0; i < (lite ? 3 : heads); i++) {
     const a = i * 2.4 + r(), d = 0.03 + r() * 0.15, h = 0.09 + r() * 0.09, x = Math.cos(a) * d, z = Math.sin(a) * d;
     if (!lite) blade(pos, col, { x: x * 0.8, z: z * 0.8, a, h: h * 1.2, w: 0.005, lean: d * 0.2 }, BLADE_LUSH, true);
-    blossom(pos, col, x, h, z, rad * (0.8 + r() * 0.45) * (lite ? 1.1 : 1), petals, c.clone().multiplyScalar(0.9 + r() * 0.15), heart, r() * 6.3, lite);
+    blossom(pos, col, x, h, z, rad * (0.95 + r() * 0.45) * (lite ? 1.35 : 1.1), petals, c.clone().multiplyScalar(0.9 + r() * 0.15), heart, r() * 6.3, lite);
   }
   return upGeometry(pos, col);
 }
 
-/** Clover: a low cushion of three-part leaves with a few white heads. */
-export function cloverPatch(seed) {
+/** Clover: a low cushion of three-part leaves with a few white heads; `lite`: one triangle per leaf. */
+export function cloverPatch(seed, lite = false) {
   const r = rng(seed), pos = [], col = [];
   const put = (x, y, z, c) => { pos.push(x, y, z); col.push(c.r, c.g, c.b); };
   for (let i = 0; i < 13; i++) {
@@ -630,13 +630,14 @@ export function cloverPatch(seed) {
     for (let k = 0; k < 3; k++) {
       const b = t + (k / 3) * Math.PI * 2, p = (ang, q, dy) => [x + Math.cos(b + ang) * q, y + dy, z + Math.sin(b + ang) * q];
       const l = p(0.62, s, 0), m = p(0, s * 1.12, 0.006), n = p(-0.62, s, 0);
+      if (lite) { put(x, y - 0.006, z, c); put(...l, pale); put(...n, pale); continue; }
       put(x, y - 0.006, z, c); put(...l, c); put(...m, pale);
       put(x, y - 0.006, z, c); put(...m, pale); put(...n, c);
     }
   }
   for (let i = 0; i < 3; i++) {
     const a = i * 2.1 + r(), d = 0.05 + r() * 0.09;
-    blossom(pos, col, Math.cos(a) * d, 0.1 + r() * 0.03, Math.sin(a) * d, 0.024, 5, C(0xf3ece6), C(0xe9c9d2), r() * 6, false);
+    blossom(pos, col, Math.cos(a) * d, 0.1 + r() * 0.03, Math.sin(a) * d, 0.024, 5, C(0xf3ece6), C(0xe9c9d2), r() * 6, lite);
   }
   return upGeometry(pos, col);
 }
@@ -713,17 +714,16 @@ export function scatterKinds(shared, opts = {}) {
   const stoneSmall = natureMaterial(shared, { wind: 0, fade });
   const stalks = (l) => grassTuft(5, { n: 8, h: 0.21, w: 0.011, spread: 0.05, lean: 0.5, tones: BLADE_DRY, lite: l });
   const kinds = {
-    // on "low" the lawn alone (sward.js) forms the thick patches
-    grass: lite ? null : small((l) => grassTuft(3, { lite: l })),
-    grassLush: lite ? null : small((l) => grassTuft(4, { n: 15, h: 0.23, spread: 0.12, tones: BLADE_LUSH, lite: l })),
+    // groups of tall tufts, the short grass between them is the lawn (sward.js)
+    grassLush: small((l) => grassTuft(4, { n: 15, h: 0.23, spread: 0.12, tones: BLADE_LUSH, lite: l })),
     // dry stalks on sand and rock; those of the meadow only look out of the snow, in summer the lawn stands there
     grassDry: lite ? null : small(stalks, true),
     grassWinter: { ...small(stalks, true), only: true },
-    flowerW: small((l) => flowerPatch(7, 0xfaf6ee, { lite: l })),
-    flowerY: lite ? null : small((l) => flowerPatch(9, 0xf7cb35, { petals: 5, rad: 0.032, lite: l })),
-    flowerP: lite ? null : small((l) => flowerPatch(11, 0xb08ae0, { petals: 5, rad: 0.034, lite: l })),
-    flowerR: small((l) => flowerPatch(12, 0xe2583a, { petals: 4, rad: 0.04, heads: 4, lite: l })),
-    clover: lite ? null : { small: true, geometry: cloverPatch(15), material: soft, winter: false },
+    flowerW: small((l) => flowerPatch(7, 0xfffaf0, { lite: l })),
+    flowerY: lite ? null : small((l) => flowerPatch(9, 0xffc61e, { petals: 5, rad: 0.032, lite: l })),
+    flowerP: lite ? null : small((l) => flowerPatch(11, 0x9a62e6, { petals: 5, rad: 0.034, lite: l })),
+    flowerR: small((l) => flowerPatch(12, 0xe8402a, { petals: 4, rad: 0.04, heads: 4, lite: l })),
+    clover: lite ? null : small((l) => cloverPatch(15, l)),
     bush: { geometry: bushGeo(13, 0x2d5a24, 0x76a844), material: plant, winter: true },
     bushB: { geometry: bushGeo(17, 0x3e5c22, 0x9ab04c), material: plant, winter: true },
     pebbles: { geometry: pebbleGeo(19), material: stoneSmall, winter: true, small: true },
