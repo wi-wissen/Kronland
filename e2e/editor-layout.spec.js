@@ -192,6 +192,8 @@ test.describe('desktop split screen', () => {
 
   test('Hover docs after a delay, Escape hides, Ctrl+click opens the reference', async ({ page }) => {
     const errors = await start(page);
+    // The first goal appears a few game seconds in and pushes the editor down, away from the measured points
+    await page.evaluate(() => { window.__kronland.paused = true; });
     const sec = page.getByTestId('section-player');
     const ta = sec.getByTestId('code-input');
     await ta.fill('nelia.step()\nn = len("ab".split())\n');
