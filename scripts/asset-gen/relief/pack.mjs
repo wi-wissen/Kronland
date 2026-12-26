@@ -7,7 +7,8 @@ import sharp from 'sharp';
 
 /** WebP quality per picture */
 const Q = { color: 90, normal: 82, mask: 72 };
-const [src, work, out, ...names] = process.argv.slice(2);
+const plain = process.argv.includes('--no-mask');
+const [src, work, out, ...names] = process.argv.slice(2).filter((a) => a !== '--no-mask');
 await MeshoptDecoder.ready; await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 fs.mkdirSync(out, { recursive: true });
@@ -21,7 +22,7 @@ for (const n of names) for (const lv of ['', '.lod1', '.lod2']) {
   if (fs.existsSync(`${k}_normal.png`)) {
     mat.setNormalTexture(await set(mat.getNormalTexture() ?? doc.createTexture('normal'), `${k}_normal.png`, Q.normal));
   }
-  if (fs.existsSync(`${k}_mask.png`)) {
+  if (!plain && fs.existsSync(`${k}_mask.png`)) {
     // red: gives light (read by src/render/snow.js), green: roughness, blue: metal as usual in glTF
     mat.setMetallicRoughnessTexture(await set(doc.createTexture('mask'), `${k}_mask.png`, Q.mask)).setRoughnessFactor(1).setMetallicFactor(1);
   }

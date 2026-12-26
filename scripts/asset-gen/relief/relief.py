@@ -234,6 +234,7 @@ def blur(a, r):
 
 # buildings with pale lamps or molten metal, painted like the gold and straw of others; buildings with stained glass
 PALE, STAINED = ('house', 'iron_mine', 'foundry', 'smithy'), ('chapel',)
+EMBERS = ('smithy', 'foundry', 'barracks2', 'bandit_camp')   # beds of coals: like fire, but with relief
 
 
 def shining(name, isl, warm, order, cuts, col, xx, yy):
@@ -242,7 +243,13 @@ def shining(name, isl, warm, order, cuts, col, xx, yy):
     for a, b in cuts:
         k = order[a:b]
         n = isl[k[0]]
-        if not warm[n] or len(k) < 12:
+        if len(k) < 12:
+            continue
+        if not warm[n]:
+            c = col[k]
+            red = (c[:, 0] > 170) & (c[:, 1] < .5 * c[:, 0]) & (c[:, 2] < .25 * c[:, 0])
+            hot = (c[:, 0] > 225) & (c[:, 1] > .5 * c[:, 0]) & (c[:, 2] < .5 * c[:, 0])
+            lit[n] = name.startswith(EMBERS) and red.mean() > .08 and hot.mean() > .2
             continue
         c, x, y = col[k], xx[k], yy[k]
         x, y = (x - (x.min() + x.max()) / 2) / (np.ptp(x) / 2 + 1), (y - (y.min() + y.max()) / 2) / (np.ptp(y) / 2 + 1)
@@ -279,12 +286,12 @@ def materials(name, L, f, isl, col, nrm, area, xx, yy):
     team = (r > 1.6 * g) & (b > 1.4 * g) & (r > 90)
     warm = (plain < 1.6) & (hi > 90) & (r >= g * .8) & ~team
     lit = shining(name, i, warm, order, cuts, col, xx, yy)
-    metal = (sat < .2) & (hi < 125) & (b >= r * .95) & ~team
+    metal = (sat < .2) & (hi < 125) & (b >= r * .95) & ~team & (area < .03)  # larger grey pieces are slate
     stone = (sat < .34) & ~metal & ~team & (hi > 70)
     tile = (r > 1.9 * g) & (r > 110) & ~team & ~lit
     straw = ~lit & ~team & (sat > .45) & (g > .62 * r) & (g < .86 * r) & (hi > 110)
     leaf = (g > 1.08 * r) & (g > 1.25 * b)
-    return dict(leaf=leaf, straw=straw, med=med, plain=plain, team=team, lit=lit, metal=metal, stone=stone, tile=tile, area=area)
+    return dict(grey=(sat < .34) & ~team & ~metal, leaf=leaf, straw=straw, med=med, plain=plain, team=team, lit=lit, metal=metal, stone=stone, tile=tile, area=area)
 
 
 # strengths, in one place
@@ -293,8 +300,15 @@ EDGE, FORM = .85, .75              # how much of each slope is taken over
 GRAIN, PAINT = 1.5, 1.2            # old fine relief, slope from the painted brightness
 TILT, TONE = .24, .26              # slope of the own tilt of tiles and stones, spread of their brightness
 SHADE, GROOVE = .52, .42           # darkening of closed corners and under eaves, of gaps and steps
-CREST = .20                        # light on edges that stick out
+CREST = .12                        # light on edges that stick out
+ROOF = .77                         # share of all shade on red tiles, which also stays a warm red brown
+SLATE = .55                        # the same for slanting stone: slates and shingles
 STRAW = .45                        # share of the groove shade on thatch: its layers are thick and painted dark already
+
+# models that already read well: share of every change (their shingles are thick and painted with much contrast)
+GENTLE = {'storehouse': .3, 'storehouse2': .3, 'weather_tower': .5}
+# islands that look like light but are none (place in the picture): sunflower, gold bars, book spines, cat
+DARK = {'farm': [(847, 965)], 'bank1': [(152, 910)], 'university': [(789, 934)], 'house2': [(53, 923)]}
 
 
 def build(work, name, tiles):
@@ -310,6 +324,9 @@ def build(work, name, tiles):
     area = np.bincount(isl, size)
     col, old = L.color[yy, xx], L.normal[yy, xx]
     M = materials(name, L, f, isl, col, old, area, xx, yy)
+    for x, y in DARK.get(name, []):
+        M['lit'][isl[f[np.argmin((xx - x) ** 2 + (yy - y) ** 2)]]] = False
+    much = GENTLE.get(name, 1.)
     solid = ~M['leaf'][isl]                                    # leaves throw no painted shade on the wall behind them
     scenes = [Scene(L.P[~L.moving & solid]), Scene(L.P[L.moving]) if L.moving.any() else None]
     i = isl[f]
@@ -320,7 +337,7 @@ def build(work, name, tiles):
     g1, h1, g2 = calm(yy, xx, i, (H, W), g1, h1, g2)
     soft = lambda g, m: g / np.sqrt(1 + (g * g).sum(1, keepdims=True) / m ** 2)
     U, V = L.axes(f, N)
-    s = soft(g1 * EDGE, .9) + soft(g2 * FORM, .6)
+    s = (soft(g1 * EDGE, .9) + soft(g2 * FORM, .6)) * much
     o = old / 127.5 - 1
     o = o / np.maximum(o[:, 2:], .3)
     lum = fill((L.color @ LUM)[..., None] * 1., np.isin(np.arange(H * W).reshape(H, W), yy * W + xx))[..., 0]
@@ -335,9 +352,9 @@ def build(work, name, tiles):
     rng = np.random.default_rng(3)
     a = rng.random(len(area)) * 2 * np.pi
     own = (M['tile'] | M['stone']) & (area < .35) & (area > .004)
-    t = np.where(own, TILT * np.sqrt(rng.random(len(area))), 0)
-    tu = -o[:, 0] * GRAIN + paint[:, 0] + (t * np.cos(a))[i]     # height growing with u
-    tv = o[:, 1] * GRAIN + paint[:, 1] + (t * np.sin(a))[i]
+    t = np.where(own, much * TILT * np.sqrt(rng.random(len(area))), 0)
+    tu = -o[:, 0] * (1 + (GRAIN - 1) * much) + much * paint[:, 0] + (t * np.cos(a))[i]     # height growing with u
+    tv = o[:, 1] * (1 + (GRAIN - 1) * much) + much * paint[:, 1] + (t * np.sin(a))[i]
     n_ = unit(n_ - U * tu[:, None] - V * tv[:, None])
     z = np.maximum((n_ * N).sum(1), .25)
     out = unit(np.stack([(n_ * U).sum(1), -(n_ * V).sum(1), z], 1))
@@ -350,16 +367,38 @@ def build(work, name, tiles):
         P2, N2 = L.place(other[q], uvs[q])
         sky[q] = np.maximum(sky[q], openness(scenes[0], P2, N2, 1.3 * k, 24))
         h2[q] = np.minimum(h2[q], felt(scenes, L.moving[other[q]], P2, N2, R_FORM * k, 16, 2)[1])
+    # cloth is one sheet seen from both sides: its lighter side counts (inside of a solid part everything is closed)
+    q = np.where(sky < .7)[0]
+    back = openness(scenes[0], P[q], -N[q], 1.3 * k, 24)
+    h2[q] = np.where(back > .3, 0, h2[q])
+    sky[q] = np.where(back > .3, 1, sky[q])
     h2, sky = calm(yy, xx, i, (H, W), h2, sky)
     groove = ss(.02, .30, h2)
+    # a stone has its gaps at the rim; what covers its middle is a hidden neighbour
+    lo, hi = np.full((2, len(area), 2), [[[1e9]], [[-1e9]]])
+    at = np.stack([xx, yy], 1).astype(float)
+    np.minimum.at(lo, i, at)
+    np.maximum.at(hi, i, at)
+    rim = np.abs((at - (lo + hi)[i] / 2) / ((hi - lo)[i] / 2 + 1)).max(1)
+    groove = np.where(M['stone'][i] & own[i], groove * ss(.4, .75, rim), groove)
     dark = np.clip(1 - (1 - (1 - ss(.0, .75, sky)) * SHADE) * (1 - groove * GROOVE * np.where(M['straw'][i], STRAW, 1)), 0, .55)
     dark = np.where(M['lit'][i] | mv | M['team'][i], 0, dark)
-    warm = np.array([.88, 1., 1.06])                           # blue goes first
+    red = M['tile'][i]
+    lean = np.bincount(i, N[:, 1], len(area)) / np.maximum(np.bincount(i, minlength=len(area)), 1)
+    slate = (M['grey'] & (lean > .25) & (lean < .93))[i]
+    dark *= much * np.where(red, ROOF, np.where(slate, SLATE, 1))
+    warm = np.where(red[:, None], [.80, 1.05, 1.05], [.88, 1., 1.06])  # blue goes first, red stays longest on tiles
     c = col * (1 - dark[:, None] * warm)
-    tone = np.where(own, 1 + TONE * (rng.random(len(area)) - .5), 1)
+    tone = np.where(own, 1 + much * TONE * (rng.random(len(area)) - .5), 1)
     c *= tone[i][:, None]
     ridge = ss(.04, .30, -h1)
-    c = np.where(flat[i][:, None], c, c * (1 + CREST * ridge * (1 - dark))[:, None])
+    c = np.where(flat[i][:, None], c, c * (1 + much * CREST * ridge * (1 - dark))[:, None])
+    # every material keeps its mean brightness
+    open_ = sky > .3
+    for kind in (red, M['stone'][i], M['straw'][i], ~(red | M['stone'][i] | M['straw'][i] | flat[i])):
+        q = kind & open_
+        if q.any():
+            c[kind] *= np.clip((col[q] @ LUM).mean() / max((c[q] @ LUM).mean(), 1), 1, 1.35)
     c[:, 2] = np.where(M['team'][i], c[:, 2], np.minimum(c[:, 2], c[:, 1] * 1.03 + 2))
 
     # mask

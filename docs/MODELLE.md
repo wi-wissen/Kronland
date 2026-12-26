@@ -755,17 +755,21 @@ Die Bauskripte malten nur feine Körnung ins Relief-Bild; Kanten, Fugen und Zieg
 
 ```bash
 scripts/asset-gen/sculpt/kit/setup.sh /tmp/venv                                   # einmal: Python mit Embree
-PY=/tmp/venv/bin/python node scripts/asset-gen/relief/relief.mjs house farm       # oder all; ~30 s je Modell, vier zugleich
+PY=/tmp/venv/bin/python node scripts/asset-gen/relief/relief.mjs house farm       # oder all; ~30 s je Modell, vier zugleich, alle ~9 min
 ```
 
 - **Höhenbild aus der echten Form:** Von jedem Texel tasten Strahlen die Umgebung ab (Umkreis 0,03 und 0,10 Kacheln). Daraus werden runde Kanten
   und Fugen im Relief, dunkle Fugen und helle Kanten in der Farbe. Aufgemalte Maserung zählt über ihre Helligkeit mit.
 - **Aus Spielhöhe wirkt vor allem:** Schatten unter jeder Ziegel- und Strohreihe und unter der Traufe, dazu bei Ziegeln und Steinen je Stück eine eigene leichte
   Neigung und Helligkeit. Feines Relief allein sieht man dort nicht.
+- **Warm und satt bleiben:** Jedes Material behält seine mittlere Helligkeit. Auf roten Ziegeln sind Fugen schwächer und rotbraun (`ROOF`), auf Schiefer und
+  Stroh deutlich schwächer (`SLATE`, `STRAW`). Einlagige Planen zählen mit ihrer helleren Seite, Blätter werfen keinen gemalten Schatten.
+- **Modelle, die schon gut wirken**, stehen in `GENTLE` mit ihrem Anteil (Lager und Markt 0,3; Wetterturm 0,5). Falsch erkanntes Licht steht in `DARK`.
+- **Neues Gebäude:** ins Spiel eintragen, Skript laufen lassen, in der Schau-Mission (`?mission=showcase`) nah und aus Spielhöhe ansehen, auch im Regen.
 - **Maske** (`mask`, 512er-Bild, in glTF das Bild für Metall und Rauheit): Rot = gibt Licht, Grün = Rauheit, Blau = Metall. Das Skript erkennt Scheiben
   (heller Kern, orangefarbener Rand), Glut, Lampen und Buntglas an der Malerei. `snow.js` liest Rot; ohne Maske gilt die Erkennung nach Farbe.
-  „Niedrig“ lässt die Maske weg (`teamMaterial`).
-- **Stufen:** lod1 teilt die Bilder des Originals; eigene Bilder (Burg-lod1, alle lod2) bekommen dieselbe Farbänderung, lod1 dazu Relief und Maske.
+  „Niedrig“ lässt die Maske weg (`teamMaterial`). Ruinen und Brücke haben Relief, aber keine Maske; Baustufen, Gerüst, Lagerfeuer und Kanone sind unverändert.
+- **Stufen:** lod1 teilt die Bilder des Originals; eigene Bilder (Burg-lod1, alle lod2) bekommen dieselbe Farbänderung, lod1 dazu Relief (halbe Größe) und Maske.
 - Alle Bilder sind WebP, das gleicht die Zusatzbilder fast aus. Stärken stehen oben in `relief.py`.
 - **Nie zweimal anwenden:** Fertige Dateien tragen `asset.extras.relief`; das Skript holt den Ausgangsstand dann aus Git (`--ref`).
 

@@ -66,14 +66,23 @@ if (uBldSnow > 0.001) {
 const LAMP = `
 float kLamp = 0.0;
 if (uLamp > 0.0) {
-#ifdef USE_ROUGHNESSMAP
-  kLamp = smoothstep(0.08, 0.8, texture2D(roughnessMap, vRoughnessMapUv).r) * uLamp * (1.0 - uSnowMelt);
-#else
+#ifndef USE_ROUGHNESSMAP
   vec3 c = sqrt(diffuseColor.rgb);
   kLamp = smoothstep(0.74, 0.9, c.r) * smoothstep(0.42, 0.6, c.g) * (1.0 - smoothstep(0.88, 0.94, c.g)) * smoothstep(0.26, 0.4, c.r - c.b)
     * smoothstep(0.14, 0.26, c.b) * (1.0 - smoothstep(0.05, 0.14, abs(normalize(vSnowN).y))) * uLamp * (1.0 - uSnowMelt);
 #endif
 }`;
+/** The same from the mask, after the roughness was read: one look at the picture serves light, roughness and metal. */
+const MASK = `
+#ifdef USE_ROUGHNESSMAP
+kLamp = smoothstep(0.08, 0.8, texelRoughness.r) * uLamp * (1.0 - uSnowMelt);
+#endif`;
+const METAL = `
+#ifdef USE_ROUGHNESSMAP
+float metalnessFactor = metalness * texelRoughness.b;
+#else
+#include <metalnessmap_fragment>
+#endif`;
 /** Rain: darker and smooth where water lies, so that roofs mirror the sky. */
 const WET = `
 if (uBldWet > 0.0) {
@@ -95,7 +104,8 @@ export function injectSnow(shader, material) {
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>${FRAG_PARS}`)
     .replace('#include <alphatest_fragment>', `${LAMP}${frag(shader.fragmentShader.includes('kTeamW'))}\n#include <alphatest_fragment>`)
-    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>${WET}`)
+    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>${MASK}${WET}`)
+    .replace('#include <metalnessmap_fragment>', METAL)
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(3.0, 1.55, 0.42) * kLamp;');
 }
 
@@ -115,7 +125,7 @@ export function snowMaterial(src) {
     prev.call(this, s, r);
     injectSnow(s, this);
   };
-  m.customProgramCacheKey = () => `${prevKey}|ksnow4`;
+  m.customProgramCacheKey = () => `${prevKey}|ksnow5`;
   mats.set(src, m);
   snowy.add(m);
   snowMaterials.push(m);

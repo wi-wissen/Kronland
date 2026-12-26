@@ -569,8 +569,8 @@ Laptops ohne mittlere und bequeme rechte Taste die Kamera ganz steuern können.
 
 - **Stimmung je Wetter** (`MOODS` in `src/render/environment.js`): warme Sonne gegen kühles Himmelslicht, gilt auf allen Grafikstufen.
 - **Fenster und Nässe** (`src/render/snow.js`, im selben Shader wie der Schnee): Scheiben leuchten je Wetter (`LAMPS`), im Regen sind
-  Dächer dunkler und spiegeln den Himmel. Die Modelle haben kein eigenes Scheibenmaterial; erkannt werden sie an ihrem Gelb **und** daran,
-  dass sie genau senkrecht stehen (Stroh ist geneigt). Verkohlte Häuser sind dunkel.
+  Dächer dunkler und spiegeln den Himmel. Was leuchtet, sagt die Maske der Modelle
+  ([MODELLE.md](MODELLE.md#relief-und-lichtmaske-relief)); ohne Maske (lod2, „niedrig“) gelten Flächen als Scheibe, die gelb sind **und** genau senkrecht stehen. Verkohlte Häuser sind dunkel.
 - **Bildabschluss** (`src/render/finish.js`, `finishShaders.js`), nur „mittel“ und „hoch“: Die Szene wird in ein Zwischenbild mit Tiefe
   gezeichnet, danach folgen sieben Vollbild-Schritte: weicher Schatten in Ecken (`shade`, auf „mittel“ in halber Größe), Leuchten von
   Feuer und Fenstern (`glow`), Farbstimmung (`tone`, `FINISH_MOODS`). „Niedrig“ zeichnet direkt auf den Schirm.
