@@ -42,6 +42,54 @@ test('Rain follows the camera and soaks the ground, snow falls in winter, summer
   expect(errors).toEqual([]);
 });
 
+test('Snow falls in winter, and the ice stays blue behind the flakes', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(playUrl('?seed=42&fog=off'));
+  await page.waitForFunction(() => window.__kronland?.renderer?.warmed, null, { timeout: 60_000 });
+  await page.evaluate(() => {
+    // water without land around it, nearest to the castle
+    const e = window.__kronland, m = e.sim.map, hq = e.sim.findBuilding(0, 'headquarters');
+    let best = null;
+    for (let y = 6; y < m.height - 6; y++) for (let x = 6; x < m.width - 6; x++) {
+      let w = 0;
+      for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (m.flags[m.idx(x + i, y + j)] & 1) w++;
+      const d = Math.hypot(x - hq.x, y - hq.y);
+      if (w >= 78 && (!best || d < best.d)) best = { x, y, d };
+    }
+    const r = e.renderer;
+    r.applyWeather('winter');
+    r.rig.lookAt(best.x + 0.5, best.y + 0.5); r.rig.dist = 12;
+  });
+  const fallen = () => page.evaluate(() => window.__kronland.renderer.rain.time);
+  const before = await fallen();
+  await page.waitForFunction((t) => window.__kronland.renderer.rain.time > t + 0.5, before, { timeout: 30_000 });
+  const got = await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => {
+    const r = window.__kronland.renderer, c = document.createElement('canvas'), gl = r.renderer.domElement;
+    r.rig.update(0);
+    const mean = () => {
+      r.renderer.render(r.scene, r.camera);
+      c.width = 160; c.height = 90;
+      const g = c.getContext('2d');
+      g.drawImage(gl, gl.width / 2 - 80, gl.height / 2 - 45, 160, 90, 0, 0, 160, 90);
+      const d = g.getImageData(0, 0, 160, 90).data;
+      return [d, [0, 1, 2].map((k) => { let s = 0; for (let i = k; i < d.length; i += 4) s += d[i]; return s / 14400; })];
+    };
+    const [withSnow, colour] = mean();
+    r.rain.mesh.visible = false;
+    const [without] = mean();
+    r.rain.mesh.visible = true;
+    let flakes = 0;
+    for (let i = 0; i < withSnow.length; i += 4) if (Math.abs(withSnow[i] - without[i]) > 4) flakes++;
+    res({ colour, flakes });
+  })));
+  expect(got.flakes).toBeGreaterThan(0); // it really snows in the picture
+  expect(got.colour[2] - got.colour[0]).toBeGreaterThan(30);
+  expect(got.colour[0]).toBeLessThan(170);
+  expect(errors).toEqual([]);
+});
+
 test('Change of the world in winter: snowfall starts over, nothing is left behind', async ({ page }) => {
   test.setTimeout(120_000);
   const errors = [];

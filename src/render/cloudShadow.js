@@ -15,13 +15,17 @@ export const CLOUDS = { summer: 0.72, rain: 0.85, winter: 0 };
 /** Way of the clouds, tiles per second. */
 export const DRIFT = { x: 0.85, z: 0.5 };
 
+/** Waves per tile. The pattern repeats after 100 turns of both: there the way starts over unseen and stays small enough for floats. */
+const FREQ = { x: 0.105, z: 0.118 };
+export const REPEAT = { x: (200 * Math.PI) / FREQ.x, z: (200 * Math.PI) / FREQ.z };
+
 const PARS = `
 uniform vec4 kCloud;
 float kCloudSun() {
   if (kCloud.z <= 0.0) return 1.0;
   // view space → world: the view matrix only turns and shifts
   vec2 p = ((-vViewPosition) * mat3(viewMatrix) + cameraPosition).xz + kCloud.xy;
-  vec2 q = p * vec2(0.105, 0.118);
+  vec2 q = p * vec2(${FREQ.x}, ${FREQ.z});
   q += 1.15 * sin(q.yx * 0.83 + vec2(1.3, 4.1));
   float n = sin(q.x) * sin(q.y + 0.6) + 0.3 * sin(q.x * 2.3 - q.y * 1.7);
   return 1.0 - kCloud.z * smoothstep(0.0, 0.55, n);
@@ -47,4 +51,4 @@ installClouds();
 export function setClouds(weather, quality) { cloud[2] = quality.tier === 'low' ? 0 : CLOUDS[weather] ?? CLOUDS.summer; }
 
 /** @param {number} time seconds of the running world */
-export function moveClouds(time) { cloud[0] = -time * DRIFT.x; cloud[1] = -time * DRIFT.z; }
+export function moveClouds(time) { cloud[0] = -((time * DRIFT.x) % REPEAT.x); cloud[1] = -((time * DRIFT.z) % REPEAT.z); }

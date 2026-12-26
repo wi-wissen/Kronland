@@ -588,12 +588,13 @@ Nur Darstellung, die Regeln stehen in [SPIELREGELN.md](SPIELREGELN.md#9-wetter).
 
 - **Ufer** (`shore.js`, „mittel“ und „hoch“): Wasser und Boden lesen dieselbe Feldkarte (`waterField.js`) und dieselbe Uhr. Schaumlinien
   rollen heran (`water.js`), am Rand läuft die Welle als dünner Film den Boden hinauf (`kBeach` in `puddles.js`), dahinter bleibt nasser
-  Sand, der langsam trocknet. Kleine Gewässer schwappen kaum (`landStretch`), steile Ufer bekommen nur einen schmalen Schaumfuß.
+  Sand, der langsam trocknet. Kleine Gewässer schwappen kaum (`landStretch`), am steilen Ufer wird nur der Fuß nass und dunkel.
 - **Nasser Boden** (`puddles.js`): eine GLSL-Funktion `kGroundWater()`, `terrain.js` ruft sie nur auf. Pfützen stehen in den Mulden des
   Bodenrauschens auf blanker Erde, Gras wird dort nur dunkel. `uWet` steigt in 8 s und fällt in 25 s (`settleWet`).
 - **Regen und Schneefall** (`rain.js`): ein Zeichenaufruf, die Bewegung rechnet der Vertex-Shader. Der Kasten folgt der Kamera und wächst in
   Zweierstufen mit dem Abstand; zwei Stufen blenden ineinander (`fallSteps`), darum springt beim Zoomen nichts. Spritzer (zweiter Aufruf)
   nur unter Abstand 24 und nicht auf „niedrig“. Mengen in `FALL`.
+  Wege und Uhren falten sich auf der CPU (`foldWay`, `SHORE_TURN`, `REPEAT` der Wolken): Der Shader bekommt auch nach Stunden kleine Zahlen.
 - **Wolkenschatten** (`cloudShadow.js`): dämpfen das Sonnenlicht im Shaderbaustein `lights_fragment_begin` von three.js, also für alle
   beleuchteten Materialien gleich. `installClouds()` läuft beim Laden des Moduls, vor dem ersten Material; findet es die Stelle nach einem
   three.js-Update nicht mehr, schlägt `tests/render/weather.test.js` an. Aus auf „niedrig“ und im Winter (Eis bleibt unbewegt).

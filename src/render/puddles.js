@@ -2,7 +2,7 @@
 // sky in them and rings of drops; and the beach, where the waves run up, leave a seam of foam and a strip of wet sand.
 
 import * as THREE from 'three';
-import { RINGS_GLSL, SHORE_GLSL, BEAT_S, RUN_UP } from './shore.js';
+import { RINGS_GLSL, SHORE_GLSL, BEAT_S } from './shore.js';
 
 /** Seconds until the ground is soaked, and until it has dried. */
 export const SOAK_S = 8, DRY_S = 25;
@@ -52,10 +52,6 @@ void kBeach(inout vec3 colour, inout float height, vec3 p, float steep, vec4 n2,
       float seam = kLow * smoothstep(-0.015, 0.02, ahead) * (1.0 - smoothstep(wide * 0.4, wide, ahead)) * (0.55 + 0.45 * smoothstep(-0.25, 0.05, frayed));
       float scraps = kFilm * smoothstep(0.1, 0.22, frayed + 0.1 * (1.0 - smoothstep(0.0, 0.4, ahead))) * (1.0 - smoothstep(0.1, 0.4, ahead)) * 0.3;
       colour = mix(colour, vec3(0.93, 0.92, 0.86), clamp(max(seam, scraps), 0.0, 1.0) * 0.9);
-      // a wall gets no sheet, only a narrow restless foot of foam that rises and falls with the waves
-      float up = p.y - uWaterY - 0.08, foot = 0.03 + 0.09 * run.x / ${RUN_UP.toFixed(2)} * smoothstep(-0.3, 0.25, frayed) + 0.05 * frayed;
-      float splash = (1.0 - kLow) * (1.0 - smoothstep(foot * 0.5, max(foot, 0.012), up)) * smoothstep(-0.3, 0.05, frayed);
-      colour = mix(colour, vec3(0.9, 0.91, 0.87), clamp(splash, 0.0, 1.0) * 0.75);
       kDamp = max(kDamp, wetOn);
       kFilm *= 1.0 - max(seam, scraps);
       height = mix(height, 0.35, kFilm * 0.8);
@@ -106,5 +102,5 @@ if (max(kPool, kFilm) > 0.0) {
   // clouds in it: less blue than the open sky, with one soft gleam that belongs to the place
   kSky = mix(kSky, vec3(dot(kSky, vec3(0.3, 0.6, 0.1))) * vec3(0.94, 1.02, 1.0), 0.6);
   float kGleam = smoothstep(0.5, 0.68, kN1.b * 0.35 + kNh * 0.45 + 0.225 + kN2.r * 0.2);
-  totalEmissiveRadiance += kSky * (kPool * (0.2 + 0.55 * kGrey + 0.55 * kGleam * kPool) + dot(kRing, vec2(0.5, 0.32)) * (0.35 + 0.65 * kPool) + kFilm * (0.02 + 0.22 * kGrey));
+  totalEmissiveRadiance += kSky * (kPool * min(0.2 + 0.5 * kGrey + 0.5 * kGleam * kPool, 0.72) + dot(kRing, vec2(0.5, 0.32)) * (0.35 + 0.65 * kPool) + kFilm * (0.02 + 0.22 * kGrey));
 }`;

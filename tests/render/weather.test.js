@@ -1,10 +1,10 @@
 // Shore, rain, puddles, cloud shadows, far lightning: the parts that work without WebGL.
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
-import { runUp, landStretch, ownTime, SHORE_GLSL } from '../../src/render/shore.js';
-import { FALL, fallSteps, Rain } from '../../src/render/rain.js';
+import { BEAT_S, runUp, landStretch, ownTime, SHORE_GLSL, SHORE_TURN } from '../../src/render/shore.js';
+import { FALL, fallSteps, foldWay, Rain, SWAY_TURN } from '../../src/render/rain.js';
 import { DRY_S, SOAK_S, settleWet } from '../../src/render/puddles.js';
-import { cloud, CLOUDS, installClouds, moveClouds, setClouds } from '../../src/render/cloudShadow.js';
+import { cloud, CLOUDS, DRIFT, installClouds, moveClouds, REPEAT, setClouds } from '../../src/render/cloudShadow.js';
 import { flashAt, LENGTH, Lightning, PAUSE } from '../../src/render/lightning.js';
 
 describe('run-up of the waves', () => {
@@ -53,6 +53,53 @@ describe('rain', () => {
     const low = new Rain(scene, { tier: 'low' }, true, () => 0);
     expect(low.splashes).toBeNull();
     expect(/** @type {any} */ (low.mesh.geometry).instanceCount).toBe(FALL.low.flakes);
+  });
+});
+
+describe('after ten hours of play', () => {
+  const HOURS = 36_000;
+  /** Largest step between neighbouring floats the shader can see at this size. */
+  const step = (v) => Math.max(Math.abs(Math.fround(v) - v), 2 ** (Math.floor(Math.log2(Math.max(Math.abs(v), 1e-6))) - 23));
+
+  it('rain and flakes still move evenly: the shader only gets small numbers', () => {
+    for (const snow of [false, true]) {
+      const rain = new Rain(new THREE.Scene(), { tier: 'high' }, snow, () => 0), eye = new THREE.Vector3(5, 9, 12), at = new THREE.Vector3(5, 0, 5);
+      rain.update(HOURS, eye, at, 13);
+      const ways = () => rain.uniforms.uWay.value.map((v) => v.clone()), u = rain.uniforms;
+      let last = ways();
+      for (let f = 0; f < 240; f++) {
+        rain.update(1 / 60, eye, at, 13);
+        const now = ways();
+        now.forEach((v, i) => {
+          const box = 20 * (i < 4 ? u.uSteps.value.x : u.uSteps.value.z), want = rain.fall[1] * Math.sqrt(box / 20) * [0.85, 0.95, 1.05, 1.15][i % 4] / 60;
+          const came = Math.fround(v.y) - Math.fround(last[i].y);
+          // the same step in every frame, or a whole box more, which looks the same
+          expect(Math.min(Math.abs(came - want), Math.abs(came - box - want))).toBeLessThan(1e-4);
+          expect(step(v.y)).toBeLessThan(1e-4);
+        });
+        last = now;
+      }
+      expect(u.uSway.value).toBeLessThan(SWAY_TURN);
+      expect(rain.uBeat.value).toBeLessThan(1);
+      rain.dispose();
+    }
+    expect(foldWay([0, -19.9, 0], [0, -17, 0], 1, 0.1)[1]).toBeCloseTo(-1.6);
+  });
+
+  it('starting over is never seen: sway, waves, rings and clouds are back where they began', () => {
+    for (const [turn, rates] of [[SWAY_TURN / (2 * Math.PI), [0.9, 0.7]], [SHORE_TURN, [1 / BEAT_S, 0.9]]]) {
+      for (const r of rates) expect(Math.abs(turn * r - Math.round(turn * r))).toBeLessThan(1e-9);
+    }
+    const shade = (x, z) => {
+      const a = x * 0.105, b = z * 0.118, qx = a + 1.15 * Math.sin(b * 0.83 + 1.3), qz = b + 1.15 * Math.sin(a * 0.83 + 4.1);
+      return Math.sin(qx) * Math.sin(qz + 0.6) + 0.3 * Math.sin(qx * 2.3 - qz * 1.7);
+    };
+    for (const [x, z] of [[3, 7], [40, 12], [88, 61]]) {
+      moveClouds(HOURS);
+      expect(Math.abs(cloud[0])).toBeLessThanOrEqual(REPEAT.x);
+      expect(Math.abs(cloud[1])).toBeLessThanOrEqual(REPEAT.z);
+      expect(shade(x + cloud[0], z + cloud[1])).toBeCloseTo(shade(x - HOURS * DRIFT.x, z - HOURS * DRIFT.z), 2);
+    }
   });
 });
 

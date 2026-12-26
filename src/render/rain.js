@@ -24,6 +24,24 @@ export function fallSteps(dist) {
   });
 }
 
+/** Way of rain and flakes at scale 1 (tiles per second) and the speeds that occur, as shares of it. */
+const FALL_WAY = { rain: [1.7, -17, 0.9], snow: [0.55, -1.5, 0.3] }, SPEEDS = [0.85, 0.95, 1.05, 1.15];
+const vec = (a) => `vec3(${a.map((v) => v.toFixed(2)).join(', ')})`;
+/** After this time (s) both sways of the flakes (0.9 and 0.7 per second) are where they began. */
+export const SWAY_TURN = 20 * Math.PI;
+/** Splashes per second at one place. */
+const SPLASH_RATE = 1.9;
+
+/**
+ * Way that drops have come, folded into their box: the shader never sees large numbers, however long the game runs.
+ * @param {number[]} way one coordinate per axis, changed in place @param {number[]} fall tiles per second @param {number} scale of the box @param {number} dt seconds
+ */
+export function foldWay(way, fall, scale, dt) {
+  // from far away the same speed over the picture would look like a storm of needles, hence the root
+  for (let i = 0; i < 3; i++) way[i] = (way[i] + fall[i] * Math.sqrt(scale) * dt) % (BOX[i] * scale);
+  return way;
+}
+
 const FOW = `
 uniform sampler2D kFowTex; uniform vec2 kFowSize; uniform float kFowOn;
 float fowAt(vec2 p) {
@@ -33,18 +51,18 @@ float fowAt(vec2 p) {
 }`;
 const VERT = `
 attribute vec4 aDrop;
-uniform vec3 uCenter; uniform vec4 uSteps; uniform float uTime, uSnow;
+uniform vec3 uCenter, uWay[${2 * SPEEDS.length}]; uniform vec4 uSteps; uniform float uSway, uSnow;
 varying float vShow, vFar; varying vec2 vAt;
 ${FOW}
 const vec3 BOX = vec3(${BOX.map((v) => v.toFixed(1)).join(', ')});
 void main() {
-  vec2 st = mod(float(gl_InstanceID), 2.0) < 0.5 ? uSteps.xy : uSteps.zw;
-  float s = st.x, own = 0.85 + 0.3 * aDrop.w;
+  int odd = gl_InstanceID % 2;
+  vec2 st = odd == 0 ? uSteps.xy : uSteps.zw;
+  float s = st.x;
   vAt = position.xy * 2.0;
-  // from far away the same speed over the picture would look like a storm of needles
-  vec3 fall = mix(vec3(1.7, -17.0, 0.9), vec3(0.55, -1.5, 0.3), uSnow) * sqrt(s);
-  vec3 p = aDrop.xyz * BOX * s + fall * own * uTime;
-  p.xz += uSnow * 0.35 * s * sin(vec2(uTime * 0.9, uTime * 0.7) + aDrop.wx * 40.0);
+  vec3 fall = mix(${vec(FALL_WAY.rain)}, ${vec(FALL_WAY.snow)}, uSnow);
+  vec3 p = aDrop.xyz * BOX * s + uWay[odd * ${SPEEDS.length} + min(int(aDrop.w * ${SPEEDS.length}.0), ${SPEEDS.length - 1})];
+  p.xz += uSnow * 0.35 * s * sin(vec2(uSway * 0.9, uSway * 0.7) + aDrop.wx * 40.0);
   p = mod(p - uCenter, BOX * s) - BOX * s * 0.5;
   vec3 edge = abs(p) / (BOX * s * 0.5);
   p += uCenter;
@@ -72,10 +90,10 @@ void main() {
 
 const SPLASH_VERT = `
 attribute vec4 aPlace; // x, y, z, own time
-uniform float uTime; varying vec2 vAt; varying float vAge, vShow, vOwn;
+uniform float uBeat; varying vec2 vAt; varying float vAge, vShow, vOwn;
 ${FOW}
 void main() {
-  vAge = fract(uTime * ${(1.9).toFixed(1)} + aPlace.w); vOwn = aPlace.w; vAt = vec2(position.x * 2.0, position.y + 0.5);
+  vAge = fract(uBeat + aPlace.w); vOwn = aPlace.w; vAt = vec2(position.x * 2.0, position.y + 0.5);
   float dist = distance(aPlace.xyz, cameraPosition);
   vShow = (1.0 - smoothstep(${(SPLASH_FAR * 0.6).toFixed(1)}, ${SPLASH_FAR.toFixed(1)}, dist)) * fowAt(aPlace.xz);
   // upright, turned to the eye
@@ -117,9 +135,13 @@ export class Rain {
     this.scene = scene;
     this.groundAt = groundAt;
     const n = FALL[quality.tier] ?? FALL.high, count = snow ? n.flakes : n.drops;
-    this.uTime = { value: 0 };
+    /** Seconds of falling; the shaders only get folded values */
+    this.time = 0;
+    this.fall = snow ? FALL_WAY.snow : FALL_WAY.rain;
+    this.ways = Array.from({ length: 2 * SPEEDS.length }, () => [0, 0, 0]);
+    this.uBeat = { value: 0 };
     const colour = { value: new THREE.Color(snow ? 0xffffff : 0xd6e2ec) };
-    this.uniforms = { uCenter: { value: new THREE.Vector3() }, uSteps: { value: new THREE.Vector4(1, 1, 2, 0) }, uTime: this.uTime, uSnow: { value: snow ? 1 : 0 }, uColour: colour, ...fowUniforms };
+    this.uniforms = { uCenter: { value: new THREE.Vector3() }, uSteps: { value: new THREE.Vector4(1, 1, 2, 0) }, uSway: { value: 0 }, uWay: { value: this.ways.map(() => new THREE.Vector3()) }, uSnow: { value: snow ? 1 : 0 }, uColour: colour, ...fowUniforms };
     const add = (g, vertexShader, fragmentShader, uniforms, name) => {
       const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide }));
       m.name = name; m.frustumCulled = false; m.renderOrder = 6;
@@ -133,14 +155,20 @@ export class Rain {
       this.places = new Float32Array(n.splashes * 4);
       for (let i = 0; i < n.splashes; i++) this.places[i * 4 + 3] = Math.random();
       this.turns = new Float64Array(n.splashes).fill(-1);
-      this.splashes = add(quads(n.splashes, 'aPlace', this.places, true), SPLASH_VERT, SPLASH_FRAG, { uTime: this.uTime, uColour: colour, ...fowUniforms }, 'splashes');
+      this.splashes = add(quads(n.splashes, 'aPlace', this.places, true), SPLASH_VERT, SPLASH_FRAG, { uBeat: this.uBeat, uColour: colour, ...fowUniforms }, 'splashes');
     }
   }
 
   /** @param {number} dt seconds @param {THREE.Vector3} eye @param {THREE.Vector3} target @param {number} dist camera distance */
   update(dt, eye, target, dist) {
-    this.uTime.value += dt;
-    const [a, b] = fallSteps(dist);
+    this.time += dt;
+    this.uniforms.uSway.value = this.time % SWAY_TURN;
+    this.uBeat.value = (this.time * SPLASH_RATE) % 1;
+    const steps = fallSteps(dist), [a, b] = steps;
+    this.ways.forEach((way, i) => {
+      const share = SPEEDS[i % SPEEDS.length];
+      this.uniforms.uWay.value[i].fromArray(foldWay(way, this.fall, steps[i < SPEEDS.length ? 0 : 1].scale, dt * share));
+    });
     this.uniforms.uSteps.value.set(a.scale, a.share, b.scale, b.share);
     this.uniforms.uCenter.value.copy(eye).lerp(target, 0.6);
     if (!this.splashes) return;
@@ -149,7 +177,7 @@ export class Rain {
     // each time a splash starts anew it moves to another place
     const p = this.places, r = Math.min(13, dist * 0.8);
     for (let i = 0; i < this.turns.length; i++) {
-      const turn = Math.floor(this.uTime.value * 1.9 + p[i * 4 + 3]);
+      const turn = Math.floor(this.time * SPLASH_RATE + p[i * 4 + 3]);
       if (turn === this.turns[i]) continue;
       this.turns[i] = turn;
       const x = target.x + (Math.random() * 2 - 1) * r, z = target.z + (Math.random() * 2 - 1) * r;

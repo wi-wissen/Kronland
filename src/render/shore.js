@@ -5,6 +5,8 @@
 
 /** Seconds between two waves, distance of two lines of foam on the water (tiles), farthest run-up (tiles). */
 export const BEAT_S = 7.5, WAVE_GAP = 1.5, RUN_UP = 0.62;
+/** After this time (s) waves (1/7.5 per second) and rings (0.9 per second) are where they began: the clock may start over. */
+export const SHORE_TURN = 3000;
 /** Share of the beat in which the water runs up; the rest of the time it falls back. */
 const UP = 0.3;
 
@@ -50,7 +52,7 @@ vec4 dropHash(vec2 c) {
 vec2 dropRing(vec2 q, float time) {
   vec2 cell = floor(q);
   float beat = time * 0.9 + dropHash(cell).w, t = fract(beat);
-  vec2 o = q - cell - 0.3 - 0.4 * dropHash(cell + floor(beat) * 0.37).xy;
+  vec2 o = q - cell - 0.3 - 0.4 * dropHash(cell + mod(floor(beat), 2700.0) * 0.37).xy;
   float d = max(length(o), 0.01), wave = (d - t * 0.3) * 26.0;
   return o / d * cos(wave * 2.0) * exp(-wave * wave) * (1.0 - t);
 }`;

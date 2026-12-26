@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { blur121, shoreDistance, flowField, wavePattern, MAX_SHORE } from './waterField.js';
 import { vnoise } from './noise.js';
 import { WaterDecor } from './waterDecor.js';
-import { BEAT_S, RINGS_GLSL, SHORE_GLSL, WAVE_GAP, landStretch } from './shore.js';
+import { BEAT_S, RINGS_GLSL, SHORE_GLSL, SHORE_TURN, WAVE_GAP, landStretch } from './shore.js';
 
 /** Field values per tile. */
 const RES = 2;
@@ -359,7 +359,7 @@ gl_FragColor = vec4(gl_FragColor.rgb + uSunColor * wSpark, max(gl_FragColor.a, w
   /** @param {number} t seconds @param {Map<number, THREE.Object3D>} [buildings] drawn buildings (foam around bridge piers) */
   update(t, buildings) {
     this.uniforms.uTime.value = t;
-    this.terrain.uniforms.uShoreTime.value = t;
+    this.terrain.uniforms.uShoreTime.value = t % SHORE_TURN;
     if (buildings) this.decor.syncBridges(buildings);
   }
 
