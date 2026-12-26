@@ -7,6 +7,7 @@ import { buildingAssetName, fittedModel, assetLods, hasAsset, isOwnBuildingModel
 import { MARKER_PARS } from './characters.js';
 import { modelEffects } from './buildingEffects.js';
 import { playerHex } from './playerColors.js';
+import { getQuality } from './quality.js';
 
 export { PLAYER_COLOR_HEX as PLAYER_COLORS } from './playerColors.js';
 export const RES_COLORS = {
@@ -23,9 +24,12 @@ const teamCache = new Map();
  */
 export function teamMaterial(src, owner) {
   const hex = playerHex(owner);
-  const key = `${src.uuid}:${hex}`; // by colour, not player: the colour choice can change between games
+  const low = getQuality().tier === 'low';
+  const key = `${src.uuid}:${hex}:${low}`; // by colour, not player: the colour choice can change between games
   if (teamCache.has(key)) return teamCache.get(key);
   const m = src.clone();
+  // "low" does without the picture for roughness, metal and light (snow.js then finds the panes by their colour)
+  if (low && m.roughnessMap) { m.roughnessMap = m.metalnessMap = null; m.roughness = 0.85; m.metalness = 0; }
   const team = new THREE.Color(hex);
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTeam = { value: team };

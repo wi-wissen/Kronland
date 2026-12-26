@@ -59,15 +59,20 @@ if (uBldSnow > 0.001) {
 }`;
 
 /**
- * Lit panes: the models have no material of their own for them, but only panes are both exactly upright and evenly
- * painted in this warm yellow (thatch leans, sunflowers have less blue). Before the snow, on the painted colour.
+ * Lit panes, lanterns and fire. The mask of the model (red in the roughness picture, scripts/asset-gen/relief) says where. Models
+ * without a mask: only panes are both exactly upright and evenly painted in this warm yellow (thatch leans, sunflowers have less
+ * blue). Before the snow, on the painted colour.
  */
 const LAMP = `
 float kLamp = 0.0;
 if (uLamp > 0.0) {
+#ifdef USE_ROUGHNESSMAP
+  kLamp = smoothstep(0.08, 0.8, texture2D(roughnessMap, vRoughnessMapUv).r) * uLamp * (1.0 - uSnowMelt);
+#else
   vec3 c = sqrt(diffuseColor.rgb);
   kLamp = smoothstep(0.74, 0.9, c.r) * smoothstep(0.42, 0.6, c.g) * (1.0 - smoothstep(0.88, 0.94, c.g)) * smoothstep(0.26, 0.4, c.r - c.b)
     * smoothstep(0.14, 0.26, c.b) * (1.0 - smoothstep(0.05, 0.14, abs(normalize(vSnowN).y))) * uLamp * (1.0 - uSnowMelt);
+#endif
 }`;
 /** Rain: darker and smooth where water lies, so that roofs mirror the sky. */
 const WET = `
@@ -110,7 +115,7 @@ export function snowMaterial(src) {
     prev.call(this, s, r);
     injectSnow(s, this);
   };
-  m.customProgramCacheKey = () => `${prevKey}|ksnow3`;
+  m.customProgramCacheKey = () => `${prevKey}|ksnow4`;
   mats.set(src, m);
   snowy.add(m);
   snowMaterials.push(m);

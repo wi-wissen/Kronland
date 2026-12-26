@@ -748,6 +748,27 @@ geprüft an Burg, Wohnhaus und Eiche – auch in der extremen Nahaufnahme kein s
 +10–14 % Dateigröße. Die Normal-Maps der Meshy-Gebäude sind schwach und die Flächen meist eben; der Natur-Shader verwirft
 Tangenten ohnehin (`bareParts`). Nicht übernommen.
 
+### Relief und Lichtmaske (`relief/`)
+
+Die Bauskripte malten nur feine Körnung ins Relief-Bild; Kanten, Fugen und Ziegelreihen fehlten darin, aus Spielhöhe war es unsichtbar.
+`scripts/asset-gen/relief/` rechnet die Bilder fertiger Modelle neu. Netz, Knoten, Teamfarbe und bewegliche Teile bleiben unverändert.
+
+```bash
+scripts/asset-gen/sculpt/kit/setup.sh /tmp/venv                                   # einmal: Python mit Embree
+PY=/tmp/venv/bin/python node scripts/asset-gen/relief/relief.mjs house farm       # oder all; ~30 s je Modell, vier zugleich
+```
+
+- **Höhenbild aus der echten Form:** Von jedem Texel tasten Strahlen die Umgebung ab (Umkreis 0,03 und 0,10 Kacheln). Daraus werden runde Kanten
+  und Fugen im Relief, dunkle Fugen und helle Kanten in der Farbe. Aufgemalte Maserung zählt über ihre Helligkeit mit.
+- **Aus Spielhöhe wirkt vor allem:** Schatten unter jeder Ziegel- und Strohreihe und unter der Traufe, dazu bei Ziegeln und Steinen je Stück eine eigene leichte
+  Neigung und Helligkeit. Feines Relief allein sieht man dort nicht.
+- **Maske** (`mask`, 512er-Bild, in glTF das Bild für Metall und Rauheit): Rot = gibt Licht, Grün = Rauheit, Blau = Metall. Das Skript erkennt Scheiben
+  (heller Kern, orangefarbener Rand), Glut, Lampen und Buntglas an der Malerei. `snow.js` liest Rot; ohne Maske gilt die Erkennung nach Farbe.
+  „Niedrig“ lässt die Maske weg (`teamMaterial`).
+- **Stufen:** lod1 teilt die Bilder des Originals; eigene Bilder (Burg-lod1, alle lod2) bekommen dieselbe Farbänderung, lod1 dazu Relief und Maske.
+- Alle Bilder sind WebP, das gleicht die Zusatzbilder fast aus. Stärken stehen oben in `relief.py`.
+- **Nie zweimal anwenden:** Fertige Dateien tragen `asset.extras.relief`; das Skript holt den Ausgangsstand dann aus Git (`--ref`).
+
 ### Bewegliche Teile (Flügel, Räder, Wetterhahn)
 
 Jedes bewegliche Teil ist ein eigener Knoten im Modell und trägt seine Bewegung in den `extras`, siehe [Leben im Gebäude](#leben-im-gebäude).

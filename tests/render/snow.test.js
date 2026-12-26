@@ -56,6 +56,13 @@ describe('Snow cover on buildings', () => {
     }
   });
 
+  it('takes the lit panes from the mask of the model, by colour only without one', () => {
+    const f = compile(snowMaterial(new THREE.MeshStandardMaterial())).fragmentShader;
+    const mask = f.indexOf('texture2D(roughnessMap, vRoughnessMapUv).r');
+    expect(mask).toBeGreaterThan(f.indexOf('#ifdef USE_ROUGHNESSMAP\n  kLamp'));
+    expect(f.indexOf('smoothstep(0.74, 0.9, c.r)')).toBeGreaterThan(f.indexOf('#else', mask));
+  });
+
   it('keeps the player colour free of snow', () => {
     const s = compile(snowMaterial(teamMaterial(new THREE.MeshStandardMaterial(), 0)));
     expect(s.uniforms.uTeam).toBeTruthy();
