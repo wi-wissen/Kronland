@@ -14,7 +14,7 @@ export const MOODS = {
   },
   winter: {
     zenith: 0x7da6cf, horizon: 0xe4edf4, ground: 0xd6dee6, fog: 0xdbe5ee, fogNear: 85, fogFar: 210,
-    hemiSky: 0xcfe0ff, hemiGround: 0x8a8c9c, hemi: 1.05, sun: 0xffe8c8, sunI: 2.3, exposure: 0.95, env: 0.35,
+    hemiSky: 0xcfe0ff, hemiGround: 0x8a8c9c, hemi: 1.05, sun: 0xfff0dc, sunI: 2.3, exposure: 0.95, env: 0.35,
   },
 };
 

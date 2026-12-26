@@ -28,7 +28,7 @@ export function finishParts(quality, wish = new URLSearchParams(globalThis.locat
 export const FINISH_MOODS = {
   summer: { shadeTint: [0.30, 0.20, 0.22], keep: 0.55, glow: [0.55, 0.40, 0.22], shine: [0.35, 0.2], lights: [1.045, 1.01, 0.95], darks: [0.95, 0.985, 1.08], tone: [1.06, 0.22] },
   rain: { shadeTint: [0.22, 0.24, 0.30], keep: 0.5, glow: [3.0, 1.7, 0.6], shine: [1.6, 0], lights: [0.99, 1.01, 1.03], darks: [0.92, 0.99, 1.10], tone: [1.0, 0.26] },
-  winter: { shadeTint: [0.30, 0.36, 0.52], keep: 0.15, glow: [1.8, 1.05, 0.42], shine: [1.3, 0], lights: [1.03, 1.005, 0.97], darks: [0.93, 0.98, 1.10], tone: [1.08, 0.14] },
+  winter: { shadeTint: [0.30, 0.36, 0.52], keep: 0.15, glow: [1.8, 1.05, 0.42], shine: [1.3, 0], lights: [1.005, 1.0, 0.99], darks: [0.93, 0.98, 1.10], tone: [1.08, 0.14] },
 };
 
 /** Distance (tiles) up to which corners have shade; above this many pixels the shade is drawn at half the size. */
