@@ -70,6 +70,9 @@ test('Riders sit on the horse model and gallop in rhythm', async ({ page }, info
   // Riders always look in the direction of their horse - when riding, turning and in combat (enemy next to them to shoot at)
   await page.evaluate(({ light, heavy }) => {
     const e = window.__kronland, s = e.sim, L = e.sim.entities.get(light);
+    // No computer opponent from here on: it decides every 25 ticks, and a red squad that appears on such a tick is
+    // called home before it shoots (one run in five)
+    s.ai = [];
     const foe = s.spawnLeader(1, 'lightCav1', Math.round(L.px / 1000) + 3, Math.round(L.py / 1000) + 2);
     e.issue({ type: 'order', order: 'move', units: [light, heavy], x: Math.round(L.px / 1000) - 6, y: Math.round(L.py / 1000) - 4 });
     window.__foe = foe.id;
