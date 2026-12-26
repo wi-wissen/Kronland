@@ -67,7 +67,7 @@ void main() {
   vec3 edge = abs(p) / (BOX * s * 0.5);
   p += uCenter;
   float dist = distance(p, cameraPosition);
-  vShow = smoothstep(0.0, 0.5, st.y) * (1.0 - smoothstep(0.7, 1.0, max(edge.x, max(edge.y, edge.z)))) * smoothstep(1.0, 4.0, dist);
+  vShow = smoothstep(0.0, 0.5, st.y) * (1.0 - smoothstep(0.7, 1.0, max(edge.x, max(edge.y, edge.z)))) * smoothstep(1.0, 4.0, dist / max(s, 1.0)); // no huge streaks right in front of the eye
   if (vShow > 0.01) vShow *= fowAt(p.xz);
   if (vShow < 0.01) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
   vFar = 1.0 + 0.55 * smoothstep(20.0, 60.0, dist); // over the pattern of woods and roofs it has to be stronger

@@ -11,7 +11,7 @@ import * as THREE from 'three';
 export const cloud = new Float32Array(4);
 
 /** Share of the sun taken in the middle of a shadow. In winter none: ice must not change (docs/SPIELREGELN.md). */
-export const CLOUDS = { summer: 0.72, rain: 0.85, winter: 0 };
+export const CLOUDS = { summer: 0.5, rain: 0.85, winter: 0 };
 /** Way of the clouds, tiles per second. */
 export const DRIFT = { x: 0.85, z: 0.5 };
 
