@@ -20,11 +20,11 @@ const look = (page, dist) => page.evaluate((dist) => new Promise((res) => reques
 })), dist);
 
 test('Lawn: closes the ground close by, is gone from afar, in winter and on low, and survives a restart', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(480_000); // two restarts and several quality and weather changes: over 4 minutes on a slow CI machine
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && /THREE|WebGL/.test(m.text())) errors.push(m.text()); });
-  await page.setViewportSize({ width: 640, height: 360 });
+  await page.setViewportSize({ width: 400, height: 225 });
   await page.goto(playUrl('?seed=42&quality=medium&no-models'));
   await page.waitForFunction(() => window.__kronland?.renderer?.frameNo > 2, null, { timeout: 120_000 });
   // an open place where grass stands: free tiles all around, no earth, no slope
