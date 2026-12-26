@@ -53,4 +53,8 @@ const work1 = async (name) => {
 };
 const queue = [...names];
 await Promise.all(Array.from({ length: jobs }, async () => { while (queue.length) await work1(queue.shift()); }));
+// models from before the flags had a node of their own (scripts/asset-gen/flags); finished ones are skipped there
+const { WELDED } = await import('../flags/flags.mjs');
+const flags = names.filter((n) => WELDED[n]);
+if (flags.length) execFileSync('node', ['scripts/asset-gen/flags/flags.mjs', ...flags, '--in', out], { stdio: 'inherit' });
 fs.rmSync(tmp, { recursive: true, force: true });

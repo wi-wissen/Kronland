@@ -774,6 +774,20 @@ PY=/tmp/venv/bin/python node scripts/asset-gen/relief/relief.mjs house farm     
 - Alle Bilder sind WebP, das gleicht die Zusatzbilder fast aus. Stärken stehen oben in `relief.py`.
 - **Nie zweimal anwenden:** Fertige Dateien tragen `asset.extras.relief`; das Skript holt den Ausgangsstand dann aus Git (`--ref`).
 
+### Fahnen heraustrennen (`flags/`)
+
+Alle Fahnen drehen sich in den gemeinsamen Wind (`src/render/wave.js`); dafür braucht das Tuch einen eigenen Knoten `flag` mit `extras.wave`.
+Bei Burg, Türmen und Lehmgruben steckte es im Netz des Hauses.
+
+```bash
+node scripts/asset-gen/flags/flags.mjs [name…] [--check]   # Tabelle WELDED im Skript, fertige Modelle werden übersprungen
+```
+
+- Das Skript findet das alte Tuch an der Teamfarbe und ersetzt es durch das Tuch der übrigen Häuser: gleiche Stelle und Größe, Farbe aus der eigenen
+  Textur. Am Wach- und Ballistenturm war es mit dem Mast verschweißt; dort schließt es den Schnitt mit Holz.
+- Nahmodell und lod1 bekommen den Knoten (ein Zeichenaufruf mehr). Im Fernmodell bleibt das Tuch ein loses Stück im Netz, `prepareFarFlags` findet es.
+- Den Takt gibt der Fuß des Mastes vor, darum schwingen nahe und ferne Fahne gleich. `relief.mjs` ruft das Skript selbst auf.
+
 ### Bewegliche Teile (Flügel, Räder, Wetterhahn)
 
 Jedes bewegliche Teil ist ein eigener Knoten im Modell und trägt seine Bewegung in den `extras`, siehe [Leben im Gebäude](#leben-im-gebäude).
