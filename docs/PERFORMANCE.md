@@ -306,6 +306,19 @@ SwiftShader, Handyansicht „niedrig“ bzw. 960×600 „hoch“; nur das Verhä
 Zeichenaufrufe je Bild: „niedrig“ gleich bis +2, „hoch“ −5 bis +1. Ohne den Geländetest zählt vorher auch verdecktes
 Wasser unter Land mit (Fluss); See und Meer sind der faire Vergleich.
 
+**Ufer und Wetter** (Wellenauslauf, Pfützen, Regen um die Kamera, Wolkenschatten; [Aufbau](ARCHITEKTUR.md#ufer-und-wetter)), gemessen mit
+`shots.mjs --time`, 960×600, SwiftShader, alt und neu im Wechsel, Mittel aus zwei Läufen („mittel“):
+
+| Ansicht | Bildzeit vorher → nachher | Zeichenaufrufe |
+|---|---|---|
+| Siedlung, Sommer | 1549 → 1358 ms | 311 → 311 |
+| Ufer, Sommer | 727 → 726 ms | 54 → 54 |
+| Siedlung, Regen | 1480 → 1554 ms | 312 → 313 |
+| Ufer, Regen | 763 → 695 ms | 55 → 57 |
+
+Einzelne Läufe streuen um bis zu 15 %. „Niedrig“ liegt im Rahmen der Streuung; im Winter kommt dort ein Zeichenaufruf für den Schneefall
+dazu. Auf echter Grafikkarte nicht gemessen.
+
 ## Schnell neu starten (je Etappe und Weltwechsel)
 
 „Ausführen“ ab dem zweiten Lauf einer Etappe und der Weltumschalter tauschen die Simulation und bauten bis dahin den

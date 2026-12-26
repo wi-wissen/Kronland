@@ -15,12 +15,30 @@ Fehlt eine Datei, malt das Spiel die Art wie früher im Code (`src/render/textur
 | Mischen | Gelände-Shader in `src/render/terrain.js`: Gewichte je Ecke, helle Stellen setzen sich durch, Fels an Klippen von drei Seiten projiziert. Rauschen in drei Maßstäben (`tMacro`: Landschaft, Flecken, Kanten) bricht die geraden Kanten zwischen den Netzpunkten |
 | Wiese | zwei große Farbtöne (kühl und satt, sonnig und trocken) mit gebürsteter Grenze, dazu strohfarbene Tupfer; gemalte Blumen nur in Schwaden; neben blanker Erde kurzes, trockenes Gras |
 | Wald | unter dichten Bäumen dunklerer, bräunlicher Boden mit kahlen Stellen (`forestCover`, Stand beim Start: ein gerodeter Wald behält ihn) |
-| Fels | warmgrau, an steilen Flächen geschichtet (dunkle Fugen, helle Bänke), auf flachen Stellen Grasflecken, am Rand Geröll und Erde. Lose Felsen und Gipfel sind im selben Warmgrau und mit denselben Bänken bemalt ([MODELLE.md](MODELLE.md#felsen-und-rohstoffhaufen)). Nur wo die Karte eine Klippe hat; kurze steile Stufen in der Wiese sind Böschungen aus Erde und Gras |
+| Fels | warmgrau, gebrochen in Bänke, Grate und Rinnen ([Klippen und Berge](#klippen-und-berge)), auf Absätzen und flachen Stellen Gras, am Rand ausgefranst mit Kies aus demselben Stein. Lose Felsen und Gipfel sind im selben Warmgrau bemalt ([MODELLE.md](MODELLE.md#felsen-und-rohstoffhaufen)). Nur wo die Karte eine Klippe hat; kurze steile Stufen in der Wiese sind Böschungen aus Erde und Gras |
 | Kachelung | eine Textur deckt 6 Kacheln ab (Fels 9); ab Stufe „mittel“ zweimal gegeneinander gedreht abgetastet, auf „niedrig“ dient die zweite, gröbere Abtastung nur als Hell-Dunkel |
 | Rückfall | ohne Datei (oder offline ohne Cache) die im Code gemalte Textur; `texture.userData.painted` zeigt, woher sie kommt |
 | Gebäude | stehen direkt im Gras bzw. Schnee, ohne aufgemalten Erdfleck. Blanke Erde entsteht nur durch die Spuren der Simulation (SPIELREGELN.md, Spuren): Vielbesuchte Gebäude bekommen einen Trampelpfad zur Tür, selten besuchte bleiben grün. Gras und Blumen auf und direkt neben der Grundfläche werden ausgeblendet |
 | Kosten | auf „niedrig“ 10 statt 12 Texturzugriffe je Bildpunkt |
 | Offline | nicht vorab im Cache der PWA (je Gerät nur eine Größe), sondern beim ersten Laden (`textures`) |
+
+## Klippen und Berge
+
+![Vorher/nachher](images/look/rocks.jpg)
+
+Die Simulation kennt nur eine Höhe je Kachel, allein sähe das aus wie Teig. `src/render/cliff.js` bricht den Fels **nur im Bild**; Höhen, Karte und Begehbarkeit bleiben.
+
+| Was | Wie |
+|---|---|
+| Netz | Zellen auf gesperrten Klippenkacheln werden geteilt (`cliffDetail`: hoch 3, mittel 2, niedrig 1 = gar nicht), aber nur, wo die Form es braucht (`EVEN`). Die neuen Punkte hängen hinten am Geländenetz: gleiches Material, kein zusätzlicher Zeichenaufruf |
+| Form (`breakPoint`) | Wände werden **waagerecht nach innen** versetzt (Rippen und Rinnen in Falllinie, schräge, ungleich dicke Bänke), Kämme bekommen Sättel. Ein Versatz in der Höhe würde steile Dreiecke zu Falten strecken |
+| Grenzen | An jeder Kante zu einer Kachel, die keine Klippe ist, ist der Versatz genau 0; nichts verlässt die Klippenkacheln. Der gezeichnete Fels ragt höchstens `CREST` (0,3 Kacheln) über die Sim-Höhe, verdeckt also nichts Neues |
+| Höhen | `terrain.heightAt()` = Boden der Simulation (Figuren, Gebäude), `terrain.surfaceAt()` = gezeichnete Oberfläche (Anklicken, Kamera, Steine auf dem Fels, Pinsel im Editor) |
+| Farbe (`rockGlsl`) | dieselben Bänke wie im Netz (`bedOf`), dazu je Punkt die Krümmung (`splatB.w`): Rinnen dunkel, Kanten hell, wenige gemalte Risse. Niedrig: kräftige gemalte Schichtlinien statt Form |
+| Schnee | nur nach der Neigung, mit klarer Kante, dazu Bänder auf den Absätzen; im Winter dunkler Fels |
+| Geröll (`rubble`) | Blöcke unter den Wänden, Halme auf Absätzen, nur auf gesperrten Kacheln, nicht im Schnee; auf „niedrig“ keines |
+
+Werte stehen oben in `cliff.js`, Tests in `tests/render/cliff.test.js`.
 
 ## Neue Texturen erzeugen
 
@@ -75,10 +93,11 @@ gebaut, nur Darstellung (`src/render/sward.js`, `meadow.js`, `nature.js`, `Rende
 | Lesbarkeit | Für den Tiefentest liegen die Halme fast flach: Auswahlringe, Münzen und Haufen verschwinden nie im Rasen. Halme bleiben unter Kniehöhe |
 | Büschel | hohe Büschel nur in Gruppen in den hohen Zonen (`grassTuft`), mit eingerechnetem Schatten |
 | Blumen | Inseln (`flowerDrift`), je zwei bis drei Farben (weiß, gelb, lila, rosa, Klee), am Rand auslaufend. Kein Rot: Spieler- und Markerfarbe |
+| Fels | auf Klippenkacheln wächst kein Rasen (gezeichnet wird dort `terrain.surfaceAt`, nicht `heightAt`), nur einzelne Büschel in den Ritzen (`cliff.js`) |
 | Wege | auf ausgetretenen Spuren wächst nichts (Spurtextur im Vertex-Shader); die Pfade selbst zeichnet der Boden |
 | Kiesel | wenige im Rasen, mehr auf blanker Erde |
-| Winter, Regen | im Schnee nur trockene Halme (`grassWinter`); bei Regen dieselbe Wiese, dunkler und satter |
-| Niedrig | keine Halme. Die Zonen liegen in den Ecken des Geländenetzes (`Sward.zonesToMesh`), kosten den Boden also keinen Texturzugriff |
+| Winter, Regen | im Schnee nur trockene Halme (`grassWinter`); bei Regen dieselbe Wiese, dunkler und satter: die Halme folgen der Nässe des Bodens (`uRain` = `uWet`) |
+| Niedrig | keine Halme. Die Zonen liegen in den Ecken des Geländenetzes (`Sward.zonesToMesh`, Attribut `aTall`), kosten den Boden also keinen Texturzugriff |
 
 **Wind** (`src/render/wind.js`): eine Richtung, eine Stärke und eine wandernde Böe für alles. Shader: `WIND_GLSL` und `windUniforms`
 (`windAt` Ausschlag, `windGust` Böe). JavaScript: `gustAt` dieselbe Böe, `windVelocity` für Teilchen. `blow()` läuft einmal je Bild. Gras,

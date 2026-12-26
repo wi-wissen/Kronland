@@ -55,6 +55,25 @@ test('Lawn: closes the ground close by, is gone from afar, in winter and on low,
   const back = await look(page, 7);
   expect(back.cells).toBe(near.cells);
 
+  // The blades darken with the ground, step by step while it soaks, and take the shadows of the clouds
+  const wet = await page.evaluate(() => {
+    const e = window.__kronland, r = e.renderer, out = [];
+    r.applyWeather('rain', true);
+    for (let i = 0; i < 3; i++) {
+      r.frame(1, 1.5, e.prev, { selected: new Set(), ghost: null, hint: null, landmarks: null, revealAll: true, paused: false, speed: 1 });
+      out.push([r.terrain.uniforms.uWet.value, r.natureUniforms.uRain.value]);
+    }
+    const gl = r.renderer.getContext(), shader = r.renderer.properties.get(r.lawn.meshes[0].material).currentProgram.fragmentShader;
+    const clouds = gl.getShaderSource(shader).includes('directLight.color *= kCloudSun()');
+    r.applyWeather('summer');
+    return { out, clouds };
+  });
+  for (const [ground, blades] of wet.out) expect(blades).toBeCloseTo(ground, 5);
+  expect(wet.out[0][0]).toBeLessThan(1);
+  expect(wet.out[1][0]).toBeGreaterThan(wet.out[0][0]);
+  expect(wet.clouds).toBe(true);
+  await look(page, 7);
+
   // The next world takes over the shaders, and the old one gives its textures back
   await page.evaluate(() => { const e = window.__kronland; e.restart(e.sim); });
   const again = await look(page, 7);

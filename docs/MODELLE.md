@@ -140,7 +140,8 @@ Netz mit eigenem Namen, `<name>_far` die Fernform mit denselben Ecken. Namen und
   und am Fuß; auf Schneekuppen auch nicht. Dass die Kachel gesperrt ist, zeigt der Felsboden selbst – die Felsen sind reine Deko, die Sperre
   ist das `CLIFF`-Flag der Simulation. **Gipfel** sucht `peakSpot` bis 5 Kacheln um ihre Stelle auf dem Kamm: längs ausgerichtet, nur wo der
   Boden auf beiden Seiten etwa gleich abfällt (`peakSeat`), so tief, dass der Fuß ringsum im Boden bleibt, auf schmalen Kämmen kleiner,
-  sonst gar nicht. Haufen folgen dem Hang ebenso und schrumpfen beim Abbau (0,55–1).
+  sonst gar nicht. Dazu Geröll am Fuß der Wände und auf Absätzen (`rubble` in `cliff.js`, ab „mittel“); Maß ist immer die gezeichnete
+  Oberfläche (`terrain.surfaceAt`). Haufen folgen dem Hang ebenso und schrumpfen beim Abbau (0,55–1).
 - **Winter**: keine eigene Fassung. Der Schnee des Shaders richtet sich hier nach der Normalen-Textur (`normalSnow` in `natureMaterial`),
   liegt also auf Oberseiten und Simsen mit scharfer Kante; auf Rohstoffhaufen nur halb (`uSnowCap` 0,5), am Schacht gar nicht,
   damit die Farbe lesbar bleibt.

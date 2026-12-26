@@ -45,6 +45,9 @@ test('Ice in winter stands still and is blue instead of white', async ({ page },
   // The ambient light of winter is recalculated a few frames later: only compare after that
   await page.waitForFunction(() => !window.__kronland.renderer.env.envDirty, null, { timeout: 90_000 });
   await page.waitForTimeout(500);
+  // Only the falling snow is hidden: flakes in front of the ice move, and this is about the ice itself
+  // (that it snows, and that the ice stays blue behind the flakes: weather.spec.js)
+  await page.evaluate(() => { window.__kronland.renderer.rain.mesh.visible = false; });
   const a = await grab(page);
   await page.waitForTimeout(1200);
   const b = await grab(page);

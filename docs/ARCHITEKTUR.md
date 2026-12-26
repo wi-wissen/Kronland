@@ -99,8 +99,10 @@ docs/         Spielregeln und Architektur
 | `terrain.js`, `water.js`, `environment.js`, `nature.js` | Gelände, Wasser (siehe unten), Himmel/Licht, Bäume und Deko. Wasser im Winter: Eis ohne Bewegung (keine Wellen, kein Funkeln), klar blau nach Tiefe mit Schollen-Bruchlinien, Reif und Bläschen – deutlich dunkler als Schnee, damit man sieht, wo das Eis endet |
 | `sward.js`, `meadow.js`, `wind.js` | Wiese: Rasen um die Kamera, Zonen und gemeinsame Farbe von Boden und Pflanzen, ein Wind für alles ([BODEN.md](BODEN.md#wiese-rasen-büschel-blumen)) |
 | `water.js`, `waterField.js`, `waterDecor.js` | Gemaltes Wasser (nur Darstellung). `waterField.js` rechnet beim Start eine Feldkarte (2 Werte je Kachel, Halbgenauigkeit: Tiefe, gerundeter Abstand zum Ufer, Fließrichtung zum Kartenrand) und eine kachelbare Mustertextur. Die Wasserfläche liegt 0,08 über der Wasserlinie des Geländes (`terrain.surfaceY`); wo das Wasser endet, entscheidet der Shader nach dem Uferabstand – runde, ausgefranste Kante ohne Kachelstufen, auch auf Stufe „niedrig“. Darauf: Türkis bis Blaugrün, Lichtnetz im Flachen, gemalte Wellenstriche, Schaumsaum und auflaufende Linien, nasser Sand, Regenringe; nur mit `waterDetail` Strömung, Funkelsterne und Schaumringe. `waterDecor.js` setzt Seerosen und Steine (ein Netz je Bereich, Brückenstellen bleiben frei) und Schaum um Brückenpfeiler (Schnitt des Modells mit der Wasserfläche). Im Winter verweht Schnee auf den Eisrand, Seerosen verschwinden, Figuren laufen auf dem Eis (`Renderer.groundY`). Farben: `WATER_LOOK`. Tests `tests/render/water.test.js`, `e2e/winter.spec.js`. |
+| `shore.js`, `puddles.js`, `rain.js`, `cloudShadow.js`, `lightning.js` | Ufer und Wetter im Bild (siehe [Ufer und Wetter](#ufer-und-wetter)) |
 | `textures.js` | Bodentexturen: gemalte Bilddateien (vor dem Start geladen, [BODEN.md](BODEN.md)), sonst im Code gemalt |
 | `mineGround.js` | Löcher der vier Bergwerke im Boden (nur Darstellung): Bodenstück mit Loch statt der groben Dreiecke ([MODELLE.md](MODELLE.md#bergwerke-in-der-landschaft)) |
+| `cliff.js` | gebrochener Fels auf Klippenkacheln, nur im Bild (Netz und Shader-Funktionen); `terrain.surfaceAt()` ist die gezeichnete Höhe, `heightAt()` der Boden der Simulation ([BODEN.md](BODEN.md#klippen-und-berge)) |
 | `terrain.js` `updateArea()` | übernimmt geänderte Sim-Höhen: Ecken, Catmull-Rom-Raster, Normalen, Texturgewichte im Bereich; `setPad/clearPad` legen die Rand-Ecken lebender Gebäude exakt auf ihre Ebene. `Renderer.reshapeGround()` setzt Bäume, Deko, Stümpfe, Haufen und Markierungen nach; `terrainChanged` im Nebel wird erst bei Sicht übernommen |
 | `fog.js` | Nebel des Krieges: Datentextur (1 Texel je Kachel, R sichtbar, G erkundet, weichgezeichnet und überblendet), Shader-Zusatz `patchFog()` für alle Weltmaterialien |
 | `wildlife.js`, `wildlifePose.js`, `wildlifeLayer.js` | Wildtiere als reine Zierde: Rehe und Hirsche, Hasen, Ringeltauben, Enten, Schmetterlinge. Lesen die Simulation nur, kein Sim-Zustand, kein Hash, kein Spielstand, nicht anklickbar, blockieren nichts. `wildlife.js` (ohne WebGL): Reviere je Karten-Seed (höchstens eine Gruppe je 13×13 Kacheln, Dichte `DENSITY` je Grafikstufe), nur auf passendem Boden und mit Abstand zu Gebäuden; weiden, wandern, aufmerken, fliehen (`KINDS`: `notice`, `flee`), beruhigen, heimkehren. Neue Gebäude vertreiben sie, verschwinden tun sie erst außerhalb des Bildes. `wildlifePose.js`: Schritte und Beine; ein aufgesetzter Huf bleibt bis zum nächsten Schritt fest am Ort (IK), daher kein Rutschen. `wildlifeLayer.js`: ein Zeichenaufruf je sichtbarer Art und Stufe (nah zusätzlich Schatten), gemeinsame Knochentextur; lädt das Modell erst 1,5 s nach Spielstart. Nebel: gezeichnet nur auf sichtbaren Kacheln, und Tiere reagieren nur auf Figuren, die der Spieler sieht – sonst verrieten sie versteckte Gegner. Winter: weiße Hasen, keine Enten und Schmetterlinge. Pause hält sie an. Keine Tiere auf Karten unter 48 Kacheln (Lernabenteuer), auf „niedrig“ weniger und keine Schmetterlinge. Tests `tests/render/wildlife.test.js`, `e2e/wildlife.spec.js`. |
@@ -581,3 +583,22 @@ Laptops ohne mittlere und bequeme rechte Taste die Kamera ganz steuern können.
 - **Ausprobieren:** `?finish=0` ohne alles, `?finish=shade,glow,tone` einzelne Teile.
 - **Kosten** (Vergleichssiedlung, 960×600, ohne Grafikkarte): „mittel“ +7 Zeichenaufrufe, Dreiecke und Bildzeit gleich
   (984 → 982 ms), „niedrig“ unverändert. Auf echter Grafikkarte und echtem Handy nicht gemessen.
+
+## Ufer und Wetter
+
+Nur Darstellung, die Regeln stehen in [SPIELREGELN.md](SPIELREGELN.md#9-wetter). Vorher/nachher: [Bildbogen](images/look/water.jpg).
+
+- **Ufer** (`shore.js`, „mittel“ und „hoch“): Wasser und Boden lesen dieselbe Feldkarte (`waterField.js`) und dieselbe Uhr. Schaumlinien
+  rollen heran (`water.js`), am Rand läuft die Welle als dünner Film den Boden hinauf (`kBeach` in `puddles.js`), dahinter bleibt nasser
+  Sand, der langsam trocknet. Kleine Gewässer schwappen kaum (`landStretch`), am steilen Ufer wird nur der Fuß nass und dunkel.
+- **Nasser Boden** (`puddles.js`): eine GLSL-Funktion `kGroundWater()`, `terrain.js` ruft sie nur auf. Pfützen stehen in den Mulden des
+  Bodenrauschens auf blanker Erde, Gras wird dort nur dunkel. `uWet` steigt in 8 s und fällt in 25 s (`settleWet`).
+- **Regen und Schneefall** (`rain.js`): ein Zeichenaufruf, die Bewegung rechnet der Vertex-Shader. Der Kasten folgt der Kamera und wächst in
+  Zweierstufen mit dem Abstand; zwei Stufen blenden ineinander (`fallSteps`), darum springt beim Zoomen nichts. Spritzer (zweiter Aufruf)
+  nur unter Abstand 24 und nicht auf „niedrig“. Mengen in `FALL`.
+  Wege und Uhren falten sich auf der CPU (`foldWay`, `SHORE_TURN`, `REPEAT` der Wolken): Der Shader bekommt auch nach Stunden kleine Zahlen.
+- **Wolkenschatten** (`cloudShadow.js`): dämpfen das Sonnenlicht im Shaderbaustein `lights_fragment_begin` von three.js, also für alle
+  beleuchteten Materialien gleich. `installClouds()` läuft beim Laden des Moduls, vor dem ersten Material; findet es die Stelle nach einem
+  three.js-Update nicht mehr, schlägt `tests/render/weather.test.js` an. Aus auf „niedrig“ und im Winter (Eis bleibt unbewegt).
+- **Ferne Blitze** (`lightning.js`): alle 25–70 s Regen ein weiches Aufhellen des Himmelslichts, nie bei `prefers-reduced-motion`.
+- **„Niedrig“** behält das einfache Ufer; Pfützen ohne Ringe, weniger Tropfen und Flocken.

@@ -90,6 +90,10 @@ describe('map of the lawn', () => {
     expect(texel(lawn, 12.5, 12.5)[0]).toBe(255);
   });
 
+  it('no blade on cliffs: they are drawn as broken rock, not where heightAt() says', () => {
+    expect(texel(world().lawn, 12.5, 0.5)[0]).toBe(0);
+  });
+
   it('grass is tall at the foot of rocks and low among flowers', () => {
     const { field } = world();
     let foot = 0, n = 0;

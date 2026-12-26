@@ -21,6 +21,7 @@ export const QUALITY_LABELS = { low: 'Niedrig', medium: 'Mittel', high: 'Hoch' }
  * @property {number} shadowRadius soft shadow edge (PCF radius)
  * @property {number} textureSize edge length of the terrain textures
  * @property {number} terrainDetail subdivisions per tile in the terrain mesh
+ * @property {number} [cliffDetail] further subdivisions of a mesh cell on cliff tiles (cliff.js; 1: none)
  * @property {number} scatter density of the decoration (grass, flowers, bushes, pebbles), 0…1
  * @property {boolean} treeDetail elaborate tree models (more faces)
  * @property {boolean} waterDetail current, crests, sparkles and foam rings on the water
@@ -39,15 +40,15 @@ export const QUALITY_PRESETS = {
   low: {
     tier: 'low', maxPixelRatio: 1.25, antialias: false, shadowMapSize: 1024, shadowRadius: 1,
     // ground textures 512: the painted image files would have hardly any texture in 256 up close (≈ 8 MB graphics memory)
-    textureSize: 512, terrainDetail: 1, scatter: 0.25, treeDetail: false, waterDetail: false, terrainBump: false, anisotropy: 2, margin: 12, characterModels: 'models', characterTexture: 1024, finish: null,
+    textureSize: 512, terrainDetail: 1, cliffDetail: 1, scatter: 0.25, treeDetail: false, waterDetail: false, terrainBump: false, anisotropy: 2, margin: 12, characterModels: 'models', characterTexture: 1024, finish: null,
   },
   medium: {
     tier: 'medium', maxPixelRatio: 1.5, antialias: true, shadowMapSize: 2048, shadowRadius: 2,
-    textureSize: 512, terrainDetail: 2, scatter: 0.6, treeDetail: true, waterDetail: true, terrainBump: true, anisotropy: 4, margin: 18, characterModels: 'models', characterTexture: 2048, finish: { shade: 0.5, glow: 1, tone: 1 },
+    textureSize: 512, terrainDetail: 2, cliffDetail: 2, scatter: 0.6, treeDetail: true, waterDetail: true, terrainBump: true, anisotropy: 4, margin: 18, characterModels: 'models', characterTexture: 2048, finish: { shade: 0.5, glow: 1, tone: 1 },
   },
   high: {
     tier: 'high', maxPixelRatio: 2, antialias: true, shadowMapSize: 4096, shadowRadius: 3,
-    textureSize: 1024, terrainDetail: 2, scatter: 1, treeDetail: true, waterDetail: true, terrainBump: true, anisotropy: 8, margin: 24, characterModels: 'models', characterTexture: 2048, finish: { shade: 1, glow: 1, tone: 1 },
+    textureSize: 1024, terrainDetail: 2, cliffDetail: 3, scatter: 1, treeDetail: true, waterDetail: true, terrainBump: true, anisotropy: 8, margin: 24, characterModels: 'models', characterTexture: 2048, finish: { shade: 1, glow: 1, tone: 1 },
   },
 };
 

@@ -237,6 +237,8 @@ export class Sward {
         const m = new THREE.Mesh(g, material);
         m.name = `sward-${i}`;
         m.frustumCulled = false; m.receiveShadow = true; m.castShadow = false;
+        // before the ground: what the blades cover then costs the ground nothing, and its shader is the most expensive of all
+        m.renderOrder = i - 10;
         return m;
       });
     }
@@ -250,7 +252,8 @@ export class Sward {
     this.version = this.terrain.version;
     for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) {
       const f = map.flags[map.idx((i / FINE) | 0, (j / FINE) | 0)];
-      data[k * 4] = f & WATER ? 0 : 255;
+      // (cliffs are drawn as broken rock, not where heightAt() says: no blade there)
+      data[k * 4] = f & (WATER | CLIFF) ? 0 : 255;
       data[k * 4 + 1] = f & RESERVED ? tall[k] * 0.3 : f & OCCUPIED ? tall[k] * 0.7 : tall[k];
     }
     // nothing under houses, short beside them
@@ -298,15 +301,15 @@ export class Sward {
     }
   }
 
-  /** "low": the zones go into the corners of the terrain mesh (splatB.w), so that the ground needs no further texture for them. */
+  /** "low": the zones go into the corners of the terrain mesh (aTall), so that the ground needs no further texture for them. */
   zonesToMesh() {
-    const { terrain: t, map, data, field: { w: W } } = this, attr = t.geometry.attributes.splatB;
+    const { terrain: t, map, data, field: { w: W } } = this, attr = t.geometry.attributes.aTall;
+    if (!attr) return;
     for (let gy = 0, k = 0; gy < t.GH; gy++) for (let gx = 0; gx < t.GW; gx++, k++) {
       const x = gx / t.R - t.M, z = gy / t.R - t.M;
-      if (x < 0 || z < 0 || x >= map.width || z >= map.height) { t.splatB[k * 4 + 3] = 0.35; continue; }
-      t.splatB[k * 4 + 3] = data[(Math.floor(z * FINE) * W + Math.floor(x * FINE)) * 4 + 1] / 255;
+      if (x < 0 || z < 0 || x >= map.width || z >= map.height) { attr.array[k] = 0.35; continue; }
+      attr.array[k] = data[(Math.floor(z * FINE) * W + Math.floor(x * FINE)) * 4 + 1] / 255;
     }
-    attr.clearUpdateRanges(); // all of it, not only the area that was levelled
     attr.needsUpdate = true;
   }
 
@@ -343,7 +346,7 @@ export class Sward {
     if (!this.meshes.length) return;
     if (this.terrain.version !== this.version) this.refresh();
     (this.shared.uLawn ??= { value: 0 }).value = reach;
-    const lists = this.shares.map(() => /** @type {number[]} */ ([])), far = reach + 0.3;
+    const lists = this.shares.map(() => /** @type {number[][]} */ ([])), far = reach + 0.3;
     if (cam.y - far < this.terrain.waterY + 40) {
       const a = Math.max(0, Math.floor((cam.x - far) / CELL) - this.x0), b = Math.min(this.nx - 1, Math.floor((cam.x + far) / CELL) - this.x0);
       const c = Math.max(0, Math.floor((cam.z - far) / CELL) - this.z0), d = Math.min(this.nz - 1, Math.floor((cam.z + far) / CELL) - this.z0);
@@ -353,16 +356,17 @@ export class Sward {
         const x = (this.x0 + i + 0.5) * CELL, z = (this.z0 + j + 0.5) * CELL, y = this.midY[k];
         // radius of a cell on a slope; the camera may move a little before the cells are chosen again
         const r = CELL * 0.8 + 0.3, l = levelAt(Math.hypot(x - cam.x, y - cam.y, z - cam.z) - r, reach, this.shares);
-        if (l < 0 || lists[l].length >= MOST * 3) continue;
+        if (l < 0 || lists[l].length >= MOST) continue;
         sphere.center.set(x, y, z); sphere.radius = r;
         if (!frustum.intersectsSphere(sphere)) continue;
-        lists[l].push(x, z, (((i * 7 + j * 13 + ((i * j) % 3)) % 4) * Math.PI) / 2);
+        lists[l].push([x, z, (((i * 7 + j * 13 + ((i * j) % 3)) % 4) * Math.PI) / 2, (x - cam.x) ** 2 + (z - cam.z) ** 2]);
       }
     }
     this.meshes.forEach((m, i) => {
-      const n = lists[i].length / 3, g = /** @type {THREE.InstancedBufferGeometry} */ (m.geometry);
+      const n = lists[i].length, g = /** @type {THREE.InstancedBufferGeometry} */ (m.geometry);
       const at = g.attributes.aCell;
-      at.array.set(lists[i]);
+      // near ones first, they cover the others
+      lists[i].sort((a, b) => a[3] - b[3]).forEach((c, q) => { at.array[q * 3] = c[0]; at.array[q * 3 + 1] = c[1]; at.array[q * 3 + 2] = c[2]; });
       at.clearUpdateRanges(); at.addUpdateRange(0, Math.max(1, n) * 3); at.needsUpdate = true;
       g.instanceCount = n;
       counter?.add('sward', i, n);
