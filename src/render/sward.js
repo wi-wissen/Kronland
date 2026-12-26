@@ -374,4 +374,3 @@ export class Sward {
   }
 }
 const sphere = new THREE.Sphere(), eye = new THREE.Camera();
-
