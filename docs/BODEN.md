@@ -76,17 +76,35 @@ damit kein gleichmäßiger Doppelbelichtungs-Streifen entsteht.
 
 Der erste Satz hat 0,18 $ gekostet (12 Kandidaten).
 
-## Gras und Blumen
+## Wiese: Rasen, Büschel, Blumen
 
-Weiche Büschel aus gebogenen Halmen, Klee und Blüten, ganz im Code gebaut (`grassTuft`, `flowerPatch`, `cloverPatch` in
-`src/render/nature.js`), verteilt in `Renderer.buildScatter`:
-- **Farbe aus dem Boden:** Gelände und Halme benutzen dieselbe Shader-Funktion (`GRASS_TONE_GLSL` in `src/render/meadow.js`),
-  ein Büschel hat unten das Grün seiner Stelle; Blüten und trockene Halme behalten ihre Farbe.
-- **Flecken statt Gleichverteilung:** `grassPatch` lässt kurzen Rasen frei und verdichtet andere Stellen, `flowerDrift` gibt
-  benachbarten Blumen dieselbe Art (weiß, gelb, lila, rot, Klee).
-- **Wege:** Auf ausgetretenen Spuren schrumpfen die Büschel weg (Spurtextur im Vertex-Shader).
-- **Winter:** nur trockene Halme ragen aus dem Schnee.
-- **Kosten:** nah 33 Dreiecke je Büschel (dichte 45), ab 21 Kacheln und auf „niedrig“ immer 7 (`LOD_PROFILES.scatterSmall`).
+Von nah ein geschlossener Rasen aus undurchsichtigen Halmen, aus Spielhöhe Zonen aus kurzem und hohem Gras mit Blumeninseln. Alles im Code
+gebaut, nur Darstellung (`src/render/sward.js`, `meadow.js`, `nature.js`, `Renderer.buildScatter`).
+
+![Vorher/nachher](images/look/meadow.jpg)
+
+| Was | Wo |
+|---|---|
+| Karte der Wiese | `Sward.refresh`: 4 Bildpunkte je Kachel. Wo wächst etwas, wie hoch, welchen Schatten wirft hohes Gras. Zonen von 3 bis 8 Kacheln (`grassPatch`), dazu hohes Gras an Waldrand und Felsfuß (`tallField`), niedrig zwischen Blumen, kurz mit ausgefranstem Rand neben Häusern, nichts darunter. Neu gerechnet, wenn sich Gelände oder Häuser ändern |
+| Gleiche Farbe | Boden und Pflanzen nutzen dieselben Shader-Zeilen (`GRASS_TONE_GLSL`, `ZONE_GLSL` in `meadow.js`). Wer die Wiesenfarbe, Nässe am Ufer (`kGroundShade`) oder Erdränder (`kDirtOf`) ändert, ändert sie **dort** und trifft beides |
+| Deckung (`coverShader`) | Farbe und Wuchs je Ort, einmal in eine Textur gezeichnet, auch mit den Pinselstrichen der Bodentextur. Halme und Blumen lesen nur diese Textur statt an jeder Ecke neu zu rechnen |
+| Halme | Bündel aus 6 bis 7 Halmen. Je Zelle von 2 × 2 Kacheln dieselbe Geometrie, der Vertex-Shader stellt sie aufs Gelände (`Terrain.groundTextures`: Höhe und Normale). Reichweite 32 Kacheln auf „hoch“, 28 auf „mittel“, „niedrig“ keine |
+| Kein Rand | Jedes Bündel endet in eigener Entfernung (`shareAt`), die übrigen werden breiter, und alle laufen in die Bodenfarbe aus (`kCalmAt`) |
+| Lesbarkeit | Für den Tiefentest liegen die Halme fast flach: Auswahlringe, Münzen und Haufen verschwinden nie im Rasen. Halme bleiben unter Kniehöhe |
+| Büschel | hohe Büschel nur in Gruppen in den hohen Zonen (`grassTuft`), mit eingerechnetem Schatten |
+| Blumen | Inseln (`flowerDrift`), je zwei bis drei Farben (weiß, gelb, lila, rosa, Klee), am Rand auslaufend. Kein Rot: Spieler- und Markerfarbe |
+| Fels | auf Klippenkacheln wächst kein Rasen (gezeichnet wird dort `terrain.surfaceAt`, nicht `heightAt`), nur einzelne Büschel in den Ritzen (`cliff.js`) |
+| Wege | auf ausgetretenen Spuren wächst nichts (Spurtextur im Vertex-Shader); die Pfade selbst zeichnet der Boden |
+| Kiesel | wenige im Rasen, mehr auf blanker Erde |
+| Winter, Regen | im Schnee nur trockene Halme (`grassWinter`); bei Regen dieselbe Wiese, dunkler und satter: die Halme folgen der Nässe des Bodens (`uRain` = `uWet`) |
+| Niedrig | keine Halme. Die Zonen liegen in den Ecken des Geländenetzes (`Sward.zonesToMesh`, Attribut `aTall`), kosten den Boden also keinen Texturzugriff |
+
+**Wind** (`src/render/wind.js`): eine Richtung, eine Stärke und eine wandernde Böe für alles. Shader: `WIND_GLSL` und `windUniforms`
+(`windAt` Ausschlag, `windGust` Böe). JavaScript: `gustAt` dieselbe Böe, `windVelocity` für Teilchen. `blow()` läuft einmal je Bild. Gras,
+Büsche und Bäume lesen ihn; Fahnen, Rauch und Wasser noch nicht. Bei „Bewegung reduzieren“ fast still.
+
+**Falle:** Three.js lädt eine Datentextur schon beim ersten Mal nur in den gemeldeten Zeilen hoch, wenn es welche gibt; der Rest bliebe null.
+Zeilen darum erst nach dem ersten Hochladen melden (`Terrain.fillGround`).
 
 ## Naturtexturen (Bäume, Büsche, Holz)
 

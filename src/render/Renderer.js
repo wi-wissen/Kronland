@@ -43,7 +43,9 @@ import { BOULDERS, PEAKS, PEBBLES, BOULDER_SLOPE, peakSeat, rockSeat } from './r
 import { sharedAssetRoots, assetState, hasAsset, ownAsset, loadNatureModels } from './assets.js';
 import { pickTreeVariant, neighborCount, forestType, treeHash, treeTint, applySeason, WINTER_NATURE_MODELS, MODEL_STUMP_SCALE, TREE_LOD_HEIGHT, PUZZLE_TREE_SCALE } from './treeModels.js';
 import { sharedMarkerMaterials } from './nature.js';
-import { sharedTerrainTextures } from './textures.js';
+import { sharedTerrainTextures, terrainTextures } from './textures.js';
+import { Sward, SWARD, swardGeometry, swardMaterial, tallField } from './sward.js';
+import { blow } from './wind.js';
 import { sharedNatureTextures } from './naturetex.js';
 import { HintMarker, NpcMarks } from './hints.js';
 import { FogOfWar, patchFog, patchFogTree } from './fog.js';
@@ -63,7 +65,7 @@ import { findParts, moveParts } from './movingParts.js';
 import { waveObject, waveUniforms } from './wave.js';
 import { buildingEffects, emitEffects, modelEffects, runEffects } from './buildingEffects.js';
 import { Finish, finishParts } from './finish.js';
-import { grassPatch, flowerDrift } from './meadow.js';
+import { DRIFT_KINDS, grassPatch, flowerDrift } from './meadow.js';
 import { WildlifeLayer } from './wildlifeLayer.js';
 import { withImpostor, impostorsOff, impostorBake } from './impostor.js';
 
@@ -144,6 +146,9 @@ export class Renderer {
     // tufts of grass give way on trodden paths
     (this.natureUniforms.tTrack ??= { value: null }).value = this.terrain.uniforms.tTrack.value;
     (this.natureUniforms.uTrackSize ??= { value: new THREE.Vector2() }).value.set(sim.map.width, sim.map.height);
+    // height, light and colour of the ground for grass and flowers (meadow.js)
+    const ground = this.terrain.groundTextures();
+    for (const [k, v] of Object.entries({ tGround: ground.tGround, uGround: ground.size, uTrackOn: 1, uRain: 0 })) (this.natureUniforms[k] ??= { value: null }).value = v;
     this.items = new ItemLayer(this.scene, this.terrain, patchFogTree);
     // Draw terrain and water in tiles: areas outside the screen drop out
     this.terrainChunks = splitGridMesh(this.terrain.mesh, 24);
@@ -267,6 +272,7 @@ export class Renderer {
       this.wildlife?.dispose();
       this.grid?.dispose();
       this.terrain?.dispose?.();
+      this.lawn?.dispose();
       this.water?.dispose?.();
       this.scene.environment = null;
       return;
@@ -285,6 +291,7 @@ export class Renderer {
     this.wildlife?.dispose();
     this.grid?.dispose();
     this.terrain?.dispose?.();
+    this.lawn?.dispose();
     this.water?.dispose?.();
     this.scene.environment = null;
     this.finish?.dispose();
@@ -382,8 +389,8 @@ export class Renderer {
   rebuildScatter() {
     const old = new Set(this.scatter);
     // Decoration geometries and materials are created anew per build (scatterKinds) and are disposed with it
-    for (const ci of this.scatter) for (const m of ci.meshes) { m.parent?.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose(); }
-    this.natureCache.scatter = null;
+    for (const ci of this.scatter) for (const m of ci.meshes) { m.parent?.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose?.(); }
+    this.natureCache.scatter = this.natureCache.sward = null;
     this.chunked = this.chunked.filter((c) => !old.has(c));
     this.buildScatter();
     for (const id of this.padIds) {
@@ -637,23 +644,27 @@ export class Renderer {
     // meadow plants choose their place by the patches in meadow.js; own random numbers, so that everything else stays put
     const r2 = rng(this.sim.seed * 17 + 5);
     const plant = (kind, x, z, s, tile) => lists[kind]?.push({ x, z, s, rot: r2() * 6.283, tile });
+    const field = tallField(map, t);
     const r3 = rng(this.sim.seed * 19 + 7); // rubble on the rock, likewise
-    const close = dens < 0.5 ? 3 : 1;
     const tuft = (x, z, s, tile, dry) => {
-      const g = grassPatch(x, z);
-      if (r2() > 0.22 + g * 0.8) return;
-      const lush = g > 0.7 && lists.grassLush;
-      plant(dry ? 'grassDry' : lush ? 'grassLush' : 'grass', x, z, s * (0.75 + g * 0.35), tile);
-      // thick patches close up: a second, smaller tuft next to it
-      // (more of them where few tufts are drawn, otherwise there would be no patch to see on a phone)
-      if (g > 0.5) for (let i = 0; i < close; i++) if (r2() < 0.7) plant('grass', x + (r2() - 0.5) * 0.7, z + (r2() - 0.5) * 0.7, s * 0.85, tile);
+      if (dry) { const g = grassPatch(x, z); if (r2() < 0.22 + g * 0.8) plant('grassWinter', x, z, s * (0.75 + g * 0.35), tile); return; }
+      // the lawn (sward.js) closes the ground: tufts only in the zones of tall grass, there in groups
+      if (field.at(x, z) < 0.6 || r2() > 0.75) return;
+      const n = dens < 0.5 ? 2 : 3;
+      for (let i = 0; i < n; i++) plant('grassLush', x + (i && (r2() - 0.5) * 0.6), z + (i && (r2() - 0.5) * 0.6), Math.min(1.1, s * (i ? 0.75 : 1)), tile);
     };
-    const flower = (x, z, s, tile) => {
-      const d = flowerDrift(x, z);
-      if (r2() > 0.12 + d.amount) { tuft(x, z, s, tile, false); return; }
-      const kind = r2() < 0.82 ? d.kind : 'flowerW';
-      plant(lists[kind] ? kind : 'flowerW', x, z, s, tile);
-      if (d.amount > 0.5 && r2() < 0.6) plant(lists[kind] ? kind : 'flowerW', x + (r2() - 0.5) * 0.7, z + (r2() - 0.5) * 0.7, s * 0.85, tile);
+    // islands of flowers of one kind, strong enough to be seen from game height
+    const island = (x, y, k) => {
+      const mid = flowerDrift(x + 0.5, y + 0.5);
+      if (mid.amount < 0.2) return;
+      for (let i = Math.round((dens < 0.5 ? 1 : 2 + 3 * dens) * mid.amount); i > 0; i--) {
+        const px = x + r2(), pz = y + r2(), [, dirt, sand, rock, snow] = splat(px, pz), d = flowerDrift(px, pz);
+        if (d.amount < r2() * 0.9 + 0.1 || dirt > 0.4 || sand > 0.3 || rock > 0.3 || snow > 0.3) continue;
+        // two or three colours together: the own one, one neighbour, some white
+        const pick = r2(), own = DRIFT_KINDS.indexOf(d.kind), kind = pick < 0.62 || d.kind === 'clover' ? d.kind : pick < 0.84 ? DRIFT_KINDS[(own + 1) % 4] : 'flowerW';
+        if (kind === 'clover' && i % 2) continue; // a wide cushion, half as many close the place
+        plant(lists[kind] ? kind : 'flowerW', px, pz, 0.9 + r2() * 0.4, k);
+      }
     };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const k = map.idx(x, y), f = map.flags[k];
@@ -671,7 +682,7 @@ export class Renderer {
       }
       if (f & CLIFF) {
         if (this.quality.tier !== 'low') for (const it of rubble(t.cliff, x, y, dens, r3)) {
-          const kind = it.kind === 'block' ? kk[(it.pick * kk.length) | 0] ?? 'rock' : it.kind;
+          const kind = it.kind === 'block' ? kk[(it.pick * kk.length) | 0] ?? 'rock' : it.kind === 'grass' ? 'grassLush' : it.kind;
           lists[kind]?.push({ x: it.x, z: it.z, s: it.s, rot: it.rot, tile: k });
         }
         // boulders at cliffs and peaks: they lie where the rock is flat and at the foot of the walls. That the tile is
@@ -694,6 +705,7 @@ export class Renderer {
         continue;
       }
       const occupied = (f & (OCCUPIED | RESERVED)) !== 0;
+      if (!occupied) island(x, y, k);
       const n = Math.round((4 + r() * 3) * dens);
       for (let i = 0; i < n; i++) {
         const px = x + r(), pz = y + r();
@@ -703,20 +715,23 @@ export class Renderer {
         const roll = r();
         if (sand > 0.5) { if (roll < 0.25) add('pebbles', px, pz, 0.6 + r() * 0.6, k); else if (roll < 0.4) add('grassDry', px, pz, 0.8 + r() * 0.4, k); continue; }
         if (rock > 0.45) { if (roll < 0.2) add(r() < 0.5 ? 'rock' : 'pebbles', px, pz, 0.4 + r() * 0.5, k); else if (roll < 0.5) add('grassDry', px, pz, 0.8, k); continue; }
-        if (dirt > 0.55) { if (roll < 0.15) add('pebbles', px, pz, 0.5 + r() * 0.5, k); else if (roll < 0.5) add('grassDry', px, pz, 0.8 + r() * 0.4, k); continue; }
+        if (dirt > 0.55) { if (roll < 0.24) add('pebbles', px, pz, 0.5 + r() * 0.5, k); else if (roll < 0.5) add('grassDry', px, pz, 0.8 + r() * 0.4, k); continue; }
         if (roll < 0.62) { const dry = r() < 0.2, s = 0.75 + r() * 0.7; r(); tuft(px, pz, s, k, dry); }
-        else if (meadow > 0.4 && roll < 0.82) { r(); const s = 0.8 + r() * 0.5; r(); flower(px, pz, s, k); }
+        else if (meadow > 0.4 && roll < 0.82) { r(); const s = 0.8 + r() * 0.5; r(); tuft(px, pz, s, k, false); }
         // bush model (larger, one type): only half of the spots ('bushB' does not exist then)
         else if (roll < 0.86 && near(x, y, OCCUPIED) && !occupied && !this.puzzleMap) add(r() < 0.5 ? 'bush' : 'bushB', px, pz, 0.7 + r() * 0.6, k);
-        else if (roll < 0.868) add('pebbles', px, pz, 0.5 + r() * 0.4, k);
-        else if (roll < 0.88) add('rock', px, pz, 0.35 + r() * 0.3, k);
+        else if (roll < 0.868) { add('pebbles', px, pz, 0.5 + r() * 0.4, k); lists.pebbles.at(-1).lawn = true; }
+        else if (roll < 0.88) { add('rock', px, pz, 0.35 + r() * 0.3, k); lists.rock.at(-1).lawn = true; }
       }
     }
     // every second one is enough: the meadow must stay calm (dropped here so that the seeded order above stays as it is)
-    lists.pebbles = lists.pebbles.filter((_, i) => i % 2 === 0);
+    // stones belong on bare ground, in the lawn they stand out: few there
+    lists.pebbles = lists.pebbles.filter((p, i) => i % (p.lawn ? 7 : 2) === 0);
+    lists.rock = lists.rock.filter((p, i) => !p.lawn || i % 3 === 0);
     /** Per tile the instances (for fading out under buildings) */
     this.scatterByTile = new Map();
     this.scatter = [];
+    this.buildSward(field, lists.grassLush);
     /** Large boulders and rock peaks for the clear-view test of the camera: { x, z, r, y0, y1 } */
     this.boulders = [];
     const up = new THREE.Vector3(0, 1, 0), tilt = new THREE.Quaternion();
@@ -757,10 +772,31 @@ export class Renderer {
       ci.finalize(this.scene);
       for (const m of ci.meshes) patchFog(m.material);
       ci.userData.winter = kind.winter;
+      ci.userData.only = kind.only;
       if (kind.season) { ci.userData.summer = { levels: kind.levels, material: kind.material, materials: kind.materials }; ci.userData.season = kind.season; }
       this.chunked.push(ci);
       this.scatter.push(ci);
     }
+  }
+
+  /**
+   * The lawn (sward.js): zones of short and tall grass in ground and plants, blades around the camera. Geometry and materials live with the
+   * scatter kinds. @param {ReturnType<typeof tallField>} field @param {{x:number,z:number,s:number}[]} tufts throw a shade into it
+   */
+  buildSward(field, tufts) {
+    const q = this.quality, { natureUniforms: shared, natureCache: cache, terrain, sim } = this, set = SWARD[q.tier];
+    const { macro, grass } = terrainTextures(q.textureSize, q.anisotropy);
+    if (cache.sward?.tier !== q.tier) {
+      cache.sward = { tier: q.tier, geometry: set.reach ? swardGeometry(set) : null, material: set.reach ? swardMaterial(shared, macro) : null };
+      patchFog(cache.sward.material);
+    }
+    this.lawn?.dispose();
+    const lawn = this.lawn = new Sward({ renderer: this.renderer, map: sim.map, terrain, shared, tier: q.tier, ...cache.sward, macro, grass, field, tufts, rects: () => terrain.pads.values() });
+    terrain.uniforms.tLawn.value = lawn.tex;
+    terrain.uniforms.uZones.value = 1;
+    lawn.finalize(this.scene);
+    this.chunked.push(lawn);
+    this.scatter.push(lawn);
   }
 
   /** How far the ground falls away around a point (two circles). */
@@ -1277,16 +1313,23 @@ export class Renderer {
     const cam = this.camera;
     const bias = this.lodTier.bias, tier = this.quality.tier;
     const eff = (d) => effectiveDistance(d, cam.fov, bias);
+    blow(Math.max(0, Math.min(0.2, this.time - (this.windTime ?? this.time))));
+    this.windTime = this.time;
+    this.natureUniforms.uRain.value = this.terrain.uniforms.uWet.value;
+    this.terrain.uniforms.uLawn.value = this.lawn?.reach ? this.natureUniforms.uLawn.value : 0;
     // small decoration: shrinks into the ground in the shader with distance; chunks drop out as soon as they lie entirely behind
     // the end of the shrinking (before, they were still drawn there invisibly)
+    const wide = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / Math.tan(THREE.MathUtils.degToRad(20));
     const fade = this.natureUniforms.uFade;
     if (fade) {
-      const cut = lodSettings('scatterSmall', tier).cull * bias / (Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / Math.tan(THREE.MathUtils.degToRad(20)));
+      const cut = lodSettings('scatterSmall', tier).cull * bias / wide;
       fade.value.set(cut * 0.72, cut * 0.97);
     }
+    for (const c of this.chunked) if (c.userData.only) c.visible = this.natureUniforms.uSnow.value > 0.5;
     if (this.view.changed(cam)) {
       const viewH = this.viewport?.h ?? 800;
       for (const c of this.chunked) {
+        if (c.kind === 'sward') { c.update(this.frustum, cam.position, 1 / Math.sqrt(wide), this.lodCounter); continue; }
         const s = lodSettings(c.kind, tier);
         const e = s.pixels
           ? (d) => pixelMetric(screenHeightPx(c.height, d, cam.fov, viewH) * s.bias)

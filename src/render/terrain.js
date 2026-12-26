@@ -10,7 +10,7 @@ import { terrainTextures, TEX_REPEAT, ROCK_REPEAT } from './textures.js';
 import { getQuality } from './quality.js';
 import { smooth, vnoise } from './noise.js';
 import { tileShoreDistance, sampleField } from './waterField.js';
-import { GRASS_TONE_GLSL } from './meadow.js';
+import { CALM_GLSL, GRASS_PICTURE, GRASS_TONE_GLSL, ZONE_GLSL } from './meadow.js';
 import { CliffForm, rockGlsl } from './cliff.js';
 import { GROUND_WATER, GROUND_WATER_PARS, GROUND_WATER_ROUGH, GROUND_WATER_SKY, groundWaterUniforms } from './puddles.js';
 
@@ -72,6 +72,8 @@ export class Terrain {
       uMapSize: { value: new THREE.Vector2(W, H) }, uWaterY: { value: this.waterY },
       // Tracks (ground.js): one texel per tile, R = strength in the picture, G = axis of the footprints
       tTrack: { value: /** @type {THREE.Texture|null} */ (null) }, uTrackOn: { value: 0 },
+      // Lawn (sward.js): its map with zones of short and tall grass (uZones 1: there is one), reach of the blades around the camera (0: none)
+      tLawn: { value: /** @type {THREE.Texture|null} */ (null) }, uZones: { value: 0 }, uLawn: { value: 0 },
       // Puddles and the run-up of the waves (puddles.js)
       ...groundWaterUniforms(),
     };
@@ -234,6 +236,8 @@ export class Terrain {
     this.splatB = new Float32Array(count * 4);
     g.setAttribute('splatA', new THREE.BufferAttribute(this.splatA, 4));
     g.setAttribute('splatB', new THREE.BufferAttribute(this.splatB, 4));
+    // zones of tall grass on "low" (Sward.zonesToMesh); elsewhere the shader reads the map of the lawn
+    if (this.q.tier === 'low') g.setAttribute('aTall', new THREE.BufferAttribute(new Float32Array(count).fill(0.35), 1));
     this.geometry = g;
     this.computeNormals(0, 0, GW - 1, GH - 1);
     this.computeSplat(0, 0, GW - 1, GH - 1);
@@ -392,6 +396,7 @@ export class Terrain {
       if (fine) attr.addUpdateRange?.(fine[0] * n, (fine[1] - fine[0] + 1) * n);
       attr.needsUpdate = true;
     }
+    if (this.ground) this.fillGround(nx0, ny0, nx1, ny1);
     this.version = (this.version ?? 0) + 1;
     const area = { x0: gx0 / R - M, z0: gy0 / R - M, x1: gx1 / R - M, z1: gy1 / R - M };
     this.onArea?.(area);
@@ -423,6 +428,47 @@ export class Terrain {
     }
   }
 
+  // ---------- Ground for the plants ----------
+
+  /**
+   * The ground as textures with one texel per mesh point, for the vertex shaders of grass and flowers (GROUND_GLSL in meadow.js):
+   * tGround = height, normal x and z; tSplat = painted meadow, earth, where nothing grows (sand, rock, snow, water), woods.
+   * Built on first use, kept up to date by updateArea().
+   */
+  groundTextures() {
+    if (!this.ground) {
+      const { GW, GH } = this, make = (data, type, filter) => {
+        const t = new THREE.DataTexture(data, GW, GH, THREE.RGBAFormat, type);
+        t.minFilter = t.magFilter = filter;
+        // three.js honours update ranges even for the first upload, everything else would stay zero: rows only after it
+        t.onUpdate = () => { t.userData.sent = true; };
+        return t;
+      };
+      this.ground = {
+        tGround: make(new Float32Array(GW * GH * 4), THREE.FloatType, THREE.NearestFilter),
+        tSplat: make(new Uint8Array(GW * GH * 4), THREE.UnsignedByteType, THREE.LinearFilter),
+        size: new THREE.Vector4(this.M, this.R, GW, GH),
+      };
+      this.fillGround(0, 0, GW - 1, GH - 1);
+    }
+    return this.ground;
+  }
+
+  /** Copy the mesh points in the area into the textures of groundTextures(). */
+  fillGround(gx0, gy0, gx1, gy1) {
+    const { GW, grid, splatA: a, splatB: b } = this, n = this.geometry.attributes.normal.array, { tGround, tSplat } = this.ground;
+    const h = tGround.image.data, s = tSplat.image.data;
+    for (let gy = gy0; gy <= gy1; gy++) {
+      for (let gx = gx0; gx <= gx1; gx++) {
+        const k = gy * GW + gx, o = k * 4;
+        h[o] = grid[k]; h[o + 1] = n[k * 3]; h[o + 2] = n[k * 3 + 2];
+        s[o] = a[o] * 255; s[o + 1] = a[o + 1] * 255; s[o + 2] = Math.min(1, Math.max(a[o + 2], a[o + 3], b[o], b[o + 1])) * 255; s[o + 3] = b[o + 2] * 255;
+      }
+      for (const t of [tGround, tSplat]) if (t.userData.sent) t.addUpdateRange((gy * GW + gx0) * 4, (gx1 - gx0 + 1) * 4);
+    }
+    tGround.needsUpdate = tSplat.needsUpdate = true;
+  }
+
   /** Build height of a surface according to the simulation (plane after levelling), in world units. */
   padY(height) { return height / HEIGHT_SCALE; }
 
@@ -447,21 +493,32 @@ export class Terrain {
         .replace('#include <common>', `#include <common>
 attribute vec4 splatA;
 attribute vec4 splatB;
+#if ${lite}
+attribute float aTall;
+varying float vTall;
+#endif
 varying vec4 vSplatA;
 varying vec4 vSplatB;
 varying vec3 vWPos;
 varying vec3 vWNrm;`)
         .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
 vSplatA = splatA; vSplatB = splatB;
+#if ${lite}
+vTall = aTall;
+#endif
 vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
 vWNrm = normalize(mat3(modelMatrix) * objectNormal);`);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
-uniform sampler2D tGrass, tMeadow, tDirt, tSand, tRock, tSnow, tMacro, tTrack;
+uniform sampler2D tGrass, tMeadow, tDirt, tSand, tRock, tSnow, tMacro, tTrack, tLawn;
+uniform float uLawn, uZones;
 uniform float uRep, uRockRep, uSnow, uWet, uWaterY, uTrackOn;
 uniform vec2 uMapSize;
 varying vec4 vSplatA;
 varying vec4 vSplatB;
+#if ${lite}
+varying float vTall;
+#endif
 varying vec3 vWPos;
 varying vec3 vWNrm;
 ${GROUND_WATER_PARS(beach)}
@@ -478,7 +535,8 @@ vec3 kSample(sampler2D t, vec2 uv, float m) {
 #endif
 }
 ${GRASS_TONE_GLSL}
-float kLum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+${CALM_GLSL}
+${ZONE_GLSL}
 ${rockGlsl(!!lite)}
 float kHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // Walking direction from the track texture (G/A = cos 2θ, sin 2θ, see ground.js packTracks); east without one
@@ -565,18 +623,32 @@ vec3 kTone = kGrassTone(macro, kN1, kN2, kSun);
 #if !${lite}
 // flowers of the painted meadow only in drifts, and small enough not to outgrow the figures
 vec3 cMeadow = texture2D(tMeadow, uv * 1.7 + 0.5).rgb;
-cMeadow = mix(vec3(kLum(cMeadow)), cMeadow, 0.85) * mix(kTone, vec3(1.0), 0.4);
+cMeadow = kMeadowColour(cMeadow, kTone);
 #endif
 // less speckle and a touch less green than the picture file: soft strokes instead of noise
 cGrass = mix(vec3(0.138, 0.3, 0.045), cGrass, 0.72);
-cGrass = mix(vec3(kLum(cGrass)), cGrass, 0.87) * kTone;
-// Under trees: darker, brownish-green floor with bare spots
-float kWood = smoothstep(0.2, 0.75, vSplatB.z + (kN2.g - 0.5) * 0.5);
-cGrass = mix(cGrass, cGrass * vec3(0.86, 0.66, 0.8), kWood);
-// Winter: what shows through the snow is dead grass
-cGrass = mix(cGrass, vec3(kLum(cGrass)) * vec3(1.22, 1.07, 0.78), kWinter * 0.85);
+// (tone, floor of the woods, winter: meadow.js, the same lines for the blades of grass)
+float kWood = kWoodOf(vSplatB.z, kN2);
+// Below the lawn around the camera: in the shade of the blades, without strokes larger than they are
+float kUnder = 0.0, kClose = 0.0;
+vec4 kLawn = vec4(0.0, 0.4, 0.0, 0.0);
+#if ${lite}
+kLawn.g = clamp(vTall + (kN2.g - 0.5) * 0.7, 0.0, 1.0); // from the corners of the mesh (Sward.zonesToMesh)
+#else
+if (uZones > 0.5 && kWinter < 0.5) kLawn = kLawnAt(tLawn, vWPos.xz, uMapSize);
+if (uLawn > 0.0 && kWinter < 0.5) {
+  float far = distance(cameraPosition, vWPos) / uLawn;
+  if (far < 1.0) kUnder = (1.0 - kCalmAt(far)) * smoothstep(0.3, 0.7, kLawn.r) * (1.0 - 0.45 * kWood);
+  kClose = kUnder * (1.0 - smoothstep(0.14, 0.34, far));
+}
+#endif
+cGrass = kGrassColour(mix(cGrass, vec3(${GRASS_PICTURE.join(', ')}), kUnder * 0.3), kTone, kWood, kWinter) * (1.0 - 0.32 * kUnder);
+if (uZones > 0.5 && kWinter < 0.5) cGrass = kZoneColour(cGrass, kLawn);
 #if ${lite}
 vec3 cMeadow = cGrass * vec3(1.12, 1.06, 0.9);
+#else
+// real flowers stand in islands (Renderer.buildScatter): the painted ones stay a hint and make way close by
+if (kWinter < 0.5) cMeadow = mix(cMeadow, cGrass * vec3(1.12, 1.06, 0.95), max(0.55, kClose * 0.9));
 #endif
 vec3 cDirt = kSample(tDirt, uv, m) * vec3(1.05, 1.13, 1.24);
 vec3 cSand = kSample(tSand, uv * 0.8, m);
@@ -594,8 +666,8 @@ if (vSplatA.w > 0.001) kRock = kRockAt(tRock, tMacro, vWPos, normalize(vWNrm), u
 vec3 cRock = kRock.c;
 // Weights: grass is the rest. The weights are only known at the mesh points: noise breaks their straight edges.
 float wMeadow = vSplatA.x * smoothstep(0.42, 0.66, kN1.b), wDirt = vSplatA.y, wSand = vSplatA.z, wRock = vSplatA.w;
-float kEdge = (kN2.g - 0.5) * 1.1 + (kN2.b - 0.5) * 0.7;
-wDirt = clamp(wDirt + kEdge * 2.6 * wDirt * (1.0 - wDirt), 0.0, 1.0);
+float kEdge = kEdgeOf(kN2);
+wDirt = kDirtOf(wDirt, kEdge);
 if (wRock > 0.001) wRock = kRockShare(kRock, wRock, kEdge, kSteep, kN1, kN2);
 // Bare spots in the woods
 wDirt = max(wDirt, kWood * smoothstep(0.5, 0.75, kN2.r) * 0.6);
@@ -612,7 +684,7 @@ wSnow = max(wSnow, uSnow * (1.0 - smoothstep(0.25, 0.6, wRock)) * (1.0 - smooths
 // low-frequency world-space noise (the path meanders by up to half a tile); finer noise frays the edges, a slow one
 // lets the width and wear vary along the path, now and then a trodden spot beside it.
 vec2 kIn2 = step(vec2(0.0), vWPos.xz) * step(vWPos.xz, uMapSize);
-vec2 kWarp = (kN1.gb - 0.5) * 1.3;
+vec2 kWarp = kWarpOf(kN1);
 #if ${lite}
 vec4 kTs = texture2D(tTrack, (vWPos.xz + kWarp) / uMapSize);
 #else
@@ -674,7 +746,7 @@ vec3 albedo = (cGrass * bG + cMeadow * bA.x + cDirt * bA.y + cSand * bA.z + cRoc
 kH = (hG * bG + dot(hA, bA)) / bSum;
 // Grass next to bare earth is short and dry: the edge of a path or yard fades instead of being cut out
 float kDry = smoothstep(0.05, 0.45, wDirt) * (bG + bA.x) / bSum * (1.0 - kWinter);
-albedo = mix(albedo, albedo * vec3(1.4, 1.04, 1.0), kDry * 0.65);
+albedo = kDryColour(albedo, kDry);
 // Flattened grass: stalks lie down along the path – lighter, straw-coloured streaks, smoother (only on grass/meadow)
 float kGr = kFlat * (1.0 - kPath) * (bG + bA.x) / bSum;
 albedo = mix(albedo, albedo * vec3(1.25, 1.17, 0.68) + vec3(0.06, 0.05, 0.0), kGr * 0.8);
@@ -719,18 +791,10 @@ if (uSnow > 0.5 && kTr > 0.001) {
 }
 // Summer paths: a little darker where they are well trodden
 albedo *= 1.0 - kPath * smoothstep(0.7, 1.0, kTrE) * 0.12;
-// Large-scale colour variation (sun patches, richer hollows)
-albedo *= 0.88 + macro.r * 0.24;
-// Under water and at the shore: darker, wet
+// Large-scale variation, wet shore, rain, beyond the edge of the map: meadow.js, the same for the blades of grass
 float wet = vSplatB.y;
-albedo *= mix(1.0, 0.62, wet);
-albedo = mix(albedo, albedo * vec3(0.78, 0.9, 0.86), wet);
-albedo *= 1.0 - uWet * 0.18 * (1.0 - sMask);
-${GROUND_WATER}// Darken slightly outside the map so the playing field edge stays readable
-vec2 o = max(-vWPos.xz, vWPos.xz - uMapSize);
-float outside = smoothstep(0.0, 10.0, max(o.x, o.y));
-albedo = mix(albedo, albedo * vec3(0.72, 0.76, 0.8), outside);
-diffuseColor.rgb *= albedo;
+albedo = kGroundShade(albedo, vWPos.xz, macro, wet, uWet * (1.0 - sMask), uMapSize);
+${GROUND_WATER}diffuseColor.rgb *= albedo;
 `)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = mix(0.95, 0.55, wet * 0.8 + uWet * 0.35);${GROUND_WATER_ROUGH}
@@ -747,6 +811,7 @@ normal = kPerturb(-vViewPosition, normal, vec2(dFdx(kH), dFdy(kH)) * 1.4, faceDi
   }
 
   dispose() {
+    this.ground?.tGround.dispose(); this.ground?.tSplat.dispose();
     this.geometry.dispose();
     this.mesh.material.dispose();
   }
