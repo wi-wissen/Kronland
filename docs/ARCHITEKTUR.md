@@ -603,7 +603,7 @@ Nur Darstellung, die Regeln stehen in [SPIELREGELN.md](SPIELREGELN.md#9-wetter).
   three.js-Update nicht mehr, schlägt `tests/render/weather.test.js` an. Aus auf „niedrig“ und im Winter (Eis bleibt unbewegt).
 - **Winter** ([Bildbogen](images/look/winter.jpg)): Das Eis ist ein blasses, gemaltes Blau (`iceColour` in `water.js`) mit wenigen auslaufenden
   Rissen und verwehtem Pulverschnee, alles ohne Zeit, denn Eis bewegt sich nicht. Häuser (`snow.js`): Stroh hält am Hang etwas mehr Schnee als
-  Ziegel, Laub in Gärten und an Hausbäumen ist bereift (erkannt an der gemalten Farbe, Teamfarben ausgenommen), am Fuß der Wände liegt eine
+  Ziegel, die gelben Markisen fast keinen, Laub in Gärten und an Hausbäumen ist bereift (alles erkannt an der gemalten Farbe, Teamfarben ausgenommen), am Fuß der Wände liegt eine
   Verwehung. Die Höhe über dem Boden kommt aus `aFoot` (`measureFoot`), weil komprimierte Netze ihren Ursprung in der Mitte haben.
 - **Striche auf offenem Wasser**: zwei feste Muster im rechten Winkel; je nach Kameradrehung blendet das liegende ein und das stehende aus.
 - **Ferne Blitze** (`lightning.js`): alle 25–70 s Regen ein weiches Aufhellen des Himmelslichts, nie bei `prefers-reduced-motion`.

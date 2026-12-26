@@ -46,20 +46,28 @@ float kSnowNoise(vec2 p) {
 /** @param {boolean} team material with player colour (models.js teamMaterial sets kTeamW) */
 const frag = (team) => `
 if (uBldSnow > 0.001) {
-  float up = normalize(vSnowN).y, melt = (1.0 - uSnowMelt)${team ? ' * (1.0 - kTeamW)' : ''}, straw = 0.0, leaf = 0.0, foot = step(-0.02, vSnowH) * step(vSnowH, 0.25);
+  float up = normalize(vSnowN).y, melt = (1.0 - uSnowMelt)${team ? ' * (1.0 - kTeamW)' : ''}, straw = 0.0, leaf = 0.0, tile = 0.0, cloth = 0.0, foot = step(-0.02, vSnowH) * step(vSnowH, 0.25);
   // By the painted colour: straw is rough and holds a little more snow on slopes; leaves in gardens and on trees at the house
   // are frosted, no summer green in the snow
   vec3 sc = diffuseColor.rgb;
   if (sc.g > sc.r * 1.05) {
     leaf = smoothstep(1.05, 1.4, sc.g / max(sc.r, 0.01)) * smoothstep(1.3, 2.2, sc.g / max(sc.b, 0.01)) * uBldSnow * melt;
     diffuseColor.rgb = mix(sc, vec3(dot(sc, vec3(0.3, 0.6, 0.1))) * vec3(1.25, 1.1, 0.95) + 0.06, leaf * 0.9);
-  } else if (up > 0.1) straw = smoothstep(0.55, 0.8, 1.0 - sc.b / max(sc.r, 0.01)) * smoothstep(0.42, 0.58, sc.g / max(sc.r, 0.01)) * smoothstep(0.1, 0.3, sc.r);
+  } else if (up > 0.1) {
+    // r: green and blue against red. Awnings are a pure yellow without any blue: cloth sheds the snow, the stall stays yellow
+    // and white. Red tiles let it slide in patches, so that the village keeps its warm roofs
+    vec2 r = sc.gb / max(sc.r, 0.01);
+    cloth = (1.0 - smoothstep(0.025, 0.045, r.y)) * smoothstep(0.5, 0.75, sc.r) * smoothstep(0.35, 0.45, r.x);
+    straw = smoothstep(0.55, 0.8, 1.0 - r.y) * smoothstep(0.42, 0.58, r.x) * smoothstep(0.1, 0.3, sc.r);
+    tile = (1.0 - smoothstep(0.18, 0.28, r.x)) * smoothstep(0.1, 0.25, sc.r);
+  }
   // nothing lies on a wall: no noise for it
   if (up > 0.06 || leaf + foot > 0.0) {
     // ragged edge: coarse and fine patches in world space
     float coarse = kSnowNoise(vSnowP.xz * 3.1 + vSnowP.y * 1.7), n = coarse * 0.65 + kSnowNoise(vSnowP.xz * 9.7 - vSnowP.y * 4.3) * 0.35;
     // settles on the flattest spots first
-    float k = smoothstep(0.38, 0.62, up + (n - 0.5) * 0.4 + 0.14 * straw + 0.4 * leaf - (1.0 - uBldSnow) * 0.9) * melt;
+    float k = smoothstep(0.38, 0.62, up + (n - 0.5) * 0.4 + 0.14 * straw - 0.13 * tile + 0.4 * leaf - (1.0 - uBldSnow) * 0.9) * melt;
+    k *= 1.0 - 0.9 * cloth;
     // hardly any down in a pit, otherwise the hole disappears in the white
     k *= mix(0.12, 1.0, smoothstep(-0.55, -0.05, vSnowH));
     // thin where people live and work: goods on the stalls, benches and steps keep their colour
@@ -139,7 +147,7 @@ export function snowMaterial(src) {
     prev.call(this, s, r);
     injectSnow(s, this);
   };
-  m.customProgramCacheKey = () => `${prevKey}|ksnow6`;
+  m.customProgramCacheKey = () => `${prevKey}|ksnow7`;
   mats.set(src, m);
   snowy.add(m);
   snowMaterials.push(m);

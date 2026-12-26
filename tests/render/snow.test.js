@@ -73,6 +73,18 @@ describe('Snow cover on buildings', () => {
     expect(s.fragmentShader.indexOf('kTeamW = w;')).toBeLessThan(s.fragmentShader.indexOf('(1.0 - kTeamW)'));
   });
 
+  it('green as a player colour is no foliage: neither frosted nor covered, near, far and on low', () => {
+    for (const [name, src] of [['near', new THREE.MeshStandardMaterial()], ['far', new THREE.MeshStandardMaterial({ map: new THREE.Texture() })]]) {
+      const f = compile(snowMaterial(teamMaterial(src, 2))).fragmentShader;
+      // frost of the leaves, fallen snow and the heap at the foot all hang on this one factor
+      expect(f, name).toMatch(/melt = \(1\.0 - uSnowMelt\) \* \(1\.0 - kTeamW\)/);
+      expect(f, name).toMatch(/leaf = [^;]*\* melt;/);
+      expect(f, name).toMatch(/float k = [^;]*\* melt;/);
+      expect(f, name).toMatch(/k = max\(k, foot[^;]*\* melt\);/);
+      expect(f.indexOf('kTeamW = w;'), name).toBeLessThan(f.indexOf('leaf = smoothstep'));
+    }
+  });
+
   it('copies of a snowy material (damage) melt on their own', () => {
     const m = snowMaterial(new THREE.MeshStandardMaterial());
     const copy = m.clone();
