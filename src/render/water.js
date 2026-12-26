@@ -11,7 +11,6 @@ import * as THREE from 'three';
 import { blur121, shoreDistance, flowField, wavePattern, MAX_SHORE } from './waterField.js';
 import { vnoise } from './noise.js';
 import { WaterDecor } from './waterDecor.js';
-import { USUAL_WIND } from './wind.js';
 import { BEAT_S, RINGS_GLSL, SHORE_GLSL, SHORE_TURN, WAVE_GAP, landStretch } from './shore.js';
 
 /** Field values per tile. */
@@ -84,8 +83,11 @@ function waterPlane(f, cell = 8) {
   return g;
 }
 
-/** Direction of the usual wind (length 1), as text for the shader. */
-const WIND = (({ x, z }) => { const l = Math.hypot(x, z); return { x: +(x / l).toFixed(4), z: +(z / l).toFixed(4) }; })(USUAL_WIND);
+/**
+ * Way of the swell (length 1): roughly with the usual wind (wind.js), but turned so that its strokes lie level in the view of
+ * the start camera. Upright in the picture they look like scratches.
+ */
+const SWELL = { x: 0.6, z: 0.8 };
 const VERT_PARS = 'varying vec3 vWPos;';
 
 const PARS = `
@@ -123,9 +125,9 @@ vec4 wFlow(vec2 p, vec2 v, float scale, float jump) {
 ${SHORE_GLSL}
 ${RINGS_GLSL}
 #endif
-// Place with y along the usual wind and x across it: strokes lie across the wind and run with it. Fixed on purpose: a
-// pattern that turned with the wind would swing around the corner of the map
-vec2 wAcross(vec2 p) { return vec2(dot(p, vec2(${WIND.z}, ${-WIND.x})), dot(p, vec2(${WIND.x}, ${WIND.z}))); }
+// Place with y along the swell and x across it: strokes lie across it and run with it. Fixed on purpose: a pattern that
+// turned with the wind would swing around the corner of the map
+vec2 wAcross(vec2 p) { return vec2(dot(p, vec2(${SWELL.z}, ${-SWELL.x})), dot(p, vec2(${SWELL.x}, ${SWELL.z}))); }
 // Rings of falling drops: one drop per cell and period
 float wRings(vec2 p, float t) {
   vec2 c = floor(p);
