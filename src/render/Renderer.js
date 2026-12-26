@@ -34,6 +34,7 @@ import { cloneMaterial, sharedModelMaterials } from './models.js';
 import { setPeek } from './peek.js';
 import { playerHex } from './playerColors.js';
 import { WorkPlaces, placeSpot } from './workSpots.js';
+import { rubble } from './cliff.js';
 import { BOULDERS, PEAKS, PEBBLES, BOULDER_SLOPE, peakSeat, rockSeat } from './rockModels.js';
 import { sharedAssetRoots, assetState, hasAsset, ownAsset, loadNatureModels } from './assets.js';
 import { pickTreeVariant, neighborCount, forestType, treeHash, treeTint, applySeason, WINTER_NATURE_MODELS, MODEL_STUMP_SCALE, TREE_LOD_HEIGHT, PUZZLE_TREE_SCALE } from './treeModels.js';
@@ -147,7 +148,7 @@ export class Renderer {
     patchFog(this.water.decor.material);
     patchFog(this.water.decor.ringMaterial);
     this.rig = new CameraRig(this.camera, { w: sim.map.width, h: sim.map.height });
-    this.rig.groundAt = (x, z) => this.terrain.heightAt(x, z);
+    this.rig.groundAt = (x, z) => this.terrain.surfaceAt(x, z);
     this.rig.obstacleAt = (x, z) => this.buildingTopAt(x, z);
 
     // Holes of the mines in the ground
@@ -628,6 +629,7 @@ export class Renderer {
     // meadow plants choose their place by the patches in meadow.js; own random numbers, so that everything else stays put
     const r2 = rng(this.sim.seed * 17 + 5);
     const plant = (kind, x, z, s, tile) => lists[kind]?.push({ x, z, s, rot: r2() * 6.283, tile });
+    const r3 = rng(this.sim.seed * 19 + 7); // rubble on the rock, likewise
     const close = dens < 0.5 ? 3 : 1;
     const tuft = (x, z, s, tile, dry) => {
       const g = grassPatch(x, z);
@@ -660,6 +662,10 @@ export class Renderer {
         continue;
       }
       if (f & CLIFF) {
+        if (this.quality.tier !== 'low') for (const it of rubble(t.cliff, x, y, dens, r3)) {
+          const kind = it.kind === 'block' ? kk[(it.pick * kk.length) | 0] ?? 'rock' : it.kind;
+          lists[kind]?.push({ x: it.x, z: it.z, s: it.s, rot: it.rot, tile: k });
+        }
         // boulders at cliffs and peaks: they lie where the rock is flat and at the foot of the walls. That the tile is
         // blocked shows in the rock ground itself (terrain.js), not in the boulders
         const steep = this.slopeAt(x + 0.5, y + 0.5);
@@ -670,7 +676,7 @@ export class Renderer {
           if (spot) { peaks.push(spot); lists[name].push({ ...spot, rot: spot.rot + turn, tile: (spot.z | 0) * W + (spot.x | 0) }); }
           continue;
         }
-        const chance = (steep > 0.7 ? 0.42 : 0.14) * Math.max(0.5, dens);
+        const chance = (steep > 0.7 ? 0.42 : 0.14) * Math.max(dens < 0.5 ? 0.36 : 0.5, dens);
         if (r() < chance) {
           const kind = kk.length && r() < 0.6 ? kk[(r() * kk.length) | 0] : r() < 0.5 ? 'rock' : 'rockB';
           const px = x + r(), pz = y + r(), s = kk.includes(kind) ? 0.7 + r() * 0.75 : 0.8 + r() * 0.9, turn = r() * 6.283;
@@ -723,7 +729,7 @@ export class Renderer {
       for (const it of list) {
         // let rocks sink in a little
         const n = seat && this.groundNormal(it.x, it.z, 0.4 * it.s, seat.lean); // the steeper, the deeper
-        let y = t.heightAt(it.x, it.z) - (seat ? (seat.sink + (name === PEBBLES ? 0 : 0.9 * (1 - n.y))) * it.s : big ? 0.06 * it.s : 0.01);
+        let y = t.surfaceAt(it.x, it.z) - (seat ? (seat.sink + (name === PEBBLES ? 0 : 0.9 * (1 - n.y))) * it.s : big ? 0.06 * it.s : 0.01);
         if (peak) y = it.y;
         tmpP.set(it.x, y, it.z);
         tmpQ.setFromAxisAngle(up, it.rot);
@@ -755,9 +761,9 @@ export class Renderer {
     let low = Infinity;
     for (let i = 0; i < 24; i++) {
       const a = (i / 12) * Math.PI * 2, d = i < 12 ? radius : radius * 0.6;
-      low = Math.min(low, t.heightAt(x + Math.cos(a) * d, z + Math.sin(a) * d));
+      low = Math.min(low, t.surfaceAt(x + Math.cos(a) * d, z + Math.sin(a) * d));
     }
-    return t.heightAt(x, z) - low;
+    return t.surfaceAt(x, z) - low;
   }
 
   /**
@@ -775,7 +781,7 @@ export class Renderer {
       const alt = this.altitude(px, pz);
       if (alt < 5.5 || !(this.sim.map.flags[(pz | 0) * width + (px | 0)] & CLIFF) || others.some((o) => Math.hypot(o.x - px, o.z - pz) < 4)) continue;
       for (const size of [s, s * 0.8, s * 0.65, s * 0.5]) for (let i = 0; i < 6; i++) {
-        const rot = (i * Math.PI) / 6, seat = peakSeat((u, v) => t.heightAt(px + u, pz + v), size, rot);
+        const rot = (i * Math.PI) / 6, seat = peakSeat((u, v) => t.surfaceAt(px + u, pz + v), size, rot);
         const v = seat ? alt * 0.25 - seat.lean * 3 + size - Math.hypot(dx, dz) * 0.1 : -Infinity;
         if (v > score) { score = v; best = { x: px, z: pz, y: seat.y, s: size, rot }; }
       }
@@ -786,7 +792,7 @@ export class Renderer {
   /** Direction a stone stands in: straight up (lean 0) to the normal of the ground, measured over ±d tiles (lean 1). */
   groundNormal(x, z, d, lean) {
     const t = this.terrain, k = lean / (2 * d);
-    return tmpN.set((t.heightAt(x - d, z) - t.heightAt(x + d, z)) * k, 1, (t.heightAt(x, z - d) - t.heightAt(x, z + d)) * k).normalize();
+    return tmpN.set((t.surfaceAt(x - d, z) - t.surfaceAt(x + d, z)) * k, 1, (t.surfaceAt(x, z - d) - t.surfaceAt(x, z + d)) * k).normalize();
   }
 
   /** Hide decoration under a surface (new buildings). */
@@ -2001,7 +2007,7 @@ export class Renderer {
     // let the ray run over the height field (faster than a raycast against the fine mesh)
     const { origin, direction } = this.raycaster.ray;
     const t = this.terrain;
-    const above = (d) => origin.y + direction.y * d - t.heightAt(origin.x + direction.x * d, origin.z + direction.z * d);
+    const above = (d) => origin.y + direction.y * d - t.surfaceAt(origin.x + direction.x * d, origin.z + direction.z * d);
     let prev = 0, step = 0.35;
     if (above(0) < 0) return null;
     for (let d = step; d < 700; d += step) {

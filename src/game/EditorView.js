@@ -667,7 +667,7 @@ export class EditorView {
     for (let i = 0; i < 65; i++) {
       const a = (i / 64) * Math.PI * 2;
       const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
-      pos.setXYZ(i, x, this.renderer.terrain.heightAt(x, z) + 0.08, z);
+      pos.setXYZ(i, x, this.renderer.terrain.surfaceAt(x, z) + 0.08, z);
     }
     pos.needsUpdate = true;
     b.visible = true;
@@ -704,7 +704,7 @@ export class EditorView {
   /** Lay a closed line onto the ground. @param {(t: number) => number[]} at point for 0 … 1 */
   outline(line, at) {
     const pos = line.geometry.attributes.position;
-    for (let i = 0; i < 65; i++) { const [x, z] = at(i / 65); pos.setXYZ(i, x, this.renderer.terrain.heightAt(x, z) + 0.1, z); }
+    for (let i = 0; i < 65; i++) { const [x, z] = at(i / 65); pos.setXYZ(i, x, this.renderer.terrain.surfaceAt(x, z) + 0.1, z); }
     pos.needsUpdate = true;
   }
 
@@ -765,7 +765,7 @@ export class EditorView {
   /** Screen position of a tile (labels for places and start spots). */
   screenOf(x, y) {
     const r = this.renderer;
-    const p = r.project?.(x + 0.5, r.terrain.heightAt(x + 0.5, y + 0.5) + 0.3, y + 0.5);
+    const p = r.project?.(x + 0.5, r.terrain.surfaceAt(x + 0.5, y + 0.5) + 0.3, y + 0.5);
     return p ?? null;
   }
 
