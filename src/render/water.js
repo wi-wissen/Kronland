@@ -9,7 +9,7 @@
 
 import * as THREE from 'three';
 import { blur121, shoreDistance, flowField, wavePattern, MAX_SHORE } from './waterField.js';
-import { vnoise } from './noise.js';
+import { smooth, vnoise } from './noise.js';
 import { WaterDecor } from './waterDecor.js';
 import { FarSea } from './horizon.js';
 import './cloudShadow.js'; // kCloudSun()
@@ -59,7 +59,11 @@ export function buildField(terrain) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const k = y * w + x;
     const tx = Math.max(0, Math.min(mw - 1, Math.floor((x + 0.5) / RES - M))), tz = Math.max(0, Math.min(mh - 1, Math.floor((y + 0.5) / RES - M)));
-    data[k * 4] = half(Math.max(0, Math.min(6, -level[k])));
+    // Towards the open sea the drawn depth grows before the border of the map, along a winding line: the ground falls away exactly
+    // there, and that straight fold would show in the colour. Only the picture; bays and lakes near land keep theirs.
+    const wx = (x + 0.5) / RES - M, wz = (y + 0.5) / RES - M, out = Math.max(-wx, -wz, wx - mw, wz - mh);
+    const seaward = out > -16 ? 2.2 * smooth(-9, 7, out + (vnoise(wx * 0.11, wz * 0.11, 64) - 0.5) * 12 + (vnoise(wx * 0.3, wz * 0.3, 65) - 0.5) * 4) * smooth(1.5, 7, shore[k]) : 0;
+    data[k * 4] = half(Math.max(0, Math.min(6, Math.max(-level[k], Math.min(3, seaward - level[k])))));
     // small waters hardly run up their bank: land lies farther away for them
     data[k * 4 + 1] = half(shore[k] < 0 ? Math.max(-12, shore[k] * landStretch(open[k])) : shore[k]);
     data[k * 4 + 2] = half(flow[(tz * mw + tx) * 2]);

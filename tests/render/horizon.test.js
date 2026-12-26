@@ -78,4 +78,18 @@ describe('edge of the land', () => {
     const f = buildField(world('low')), depth = (x, y) => THREE.DataUtils.fromHalfFloat(f.data[(y * f.w + x) * 4]);
     for (let x = 0; x < f.w; x += 5) for (const y of [0, f.h - 1]) expect(depth(x, y)).toBeGreaterThan(2.9);
   });
+
+  it('open water shows no fold along the border of the map: its drawn depth grows before it, the terrain stays as it is', () => {
+    const map = new TileMap(40, 40);
+    map.heights.fill(200); map.flags.fill(WATER);
+    const t = new Terrain(map, 540, { ...QUALITY_PRESETS.low }), f = buildField(t);
+    const depth = (x, z) => THREE.DataUtils.fromHalfFloat(f.data[(Math.floor((z + f.M) * 2) * f.w + Math.floor((x + f.M) * 2)) * 4]);
+    const real = t.surfaceY - t.heightAt(20, 20);
+    expect(depth(20, 20)).toBeCloseTo(real, 1);
+    // where the sea gets half a tile deeper than the ground of the map: inside its border, and on a winding line, not a straight one
+    const line = [];
+    for (let z = 4; z < 36; z += 2) { let x = 12; while (x > -12 && depth(x, z) < real + 0.5) x -= 0.5; line.push(x); }
+    expect(line.reduce((a, b) => a + b) / line.length).toBeGreaterThan(0);
+    expect(Math.max(...line) - Math.min(...line)).toBeGreaterThan(2);
+  });
 });
