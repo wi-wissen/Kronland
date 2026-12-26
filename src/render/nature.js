@@ -224,7 +224,7 @@ export function natureMaterial(shared, opts = {}) {
   m.userData.uSwing = uSwing;
   m.userData.uSnowCap = uSnowCap;
   m.userData.uTintMix = uTintMix;
-  if (meadow) { m.userData.thin = true; for (const [k, v] of Object.entries(MEADOW_UNIFORMS)) shared[k] ??= { value: v }; }
+  if (meadow) for (const [k, v] of Object.entries(MEADOW_UNIFORMS)) shared[k] ??= { value: v };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, windUniforms);
     s.uniforms.uSnow = shared.uSnow;
