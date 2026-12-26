@@ -220,10 +220,9 @@ export class Terrain {
     const idx = this.cliff.index(), extra = this.cliff.points, count = GW * GH + extra.length;
     const pos = new Float32Array(count * 3);
     for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
-      const k = gy * GW + gx, x = gx / R - M, z = gy / R - M;
-      pos[k * 3] = x; pos[k * 3 + 1] = this.cliff.heightAt(x, z); pos[k * 3 + 2] = z;
+      this.cliff.placeOf(gx / R - M, gy / R - M, pos, (gy * GW + gx) * 3);
     }
-    extra.forEach(([x, z], i) => { const o = (GW * GH + i) * 3; pos[o] = x; pos[o + 1] = this.cliff.heightAt(x, z); pos[o + 2] = z; });
+    extra.forEach(([x, z], i) => this.cliff.placeOf(x, z, pos, (GW * GH + i) * 3));
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
@@ -254,8 +253,8 @@ export class Terrain {
     this.geometry.attributes.splatB.needsUpdate = true;
   }
 
-  /** Blend weights of one mesh point k at a place; its normal must be up to date. */
-  splatPoint(k, x, z, y) {
+  /** Blend weights of one mesh point k at a place; its normal must be up to date. broken: rock of cliff.js, there the shader decides where snow lies */
+  splatPoint(k, x, z, y, broken = false) {
     const { map, W, H } = this;
     const nrm = this.geometry.attributes.normal.array;
     const wl = this.waterLevelY;
@@ -284,7 +283,7 @@ export class Terrain {
     // levelled plot – are banks of earth and grass instead of strips of asphalt
     const steep = outside > 0 || cliff > 0 ? 0 : 0.16;
     let rock = Math.max(smooth(0.2 + steep, 0.4 + steep, slope + (n3 - 0.5) * 0.12), cliff * smooth(0.08, 0.2, slope) * 0.95);
-    let snow = smooth(snowLine - 1.2, snowLine + 1.0, y + (n2 - 0.5) * 2.5) * (1 - smooth(0.38, 0.6, slope) * 0.75);
+    let snow = smooth(snowLine - 1.2, snowLine + 1.0, y + (n2 - 0.5) * 2.5) * (broken ? 1 : 1 - smooth(0.38, 0.6, slope) * 0.75);
     let sand = 0;
     // sand only on the shore: strip along the rounded bank (no tile steps), its width varies with noise – in places the
     // grass comes down to the water, in bays there is a small beach
@@ -296,7 +295,7 @@ export class Terrain {
     // outside the map: more rock/forest ground so the edge stays readable
     if (outside > 0) dirt = Math.max(dirt, smooth(0, 6, outside) * 0.25);
     snow = Math.min(snow, 1);
-    rock = Math.min(rock, 1 - snow * 0.6);
+    if (!broken) rock = Math.min(rock, 1 - snow * 0.6);
     sand *= 1 - rock;
     this.splatA[k * 4] = meadow;
     this.splatA[k * 4 + 1] = Math.min(1, dirt);
@@ -315,11 +314,10 @@ export class Terrain {
   dressCliff(a) {
     const { GW, GH, R, M, cliff } = this, pos = this.geometry.attributes.position.array, nrm = this.geometry.attributes.normal.array;
     const point = (k, x, z) => {
-      const y = cliff.heightAt(x, z);
-      pos[k * 3 + 1] = y;
-      cliff.normalAt(x, z, nrm, k * 3);
-      this.splatPoint(k, x, z, y);
-      this.splatB[k * 4 + 3] = cliff.bendAt(x, z);
+      cliff.placeOf(x, z, pos, k * 3);
+      const bend = cliff.normalAt(x, z, nrm, k * 3);
+      this.splatPoint(k, pos[k * 3], pos[k * 3 + 2], pos[k * 3 + 1], true);
+      this.splatB[k * 4 + 3] = bend;
     };
     // points of the grid inside the rock; those on its edge keep the normal of the ground, so that no seam shows
     for (const key of cliff.tiles.keys()) {
@@ -380,7 +378,7 @@ export class Terrain {
     const pos = this.geometry.attributes.position;
     // normals further out (neighbouring surfaces), texture weights in the same area
     const nx0 = clampX(gx0 - 3 * R), nx1 = clampX(gx1 + 3 * R), ny0 = clampY(gy0 - 3 * R), ny1 = clampY(gy1 + 3 * R);
-    for (let gy = ny0; gy <= ny1; gy++) for (let gx = nx0; gx <= nx1; gx++) pos.array[(gy * GW + gx) * 3 + 1] = this.cliff.heightAt(gx / R - M, gy / R - M);
+    for (let gy = ny0; gy <= ny1; gy++) for (let gx = nx0; gx <= nx1; gx++) this.cliff.placeOf(gx / R - M, gy / R - M, pos.array, (gy * GW + gx) * 3);
     this.computeNormals(nx0, ny0, nx1, ny1);
     this.computeSplat(nx0, ny0, nx1, ny1);
     const fine = this.dressCliff({ x0: rock.x0 - 1, z0: rock.z0 - 1, x1: rock.x1 + 1, z1: rock.z1 + 1 });
@@ -587,7 +585,7 @@ cSnow *= mix(vec3(0.94, 0.965, 1.0), vec3(1.02, 1.0, 0.985), kSun);
 // Rock (cliff.js) only where there is some: meadows save its pictures. On the border of the branch its weight is 0, so a
 // wrong mip level there is never seen (textureGrad would be exact, but is slow on weak devices)
 KRock kRock = kNoRock();
-if (vSplatA.w > 0.001) kRock = kRockAt(tRock, vWPos, normalize(vWNrm), uRockRep, vSplatB.w, kWinter, kN1, kN2);
+if (vSplatA.w > 0.001) kRock = kRockAt(tRock, tMacro, vWPos, normalize(vWNrm), uRockRep, vSplatB.w, kWinter, kN1, kN2);
 vec3 cRock = kRock.c;
 // Weights: grass is the rest. The weights are only known at the mesh points: noise breaks their straight edges.
 float wMeadow = vSplatA.x * smoothstep(0.42, 0.66, kN1.b), wDirt = vSplatA.y, wSand = vSplatA.z, wRock = vSplatA.w;
@@ -601,7 +599,7 @@ float flatness = 1.0 - smoothstep(0.18, 0.42, 1.0 - normalize(vWNrm).y);
 // bare rock keeps snow on its gentle parts; here and there dead grass looks out
 float kThin = smoothstep(0.66, 0.84, kN2.g * 0.6 + kN1.r * 0.4) * 0.32;
 float wSnow = max(vSplatB.x, uSnow * flatness * (1.0 - wRock * mix(0.3, 0.6, smoothstep(0.06, 0.2, kSteep))) * (1.0 - kThin) * smoothstep(0.0, 0.1, vWPos.y - uWaterY));
-if (kWinter > 0.5) wSnow = max(wSnow, kRockSnow(kRock, kSteep, kN2));
+if (vSplatB.w != 0.0) wSnow = kRockSnow(kRock, max(vSplatB.x, kWinter), kSteep, kN2);
 // Tracks (stages: ground.js TRACK_SHADE 16/96/176/255 → 0.06/0.38/0.69/1). Organic, never tile-shaped (the simulation
 // stays per tile): the smoothed channel B is looked up bicubically (round bends, diagonals as diagonals), shifted by
 // low-frequency world-space noise (the path meanders by up to half a tile); finer noise frays the edges, a slow one

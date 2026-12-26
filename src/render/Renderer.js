@@ -676,7 +676,7 @@ export class Renderer {
           if (spot) { peaks.push(spot); lists[name].push({ ...spot, rot: spot.rot + turn, tile: (spot.z | 0) * W + (spot.x | 0) }); }
           continue;
         }
-        const chance = (steep > 0.7 ? 0.42 : 0.14) * Math.max(0.5, dens);
+        const chance = (steep > 0.7 ? 0.42 : 0.14) * Math.max(dens < 0.5 ? 0.36 : 0.5, dens);
         if (r() < chance) {
           const kind = kk.length && r() < 0.6 ? kk[(r() * kk.length) | 0] : r() < 0.5 ? 'rock' : 'rockB';
           const px = x + r(), pz = y + r(), s = kk.includes(kind) ? 0.7 + r() * 0.75 : 0.8 + r() * 0.9, turn = r() * 6.283;

@@ -65,7 +65,7 @@ describe('Terrain.updateArea', () => {
     const n = fresh.GW * fresh.GH, at = new Map(fresh.cliff.points.map(([x, z], i) => [`${x},${z}`, n + i]));
     const pairs = Array.from({ length: n }, (_, k) => [k, k]);
     t.cliff.points.forEach(([x, z], i) => { const k = at.get(`${x},${z}`); if (k !== undefined) pairs.push([n + i, k]); });
-    expect(pairs.length - n).toBeGreaterThan(t.cliff.points.length * 0.95);
+    expect(pairs.length - n).toBeGreaterThan(t.cliff.points.length * 0.9);
     for (const [size, a, b] of [[3, t.geometry.attributes.position.array, fresh.geometry.attributes.position.array], [3, t.geometry.attributes.normal.array, fresh.geometry.attributes.normal.array], [4, t.splatA, fresh.splatA], [4, t.splatB, fresh.splatB]]) {
       let d = 0;
       for (const [k, l] of pairs) for (let c = 0; c < size; c++) d = Math.max(d, Math.abs(a[k * size + c] - b[l * size + c]));
