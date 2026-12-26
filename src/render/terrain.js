@@ -11,7 +11,7 @@ import { getQuality } from './quality.js';
 import { smooth, vnoise } from './noise.js';
 import { tileShoreDistance, sampleField } from './waterField.js';
 import { GRASS_TONE_GLSL } from './meadow.js';
-import { BED_GLSL, ROCK_EDGE_GLSL, ROCK_FACET_GLSL, ROCK_SNOW_GLSL, ROCK_TONE_GLSL, CliffForm } from './cliff.js';
+import { CliffForm, rockGlsl } from './cliff.js';
 
 /** Centimetres per world unit in height. */
 export const HEIGHT_SCALE = 360;
@@ -474,8 +474,9 @@ vec3 kSample(sampler2D t, vec2 uv, float m) {
   return mix(a, b, smoothstep(0.35, 0.65, m));
 #endif
 }
-${GRASS_TONE_GLSL}${BED_GLSL}
+${GRASS_TONE_GLSL}
 float kLum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+${rockGlsl(!!lite)}
 float kHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // Walking direction from the track texture (G/A = cos 2θ, sin 2θ, see ground.js packTracks); east without one
 vec2 kDirOf(vec4 t) {
@@ -583,41 +584,24 @@ vec3 cSnow = mix(vec3(0.76, 0.84, 0.95), vec3(0.96, 0.97, 0.99), smoothstep(0.3,
 vec3 cSnow = texture2D(tSnow, uv * 0.7).rgb;
 #endif
 cSnow *= mix(vec3(0.94, 0.965, 1.0), vec3(1.02, 1.0, 0.985), kSun);
-// Rock only where there is some: meadows save its pictures. On the border of the branch its weight is 0, so a wrong mip
-// level there is never seen (textureGrad would be exact, but is slow on weak devices)
-vec3 kRp = vWPos * uRockRep, cRock = vec3(0.0);
-float kFace = 0.0, kBend = 0.0, kIn = 0.5;
-if (vSplatA.w > 0.001) {
-#if ${lite}
-  // one sample along the dominant axis
-  vec3 an = abs(normalize(vWNrm));
-  cRock = texture2D(tRock, an.y > max(an.x, an.z) ? kRp.xz : (an.x > an.z ? kRp.zy : kRp.xy)).rgb;
-#else
-  // triplanar so that cliffs are not distorted; sides that hardly count are left out
-  vec3 bw = pow(abs(normalize(vWNrm)), vec3(4.0));
-  bw = max(bw - 0.02, 0.0);
-  bw /= (bw.x + bw.y + bw.z);
-  if (bw.x > 0.0) cRock += texture2D(tRock, kRp.zy).rgb * bw.x;
-  if (bw.y > 0.0) cRock += texture2D(tRock, kRp.xz).rgb * bw.y;
-  if (bw.z > 0.0) cRock += texture2D(tRock, kRp.xy).rgb * bw.z;
-#endif
-${ROCK_TONE_GLSL}}
+// Rock (cliff.js) only where there is some: meadows save its pictures. On the border of the branch its weight is 0, so a
+// wrong mip level there is never seen (textureGrad would be exact, but is slow on weak devices)
+KRock kRock = kNoRock();
+if (vSplatA.w > 0.001) kRock = kRockAt(tRock, vWPos, normalize(vWNrm), uRockRep, vSplatB.w, kWinter, kN1, kN2);
+vec3 cRock = kRock.c;
 // Weights: grass is the rest. The weights are only known at the mesh points: noise breaks their straight edges.
 float wMeadow = vSplatA.x * smoothstep(0.42, 0.66, kN1.b), wDirt = vSplatA.y, wSand = vSplatA.z, wRock = vSplatA.w;
 float kEdge = (kN2.g - 0.5) * 1.1 + (kN2.b - 0.5) * 0.7;
 wDirt = clamp(wDirt + kEdge * 2.6 * wDirt * (1.0 - wDirt), 0.0, 1.0);
-wRock = clamp(wRock + kEdge * 3.2 * wRock * (1.0 - wRock), 0.0, 1.0);
-// Grass grows in patches on gentle rock
-wRock *= 1.0 - (1.0 - smoothstep(0.1, 0.24, kSteep)) * smoothstep(0.5, 0.66, kN2.g * 0.6 + kN1.b * 0.4) * 0.9;
-${ROCK_EDGE_GLSL}
+if (wRock > 0.001) wRock = kRockShare(kRock, wRock, kEdge, kSteep, kN1, kN2);
+// Bare spots in the woods
 wDirt = max(wDirt, kWood * smoothstep(0.5, 0.75, kN2.r) * 0.6);
 // Winter: snow on flat ground, rock on steep slopes and cliffs stays visible, paths shimmer through
 float flatness = 1.0 - smoothstep(0.18, 0.42, 1.0 - normalize(vWNrm).y);
 // bare rock keeps snow on its gentle parts; here and there dead grass looks out
 float kThin = smoothstep(0.66, 0.84, kN2.g * 0.6 + kN1.r * 0.4) * 0.32;
 float wSnow = max(vSplatB.x, uSnow * flatness * (1.0 - wRock * mix(0.3, 0.6, smoothstep(0.06, 0.2, kSteep))) * (1.0 - kThin) * smoothstep(0.0, 0.1, vWPos.y - uWaterY));
-${ROCK_SNOW_GLSL}
-wSnow = max(wSnow, kLedge * 0.9);
+if (kWinter > 0.5) wSnow = max(wSnow, kRockSnow(kRock, kSteep, kN2));
 // Tracks (stages: ground.js TRACK_SHADE 16/96/176/255 → 0.06/0.38/0.69/1). Organic, never tile-shaped (the simulation
 // stays per tile): the smoothed channel B is looked up bicubically (round bends, diagonals as diagonals), shifted by
 // low-frequency world-space noise (the path meanders by up to half a tile); finer noise frays the edges, a slow one
@@ -747,7 +731,7 @@ diffuseColor.rgb *= albedo;
 roughnessFactor = mix(0.95, 0.55, wet * 0.8 + uWet * 0.35);
 roughnessFactor = mix(roughnessFactor, 0.6, sMask * 0.5);`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-${ROCK_FACET_GLSL}
+normal = kRockNormal(normal, kRock, bA.w / bSum * (1.0 - sMask), dFdx(vViewPosition), dFdy(vViewPosition));
 #if ${bump}
 normal = kPerturb(-vViewPosition, normal, vec2(dFdx(kH), dFdy(kH)) * 1.4, faceDirection);
 #endif`);

@@ -6,7 +6,7 @@
 // - The displacement is exactly 0 on every edge towards a tile that is not a cliff. Figures, buildings and trees therefore
 //   always stand on the unchanged ground.
 // - The new points are appended to the vertices of the terrain mesh: same material, no further draw calls.
-// - The shader finds the same beds again (BED_GLSL) and gets the bend of the surface per point (splatB.w: > 0 edge, < 0 gully).
+// - The shader finds the same beds again (rockGlsl) and gets the bend of the surface per point (splatB.w: > 0 edge, < 0 gully).
 
 import { CLIFF } from '../sim/map.js';
 import { facetNoise, smooth, vnoise } from './noise.js';
@@ -31,45 +31,62 @@ export const BED_GLSL = /* glsl */`
 float kBedOf(vec3 p) { float b = (p.y + p.x * 0.23 - p.z * 0.16 + 0.55 * sin(p.x * 0.47 + p.z * 0.29) + 0.3 * sin(p.z * 1.13 - p.x * 0.71 + 1.3)) * ${(1 / BED).toFixed(5)}; return b + 0.3 * sin(b * 2.3); }`;
 
 /**
- * GLSL: colour of the rock. Large shapes come from the mesh (vSplatB.w: light edges, dark gullies), the beds carry on in the
- * colour: every bed a tone of its own, a dark joint at the foot of its wall and finer beds in between, torn by the noise.
- * Expects kLum, kBedOf, kN1, kN2, cRock, kSteep, kWinter of the terrain shader.
+ * GLSL functions of the rock for the terrain shader, which only calls them. Large shapes come from the mesh (bend: light
+ * edges, dark gullies), the beds carry on in the colour. n1, n2: noise of the meadow (kMacro1, kMacro2). Needs kLum.
+ * @param {boolean} lite one lookup instead of three (low level)
  */
-export const ROCK_TONE_GLSL = /* glsl */`// Rock: warm stone, broken by the mesh; the colour follows its beds, edges and gullies
-kFace = smoothstep(0.16, 0.42, kSteep); kBend = vSplatB.w;
-float kBed = kBedOf(vWPos) + (kN2.b - 0.5) * 0.22, kNo = floor(kBed);
-kIn = kBed - kNo;
-// every bed has a tone of its own, warm and cool in turn
-float kHue = fract(kNo * 0.618 + 0.2) - 0.5;
-cRock = mix(cRock, vec3(kLum(cRock)), 0.25) * mix(vec3(1.02, 1.0, 0.97), vec3(1.24, 1.08, 0.9), kHue + 0.5) * (1.0 + kHue * 0.42 * kFace);
-// joints: a broad one at the foot of each wall, two thin ones in it; the noise tears them open
-float kTorn = smoothstep(0.36, 0.6, kN1.b * 0.55 + kN2.r * 0.45);
-float kFoot = smoothstep(0.02, 0.09, kIn) * (1.0 - smoothstep(0.1, 0.24, kIn));
-float kThinJ = smoothstep(0.43, 0.5, abs(fract(kBed * 3.0 + kN1.g * 0.8) - 0.5));
-cRock *= 1.0 - kFace * (kFoot * 0.42 * (0.4 + 0.6 * kTorn) + kThinJ * 0.24 * kTorn);
-// gullies dark and a little cooler, edges and ribs light as if worn by the weather
-cRock *= mix(vec3(1.0), vec3(0.46, 0.45, 0.48), smoothstep(0.08, 0.7, -kBend));
-cRock = mix(cRock, cRock * 1.38 + vec3(0.07, 0.063, 0.05), smoothstep(0.06, 0.5, kBend));
-// Winter: the walls stand out dark against the snow
-cRock *= mix(vec3(1.0), vec3(0.66, 0.67, 0.72), kWinter);
-`;
-
-/** GLSL: where rock meets grass – a narrow frayed edge, stones and gravel below the walls. Expects wRock, wDirt, kEdge and the noise. */
-export const ROCK_EDGE_GLSL = /* glsl */`// A narrow edge, torn by the grain of the stone; in tongues gravel of the same stone lies in the grass
-float kGrain = kLum(cRock) * 1.6 - 0.45;
-float kGravel = smoothstep(0.02, 0.2, wRock) * smoothstep(0.5, 0.66, kN1.r * 0.5 + kN2.g * 0.5 + kGrain * 0.12);
-// Ledges: grass creeps up to the foot of the next wall
-wRock *= 1.0 - (1.0 - smoothstep(0.2, 0.4, kSteep + (kN2.r - 0.5) * 0.25)) * max(1.0 - smoothstep(0.08, 0.2, kIn), smoothstep(0.93, 1.0, kIn)) * 0.95;
-wRock = max(smoothstep(0.34, 0.74, wRock + kGrain * 0.25), kGravel * 0.5 * smoothstep(0.0, 0.35, kGrain));`;
-
-/** GLSL: snow lies on the ledges of steep rock too (0…1). */
-export const ROCK_SNOW_GLSL = /* glsl */`float kLedge = kWinter * (1.0 - smoothstep(0.3, 0.52, kSteep + (kN2.g - 0.5) * 0.2)) * max(1.0 - smoothstep(0.1, 0.26, kIn), smoothstep(0.9, 1.0, kIn)) * step(0.0001, abs(kBend));`;
-
-/** GLSL, at the normal of the terrain: rock is lit by its broken faces, not rounded; fades out before the faces get as small as pixels. */
-export const ROCK_FACET_GLSL = /* glsl */`vec3 kVx = dFdx(vViewPosition), kVy = dFdy(vViewPosition);
-if (kFace > 0.0) {
-  float kFlat3 = bA.w / bSum * (1.0 - sMask) * kFace * (1.0 - smoothstep(0.035, 0.08, length(abs(kVx) + abs(kVy)) * 0.6));
-  normal = normalize(mix(normal, normalize(cross(kVx, kVy)), 0.6 * kFlat3));
+export const rockGlsl = (lite) => /* glsl */`${BED_GLSL}
+struct KRock { vec3 c; float face, bend, bed; }; // colour, how steep (0…1), bend of the surface, place in the bed (0…1)
+KRock kNoRock() { return KRock(vec3(0.0), 0.0, 0.0, 0.5); }
+KRock kRockAt(sampler2D t, vec3 p, vec3 n, float rep, float bend, float winter, vec4 n1, vec4 n2) {
+  KRock r = kNoRock();
+  vec3 q = p * rep, a = abs(n);
+${lite ? `  // one sample along the dominant axis
+  vec3 c = texture2D(t, a.y > max(a.x, a.z) ? q.xz : (a.x > a.z ? q.zy : q.xy)).rgb;` : `  // triplanar so that cliffs are not distorted; sides that hardly count are left out
+  vec3 c = vec3(0.0), w = max(pow(a, vec3(4.0)) - 0.02, 0.0);
+  w /= w.x + w.y + w.z;
+  if (w.x > 0.0) c += texture2D(t, q.zy).rgb * w.x;
+  if (w.y > 0.0) c += texture2D(t, q.xz).rgb * w.y;
+  if (w.z > 0.0) c += texture2D(t, q.xy).rgb * w.z;`}
+  r.face = smoothstep(0.16, 0.42, 1.0 - n.y);
+  r.bend = bend;
+  float bed = kBedOf(p) + (n2.b - 0.5) * 0.22;
+  r.bed = fract(bed);
+  // every bed has a tone of its own, warm and cool in turn
+  float hue = fract(floor(bed) * 0.618 + 0.2) - 0.5;
+  c = mix(c, vec3(kLum(c)), 0.25) * mix(vec3(1.02, 1.0, 0.97), vec3(1.24, 1.08, 0.9), hue + 0.5) * (1.0 + hue * 0.42 * r.face);
+  // joints: a broad one at the foot of each wall, two thin ones in it; the noise tears them open
+  float torn = smoothstep(0.36, 0.6, n1.b * 0.55 + n2.r * 0.45);
+  float foot = smoothstep(0.02, 0.09, r.bed) * (1.0 - smoothstep(0.1, 0.24, r.bed));
+  float thin = smoothstep(0.43, 0.5, abs(fract(bed * 3.0 + n1.g * 0.8) - 0.5));
+  c *= 1.0 - r.face * (foot * 0.42 * (0.4 + 0.6 * torn) + thin * 0.24 * torn);
+  // gullies dark and a little cooler, edges and ribs light as if worn by the weather
+  c *= mix(vec3(1.0), vec3(0.46, 0.45, 0.48), smoothstep(0.08, 0.7, -bend));
+  c = mix(c, c * 1.38 + vec3(0.07, 0.063, 0.05), smoothstep(0.06, 0.5, bend));
+  // Winter: the walls stand out dark against the snow
+  r.c = c * mix(vec3(1.0), vec3(0.66, 0.67, 0.72), winter);
+  return r;
+}
+// 1 on the ledge of a bed and on its upper edge
+float kLedgeOf(float bed, float wide) { return max(1.0 - smoothstep(0.08, wide, bed), smoothstep(0.92, 1.0, bed)); }
+// Share of rock at a place from the weight of the mesh points (w): grass in patches on gentle rock and on the ledges, a narrow
+// edge torn by the grain of the stone, in tongues gravel of the same stone in the grass
+float kRockShare(KRock r, float w, float edge, float steep, vec4 n1, vec4 n2) {
+  w = clamp(w + edge * 3.2 * w * (1.0 - w), 0.0, 1.0);
+  w *= 1.0 - (1.0 - smoothstep(0.1, 0.24, steep)) * smoothstep(0.5, 0.66, n2.g * 0.6 + n1.b * 0.4) * 0.9;
+  float grain = kLum(r.c) * 1.6 - 0.45;
+  float gravel = smoothstep(0.02, 0.2, w) * smoothstep(0.5, 0.66, n1.r * 0.5 + n2.g * 0.5 + grain * 0.12);
+  w *= 1.0 - (1.0 - smoothstep(0.2, 0.4, steep + (n2.r - 0.5) * 0.25)) * kLedgeOf(r.bed, 0.2) * 0.95;
+  return max(smoothstep(0.34, 0.74, w + grain * 0.25), gravel * 0.5 * smoothstep(0.0, 0.35, grain));
+}
+// Winter: snow lies on the ledges of steep rock too
+float kRockSnow(KRock r, float steep, vec4 n2) {
+  return r.bend == 0.0 ? 0.0 : (1.0 - smoothstep(0.3, 0.52, steep + (n2.g - 0.5) * 0.2)) * kLedgeOf(r.bed, 0.26) * 0.9;
+}
+// Rock is lit by its broken faces, not rounded; fades out before the faces get as small as pixels. dx, dy: slopes of vViewPosition
+vec3 kRockNormal(vec3 n, KRock r, float share, vec3 dx, vec3 dy) {
+  float k = share * r.face * (1.0 - smoothstep(0.035, 0.08, length(abs(dx) + abs(dy)) * 0.6));
+  return k > 0.0 ? normalize(mix(n, normalize(cross(dx, dy)), 0.6 * k)) : n;
 }`;
 
 /** Even slope → ledge and wall: place in the bed 0…1 before and after. */
