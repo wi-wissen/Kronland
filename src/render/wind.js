@@ -15,14 +15,17 @@ import { Vector2, Vector3 } from 'three';
 export const WIND_SPAN = 256;
 /** Waves per span: whole numbers, otherwise the pattern would jump when the way starts again. */
 const WAVES = [13, 9, 15, 8];
-/** Usual wind (tiles per second), from the west with a touch of north. */
-export const USUAL_WIND = { x: 2.6, z: 1.3 };
+/**
+ * Usual wind (tiles per second), from the west with a touch of south. It crosses the view of the start camera at a slant: blowing towards the
+ * camera, every flag would show only its edge and hide the colour of its player.
+ */
+export const USUAL_WIND = { x: 2.85, z: -0.5 };
 /** Strength for players who asked for a quiet picture. */
 const CALM = 0.12;
 
 /** uWind: direction x, z (length 1) and strength (1 = usual wind) · uWindWay: tiles the gusts have come · uWindTime: seconds */
 export const windUniforms = {
-  uWind: { value: new Vector3(0.894, 0.447, 1) },
+  uWind: { value: new Vector3(0.985, -0.173, 1) },
   uWindWay: { value: new Vector2() },
   uWindTime: { value: 0 },
 };

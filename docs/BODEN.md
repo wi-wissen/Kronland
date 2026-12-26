@@ -101,7 +101,7 @@ gebaut, nur Darstellung (`src/render/sward.js`, `meadow.js`, `nature.js`, `Rende
 
 **Wind** (`src/render/wind.js`): eine Richtung, eine Stärke und eine wandernde Böe für alles. Shader: `WIND_GLSL` und `windUniforms`
 (`windAt` Ausschlag, `windGust` Böe). JavaScript: `gustAt` dieselbe Böe, `windVelocity` für Teilchen. `blow()` läuft einmal je Bild. Gras,
-Büsche und Bäume lesen ihn; Fahnen, Rauch und Wasser noch nicht. Bei „Bewegung reduzieren“ fast still.
+Büsche und Bäume lesen ihn, ebenso Fahnen, Rauch, Regen und Wolken ([Aufbau](ARCHITEKTUR.md#ufer-und-wetter)). Bei „Bewegung reduzieren“ fast still.
 
 **Falle:** Three.js lädt eine Datentextur schon beim ersten Mal nur in den gemeldeten Zeilen hoch, wenn es welche gibt; der Rest bliebe null.
 Zeilen darum erst nach dem ersten Hochladen melden (`Terrain.fillGround`).

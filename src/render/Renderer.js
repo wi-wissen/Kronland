@@ -45,7 +45,7 @@ import { pickTreeVariant, neighborCount, forestType, treeHash, treeTint, applySe
 import { sharedMarkerMaterials } from './nature.js';
 import { sharedTerrainTextures, terrainTextures } from './textures.js';
 import { Sward, SWARD, swardGeometry, swardMaterial, tallField } from './sward.js';
-import { blow } from './wind.js';
+import { blow, windUniforms } from './wind.js';
 import { sharedNatureTextures } from './naturetex.js';
 import { HintMarker, NpcMarks } from './hints.js';
 import { FogOfWar, patchFog, patchFogTree } from './fog.js';
@@ -1221,7 +1221,7 @@ export class Renderer {
     this.water.update(this.time, this.buildings);
     for (const m of this.markers) {
       const b = m.g.getObjectByName('banner');
-      if (b) b.rotation.y = Math.sin(this.time * 2.2 + m.x) * 0.25;
+      if (b) { const { x, y, z } = windUniforms.uWind.value; b.rotation.y = Math.atan2(-y, x) + Math.sin(this.time * 2.2 + m.x) * 0.25 * Math.min(1, z); }
     }
 
     this.updateLod();
@@ -1946,7 +1946,7 @@ export class Renderer {
   /** What moves above the land: clouds, far lightning; the ground gets wet or dries. @param {number} dt seconds */
   updateSky(dt) {
     const u = this.terrain.uniforms;
-    moveClouds(this.time);
+    moveClouds(dt);
     u.uWet.value = settleWet(u.uWet.value, this.wetTarget ?? 0, dt);
     const flash = (this.lightning ??= new Lightning()).update(dt, this.weather === 'rain');
     u.uFlash.value = flash;

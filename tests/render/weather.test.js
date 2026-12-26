@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { BEAT_S, runUp, landStretch, ownTime, SHORE_GLSL, SHORE_TURN } from '../../src/render/shore.js';
 import { FALL, fallSteps, foldWay, Rain, SWAY_TURN } from '../../src/render/rain.js';
 import { DRY_S, SOAK_S, settleWet } from '../../src/render/puddles.js';
-import { cloud, CLOUDS, DRIFT, installClouds, moveClouds, REPEAT, setClouds } from '../../src/render/cloudShadow.js';
+import { cloud, CLOUDS, CLOUD_SPEED, installClouds, moveClouds, REPEAT, setClouds } from '../../src/render/cloudShadow.js';
+import { blow, USUAL_WIND, windUniforms } from '../../src/render/wind.js';
 import { flashAt, LENGTH, Lightning, PAUSE } from '../../src/render/lightning.js';
 
 describe('run-up of the waves', () => {
@@ -95,11 +96,56 @@ describe('after ten hours of play', () => {
       return Math.sin(qx) * Math.sin(qz + 0.6) + 0.3 * Math.sin(qx * 2.3 - qz * 1.7);
     };
     for (const [x, z] of [[3, 7], [40, 12], [88, 61]]) {
+      const from = [cloud[0], cloud[1]];
       moveClouds(HOURS);
       expect(Math.abs(cloud[0])).toBeLessThanOrEqual(REPEAT.x);
       expect(Math.abs(cloud[1])).toBeLessThanOrEqual(REPEAT.z);
-      expect(shade(x + cloud[0], z + cloud[1])).toBeCloseTo(shade(x - HOURS * DRIFT.x, z - HOURS * DRIFT.z), 2);
+      expect(shade(x + cloud[0], z + cloud[1])).toBeCloseTo(shade(x + from[0] - HOURS * USUAL_WIND.x * CLOUD_SPEED, z + from[1] - HOURS * USUAL_WIND.z * CLOUD_SPEED), 2);
     }
+  });
+});
+
+describe('in the one wind', () => {
+  const eye = new THREE.Vector3(5, 9, 12), at = new THREE.Vector3(5, 0, 5);
+  afterEach(() => blow(0, USUAL_WIND, false));
+
+  it('rain, flakes and clouds go where the wind goes', () => {
+    for (const w of [{ x: 2, z: -3 }, { x: -1, z: 0.5 }]) {
+      blow(0, w, false);
+      for (const snow of [false, true]) {
+        const rain = new Rain(new THREE.Scene(), { tier: 'low' }, snow, () => 0);
+        rain.update(0.1, eye, at, 13);
+        const f = rain.uniforms.uFall.value;
+        expect(f.x * w.z - f.z * w.x).toBeCloseTo(0, 6); // same line …
+        expect(f.x * w.x + f.z * w.z).toBeGreaterThan(0); // … same way
+        expect(f.y).toBeLessThan(0);
+      }
+      const a = [...cloud];
+      moveClouds(1);
+      // the pattern is read at place + way: a shrinking way moves the shadows on
+      const dx = a[0] - cloud[0], dz = a[1] - cloud[1];
+      expect(Math.abs(dx * w.z - dz * w.x)).toBeLessThan(0.01); // floats
+      expect(dx * w.x + dz * w.z).toBeGreaterThan(0);
+    }
+  });
+
+  it('nothing jumps when gusts come, the wind turns or the camera leaps: drops keep their way', () => {
+    const rain = new Rain(new THREE.Scene(), { tier: 'low' }, true, () => 0), far = new THREE.Vector3(80, 0, 70);
+    rain.update(1, eye, at, 13);
+    let last = rain.uniforms.uWay.value.map((v) => v.clone());
+    for (let f = 0; f < 600; f++) {
+      blow(1 / 60, f < 300 ? USUAL_WIND : { x: -2, z: 4 }, false);
+      rain.update(1 / 60, eye, f % 200 < 100 ? at : far, 13);
+      rain.uniforms.uWay.value.forEach((v, i) => {
+        const s = i < 4 ? rain.uniforms.uSteps.value.x : rain.uniforms.uSteps.value.z;
+        for (const [k, edge] of [['x', 26 * s], ['z', 26 * s], ['y', 20 * s]]) {
+          const d = Math.abs(v[k] - last[i][k]);
+          expect(Math.min(d, Math.abs(d - edge))).toBeLessThan(0.1);
+        }
+      });
+      last = rain.uniforms.uWay.value.map((v) => v.clone());
+    }
+    expect(windUniforms.uWind.value.x).toBeLessThan(0);
   });
 });
 

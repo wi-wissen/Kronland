@@ -601,4 +601,9 @@ Nur Darstellung, die Regeln stehen in [SPIELREGELN.md](SPIELREGELN.md#9-wetter).
   beleuchteten Materialien gleich. `installClouds()` läuft beim Laden des Moduls, vor dem ersten Material; findet es die Stelle nach einem
   three.js-Update nicht mehr, schlägt `tests/render/weather.test.js` an. Aus auf „niedrig“ und im Winter (Eis bleibt unbewegt).
 - **Ferne Blitze** (`lightning.js`): alle 25–70 s Regen ein weiches Aufhellen des Himmelslichts, nie bei `prefers-reduced-motion`.
+- **Ein Wind** (`wind.js`, [BODEN.md](BODEN.md)): Außer Gras und Bäumen folgen ihm Fahnen und Wäsche (`wave.js`), Rauch, Dampf und Flammen
+  (`wind` je Teilchen in `effects.js`), die Schräge von Regen und Schnee (`FALLS`) und die Wolkenschatten (`CLOUD_SPEED`). Regen und Wolken
+  zählen ihren Weg Bild für Bild weiter, darum springt bei Böen oder Windwechsel nichts. Der übliche Wind (`USUAL_WIND`) quert
+  das Bild der Startkamera schräg, sonst sähe man Fahnen nur von der Kante und ohne Teamfarbe. Die Striche auf offenem Wasser haben eine
+  eigene feste Richtung (`SWELL` in `water.js`), grob mit dem Wind. Mühlenflügel und Wetterhähne folgen ihm nicht.
 - **„Niedrig“** behält das einfache Ufer; Pfützen ohne Ringe, weniger Tropfen und Flocken.

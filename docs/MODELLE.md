@@ -803,7 +803,7 @@ bewegen. Muster: die Schmiede (`scripts/asset-gen/sculpt/buildings/new/smithy_te
 
 | `extras` | Wirkung |
 |---|---|
-| `wave: { dir, amount }` | Fahne, Tuch: weht im Vertex-Shader (`wave.js`), auch im Schatten. `dir` zeigt zum freien Ende, `amount` in Kacheln |
+| `wave: { dir, amount }` | Fahne, Tuch: weht im Vertex-Shader (`wave.js`), auch im Schatten. `dir` zeigt zum freien Ende, `amount` in Kacheln. Knoten namens `flag…` oder `banner…` drehen sich um die Stange in den gemeinsamen Wind, alles andere (Wäsche, Markisen) wird nur zur Seite gedrückt; Böen verstärken beides. In der Fernstufe (ein Netz) findet `prepareFarFlags` die Fahne am Ort der nahen und lässt sie genauso wehen |
 | `turn: { axis, speed }` | dreht stetig (Bogenmaß je Sekunde): Flügel, Räder |
 | `swing: { axis, angle, speed }` | pendelt um ± `angle`: Blasebalg, Glocke, Schild |
 
