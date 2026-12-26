@@ -134,6 +134,22 @@ ${RINGS_GLSL}
 // Place with y along the swell and x across it: strokes lie across it and run with it. Fixed on purpose: a pattern that
 // turned with the wind would swing around the corner of the map
 vec2 wAcross(vec2 p) { return vec2(dot(p, vec2(${SWELL.z}, ${-SWELL.x})), dot(p, vec2(${SWELL.x}, ${SWELL.z}))); }
+#if WATER_DETAIL
+// Drawn crests: x light stroke, y the dark one below it. w: noise of the place (near, near, cross2, slow)
+vec2 wStrokes(vec2 cuv, vec4 w, float patchN) {
+  cuv += (w.xy - 0.5) * 0.35;
+  cuv.y += 1.5 * sin(cuv.x * 0.13 + 2.0 * sin(cuv.y * 0.05)); // the strokes do not all lie the same way
+  vec2 cs = vec2(0.085, 0.13), cm = uTime * vec2(0.004, 0.011);
+  float swell = 0.5 + 0.5 * sin(cuv.y * 0.9 - uTime * 0.7 + patchN * 9.0);
+  float crest = texture2D(uWaves, cuv * cs - cm).b;
+  float crestLow = texture2D(uWaves, cuv * cs - cm - vec2(0.0, 0.016)).b;
+  // in groups with calm water between them, so that the repetition of the pattern does not show
+  float on = (0.12 + 0.88 * swell) * smoothstep(0.4, 0.61, w.z * 0.6 + w.w * 0.4);
+  // some are cut short, some are faint
+  on *= smoothstep(0.34, 0.5, w.x) * (0.45 + 0.55 * smoothstep(0.35, 0.65, w.w * 0.5 + w.x * 0.5));
+  return vec2(crest, crestLow) * on;
+}
+#endif
 // Rings of falling drops: one drop per cell and period
 float wRings(vec2 p, float t) {
   vec2 c = floor(p);
@@ -142,30 +158,29 @@ float wRings(vec2 p, float t) {
   float d = length(fract(p) - o) - a * 0.24;
   return (1.0 - smoothstep(0.012, 0.035 + a * 0.02, abs(d))) * (1.0 - a) * step(0.35, h);
 }
-// Ice in winter: clear and blue, clearly darker than snow – where the ice ends one must be able to see (thaw drowns
-// whoever stands on it). All without time: ice does not move. Colours linear (screen colour in the comment).
-vec3 iceColour(vec2 q, float depth, float d) {
-  // Depth shines through: shallow light turquoise, deep dark blue
-  vec3 ice = mix(vec3(0.15, 0.36, 0.55), vec3(0.03, 0.12, 0.30), smoothstep(0.05, 1.6, depth)); // #6ba1c4 → #30628f
-  ice = mix(ice, vec3(0.015, 0.06, 0.18), smoothstep(2.0, 5.0, depth));                          // #1f4676
-  // matte, frosted patches next to clear spots
-  float frost = smoothstep(0.5, 0.85, wNoise(q * 0.22 + 3.7)) * 0.45 + smoothstep(0.6, 0.9, wNoise(q * 0.9)) * 0.15;
-  ice = mix(ice, vec3(0.5, 0.68, 0.8), frost);                                                  // #bcd8e7
-  // Cracks: white fracture lines between large floes, finer ones only in places; next to them a dark edge
-  vec2 qw = q + (vec2(wNoise(q * 0.8), wNoise(q * 0.8 + 4.2)) - 0.5) * 0.6; // fracture edges slightly bent
-  float big = iCell(qw * 0.3), fine = iCell(qw * 1.1 + 5.0);
-  float cr = max((1.0 - smoothstep(0.0, 0.032, big)) * (0.55 + 0.45 * wNoise(q * 0.5 + 2.0)),
-                 (1.0 - smoothstep(0.0, 0.035, fine)) * smoothstep(0.55, 0.75, wNoise(q * 0.4 + 9.0)) * 0.55);
-  float crDark = (1.0 - smoothstep(0.04, 0.16, big)) * 0.2;
-  ice = mix(ice * (1.0 - crDark), vec3(0.85, 0.93, 1.0), cr * 0.85);
-  // trapped air bubbles (round, scattered, only visible up close)
-  vec2 bc = fract(q * 6.0) - 0.5;
-  float bub = step(0.97, wHash(floor(q * 6.0))) * (1.0 - smoothstep(0.12, 0.22, length(bc))) * smoothstep(0.3, 0.6, depth);
-  ice = mix(ice, vec3(0.8, 0.9, 1.0), bub * 0.5);
+// Ice in winter: calm, painted, pale blue over the depth, clearly darker than snow – where the ice ends one must be able to
+// see (thaw drowns whoever stands on it). All without time: ice does not move. Colours linear.
+// n: large soft fields, the only pattern that reaches into the distance (see calm below)
+vec3 iceBody(float depth, float n) {
+  vec3 ice = mix(vec3(0.27, 0.46, 0.57), vec3(0.13, 0.285, 0.41), smoothstep(0.1, 2.6, depth));
+  return mix(ice * (0.9 + 0.2 * n), vec3(0.46, 0.62, 0.71), smoothstep(0.42, 0.85, n) * 0.4);
+}
+float iceFields(vec2 q) { return wNoise(q * 0.05 + 3.7) * 0.6 + wNoise(q * 0.13 + 9.1) * 0.4; }
+vec3 iceColour(vec2 q, float depth, float d, float eye) {
+  vec3 ice = iceBody(depth, iceFields(q));
+  // a few long cracks that run out into nothing, finer towards the distance, with a soft shine of white beside them
+  float there = smoothstep(0.42, 0.62, wNoise(q * 0.17 + 21.0)) * (1.0 - smoothstep(32.0, 70.0, eye));
+  if (there > 0.0) {
+    float big = iCell((q + (vec2(wNoise(q * 0.8), wNoise(q * 0.8 + 4.2)) - 0.5) * 0.7) * 0.2);
+    ice = mix(ice, vec3(0.7, 0.82, 0.88), max((1.0 - smoothstep(0.004, 0.016, big)) * 0.7, (1.0 - smoothstep(0.0, 0.09, big)) * 0.16) * there);
+  }
+  // powder snow blown into streaks along the wind
+  float blown = wNoise(q * vec2(0.17, 0.42) + 40.0) * 0.6 + wNoise(q * vec2(0.6, 1.1) + 7.0) * 0.4;
+  ice = mix(ice, vec3(0.72, 0.81, 0.88), smoothstep(0.5, 0.9, blown) * 0.42 * (1.0 - smoothstep(60.0, 110.0, eye)));
   // snow drifted from the bank onto the edge of the ice
   float drift = d - 0.12 - 0.34 * wNoise(q * 0.7 + 1.3) - 0.12 * wNoise(q * 3.1);
-  ice = mix(ice, vec3(0.62, 0.8, 0.9), (1.0 - smoothstep(0.05, 0.45, drift)) * 0.45);
-  return mix(vec3(0.8, 0.85, 0.92), ice, smoothstep(-0.04, 0.08, drift));
+  ice = mix(ice, vec3(0.6, 0.75, 0.83), (1.0 - smoothstep(0.05, 0.7, drift)) * 0.5);
+  return mix(vec3(0.8, 0.85, 0.92), ice, smoothstep(-0.04, 0.1, drift));
 }`;
 
 const COLOUR = `
@@ -179,8 +194,8 @@ if (uIce > 0.5) {
   // Cracks and frost are finer than a pixel far away and would only flicker: there large pale fields on the mean blue of the ice
   float calm = smoothstep(75.0, 150.0, wEye) * smoothstep(0.5, 2.0, shoreD);
   col = vec3(0.0);
-  if (calm < 1.0) col = iceColour(P, depth, shoreD);
-  if (calm > 0.0) col = mix(col, mix(vec3(0.07, 0.2, 0.37), vec3(0.3, 0.48, 0.63), smoothstep(0.3, 0.8, wNoise(P * 0.035) * 0.65 + wNoise(P * 0.09 + 5.0) * 0.35)), calm);
+  if (calm < 1.0) col = iceColour(P, depth, shoreD, wEye);
+  if (calm > 0.0) col = mix(col, iceBody(depth, iceFields(P)), calm);
   alpha = mix(0.86, 0.98, smoothstep(0.0, 1.2, depth));
   alpha = mix(1.0, alpha, smoothstep(0.1, 0.5, shoreD)) * smoothstep(-0.8, -0.5, shoreD);
 } else {
@@ -218,21 +233,20 @@ if (uIce > 0.5) {
 #endif
   // Drawn crests: short light strokes on open water, each with a dark stroke below
 #if WATER_DETAIL
-  vec2 cuv = wAcross(P);
-  cuv += (near.gg - 0.5) * 0.35;
-  cuv.y += 1.5 * sin(cuv.x * 0.13 + 2.0 * sin(cuv.y * 0.05)); // the strokes do not all lie the same way
-  vec2 cs = vec2(0.085, 0.13), cm = uTime * vec2(0.004, 0.011);
-  float swell = 0.5 + 0.5 * sin(cuv.y * 0.9 - uTime * 0.7 + patchN * 9.0);
-  float crest = texture2D(uWaves, cuv * cs - cm).b;
-  float crestLow = texture2D(uWaves, cuv * cs - cm - vec2(0.0, 0.016)).b;
-  // in groups with calm water between them, so that the repetition of the pattern does not show
-  float crestOn = smoothstep(0.5, 1.4, shoreD) * (0.12 + 0.88 * swell) * smoothstep(0.4, 0.61, cross2.g * 0.6 + slow.g * 0.4);
-  // some are cut short, some are faint
-  crestOn *= smoothstep(0.34, 0.5, near.g) * (0.45 + 0.55 * smoothstep(0.35, 0.65, slow.g * 0.5 + near.g * 0.5));
-  col = mix(col, uDeep * 0.8, crestLow * crestOn * 0.28);
-  col = mix(col, mix(uShallow, uFoam, 0.55), crest * crestOn * 0.55);
+  // Strokes lie across the picture. The pattern itself stays where it is: there are two, at right angles, and the one that
+  // stands upright in the picture fades out; seen aslant both are faint, so that they never cross
+  float across = abs(viewMatrix[0][0] * ${SWELL.z} + viewMatrix[2][0] * ${-SWELL.x});
+  vec4 w1 = vec4(near.gg, cross2.g, slow.g);
+  vec2 strokes = vec2(0.0);
+  float lie = smoothstep(0.68, 0.94, across), stand = smoothstep(0.68, 0.94, sqrt(max(1.0 - across * across, 0.0)));
+  if (lie > 0.0) strokes = wStrokes(wAcross(P), w1, patchN) * lie;
+  if (stand > 0.0) strokes = max(strokes, wStrokes(wAcross(P).yx * vec2(1.0, -1.0) + 11.0, w1, patchN) * stand);
+  strokes *= smoothstep(0.5, 1.4, shoreD);
+  col = mix(col, uDeep * 0.8, strokes.y * 0.28);
+  col = mix(col, mix(uShallow, uFoam, 0.55), strokes.x * 0.55);
 #else
-  col = mix(col, uShallow, near.b * smoothstep(0.5, 1.4, shoreD) * smoothstep(0.36, 0.56, slow.g) * 0.8);
+  col = mix(col, uShallow, near.b * smoothstep(0.5, 1.4, shoreD) * smoothstep(0.36, 0.56, slow.g) * 0.8
+    * mix(0.3, 1.0, smoothstep(0.5, 0.85, abs(viewMatrix[0][0] * ${SWELL.z} + viewMatrix[2][0] * ${-SWELL.x})))); // pale where they stand upright in the picture
 #endif
   float bubble = near.a;
 #if WATER_DETAIL

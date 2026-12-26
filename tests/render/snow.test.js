@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { snowMaterial, snowObject, snowUniforms, setSnowMelt, settleSnow, SNOW_SETTLE_S } from '../../src/render/snow.js';
+import { snowMaterial, snowObject, snowUniforms, setSnowMelt, settleSnow, SNOW_SETTLE_S, measureFoot } from '../../src/render/snow.js';
 import { teamMaterial } from '../../src/render/models.js';
 
 /** Compile like three.js does: shader sources of the material type, then the material's additions. */
@@ -92,4 +92,27 @@ describe('Snow cover on buildings', () => {
     expect(settleSnow(0.1, 0, SNOW_SETTLE_S)).toBe(0);
     expect(settleSnow(1, 1, 0.1)).toBe(1);
   });
+});
+
+it('knows the height above the ground also for compressed meshes, whose origin lies in their middle', () => {
+  const geo = new THREE.BoxGeometry(2, 2, 2), m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial()), house = new THREE.Group();
+  m.scale.setScalar(0.5); m.position.y = 1.5; // box from 1 to 2 tiles
+  house.add(m); house.position.set(7, 3, 2);
+  measureFoot(house);
+  const foot = geo.attributes.aFoot.getX(0), pos = new THREE.Vector3();
+  const height = () => { // as in the shader: vSnowH
+    house.updateMatrixWorld(true);
+    const e = m.matrixWorld.elements;
+    pos.set(0, -1, 0).applyMatrix4(m.matrixWorld);
+    return pos.y - e[13] + foot * Math.hypot(e[4], e[5], e[6]);
+  };
+  expect(height()).toBeCloseTo(1);
+  house.scale.y = 0.4; // growing on the site
+  expect(height()).toBeCloseTo(0.4);
+  const kept = geo.attributes.aFoot;
+  measureFoot(house.clone());
+  expect(geo.attributes.aFoot).toBe(kept);
+  const flat = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1));
+  measureFoot(flat);
+  expect(flat.geometry.attributes.aFoot).toBeUndefined(); // stands on its origin: nothing to store
 });

@@ -25,10 +25,10 @@ const snowy = new WeakSet();
 /** Copies of the materials with snow (for Renderer.dispose). */
 export const snowMaterials = [];
 
-const PARS = '\nvarying vec3 vSnowP; varying vec3 vSnowN; varying float vSnowH;';
+const PARS = '\nattribute float aFoot; varying vec3 vSnowP; varying vec3 vSnowN; varying float vSnowH;';
 const VERT = `
 vSnowP = (modelMatrix * vec4(transformed, 1.0)).xyz;
-vSnowH = vSnowP.y - modelMatrix[3].y; // height above the ground of the building
+vSnowH = vSnowP.y - modelMatrix[3].y + aFoot * length(modelMatrix[1].xyz); // height above the ground of the building
 {
   // normal to world space; divided by the squared scale so that squashed models (house growing on the site) keep their slope
   mat3 sm = mat3(modelMatrix);
@@ -46,16 +46,30 @@ float kSnowNoise(vec2 p) {
 /** @param {boolean} team material with player colour (models.js teamMaterial sets kTeamW) */
 const frag = (team) => `
 if (uBldSnow > 0.001) {
-  float up = normalize(vSnowN).y;
-  // ragged edge: coarse and fine patches in world space
-  float n = kSnowNoise(vSnowP.xz * 3.1 + vSnowP.y * 1.7) * 0.65 + kSnowNoise(vSnowP.xz * 9.7 - vSnowP.y * 4.3) * 0.35;
-  // settles on the flattest spots first
-  float k = smoothstep(0.38, 0.62, up + (n - 0.5) * 0.4 - (1.0 - uBldSnow) * 0.9);
-  k *= (1.0 - uSnowMelt)${team ? ' * (1.0 - kTeamW)' : ''};
-  // hardly any down in a pit, otherwise the hole disappears in the white
-  k *= mix(0.12, 1.0, smoothstep(-0.55, -0.05, vSnowH));
-  // thinner on slopes: tiles and thatch still show through
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 1.0), k * mix(0.8, 0.95, smoothstep(0.7, 0.95, up)));
+  float up = normalize(vSnowN).y, melt = (1.0 - uSnowMelt)${team ? ' * (1.0 - kTeamW)' : ''}, straw = 0.0, leaf = 0.0, foot = step(-0.02, vSnowH) * step(vSnowH, 0.25);
+  // By the painted colour: straw is rough and holds a little more snow on slopes; leaves in gardens and on trees at the house
+  // are frosted, no summer green in the snow
+  vec3 sc = diffuseColor.rgb;
+  if (sc.g > sc.r * 1.05) {
+    leaf = smoothstep(1.05, 1.4, sc.g / max(sc.r, 0.01)) * smoothstep(1.3, 2.2, sc.g / max(sc.b, 0.01)) * uBldSnow * melt;
+    diffuseColor.rgb = mix(sc, vec3(dot(sc, vec3(0.3, 0.6, 0.1))) * vec3(1.25, 1.1, 0.95) + 0.06, leaf * 0.9);
+  } else if (up > 0.1) straw = smoothstep(0.55, 0.8, 1.0 - sc.b / max(sc.r, 0.01)) * smoothstep(0.42, 0.58, sc.g / max(sc.r, 0.01)) * smoothstep(0.1, 0.3, sc.r);
+  // nothing lies on a wall: no noise for it
+  if (up > 0.06 || leaf + foot > 0.0) {
+    // ragged edge: coarse and fine patches in world space
+    float coarse = kSnowNoise(vSnowP.xz * 3.1 + vSnowP.y * 1.7), n = coarse * 0.65 + kSnowNoise(vSnowP.xz * 9.7 - vSnowP.y * 4.3) * 0.35;
+    // settles on the flattest spots first
+    float k = smoothstep(0.38, 0.62, up + (n - 0.5) * 0.4 + 0.14 * straw + 0.4 * leaf - (1.0 - uBldSnow) * 0.9) * melt;
+    // hardly any down in a pit, otherwise the hole disappears in the white
+    k *= mix(0.12, 1.0, smoothstep(-0.55, -0.05, vSnowH));
+    // thin where people live and work: goods on the stalls, benches and steps keep their colour
+    k *= mix(mix(0.45, 1.0, leaf), 1.0, smoothstep(0.45, 0.85, vSnowH));
+    // blown against the foot of the walls, higher here, lower there
+    float heap = 0.05 + 0.18 * smoothstep(0.35, 0.8, coarse);
+    k = max(k, foot * (1.0 - smoothstep(heap * 0.7, heap, vSnowH)) * smoothstep(-0.3, 0.0, up) * uBldSnow * melt);
+    // thinner on slopes: tiles and thatch still show through
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 1.0), k * mix(0.72, 0.95, smoothstep(0.7, 0.95, up)));
+  }
 }`;
 
 /**
@@ -125,15 +139,34 @@ export function snowMaterial(src) {
     prev.call(this, s, r);
     injectSnow(s, this);
   };
-  m.customProgramCacheKey = () => `${prevKey}|ksnow5`;
+  m.customProgramCacheKey = () => `${prevKey}|ksnow6`;
   mats.set(src, m);
   snowy.add(m);
   snowMaterials.push(m);
   return m;
 }
 
+/**
+ * Compressed meshes have their origin in their middle, not on the ground: tell the shader how far above the foot of the object it
+ * lies (attribute aFoot, in units of the mesh; missing = 0). Once per geometry, copies of a model share it.
+ * @param {THREE.Object3D} obj
+ */
+export function measureFoot(obj) {
+  obj?.updateWorldMatrix?.(true, true);
+  const inv = obj?.matrixWorld?.clone().invert(), m4 = new THREE.Matrix4();
+  obj?.traverse?.((o) => {
+    const g = o.geometry;
+    if (!o.isMesh || !g?.attributes.position || g.attributes.aFoot) return;
+    m4.multiplyMatrices(inv, o.matrixWorld);
+    const e = m4.elements, up = Math.hypot(e[4], e[5], e[6]);
+    if (Math.abs(e[13]) < 0.01 || up < 1e-9) return;
+    g.setAttribute('aFoot', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(e[13] / up), 1));
+  });
+}
+
 /** Replace all materials of an object with the snowy ones (geometry stays shared). */
 export function snowObject(obj) {
+  measureFoot(obj);
   obj?.traverse?.((o) => {
     if (!o.isMesh || o.userData.noSnow) return;
     o.material = Array.isArray(o.material) ? o.material.map(snowMaterial) : snowMaterial(o.material);

@@ -601,6 +601,11 @@ Nur Darstellung, die Regeln stehen in [SPIELREGELN.md](SPIELREGELN.md#9-wetter).
 - **Wolkenschatten** (`cloudShadow.js`): dämpfen das Sonnenlicht im Shaderbaustein `lights_fragment_begin` von three.js, also für alle
   beleuchteten Materialien gleich. `installClouds()` läuft beim Laden des Moduls, vor dem ersten Material; findet es die Stelle nach einem
   three.js-Update nicht mehr, schlägt `tests/render/weather.test.js` an. Aus auf „niedrig“ und im Winter (Eis bleibt unbewegt).
+- **Winter** ([Bildbogen](images/look/winter.jpg)): Das Eis ist ein blasses, gemaltes Blau (`iceColour` in `water.js`) mit wenigen auslaufenden
+  Rissen und verwehtem Pulverschnee, alles ohne Zeit, denn Eis bewegt sich nicht. Häuser (`snow.js`): Stroh hält am Hang etwas mehr Schnee als
+  Ziegel, Laub in Gärten und an Hausbäumen ist bereift (erkannt an der gemalten Farbe, Teamfarben ausgenommen), am Fuß der Wände liegt eine
+  Verwehung. Die Höhe über dem Boden kommt aus `aFoot` (`measureFoot`), weil komprimierte Netze ihren Ursprung in der Mitte haben.
+- **Striche auf offenem Wasser**: zwei feste Muster im rechten Winkel; je nach Kameradrehung blendet das liegende ein und das stehende aus.
 - **Ferne Blitze** (`lightning.js`): alle 25–70 s Regen ein weiches Aufhellen des Himmelslichts, nie bei `prefers-reduced-motion`.
 - **Ein Wind** (`wind.js`, [BODEN.md](BODEN.md)): Außer Gras und Bäumen folgen ihm Fahnen und Wäsche (`wave.js`), Rauch, Dampf und Flammen
   (`wind` je Teilchen in `effects.js`), die Schräge von Regen und Schnee (`FALLS`) und die Wolkenschatten (`CLOUD_SPEED`). Regen und Wolken
