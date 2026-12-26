@@ -130,16 +130,25 @@ const f = (x) => x.toFixed(3);
 const PARS = `
 attribute vec4 aWave; attribute float aFly; uniform float uWaveTime; uniform float uWaveOn;
 ${WIND_GLSL}
+// Place on the map that sets the beat: the foot of a flying flag, found from every corner, so that the near model (flag on a node
+// of its own) and the far one (whole house in one piece) swing alike; for other cloth its node
+vec2 kPlace() {
+  float reach = length(aWave.xyz);
+  if (aFly <= 0.0 || reach <= 0.0) return modelMatrix[3].xz;
+  return (modelMatrix * vec4(position - cross(vec3(0.0, 1.0, 0.0), aWave.xyz) * aWave.w * aFly, 1.0)).xz;
+}
 float kWave(out float slope) {
-  float t = aWave.w, ph = modelMatrix[3].x * 1.7 + modelMatrix[3].z * 2.3;
+  vec2 place = kPlace();
+  float t = aWave.w, ph = place.x * 1.7 + place.y * 2.3;
   float a = ${f(WAVE.k1)} * t - ${f(WAVE.w1)} * uWaveTime + ph, b = ${f(WAVE.k2)} * t - ${f(WAVE.w2)} * uWaveTime + ph * 1.7;
-  float e = t * (1.6 - 0.6 * t) * uWaveOn * uWind.z * (0.6 + 0.8 * windGust(modelMatrix[3].xz)) / ${f(1 + WAVE.ripple)};
+  float e = t * (1.6 - 0.6 * t) * uWaveOn * uWind.z * (0.6 + 0.8 * windGust(place)) / ${f(1 + WAVE.ripple)};
   slope = e * (cos(a) + ${f(WAVE.ripple * WAVE.k2 / WAVE.k1)} * cos(b));
   return e * (sin(a) + ${f(WAVE.ripple)} * sin(b));
 }
 // Wind in the space of the mesh, for flags with a little searching to and fro that a gust pulls straight
 vec3 kWindHere(float search) {
-  float ph = modelMatrix[3].x * 1.7 + modelMatrix[3].z * 2.3, a = search * 0.3 * sin(uWindTime * 0.9 + ph) * (1.0 - 0.7 * windGust(modelMatrix[3].xz)) * min(uWind.z, 1.0);
+  vec2 place = kPlace();
+  float a = search * 0.3 * sin(uWindTime * 0.9 + place.x * 1.7 + place.y * 2.3) * (1.0 - 0.7 * windGust(place)) * min(uWind.z, 1.0);
   vec2 w = uWind.xy * cos(a) + vec2(-uWind.y, uWind.x) * sin(a);
   return normalize(vec3(w.x, 0.0, w.y) * mat3(modelMatrix));
 }`;
@@ -183,7 +192,7 @@ function waving(src) {
   const m = src.clone(), prev = src.onBeforeCompile, key = src.customProgramCacheKey();
   // `this`: copies of this material (charred buildings) keep their own strength
   m.onBeforeCompile = function (s, r) { prev.call(this, s, r); injectWave(s, this); };
-  m.customProgramCacheKey = () => `${key}|kwave2`;
+  m.customProgramCacheKey = () => `${key}|kwave3`;
   return m;
 }
 const shared = new WeakMap();
