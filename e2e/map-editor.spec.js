@@ -37,8 +37,10 @@ async function dragTile(page, from, to) {
   const at = (i) => ({ x: a.x + ((b.x - a.x) * i) / steps, y: a.y + ((b.y - a.y) * i) / steps });
   if (phone(page)) {
     const cdp = await page.context().newCDPSession(page), send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
-    await send('touchStart', [a]);
-    for (let i = 1; i <= steps; i++) { await send('touchMove', [at(i)]); await page.waitForTimeout(30); }
+    // The first moves go out together with the touch: on a slow machine the reply to the touch alone can take so long
+    // that the finger counts as resting, and the editor rightly takes that for a long press and drops the stroke
+    await Promise.all([send('touchStart', [a]), send('touchMove', [at(1)]), send('touchMove', [at(2)])]);
+    for (let i = 3; i <= steps; i++) { await send('touchMove', [at(i)]); await page.waitForTimeout(30); }
     await send('touchEnd', []);
   } else {
     await page.mouse.move(a.x, a.y);
