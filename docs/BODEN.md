@@ -94,7 +94,7 @@ gebaut, nur Darstellung (`src/render/sward.js`, `meadow.js`, `nature.js`, `Rende
 | Kein Rand | Jedes Bündel endet in eigener Entfernung (`shareAt`), die übrigen werden breiter, und alle laufen in die Bodenfarbe aus (`kCalmAt`) |
 | Lesbarkeit | Für den Tiefentest liegen die Halme fast flach: Auswahlringe, Münzen und Haufen verschwinden nie im Rasen. Halme bleiben unter Kniehöhe |
 | Büschel | hohe Büschel nur in Gruppen in den hohen Zonen (`grassTuft`), mit eingerechnetem Schatten |
-| Blumen | Inseln (`flowerDrift`), je zwei bis drei Farben (weiß, gelb, lila, rosa, Klee), am Rand auslaufend. Kein Rot: Spieler- und Markerfarbe. Der Boden malt dieselben Inseln als Tupfen (`BLOOM_GLSL`, per Hash gesetzt, wiederholt sich nicht); zwischen Abstand 17 und 9 weichen sie den echten Blumen |
+| Blumen | Inseln (`flowerDrift`), je zwei bis drei Farben (weiß, gelb, lila, rosa, Klee), am Rand auslaufend. Kein Rot: Spieler- und Markerfarbe. Der Boden malt dieselben Inseln als Tupfen (`BLOOM_GLSL`, per Hash gesetzt, wiederholt sich nicht) in Grüppchen mit Gras dazwischen, darunter ein Hauch ihrer Farbe. Weiß sticht am meisten hervor, ist darum cremig, kleiner und steht auch als Modell in Grüppchen; zwischen Abstand 17 und 9 weichen sie den echten Blumen |
 | Fels | auf Klippenkacheln wächst kein Rasen (gezeichnet wird dort `terrain.surfaceAt`, nicht `heightAt`), nur einzelne Büschel in den Ritzen (`cliff.js`) |
 | Wege | auf ausgetretenen Spuren wächst nichts (Spurtextur im Vertex-Shader); die Pfade selbst zeichnet der Boden |
 | Kiesel | wenige im Rasen, mehr auf blanker Erde |

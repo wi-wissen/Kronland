@@ -67,6 +67,7 @@ import { waveObject, waveUniforms } from './wave.js';
 import { buildingEffects, emitEffects, modelEffects, runEffects } from './buildingEffects.js';
 import { Finish, finishParts } from './finish.js';
 import { DRIFT_KINDS, grassPatch, flowerDrift } from './meadow.js';
+import { vnoise } from './noise.js';
 import { WildlifeLayer } from './wildlifeLayer.js';
 import { withImpostor, impostorsOff, impostorBake } from './impostor.js';
 
@@ -663,6 +664,8 @@ export class Renderer {
         if (d.amount < r2() * 0.9 + 0.1 || dirt > 0.4 || sand > 0.3 || rock > 0.3 || snow > 0.3) continue;
         // two or three colours together: the own one, one neighbour, some white
         const pick = r2(), own = DRIFT_KINDS.indexOf(d.kind), kind = pick < 0.74 || d.kind === 'clover' ? d.kind : pick < 0.88 ? DRIFT_KINDS[(own + 1) % 4] : 'flowerW';
+        // white stands out most: in small groups with grass between them
+        if (d.kind === 'flowerW' && vnoise(px * 0.9, pz * 0.9, 75) < 0.35 + 0.3 * r2()) continue;
         if (kind === 'clover' && i % 2) continue; // a wide cushion, half as many close the place
         if (kinds[kind]) plant(kind, px, pz, 0.9 + r2() * 0.4, k); // ("low" has fewer kinds: there the painted ones stay close by)
       }

@@ -86,18 +86,25 @@ vec3 kHemColour(vec3 c, float track) { return c * mix(vec3(1.0), vec3(1.26, 1.13
 export const BLOOM_GLSL = /* glsl */`
 vec3 kBloomHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.103, 0.0973)); q += dot(q, q.yxz + 33.33); return fract((q.xxy + q.yzz) * q.zyx); }
 // bloom: colour times amount, its largest part is the amount
-// eye: distance to the camera, clump: noise of the place, 0 … 1: they stand in clusters with grass between them, shown: 0 … 1
-vec3 kBloomColour(vec3 c, vec3 bloom, vec2 p, float eye, float clump, float shown) {
+// eye: distance to the camera, clump and group: coarse and fine noise of the place, 0 … 1: they stand in clusters of small groups with grass
+// between them, shown: 0 … 1
+vec3 kBloomColour(vec3 c, vec3 bloom, vec2 p, float eye, float clump, float group, float shown) {
   float amount = max(bloom.r, max(bloom.g, bloom.b));
   if (amount < 0.04 || shown <= 0.0) return c;
-  vec2 q = mat2(0.8, 0.6, -0.6, 0.8) * p * 2.9, i = floor(q);
+  // white stands out most: smaller and creamier
+  float white = smoothstep(0.4, 0.6, min(bloom.r, min(bloom.g, bloom.b)) / amount);
+  vec2 q = mat2(0.8, 0.6, -0.6, 0.8) * p * 3.2, i = floor(q);
   vec3 h = kBloomHash(i);
   // larger from afar, or they would be lost; soft over about a pixel
-  float r = (0.17 + 0.23 * h.z * h.z) * (0.5 + 0.5 * smoothstep(5.0, 22.0, eye)), soft = clamp(eye * 0.005, 0.03, 0.09) + max(0.0, eye - 32.0) * 0.0028;
+  float r = (0.17 + 0.24 * h.z * h.z) * (1.0 - 0.15 * white) * (0.5 + 0.5 * smoothstep(5.0, 22.0, eye)), soft = clamp(eye * 0.005, 0.03, 0.11) + max(0.0, eye - 32.0) * 0.003;
   float dot1 = 1.0 - smoothstep(r - soft, r + soft, length(q - i - 0.5 - (h.xy - 0.5) * 0.66));
-  float on = step(fract(h.x * 7.0 + h.y * 3.0), amount * (0.42 + 0.53 * smoothstep(0.38, 0.6, clump)));
-  vec3 blossom = mix(bloom / amount * 0.82, vec3(0.82, 0.8, 0.7), step(0.86, fract(h.z * 9.0)));
-  return mix(c, blossom, dot1 * on * 0.88 * shown);
+  float near = 0.22 + 0.9 * smoothstep(0.4, 0.54, group);
+  float on = step(fract(h.x * 7.0 + h.y * 3.0), amount * (0.6 + 0.4 * amount) * (0.5 + 0.5 * smoothstep(0.38, 0.6, clump)) * near);
+  float light = 0.74 + 0.4 * fract(h.y * 5.0);
+  vec3 blossom = mix(bloom / amount * mix(0.8, 0.7, white), vec3(0.68, 0.65, 0.5), step(0.88, fract(h.z * 9.0))) * light;
+  // a breath of their colour below the groups holds the island together from afar
+  c = mix(c, bloom / amount * vec3(0.6, 0.6, 0.6 - 0.35 * white), 0.13 * amount * near * shown);
+  return mix(c, blossom, dot1 * on * (0.86 - 0.14 * white) * shown);
 }`;
 
 /**
@@ -170,7 +177,7 @@ export function grassPatch(x, z) {
 export const DRIFT_KINDS = ['flowerW', 'flowerY', 'flowerP', 'flowerR', 'clover'];
 
 /** Colour of the blossoms painted in the ground (linear, largest part 1; clover: none), in the order of DRIFT_KINDS. */
-export const DRIFT_COLOURS = [[1, 0.95, 0.78], [1, 0.62, 0.03], [0.5, 0.24, 1], [1, 0.3, 0.52], [0, 0, 0]];
+export const DRIFT_COLOURS = [[1, 0.93, 0.64], [1, 0.62, 0.03], [0.5, 0.24, 1], [1, 0.3, 0.52], [0, 0, 0]];
 
 /**
  * Drift of flowers at a place: neighbouring plants share a kind instead of a random mix.

@@ -129,12 +129,8 @@ export class Terrain {
       const v = base + Math.min(1, d / 10) * (1.2 + n * 3.5) * smooth(0, 14, d) + (n - 0.5) * 0.4 * Math.min(1, d / 3);
       const hill = Math.min(v, Math.max(base, this.waterLevelY + 6.5));
       // at its end the land goes down to the sea in a round, ragged coast (it used to be cut off in the air)
-      const round = M - Math.hypot(i - ci, j - cj) + (n - 0.5) * M * 0.35;
-      // small bays and noses, none at the very end: the sea has to be deep there
-      const left = round + (fbm2(i * 0.34, j * 0.34, 15) - 0.5) * 5 * smooth(M * 0.12, M * 0.4, round), coast = smooth(M * 0.04, M * 0.5, left), sea = this.waterLevelY - 2.9;
-      // cliffs take turns with low stretches where the land runs out in a beach
-      const low = smooth(0.42, 0.56, fbm2(i * 0.085, j * 0.085, 13)) * (1 - smooth(M * 0.35, M * 0.95, left)), top = hill + (Math.min(hill, this.waterLevelY + 0.75) - hill) * low;
-      return sea + (top - sea) * coast;
+      const left = M - Math.hypot(i - ci, j - cj) + (n - 0.5) * M * 0.35, coast = smooth(M * 0.04, M * 0.5, left), sea = this.waterLevelY - 2.9;
+      return sea + (hill - sea) * coast;
     };
     this.outer = outer;
     // compute the extended corner grid once (edge + 2 for the Catmull-Rom neighbours)
@@ -656,11 +652,11 @@ cGrass = kGrassColour(mix(cGrass, vec3(${GRASS_PICTURE.join(', ')}), kUnder * 0.
 if (uZones > 0.5 && kWinter < 0.5) {
   cGrass = kZoneColour(cGrass, kLawn);
 #if ${lite}
-  if (vTall.r + vTall.g + vTall.b > 0.04) cGrass = kBloomColour(cGrass, vTall.rgb, vWPos.xz, distance(cameraPosition, vWPos), kN2.g, 1.0);
+  if (vTall.r + vTall.g + vTall.b > 0.04) cGrass = kBloomColour(cGrass, vTall.rgb, vWPos.xz, distance(cameraPosition, vWPos), kN2.g, texture2D(tMacro, vWPos.xz * 0.19).g, 1.0);
 #else
   if (kLawn.a > 0.0) {
     float eye = distance(cameraPosition, vWPos);
-    cGrass = kBloomColour(cGrass, texture2D(tBloom, vWPos.xz / uMapSize).rgb, vWPos.xz, eye, kN2.g, smoothstep(9.0, 17.0, eye));
+    cGrass = kBloomColour(cGrass, texture2D(tBloom, vWPos.xz / uMapSize).rgb, vWPos.xz, eye, kN2.g, texture2D(tMacro, vWPos.xz * 0.19).g, smoothstep(9.0, 17.0, eye));
   }
 #endif
 }
