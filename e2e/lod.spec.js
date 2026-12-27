@@ -75,3 +75,25 @@ test('Castle at the far level: own texture instead of smeared atlas', async ({ p
   await page.screenshot({ path: `${SHOTS}/lod-castle-near-${info.project.name}.png` });
   expect(errors).toEqual([]);
 });
+
+test('Ground and sky are drawn after everything solid that covers them', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto(playUrl('?seed=42'));
+  await page.waitForFunction(() => !!window.__kronland?.renderer?.terrainChunks);
+  const found = await page.evaluate(() => {
+    const r = window.__kronland.renderer, sky = r.env.sky, ground = r.terrainChunks.children, orders = ground.map((m) => m.renderOrder), late = [];
+    // solid things with a depth test must come before the ground, those without one after the sky
+    r.scene.traverse((o) => {
+      if (!o.isMesh || o === sky || ground.includes(o)) return;
+      for (const m of [o.material].flat()) {
+        if (m.transparent) continue;
+        if (m.depthTest ? o.renderOrder >= Math.min(...orders) : o.renderOrder <= sky.renderOrder) late.push(o.name || o.type);
+      }
+    });
+    return { tiles: ground.length, low: Math.min(...orders), high: Math.max(...orders), sky: sky.renderOrder, late };
+  });
+  expect(found.tiles).toBeGreaterThan(4);
+  expect(found.low).toBeGreaterThan(0);
+  expect(found.sky).toBeGreaterThan(found.high);
+  expect(found.late).toEqual([]);
+});

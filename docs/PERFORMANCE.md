@@ -360,6 +360,25 @@ Was jetzt gilt:
 Die Simulation ist unverändert (Zustands-Hashes, `tests/sim/stage.test.js`); alles, was der Renderer braucht, liest er
 nur aus ihr. Tests ohne WebGL: `tests/render/restartReuse.test.js`.
 
+## Stufe Hoch: Zeichenreihenfolge
+
+Die neue Optik (Licht bis Fernsicht) kostete auf „hoch“ gegen den Stand davor +20 % Bildzeit nah, +18 % in Spielhöhe, +5 % weit, fast
+alles davon der Eckenschatten des Bildabschlusses. Ausgeglichen hat das allein die Reihenfolge (`DRAW_ORDER` in `environment.js`):
+erst Halme, Häuser, Bäume und Figuren, **dann der Boden, zuletzt der Himmel**. Was schon verdeckt ist, rechnet der teure Bodenshader
+nicht mehr; das Bild bleibt gleich. Durchscheinendes (Wasser, Ringe, Nebel des Krieges, Rauch) kommt ohnehin immer danach. Neue feste
+Teile brauchen keine eigene Reihenfolge; nur ohne Tiefentest müssten sie hinter den Himmel (`e2e/lod.spec.js` prüft das).
+
+| Hoch, Sommer (`ab.mjs`, Software-WebGL) | nah | Spiel | Wiese | weit |
+|---|---|---|---|---|
+| Bildzeit gegen vorher | −20 % | −10 % | −24 % | −16 % |
+
+- Gegen den Stand vor der neuen Optik: nah −6 %, Spiel +4 %, weit −12 %. „Mittel“ gewinnt 14–16 %, „niedrig“ 9–15 %. Grafikchips, die
+  Verdecktes selbst aussortieren (viele Handys), gewinnen vermutlich weniger.
+- **Reserve, nicht umgesetzt:** Eckenschatten auf „hoch“ immer in halber Größe mit 14 Proben (`Finish.resize`): weitere 11–13 %, feinste Fugen
+  werden etwas weicher. Über 2,6 Mio. Pixeln läuft er schon so.
+- **Lohnt nicht:** Schattenkarte 3072 statt 4096 (0–3 %), 2- statt 4-fache Kantenglättung (kein Gewinn), ein Viertel weniger Halme (kein
+  klarer Gewinn), Halme erst nach den Häusern (kein Gewinn).
+
 ## Vergleichsbilder
 
 Dieselbe Siedlung aus festen Blickpunkten, vorher und nachher, in Sommer, Regen und Winter:

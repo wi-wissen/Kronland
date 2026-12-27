@@ -3,6 +3,14 @@
 import * as THREE from 'three';
 import './horizon.js'; // the haze goes into the shaders before the first one is compiled
 
+/**
+ * Order of drawing among the solid things (renderOrder): houses, trees and figures come first (0, blades of grass before them),
+ * then the ground, then the sky. What is covered already costs them nothing: the ground has the most expensive shader and the sky
+ * would otherwise be painted behind everything. (Transparent things always follow later, whatever their order. A solid thing
+ * without a depth test would have to come after the sky.)
+ */
+export const DRAW_ORDER = { ground: 1, sky: 2 };
+
 /** Weather-dependent mood: sky top/horizon, fog, light; env: strength of the sky in reflections (wet roofs in the rain). */
 export const MOODS = {
   summer: {
@@ -66,7 +74,7 @@ void main() {
       }),
     );
     sky.frustumCulled = false;
-    sky.renderOrder = -10;
+    sky.renderOrder = DRAW_ORDER.sky;
     sky.name = 'sky';
     this.sky = sky;
     scene.add(sky);

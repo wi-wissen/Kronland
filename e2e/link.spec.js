@@ -77,6 +77,9 @@ test('Free game from the menu: start link in the address, same link = same map',
   await expect(page.getByTestId('link-field')).toHaveValue(url.href);
 
   // The same link in a new page: the same map
+  // (the first game goes on drawing while it is paused: tiny meanwhile, or the second one hardly starts on a slow machine)
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 180 });
   const other = await context.newPage();
   await other.goto(shared);
   await waitGame(other);
@@ -87,6 +90,7 @@ test('Free game from the menu: start link in the address, same link = same map',
   expect(await heightPrint(other, built)).toBe(await heightPrint(page, built));
   expect(new URL(other.url()).search).toBe(url.search);
   await other.close();
+  await page.setViewportSize(size);
 
   // Leaving: address without query again
   await page.getByTestId('quit').click();

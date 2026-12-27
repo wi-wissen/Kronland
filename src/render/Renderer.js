@@ -8,7 +8,7 @@ import { setClouds, moveClouds } from './cloudShadow.js';
 import { Rain } from './rain.js';
 import { Lightning, STRENGTH as LIGHTNING } from './lightning.js';
 import { settleWet } from './puddles.js';
-import { Environment } from './environment.js';
+import { DRAW_ORDER, Environment } from './environment.js';
 import { skyInView } from './horizon.js';
 import { getQuality } from './quality.js';
 import {
@@ -152,6 +152,7 @@ export class Renderer {
     for (const [k, v] of Object.entries({ tGround: ground.tGround, uGround: ground.size, uTrackOn: 1, uRain: 0 })) (this.natureUniforms[k] ??= { value: null }).value = v;
     this.items = new ItemLayer(this.scene, this.terrain, patchFogTree);
     // Draw terrain and water in tiles: areas outside the screen drop out
+    this.terrain.mesh.renderOrder = DRAW_ORDER.ground; // the tiles take it over
     this.terrainChunks = splitGridMesh(this.terrain.mesh, 24);
     this.waterChunks = splitGridMesh(this.water.mesh, 48);
     this.scene.add(this.terrainChunks, this.waterChunks, this.water.far.mesh);
