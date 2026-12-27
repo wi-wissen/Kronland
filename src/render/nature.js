@@ -260,6 +260,8 @@ ${meadow ? `// the tone of the ground at the foot (green parts only, blossoms ke
 { vec3 tone = kCoverAt(instanceMatrix[3].xz).rgb / vec3(${GRASS_BASE.join(', ')});
 float green = step(vColor.r, vColor.g * 0.9) * step(vColor.b, vColor.g * 0.6);
 vColor.rgb *= mix(vec3(1.0), tone, green * (1.0 - 0.7 * uSnow));
+// winter: dry stalks with hoarfrost towards the tip
+vColor.rgb = mix(vColor.rgb, mix(vec3(0.36, 0.27, 0.17), vec3(0.84, 0.87, 0.9), smoothstep(0.02, 0.17, position.y)), uSnow);
 transformed *= 1.0 - smoothstep(0.35, 0.6, kTrackAt(instanceMatrix[3].xz)); }` : ''}
 ${fade ? `// shrink into the ground with distance (instead of suddenly disappearing)
 transformed *= 1.0 - smoothstep(uFade.x, uFade.y, distance((modelMatrix * instanceMatrix[3]).xyz, cameraPosition));` : ''}
@@ -326,7 +328,7 @@ ${normalSnow ? '' : 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 1
 normal = normalize(vNormal);`);
     if (!meadow && !upNormal) injectPeek(s);
   };
-  m.customProgramCacheKey = () => 'kr-nature' + (upNormal ? '-up' : '') + (fade ? '-fade' : '') + (detail ? `-d${detail.mask}` : '') + (tintMix !== null ? '-tm' : '') + (meadow ? '-mw' : '') + (normalSnow ? '-ns' : '');
+  m.customProgramCacheKey = () => 'kr-nature' + (upNormal ? '-up' : '') + (fade ? '-fade' : '') + (detail ? `-d${detail.mask}` : '') + (tintMix !== null ? '-tm' : '') + (meadow ? '-mw2' : '') + (normalSnow ? '-ns' : '');
   return m;
 }
 
