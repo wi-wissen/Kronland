@@ -224,6 +224,9 @@ test('Combat: alarm call "Eure Truppen sind im Kampf!" is spoken, then the comba
       for (let j = -3; j <= 3 && ok; j++) for (let i = -3; i <= 8 && ok; i++) if (!m.walkable(x + i, y + j)) ok = false;
       if (ok) f = { x, y };
     }
+    // No computer opponent from here on: at some starting moments it calls the squad home after the first blows, too
+    // short a fight for the combat music
+    s.ai = [];
     const own = s.spawnLeader(0, 'sword4', f.x, f.y), C = s.spawnLeader(1, 'sword4', f.x + 3, f.y);
     for (const L of [own, C]) for (const id of [L.id, ...L.soldiers]) s.entities.get(id).hp *= 20;
     window.__foe = [C.id, ...C.soldiers];
