@@ -722,7 +722,7 @@ export function scatterKinds(shared, opts = {}) {
     // dry stalks on sand and rock; those of the meadow only look out of the snow, in summer the lawn stands there
     grassDry: lite ? null : small(stalks, true),
     grassWinter: { ...small(stalks, true), only: true },
-    flowerW: small((l) => flowerPatch(7, 0xfffaf0, { lite: l })),
+    flowerW: small((l) => flowerPatch(7, 0xf5ebcf, { lite: l })),
     flowerY: lite ? null : small((l) => flowerPatch(9, 0xffc61e, { petals: 5, rad: 0.032, lite: l })),
     flowerP: lite ? null : small((l) => flowerPatch(11, 0x9a62e6, { petals: 5, rad: 0.034, lite: l })),
     // rose, not red: red is a player and a marker
