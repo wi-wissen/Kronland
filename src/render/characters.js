@@ -24,11 +24,11 @@ import { trackLoad } from './lazyLoads.js';
 // ---------- Pure logic ----------
 
 /** Animation keys the game uses. */
-export const CLIP_KEYS = ['idle', 'walk', 'run', 'chop', 'mine', 'hammer', 'build', 'carry', 'attack', 'shoot', 'die', 'cheer', 'sit', 'forge'];
+export const CLIP_KEYS = ['idle', 'walk', 'run', 'chop', 'mine', 'hammer', 'build', 'carry', 'attack', 'shoot', 'die', 'cheer', 'sit', 'forge', 'haul'];
 
 /** Fallback chain if a model does not have a clip. */
 export const CLIP_FALLBACK = {
-  run: 'walk', chop: 'attack', mine: 'chop', hammer: 'chop', build: 'hammer', carry: 'walk', forge: 'hammer',
+  run: 'walk', haul: 'carry', chop: 'attack', mine: 'chop', hammer: 'chop', build: 'hammer', carry: 'walk', forge: 'hammer',
   shoot: 'attack', attack: 'idle', cheer: 'idle', sit: 'idle', walk: 'idle', die: null, idle: null,
 };
 
@@ -131,6 +131,42 @@ export function clipSource(name, hide) {
   return h ? { source: h.from, bones: h.bones } : { source: name, bones: [] };
 }
 
+/** Animation made on loading: running with a load = legs of `run` under the arms and the load of `carry` (haulClip). */
+export const HAUL = 'haul';
+/** Bones that belong to the stride: hip, legs and the cloth that swings with them (both naming schemes of the figures) */
+const STRIDE_BONE = /^(hips|(thigh|shin|foot|toe)_[lr]|skirt.*|cloth.*|cape.*|(left|right)(upleg|leg|foot|toebase))$/i;
+
+/**
+ * Running with a load: the stride of `run`, everything else (arms, load, head) held as at the start of `carry`.
+ * @param {THREE.AnimationClip|undefined} run @param {THREE.AnimationClip|undefined} carry
+ * @returns {THREE.AnimationClip|null} null without both clips or without known leg bones
+ */
+export function haulClip(run, carry) {
+  if (!run || !carry) return null;
+  const stride = (t) => STRIDE_BONE.test(t.name.slice(0, t.name.lastIndexOf('.')));
+  const legs = run.tracks.filter(stride);
+  if (!legs.some((t) => /thigh|upleg/i.test(t.name))) return null;
+  const held = carry.tracks.filter((t) => !stride(t)).map((t) => {
+    const k = t.clone(), n = t.getValueSize();
+    k.times = t.times.slice(0, 1); k.values = t.values.slice(0, n);
+    return k;
+  });
+  levelSpine(run, carry, held);
+  return new THREE.AnimationClip(HAUL, run.duration, [...legs, ...held]);
+}
+
+/** The hip of the run leans forward; the lowest spine bone takes that back, otherwise the load tips out of the arms. */
+function levelSpine(run, carry, held) {
+  const rot = (tracks, re) => tracks.find((t) => t.name.endsWith('.quaternion') && re.test(t.name.slice(0, -11)));
+  const hip = rot(run.tracks, /^hips$/i), hip0 = rot(carry.tracks, /^hips$/i);
+  const spine = rot(held, /^spine02$/i) ?? rot(held, /^spine$/i);
+  if (!hip || !hip0 || !spine) return;
+  const level = new THREE.Quaternion().fromArray(hip0.values).multiply(new THREE.Quaternion().fromArray(spine.values));
+  const q = new THREE.Quaternion(), values = new Float32Array(hip.values.length);
+  for (let i = 0; i < values.length; i += 4) q.fromArray(hip.values, i).invert().multiply(level).toArray(values, i);
+  spine.times = hip.times.slice(); spine.values = values;
+}
+
 /**
  * Animation frames for a point in time.
  * @param {{start:number, frames:number}} clip @param {number} t seconds since clip start
@@ -163,11 +199,11 @@ export function uvInMask(u, v, mask, grid = [8, 4]) {
 }
 
 /**
- * Distance → animation pacing: 0 = smooth (blended between frames), otherwise time step in seconds
- * (whole frames, no blending), Infinity = rigid pose.
+ * Distance → animation pacing: 0 = smooth (blended between frames), otherwise time step in seconds (whole frames, no
+ * blending). Never rigid: the pose comes from a texture, a still figure costs the same and glides over the ground.
  */
 export function animStep(level) {
-  return level === 0 ? 0 : level === 1 ? 1 / 24 : level === 2 ? 1 / 8 : Infinity;
+  return level === 0 ? 0 : level <= 2 ? 1 / 24 : 1 / 12;
 }
 
 // ---------- Loading ----------
@@ -214,7 +250,9 @@ export function usedModels(m) {
 
 /** All animation names that a model needs according to the manifest (model clips + role overrides). */
 export function clipNamesFor(m, model) {
-  const names = new Set(Object.values(m.models?.[model]?.clips ?? {}));
+  const clips = m.models?.[model]?.clips ?? {};
+  const names = new Set(Object.values(clips));
+  if (clips.run && clips.carry) names.add(HAUL);
   for (const r of Object.values(m.roles ?? {})) {
     for (const v of [r, ...(r.variants ?? [])]) {
       if ((v.model ?? r.model) === model) for (const n of Object.values({ ...r.clips, ...v.clips })) names.add(n);
@@ -456,6 +494,10 @@ export function bakeGltfAnimations(gltf, clipNames, fps, props = [], hide = unde
   if (idle) { const a = mixer.clipAction(idle); a.play(); mixer.setTime(0); sample(); a.stop(); mixer.uncacheAction(idle); }
   else sample();
   clips.__bind = { start: 0, frames: 1, duration: 0 };
+  if (clipNames.includes(HAUL) && !byName.has(HAUL)) {
+    const haul = haulClip(byName.get('run'), byName.get('carry'));
+    if (haul) byName.set(HAUL, haul);
+  }
   for (const name of clipNames) {
     const { source, bones: hidden } = clipSource(name, hide);
     const clip = byName.get(source);
@@ -464,7 +506,7 @@ export function bakeGltfAnimations(gltf, clipNames, fps, props = [], hide = unde
     const loop = !/death|die|_pose$/i.test(name);
     const frames = Math.max(1, Math.round(clip.duration * fps) + (loop ? 0 : 1));
     const start = rows.length;
-    current = source;
+    current = source === HAUL ? 'carry' : source; // same tools and load as when carrying
     gone = new Set(hidden);
     const action = mixer.clipAction(clip);
     action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
@@ -1209,10 +1251,42 @@ export class Variant {
 }
 
 /** Clips whose legs should match the ground speed */
-const MOVE_CLIPS = new Set(['walk', 'run', 'carry']);
-/** Limits for the walking pace: the Meshy walk clips go almost on the spot with short steps – fully
- * keeping up (≈ ×7) would look like fidgeting, hence at most ×2.2 (≈ 3 steps/s). */
+const MOVE_CLIPS = new Set(['walk', 'run', 'carry', 'haul']);
+/** Limits for the walking pace: the walk clips are a stroll with short steps (0.2–0.3 tiles/s) – fully keeping up
+ * (≈ ×7) would look like fidgeting, hence at most ×2.2 (≈ 3 steps/s). Whoever is faster runs (footGait). */
 export const STRIDE_RATE_MIN = 0.6, STRIDE_RATE_MAX = 2.2;
+/** The run clips take 0.7 s for two long steps: above this pace the legs whirl. */
+export const RUN_RATE_MAX = 1.7;
+
+/** On foot: the stroll up to FOOT_WALK_MAX tiles/s, running from FOOT_RUN_MIN; in between the gait stays (no flicker). */
+export const FOOT_WALK_MAX = 0.7, FOOT_RUN_MIN = 0.9;
+
+/**
+ * Gait of a figure on foot from the ground speed (rendering only). Serfs, workers and troops go at about 2 tiles/s:
+ * the walk covers a third of that at most and the figure would glide.
+ * @param {number} ground tiles/s @param {string|null|undefined} prev previous clip @param {boolean} [load] carries something
+ */
+export function footGait(ground, prev, load = false) {
+  const slow = load ? 'carry' : 'walk', fast = load ? 'haul' : 'run';
+  if (ground >= FOOT_RUN_MIN) return fast;
+  if (ground <= FOOT_WALK_MAX) return slow;
+  return prev === 'walk' || prev === 'carry' ? slow : fast;
+}
+
+/** Longest cycle (s) of the clips that strike once per cycle. Longer clips are other work (writing, blessing) and stay. */
+const STRIKE_CLIP_MAX = 3;
+/** One strike per this many seconds: hammering and digging must keep up with the brisk walking. */
+export const WORK_PERIOD = { hammer: 1.05, build: 1.05, forge: 1.05, chop: 1.3, mine: 1.3 };
+
+/**
+ * Playback pace of a work clip; 1 for everything else. At a faster game speed the strikes follow up to one and a half times.
+ * @param {{ key: string, duration: number }} clip @param {number} [gameSpeed]
+ */
+export function workRate(clip, gameSpeed = 1) {
+  const period = WORK_PERIOD[clip.key];
+  if (!period || !(clip.duration > 0) || clip.duration > STRIKE_CLIP_MAX) return 1;
+  return Math.max(1, clip.duration / period) * Math.min(1.5, Math.max(1, gameSpeed));
+}
 
 /** Cavalry: walk up to WALK_MAX tiles/s, gallop from RUN_MIN; in between the gait stays (no flicker). */
 export const CAV_WALK_MAX = 1.3, CAV_RUN_MIN = 1.7;
@@ -1229,11 +1303,11 @@ export function cavalryGait(ground, prev) {
 
 /**
  * Playback pace of a walk clip so that the feet do not slide: ground speed / natural clip speed.
- * @param {number|null} natural tiles/s at pace 1 @param {number} ground tiles/s @param {number} [fallback]
+ * @param {number|null} natural tiles/s at pace 1 @param {number} ground tiles/s @param {number} [fallback] @param {number} [max]
  */
-export function strideRate(natural, ground, fallback = 1) {
+export function strideRate(natural, ground, fallback = 1, max = STRIDE_RATE_MAX) {
   if (!natural || !(ground > 0)) return fallback;
-  return Math.min(STRIDE_RATE_MAX, Math.max(STRIDE_RATE_MIN, ground / natural));
+  return Math.min(max, Math.max(STRIDE_RATE_MIN, ground / natural));
 }
 
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
@@ -1421,6 +1495,7 @@ export class CharacterSystem {
     if (!built.length) return null;
     const levels = built.map((x) => x.geo);
     const names = { ...(def.clips ?? {}), ...(role.clips ?? {}) };
+    if (bake.clips[HAUL]) names.haul = HAUL;
     // Height from the rest posture (first frame of idle, otherwise frame 0): scale the figure so that it is def.height tiles
     // tall. The base posture (frame 0) is hunched in some models – they would be too large. The measure is always
     // the model with the animations – so the size does not change when the near model arrives later.
@@ -1566,7 +1641,17 @@ export class CharacterSystem {
     // Walking pace: coupled to the ground speed (s.ground, tiles/s) to the clip's step length, smoothed
     // and phase-continuous (the legs do not jump when the pace changes)
     let rate = s.speed ?? 1;
-    if (s.ground > 0 && r.variant && MOVE_CLIPS.has(r.clip)) rate = strideRate(r.variant.moveSpeed(r.clip), s.ground, rate);
+    if (s.ground > 0 && r.variant && MOVE_CLIPS.has(r.clip)) {
+      // horses have a gallop of their own length: only two legs whirl above RUN_RATE_MAX
+      const key = r.variant.clip(r.clip).key, fast = (key === 'run' || key === HAUL) && !r.variant.mount;
+      rate = strideRate(r.variant.moveSpeed(r.clip), s.ground, rate, fast ? RUN_RATE_MAX : STRIDE_RATE_MAX);
+    }
+    // strikes: pace of the work, phase-continuous when the game speed changes
+    const work = r.variant && !MOVE_CLIPS.has(r.clip) ? workRate(r.variant.clip(r.clip), this.gameSpeed) : 1;
+    if (work !== r.work) {
+      if (r.work) r.clipT0 = this.time - ((this.time - r.clipT0) * r.work) / work;
+      r.work = work;
+    }
     // shot loop: one clip cycle per shot, the release frame on the arrow's departure
     if (r.clip === 'shoot' && s.shotAt !== undefined && r.variant) syncShot(r, r.variant.clip('shoot'), s.shotAt, s.cycle);
     if (MOVE_CLIPS.has(r.clip)) {
@@ -1579,8 +1664,9 @@ export class CharacterSystem {
   }
 
   switchClip(r, clip) {
-    if (r.clip) { r.prevClip = r.clip; r.prevT0 = r.clipT0; r.fadeT0 = this.time; }
+    if (r.clip) { r.prevClip = r.clip; r.prevT0 = r.clipT0; r.prevSpeed = clipPace(r); r.fadeT0 = this.time; }
     r.clip = clip;
+    r.work = 0; // set() finds the pace of the new clip
     r.shotSync = undefined;
     // start looping clips phase-shifted (no masses moving in lockstep)
     r.clipT0 = this.time - (ONE_SHOT.has(clip) ? 0 : r.phase);
@@ -1617,7 +1703,7 @@ export class CharacterSystem {
     if (!r || r.dying || !r.clip || !r.variant) return null;
     const cur = r.variant.clip(r.clip);
     if (!cur?.duration) return null;
-    return { clip: r.clip, t: this.time - r.clipT0, period: cur.duration, anim: r.variant.procedural ? r.variant.names[cur.key] ?? cur.key : cur.key };
+    return { clip: r.clip, t: this.time - r.clipT0, period: cur.duration / clipPace(r), anim: r.variant.procedural ? r.variant.names[cur.key] ?? cur.key : cur.key };
   }
 
   /**
@@ -1696,7 +1782,7 @@ export class CharacterSystem {
             // cross-fade: previous clip (frame A) → current (frame B)
             const pk = a ? (a.alias[r.prevClip] ?? r.prevClip) : r.prevClip;
             const pc = v.clip(pk);
-            const [pa] = clipFrames(pc, time - r.prevT0, v.bake.fps, pc.loop);
+            const [pa] = clipFrames(pc, (time - r.prevT0) * (r.prevSpeed ?? 1), v.bake.fps, pc.loop);
             fb = w < 0.5 ? fa : fb; fa = pa; w = fadeK;
           }
           anim.setXYZ(i, fa, fb, w);
@@ -1787,6 +1873,9 @@ export class CharacterSystem {
   }
 }
 
+/** Playback pace of the shown clip: legs with the ground, strikes with the work, shots with the arrow. */
+const clipPace = (r) => (r.clip === 'shoot' ? r.shotRate ?? 1 : MOVE_CLIPS.has(r.clip) ? r.speed ?? 1 : r.work || 1);
+
 /**
  * Animation frames of a figure or an attachment in this frame (without cross-fade between clips).
  * @param {Variant} v rendering @param {any} r record of the unit @param {any} a attachment (or null)
@@ -1796,9 +1885,8 @@ export class CharacterSystem {
 function animFrames(v, r, a, step, time) {
   const key = a ? (a.alias[r.clip] ?? r.clip) : r.clip;
   const cur = v.clip(key);
-  let t = (time - r.clipT0) * (MOVE_CLIPS.has(cur.key) || MOVE_CLIPS.has(r.clip) ? r.speed : !a && r.clip === 'shoot' ? r.shotRate ?? 1 : 1);
-  if (step === Infinity) t = cur.loop ? 0 : cur.duration;
-  else if (step > 0) t = Math.floor(t / step + 1e-4) * step;
+  let t = (time - r.clipT0) * (a && r.clip === 'shoot' ? 1 : clipPace(r));
+  if (step > 0) t = Math.floor(t / step + 1e-4) * step;
   const f = clipFrames(cur, t, v.bake.fps, cur.loop);
   if (step > 0) f[2] = 0;
   return f;

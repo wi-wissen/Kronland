@@ -457,21 +457,21 @@ Arbeitsgeräusche der Leibeigenen folgen der **Animation** (`src/audio/workbeat.
 - `onTick` merkt sich die arbeitenden Leibeigenen in Hörweite (nicht im Nebel). Pro Bild fragt `workFrame` bei der
   Darstellung den Takt der Figur ab (`CharacterSystem.beat(id)`: gezeigter Clip, Zeit im Clip, Zykluslänge,
   tatsächlich gespielte Animation) und spielt **genau einen Schlag je Zyklus**, wenn das Werkzeug aufschlägt.
-- Stelle des Aufschlags (`STRIKE_PHASE`, gemessen an der Höhe der rechten Hand in den Clips der Leibeigenen):
-  `hammer` 1,62 s von 1,87 s, `chop` 1,17 s von 2,53 s, `mine` 0,93 s von 2,53 s; prozedurale Figuren
-  (`work`, 0,9 s) in der Mitte. Ohne Darstellung (Tests) gilt ein fester Rückfalltakt (`STRIKE_PERIOD`).
+- Stelle des Aufschlags als Anteil des Zyklus (`STRIKE_PHASE`, gemessen an der Höhe der rechten Hand in den Clips der
+  Leibeigenen): `hammer` 0,90, `chop` 0,50, `mine` 0,41; prozedurale Figuren (`work`) in der Mitte. Ein Zyklus dauert
+  1,05 s (Hammer) oder 1,3 s (Axt, Spitzhacke), siehe docs/MODELLE.md#lauf--und-arbeitstempo. Ohne Darstellung (Tests) gilt ein fester Rückfalltakt (`STRIKE_PERIOD`).
 - **Gemeinsames Tor** (`StrikeGate`): je Klangart höchstens ein Schlag je `STRIKE_GAP` (Hammer 0,42 s, Axt und
   Spitzhacke 0,45 s, Amboss 0,6 s, Säge 0,9 s, Meißel 0,4 s, Kessel 1,2 s), verschiedene Arten mindestens 0,12 s
   versetzt, 0–60 ms Zufallsverzögerung, Lautstärke ±13 % gestreut. Die Schläge eines Bildes kommen nach Nähe zur
   Bildmitte dran; ein deutlich lauterer (näherer) Schlag darf schon nach dem halben Abstand. Entfernte sind über
   die [räumliche Mischung](#räumlicher-klang) leiser.
-- Schmiede am sichtbaren Amboss (`workSpots.js`, Clip `forge`, Aufschlag 0,97 s von 1,4 s) schlagen im Takt ihres Hammers.
+- Schmiede am sichtbaren Amboss (`workSpots.js`, Clip `forge`, Aufschlag bei 0,69) schlagen im Takt ihres Hammers.
 - Übrige Werkstätten (Arbeiter im Gebäude, ohne sichtbare Animation) schlagen weiter je Arbeiter alle 2,3 s Spielzeit,
   ebenfalls durch das Tor. Pausiert das Spiel, schweigt die Arbeit.
 
 Vorher (gemessen über 60 s, 3 Leibeigene mit aufeinanderfolgenden Nummern an einer Baustelle): 257 Hammerschläge,
-Abstand 0,1–0,4 s – drei Schläge kurz hintereinander, alle 0,7 s, unabhängig von der Animation (1,87 s je Schlag).
-Ein einzelner Leibeigener schlug 86-mal statt 32-mal je Minute. Nachher: 32/min für einen, 64/min für drei,
+Abstand 0,1–0,4 s – drei Schläge kurz hintereinander, alle 0,7 s, unabhängig von der Animation (damals 1,87 s je Schlag).
+Ein einzelner Leibeigener schlug 86-mal statt 32-mal je Minute. Nachher: im Takt der Figur (heute 57/min für einen),
 höchstens 97/min für viele, nie zwei Hammerschläge unter 0,42 s.
 
 ## Umgebung: ruhig, nur mit Anlass

@@ -18,7 +18,7 @@ import {
   ChunkedInstances, LodCounter, LodState, ViewTracker, cameraFrustum, effectiveDistance, lodSettings, LOD_TIERS, sphereVisible, splitGridMesh,
   screenHeightPx, pixelMetric,
 } from './lod.js';
-import { CharacterSystem, sharedCharacterRoots, cavalryGait } from './characters.js';
+import { CharacterSystem, sharedCharacterRoots, cavalryGait, footGait } from './characters.js';
 import { Effects, HealthBars, GroundMarks, sharedPuffTexture, sharedTongueTexture } from './effects.js';
 import { OrderMarkers } from './orderMarker.js';
 import { iceHole, SUNK } from './iceHole.js';
@@ -1126,7 +1126,7 @@ export class Renderer {
     this.bars.begin();
     this.marks.begin();
     this.selectedIds = view.selected;
-    this.gameSpeed = view.speed ?? 1;
+    this.gameSpeed = this.chars.gameSpeed = view.speed ?? 1;
     const seen = new Set();
     // fog of war: game end or eliminated player sees everything
     const fog = this.fog;
@@ -1680,7 +1680,7 @@ export class Renderer {
     if (!p) return false;
     (this.jitterW ??= new Map()).set(e.id, 0);
     (this.unitYaw ??= new Map()).set(e.id, p.yaw);
-    this.chars.set(e.id, this.roleOf(e), { x: p.x, y: this.groundY(p.x, p.z), z: p.z, yaw: p.yaw, clip: 'walk', team: playerHex(e.owner), tint: PROF_COLORS[e.prof] ?? null, visible: true, speed: 1, ground: DOOR_SPEED * (this.gameSpeed ?? 1) });
+    this.chars.set(e.id, this.roleOf(e), { x: p.x, y: this.groundY(p.x, p.z), z: p.z, yaw: p.yaw, clip: footGait(DOOR_SPEED * (this.gameSpeed ?? 1), this.chars.records.get(e.id)?.clip), team: playerHex(e.owner), tint: PROF_COLORS[e.prof] ?? null, visible: true, speed: 1, ground: DOOR_SPEED * (this.gameSpeed ?? 1) });
     return true;
   }
 
@@ -1736,7 +1736,9 @@ export class Renderer {
       y -= SUNK; clip = 'cheer';
       yaw = Math.atan2(this.camera.position.x - x, this.camera.position.z - z); // he calls the player
     }
-    this.chars.set(e.id, this.roleOf(e), { x, y, z, yaw, clip, team: playerHex(e.owner), tint, visible, speed: 1, ground: this.groundSpeed(e, prev) });
+    const ground = this.groundSpeed(e, prev);
+    if (clip === 'walk' || clip === 'carry') clip = footGait(ground, this.chars.records.get(e.id)?.clip, clip === 'carry');
+    this.chars.set(e.id, this.roleOf(e), { x, y, z, yaw, clip, team: playerHex(e.owner), tint, visible, speed: 1, ground });
   }
 
   /** Captains, soldiers, heroes, traps and siege weapons. */
@@ -1792,8 +1794,10 @@ export class Renderer {
     const cycle = shot ? shotCycle(shot, UNITS[e.def]?.cooldown) : 0;
     const attacking = (hit !== undefined && this.time - hit < 0.7) || (shot !== undefined && this.time - shot.at < (ranged ? Math.max(0.7, cycle * 1.6) : 0.7));
     const ground = this.groundSpeed(e, prev);
-    // cavalry: walk when advancing slowly, otherwise gallop (horse and legs in time with the ground speed)
-    const gait = line === 'lightCav' || line === 'heavyCav' ? cavalryGait(ground, this.chars.records.get(e.id)?.clip) : 'walk';
+    // cavalry: walk when advancing slowly, otherwise gallop (horse and legs in time with the ground speed); on foot: stroll or
+    // run; a gun crew pushes at a walk
+    const before = this.chars.records.get(e.id)?.clip;
+    const gait = line === 'lightCav' || line === 'heavyCav' ? cavalryGait(ground, before) : line === 'cannon' ? 'walk' : footGait(ground, before);
     const clip = e.down ? 'die' : attacking && !(ranged && moving) ? (ranged ? 'shoot' : 'attack') : moving ? gait : 'idle';
     const role = this.roleOf(e);
     const rec = this.chars.set(e.id, role, { x, y, z, yaw, clip, team: playerHex(e.owner), speed: line === 'cannon' ? 0.6 : 1, ground, ...(clip === 'shoot' && shot ? { shotAt: shot.at, cycle } : {}) });
