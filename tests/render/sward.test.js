@@ -8,8 +8,8 @@ vi.mock('../../src/render/textures.js', () => ({
 }));
 
 const { BLADE, CELL, SWARD, Sward, levelAt, shareAt, swardGeometry, tallField } = await import('../../src/render/sward.js');
-const { flowerDrift } = await import('../../src/render/meadow.js');
-const { TileMap, CLIFF } = await import('../../src/sim/map.js');
+const { DRIFT_COLOURS, DRIFT_KINDS, flowerDrift } = await import('../../src/render/meadow.js');
+const { TileMap, CLIFF, OCCUPIED, WATER } = await import('../../src/sim/map.js');
 const { Terrain } = await import('../../src/render/terrain.js');
 const { QUALITY_PRESETS } = await import('../../src/render/quality.js');
 
@@ -76,7 +76,8 @@ describe('lawn around the camera', () => {
     expect(terrain.cliff.points.length).toBe(0);
     expect(aTall.count).toBe(position.count);
     const k = Math.round((12 + terrain.M) * terrain.R) * terrain.GW + Math.round((12 + terrain.M) * terrain.R);
-    expect(aTall.array[k]).toBeCloseTo(texel(lawn, 12, 12)[1] / 255, 5);
+    // height upside down: a mesh without the attribute gets a = 1, short grass
+    expect(1 - aTall.getW(k)).toBeCloseTo(texel(lawn, 12, 12)[1] / 255, 5);
     lawn.update(all, new THREE.Vector3(16, 8, 16));
   });
 });
@@ -110,6 +111,29 @@ describe('map of the lawn', () => {
 });
 
 describe('ground for the plants', () => {
+  it('the ground paints islands of flowers in their own colour, none under a house', () => {
+    const { map, terrain, lawn } = world('low');
+    let x = 0, z = 0, d;
+    do { x += 0.5; if (x >= 30) { x = 0.5; z += 0.5; } d = flowerDrift(x + 0.125, z + 0.125); } while (z < 2 || d.amount < 0.7 || d.kind === 'clover');
+    const o = (Math.floor(z * 4) * lawn.field.w + Math.floor(x * 4)) * 4, colour = DRIFT_COLOURS[DRIFT_KINDS.indexOf(d.kind)];
+    for (let q = 0; q < 3; q++) expect(lawn.bloom[o + q] / 255).toBeCloseTo(colour[q] * d.amount, 1);
+    expect(lawn.data[o + 3]).toBe(255);
+    expect(terrain.geometry.attributes.aTall.array.some((v, i) => i % 4 < 3 && v > 0.3)).toBe(true);
+    map.flags[map.idx(x | 0, z | 0)] |= OCCUPIED;
+    lawn.refresh();
+    expect([...lawn.bloom.slice(o, o + 3)]).toEqual([0, 0, 0]);
+  });
+
+  it('a hem of tall grass runs along the shore, behind the sand', () => {
+    const map = new TileMap(32, 32);
+    map.heights.fill(720);
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 8; x++) { map.heights[map.idx(x, y)] = 200; map.flags[map.idx(x, y)] |= WATER; }
+    const terrain = new Terrain(map, 540, { ...QUALITY_PRESETS.high, margin: 4 }), field = tallField(map, terrain), bare = tallField(map, { forest: terrain.forest });
+    const mean = (f, x) => { let s = 0; for (let z = 0; z < 32; z += 0.25) s += f.at(x, z); return s / 128; };
+    expect(mean(field, 10.2)).toBeGreaterThan(mean(bare, 10.2) + 0.15);
+    expect(mean(field, 20)).toBe(mean(bare, 20));
+  });
+
   it('textures repeat height and normals of the mesh, also after levelling', () => {
     const { map, terrain } = world(), { tGround } = terrain.groundTextures();
     map.heights.fill(1080, map.idx(0, 20));

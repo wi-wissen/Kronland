@@ -85,19 +85,22 @@ gebaut, nur Darstellung (`src/render/sward.js`, `meadow.js`, `nature.js`, `Rende
 
 | Was | Wo |
 |---|---|
-| Karte der Wiese | `Sward.refresh`: 4 Bildpunkte je Kachel. Wo wächst etwas, wie hoch, welchen Schatten wirft hohes Gras. Zonen von 3 bis 8 Kacheln (`grassPatch`), dazu hohes Gras an Waldrand und Felsfuß (`tallField`), niedrig zwischen Blumen, kurz mit ausgefranstem Rand neben Häusern, nichts darunter. Neu gerechnet, wenn sich Gelände oder Häuser ändern |
+| Karte der Wiese | `Sward.refresh`: 4 Bildpunkte je Kachel. Wo wächst etwas, wie hoch, welchen Schatten wirft hohes Gras. Große, klar getrennte Zonen (`grassPatch`), dazu Säume aus hohem Gras an Waldrand, Felsfuß und hinter dem Ufersand (`tallField`), niedrig zwischen Blumen, kurz mit ausgefranstem Rand neben Häusern, nichts darunter. Neu gerechnet, wenn sich Gelände oder Häuser ändern |
+| Kanäle | R wächst etwas, G Höhe, B Kante (0,5 neutral, darüber Schatten, darunter Sonnenrand), A Blumen. Deren Farbe mal Menge liegt in einer zweiten Textur (`Sward.bloomTex`, `DRIFT_COLOURS`) |
+| Aus Spielhöhe | trägt der **Boden** die Zonen, nicht die Halme: kurzes Gras hell und warm, hohes dunkel und kühl (`kZoneColour`), sonniger Saum an Pfaden (`kHemColour`) |
 | Gleiche Farbe | Boden und Pflanzen nutzen dieselben Shader-Zeilen (`GRASS_TONE_GLSL`, `ZONE_GLSL` in `meadow.js`). Wer die Wiesenfarbe, Nässe am Ufer (`kGroundShade`) oder Erdränder (`kDirtOf`) ändert, ändert sie **dort** und trifft beides |
 | Deckung (`coverShader`) | Farbe und Wuchs je Ort, einmal in eine Textur gezeichnet, auch mit den Pinselstrichen der Bodentextur. Halme und Blumen lesen nur diese Textur statt an jeder Ecke neu zu rechnen |
 | Halme | Bündel aus 6 bis 7 Halmen. Je Zelle von 2 × 2 Kacheln dieselbe Geometrie, der Vertex-Shader stellt sie aufs Gelände (`Terrain.groundTextures`: Höhe und Normale). Reichweite 32 Kacheln auf „hoch“, 28 auf „mittel“, „niedrig“ keine |
 | Kein Rand | Jedes Bündel endet in eigener Entfernung (`shareAt`), die übrigen werden breiter, und alle laufen in die Bodenfarbe aus (`kCalmAt`) |
 | Lesbarkeit | Für den Tiefentest liegen die Halme fast flach: Auswahlringe, Münzen und Haufen verschwinden nie im Rasen. Halme bleiben unter Kniehöhe |
 | Büschel | hohe Büschel nur in Gruppen in den hohen Zonen (`grassTuft`), mit eingerechnetem Schatten |
-| Blumen | Inseln (`flowerDrift`), je zwei bis drei Farben (weiß, gelb, lila, rosa, Klee), am Rand auslaufend. Kein Rot: Spieler- und Markerfarbe |
+| Blumen | Inseln (`flowerDrift`), je zwei bis drei Farben (weiß, gelb, lila, rosa, Klee), am Rand auslaufend. Kein Rot: Spieler- und Markerfarbe. Der Boden malt dieselben Inseln als Tupfen (`BLOOM_GLSL`, per Hash gesetzt, wiederholt sich nicht) in Grüppchen mit Gras dazwischen, darunter ein Hauch ihrer Farbe. Weiß sticht am meisten hervor, ist darum cremig, kleiner und steht auch als Modell in Grüppchen; zwischen Abstand 17 und 9 weichen sie den echten Blumen |
 | Fels | auf Klippenkacheln wächst kein Rasen (gezeichnet wird dort `terrain.surfaceAt`, nicht `heightAt`), nur einzelne Büschel in den Ritzen (`cliff.js`) |
 | Wege | auf ausgetretenen Spuren wächst nichts (Spurtextur im Vertex-Shader); die Pfade selbst zeichnet der Boden |
 | Kiesel | wenige im Rasen, mehr auf blanker Erde |
 | Winter, Regen | im Schnee nur trockene Halme (`grassWinter`); bei Regen dieselbe Wiese, dunkler und satter: die Halme folgen der Nässe des Bodens (`uRain` = `uWet`) |
-| Niedrig | keine Halme. Die Zonen liegen in den Ecken des Geländenetzes (`Sward.zonesToMesh`, Attribut `aTall`), kosten den Boden also keinen Texturzugriff |
+| Niedrig | keine Halme. Die Zonen liegen in den Ecken des Geländenetzes (`Sward.zonesToMesh`, Attribut `aTall`: RGB Blumen, A 1 − Höhe), kosten den Boden also keinen Texturzugriff. Blumenmodelle gibt es nur in Weiß und Rosa, darum bleiben die gemalten Tupfen auch nah stehen, nur kleiner |
+| Kosten | Sand, Fels und Laufrichtung der Spuren liest der Boden nur, wo es sie gibt; das wiegt die Zonen und Tupfen auf |
 
 **Wind** (`src/render/wind.js`): eine Richtung, eine Stärke und eine wandernde Böe für alles. Shader: `WIND_GLSL` und `windUniforms`
 (`windAt` Ausschlag, `windGust` Böe). JavaScript: `gustAt` dieselbe Böe, `windVelocity` für Teilchen. `blow()` läuft einmal je Bild. Gras,

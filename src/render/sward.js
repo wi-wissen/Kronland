@@ -7,7 +7,8 @@
 // Rendering only. Like ChunkedInstances (lod.js) the object lies in Renderer.scatter and Renderer.chunked.
 
 import * as THREE from 'three';
-import { CALM_GLSL, GRASS_TONE_GLSL, GROUND_GLSL, coverShader, grassPatch, flowerDrift } from './meadow.js';
+import { CALM_GLSL, DRIFT_COLOURS, DRIFT_KINDS, GRASS_TONE_GLSL, GROUND_GLSL, ZONE_GLSL, coverShader, grassPatch, flowerDrift } from './meadow.js';
+import { sampleField } from './waterField.js';
 import { WIND_GLSL, windUniforms } from './wind.js';
 import { TEX_REPEAT } from './textures.js';
 import { smooth, vnoise } from './noise.js';
@@ -109,6 +110,7 @@ varying vec3 vBlade;
 ${GRASS_TONE_GLSL}
 ${GROUND_GLSL}
 ${CALM_GLSL}
+${ZONE_GLSL}
 ${WIND_GLSL}`)
       .replace('#include <beginnormal_vertex>', `
 // the cell is turned by quarters
@@ -117,9 +119,11 @@ mat2 kTurn = mat2(kT.x, kT.y, -kT.y, kT.x);
 vec2 kFoot = aCell.xy + kTurn * (aFoot.xy - ${(CELL / 2).toFixed(1)});
 KGround kG = kGroundAt(kFoot);
 vec4 kCover = kCoverAt(kFoot);
+float kTrack = kTrackAt(kFoot);
+kCover.rgb = kHemColour(kCover.rgb, kTrack);
 float kFar = distance(cameraPosition, vec3(kFoot.x, kG.y, kFoot.y)) / uLawn;
 float kEnd = ${FIRST.toFixed(2)} + ${(1 - FIRST).toFixed(2)} * (1.0 - pow(aFoot.z, ${(1 / FALL).toFixed(4)}));
-float kSize = smoothstep(0.04, 0.24, kCover.a) * (1.0 - smoothstep(0.24, 0.5, kTrackAt(kFoot))) * (1.0 - smoothstep(kEnd * 0.72, kEnd, kFar));
+float kSize = smoothstep(0.04, 0.24, kCover.a) * (1.0 - smoothstep(0.24, 0.5, kTrack)) * (1.0 - smoothstep(kEnd * 0.72, kEnd, kFar));
 // what is left grows wider and closes the gaps
 vec2 kOut = kTurn * position.xz * kSize * (1.0 + 0.6 * smoothstep(${(FIRST * 0.8).toFixed(2)}, 0.8, kFar));
 float kTall = (0.05 + kCover.a * ${(BLADE - 0.05).toFixed(3)}) * kSize, kHigh = position.y * kTall;
@@ -152,19 +156,21 @@ const MOST = 2048;
 const FINE = 4;
 
 /**
- * Where grass stands tall (0 … 255 per texel): in the zones of grassPatch, at the edge of the woods and at the foot of rocks, but low among
- * flowers, or it would hide them.
- * @param {import('../sim/map.js').TileMap} map @param {{ forest: Float32Array }} terrain forest: cover per tile (terrain.js forestCover)
+ * Where grass stands tall (0 … 255 per texel): in the zones of grassPatch and in hems along the woods, the foot of rocks and, behind the
+ * sand, the shore; but low among flowers, or it would hide them.
+ * bloom: colour of the islands of flowers in the ground times their amount (RGBA per texel).
+ * @param {import('../sim/map.js').TileMap} map
+ * @param {{ forest: Float32Array, shore?: any }} terrain forest: cover per tile (forestCover), shore: distance to the bank (tileShoreDistance)
  */
-export function tallField(map, { forest }) {
+export function tallField(map, { forest, shore }) {
   const { width: W, height: H } = map, edge = new Float32Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     let rock = 0;
     for (let j = Math.max(0, y - 1); j <= Math.min(H - 1, y + 1); j++) for (let i = Math.max(0, x - 1); i <= Math.min(W - 1, x + 1); i++) if (map.flags[j * W + i] & CLIFF) rock = 1;
     const f = forest[y * W + x];
-    edge[y * W + x] = Math.max(rock, Math.min(1, Math.max(0, f - 0.02) * 8) * Math.min(1, Math.max(0, 0.85 - f) * 4));
+    edge[y * W + x] = Math.max(rock, Math.min(1, Math.max(0, f - 0.01) * 12) * Math.min(1, Math.max(0, 0.9 - f) * 4));
   }
-  const w = W * FINE, h = H * FINE, data = new Uint8Array(w * h);
+  const w = W * FINE, h = H * FINE, data = new Uint8Array(w * h), bloom = new Uint8Array(w * h * 4);
   // between the middles of the tiles
   const edgeAt = (x, z) => {
     const i = Math.max(0, Math.min(W - 2, Math.floor(x - 0.5))), j = Math.max(0, Math.min(H - 2, Math.floor(z - 0.5)));
@@ -173,10 +179,14 @@ export function tallField(map, { forest }) {
   };
   for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k++) {
     const x = (i + 0.5) / FINE, z = (j + 0.5) / FINE, e = edgeAt(x, z);
-    const zone = Math.max(grassPatch(x, z), e > 0.05 ? Math.min(1, Math.max(0, (e + 0.5 * hash((i >> 1) * 0.37 + (j >> 1) * 1.71) - 0.6) * 3)) : 0);
-    data[k] = 255 * zone * (1 - 0.85 * flowerDrift(x, z).amount);
+    const rag = vnoise(x * 0.8, z * 0.8, 73) * 0.7 + vnoise(x * 2.4, z * 2.4, 74) * 0.3;
+    const land = shore ? -sampleField(shore, x, z) : 99, bank = land < 5 ? smooth(1, 1.6, land + (rag - 0.5)) * smooth(3.6, 2.6, land + (rag - 0.5) * 2.4) : 0;
+    const zone = Math.max(grassPatch(x, z), bank, e > 0.05 ? smooth(0.42, 0.62, e + (rag - 0.5) * 0.9) : 0);
+    const { amount, kind } = flowerDrift(x, z);
+    data[k] = 255 * zone * (1 - 0.85 * amount);
+    if (amount > 0) { const c = DRIFT_COLOURS[DRIFT_KINDS.indexOf(kind)]; for (let q = 0; q < 3; q++) bloom[k * 4 + q] = 255 * amount * c[q]; }
   }
-  return { data, w, h, at: (x, z) => data[Math.max(0, Math.min(h - 1, Math.floor(z * FINE))) * w + Math.max(0, Math.min(w - 1, Math.floor(x * FINE)))] / 255 };
+  return { data, bloom, w, h, at: (x, z) => data[Math.max(0, Math.min(h - 1, Math.floor(z * FINE))) * w + Math.max(0, Math.min(w - 1, Math.floor(x * FINE)))] / 255 };
 }
 
 export class Sward {
@@ -202,6 +212,9 @@ export class Sward {
     this.midY = new Float32Array(this.nx * this.nz);
     this.data = new Uint8Array(field.data.length * 4);
     this.tex = linear(new THREE.DataTexture(this.data, field.w, field.h, THREE.RGBAFormat));
+    /** Colour of the islands of flowers; nothing blooms under houses and trees */
+    this.bloom = new Uint8Array(field.bloom.length);
+    this.bloomTex = linear(new THREE.DataTexture(this.bloom, field.w, field.h, THREE.RGBAFormat));
     // the cover, with the border around the map
     const wide = map.width + 2 * M, deep = map.height + 2 * M, ground = terrain.groundTextures();
     this.cover = new THREE.WebGLRenderTarget(wide * FINE, deep * FINE, { depthBuffer: false });
@@ -254,6 +267,7 @@ export class Sward {
       const f = map.flags[map.idx((i / FINE) | 0, (j / FINE) | 0)];
       // (cliffs are drawn as broken rock, not where heightAt() says: no blade there)
       data[k * 4] = f & (WATER | CLIFF) ? 0 : 255;
+      data[k * 4 + 3] = this.field.bloom[k * 4] | this.field.bloom[k * 4 + 1] ? 255 : 0; // flowers here: the ground looks up their colour
       data[k * 4 + 1] = f & RESERVED ? tall[k] * 0.3 : f & OCCUPIED ? tall[k] * 0.7 : tall[k];
     }
     // nothing under houses, short beside them
@@ -272,14 +286,22 @@ export class Sward {
     const len = Math.hypot(SUN_DIR.x, SUN_DIR.z), sx = Math.round((SUN_DIR.x / len) * FINE * 0.45), sz = Math.round((SUN_DIR.z / len) * FINE * 0.45);
     for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) {
       const o = Math.min(H - 1, j + sz) * W + Math.min(W - 1, i + sx);
-      data[k * 4 + 2] = Math.max(0, data[o * 4 + 1] - data[k * 4 + 1]);
+      // the other way round towards the sun: its rim is lit
+      const q = Math.max(0, j - sz) * W + Math.max(0, i - sx), dark = Math.max(0, data[o * 4 + 1] - data[k * 4 + 1]), light = Math.max(0, data[k * 4 + 1] - data[o * 4 + 1]);
+      data[k * 4 + 2] = 128 + 0.5 * (dark - light * (data[q * 4 + 1] > 100 ? 1 : 0.5));
     }
     for (const t of this.tufts) {
       const x = Math.floor((t.x - (SUN_DIR.x / len) * 0.36) * FINE), z = Math.floor((t.z - (SUN_DIR.z / len) * 0.36) * FINE);
       if (x < 0 || z < 0 || x >= W || z >= H) continue;
       const o = (z * W + x) * 4;
-      if (data[o + 1] > 100) data[o + 2] = Math.min(255, data[o + 2] + 90 * t.s);
+      if (data[o + 1] > 100) data[o + 2] = Math.min(255, data[o + 2] + 45 * t.s);
     }
+    const { bloom } = this.field;
+    for (let k = 0; k < W * H; k++) {
+      const f = map.flags[map.idx(((k % W) / FINE) | 0, ((k / W) / FINE) | 0)], on = data[k * 4] && !(f & (OCCUPIED | RESERVED)) ? 1 : 0;
+      for (let q = 0; q < 3; q++) this.bloom[k * 4 + q] = bloom[k * 4 + q] * on;
+    }
+    this.bloomTex.needsUpdate = true;
     this.tex.needsUpdate = true;
     this.paint();
     if (this.tier === 'low') this.zonesToMesh();
@@ -307,8 +329,9 @@ export class Sward {
     if (!attr) return;
     for (let gy = 0, k = 0; gy < t.GH; gy++) for (let gx = 0; gx < t.GW; gx++, k++) {
       const x = gx / t.R - t.M, z = gy / t.R - t.M;
-      if (x < 0 || z < 0 || x >= map.width || z >= map.height) { attr.array[k] = 0.35; continue; }
-      attr.array[k] = data[(Math.floor(z * FINE) * W + Math.floor(x * FINE)) * 4 + 1] / 255;
+      if (x < 0 || z < 0 || x >= map.width || z >= map.height) { attr.setXYZW(k, 0, 0, 0, 0.65); continue; }
+      const o = (Math.floor(z * FINE) * W + Math.floor(x * FINE)) * 4;
+      attr.setXYZW(k, this.bloom[o] / 255, this.bloom[o + 1] / 255, this.bloom[o + 2] / 255, 1 - data[o + 1] / 255);
     }
     attr.needsUpdate = true;
   }
@@ -326,7 +349,7 @@ export class Sward {
   }
 
   /** Free what belongs to this world; geometries and material of the blades go with the scene. */
-  dispose() { this.tex.dispose(); this.cover.dispose(); this.painter.geometry.dispose(); this.painter.material.dispose(); }
+  dispose() { this.tex.dispose(); this.bloomTex.dispose(); this.cover.dispose(); this.painter.geometry.dispose(); this.painter.material.dispose(); }
 
   finalize(parent) { for (const m of this.meshes) parent.add(m); }
   hide() { /* the lawn follows the map of the land, see refresh() */ }
