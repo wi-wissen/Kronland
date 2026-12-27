@@ -61,17 +61,43 @@ export const CALM_GLSL = /* glsl */`
 float kCalmAt(float far) { return smoothstep(0.25, 0.9, far); }`;
 
 /**
- * GLSL: the map of the lawn (sward.js) at a place – r: may grass grow, g: 0 short … 1 tall, b: shade that tall grass throws – and the colour of
+ * GLSL: the map of the lawn (sward.js) at a place – r: may grass grow, g: 0 short … 1 tall, b: 0.5, more in the shade of tall grass, less on its sunny rim – and the colour of
  * its zones: short lawn sunny and yellowish, tall grass deep green. Read by the ground and by the cover below, so blades and ground agree.
  */
 export const ZONE_GLSL = /* glsl */`
 vec4 kLawnAt(sampler2D t, vec2 p, vec2 mapSize) {
   vec2 o = max(-p, p - mapSize);
-  return mix(texture2D(t, p / mapSize), vec4(1.0, 0.35, 0.0, 0.0), smoothstep(-0.5, 1.5, max(o.x, o.y)));
+  return mix(texture2D(t, p / mapSize), vec4(1.0, 0.35, 0.5, 0.0), smoothstep(-0.5, 1.5, max(o.x, o.y)));
 }
 vec3 kZoneColour(vec3 c, vec4 lawn) {
-  c *= mix(vec3(1.17, 1.09, 0.84), vec3(0.72, 0.85, 0.78), smoothstep(0.2, 0.75, lawn.g));
-  return c * (1.0 - 0.5 * lawn.b);
+  float tall = smoothstep(0.25, 0.65, lawn.g), rim = lawn.b * 2.0 - 1.0;
+  c *= mix(vec3(1.24, 1.13, 0.8), vec3(0.6, 0.79, 0.7), tall);
+  // tall grass catches the light on the side of the sun and throws a shade on the other
+  return c * (rim > 0.0 ? 1.0 - 0.55 * rim : 1.0 - 0.6 * rim);
+}
+// Grass beside worn paths: short, sunny. track: strength of the path
+vec3 kHemColour(vec3 c, float track) { return c * mix(vec3(1.0), vec3(1.26, 1.13, 0.78), smoothstep(0.01, 0.12, track) * (1.0 - smoothstep(0.3, 0.55, track))); }`;
+
+/**
+ * GLSL for the ground (fragment shader): blossoms painted in the islands of flowers, so that they read as patches of colour from game height. Fewer
+ * towards the rim, a few white ones among them. Close to the camera they make way for the real flowers (nature.js); on "low" they stay, as there are
+ * models of only two colours. Placed by a hash: nothing repeats.
+ */
+export const BLOOM_GLSL = /* glsl */`
+vec3 kBloomHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.103, 0.0973)); q += dot(q, q.yxz + 33.33); return fract((q.xxy + q.yzz) * q.zyx); }
+// bloom: colour times amount, its largest part is the amount
+// eye: distance to the camera, clump: noise of the place, 0 … 1: they stand in clusters with grass between them, shown: 0 … 1
+vec3 kBloomColour(vec3 c, vec3 bloom, vec2 p, float eye, float clump, float shown) {
+  float amount = max(bloom.r, max(bloom.g, bloom.b));
+  if (amount < 0.04 || shown <= 0.0) return c;
+  vec2 q = mat2(0.8, 0.6, -0.6, 0.8) * p * 2.9, i = floor(q);
+  vec3 h = kBloomHash(i);
+  // larger from afar, or they would be lost; soft over about a pixel
+  float r = (0.17 + 0.23 * h.z * h.z) * (0.5 + 0.5 * smoothstep(5.0, 22.0, eye)), soft = clamp(eye * 0.005, 0.03, 0.09) + max(0.0, eye - 32.0) * 0.0028;
+  float dot1 = 1.0 - smoothstep(r - soft, r + soft, length(q - i - 0.5 - (h.xy - 0.5) * 0.66));
+  float on = step(fract(h.x * 7.0 + h.y * 3.0), amount * (0.42 + 0.53 * smoothstep(0.38, 0.6, clump)));
+  vec3 blossom = mix(bloom / amount * 0.82, vec3(0.82, 0.8, 0.7), step(0.86, fract(h.z * 9.0)));
+  return mix(c, blossom, dot1 * on * 0.88 * shown);
 }`;
 
 /**
@@ -101,7 +127,8 @@ void main() {
   c = kGrassColour(c, tone, wood, 0.0);
   c = mix(c, c * vec3(1.12, 1.06, 0.95), smoothstep(0.25, 0.65, s.r * smoothstep(0.42, 0.66, n1.b)));
   c = kDryColour(c, smoothstep(0.05, 0.45, dirt));
-  c = kGroundShade(kZoneColour(c, lawn), p, n0, 0.0, 0.0, uMapSize);
+  c = kZoneColour(c, lawn);
+  c = kGroundShade(c, p, n0, 0.0, 0.0, uMapSize);
   float grow = (1.0 - smoothstep(0.42, 0.62, dirt)) * (1.0 - smoothstep(0.15, 0.5, s.b)) * (1.0 - 0.45 * wood) * smoothstep(0.3, 0.7, lawn.r);
   gl_FragColor = vec4(sqrt(clamp(c, 0.0, 1.0)), grow * mix(0.3, 1.0, lawn.g));
 }`;
@@ -136,19 +163,24 @@ const ramp = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))
 
 /** Zones of tall grass, 0 short lawn … 1 tall: large shapes of three to eight tiles with ragged edges, to be read from game height. */
 export function grassPatch(x, z) {
-  return ramp(0.47, 0.57, valueNoise(x / 5.5, z / 5.5, 51) * 0.74 + valueNoise(x / 1.7, z / 1.7, 52) * 0.17 + valueNoise(x / 0.6, z / 0.6, 53) * 0.09);
+  return ramp(0.485, 0.545, valueNoise(x / 7, z / 7, 51) * 0.8 + valueNoise(x / 2.1, z / 2.1, 52) * 0.14 + valueNoise(x / 0.6, z / 0.6, 53) * 0.06);
 }
 
 /** Flowers of the drifts, in the order of flowerDrift().kind. */
 export const DRIFT_KINDS = ['flowerW', 'flowerY', 'flowerP', 'flowerR', 'clover'];
+
+/** Colour of the blossoms painted in the ground (linear, largest part 1; clover: none), in the order of DRIFT_KINDS. */
+export const DRIFT_COLOURS = [[1, 0.95, 0.78], [1, 0.62, 0.03], [0.5, 0.24, 1], [1, 0.3, 0.52], [0, 0, 0]];
 
 /**
  * Drift of flowers at a place: neighbouring plants share a kind instead of a random mix.
  * @returns {{ amount: number, kind: string }} amount 0…1
  */
 export function flowerDrift(x, z) {
-  const amount = ramp(0.54, 0.64, valueNoise(x / 4.2, z / 4.2, 61) * 0.7 + valueNoise(x / 1.4, z / 1.4, 62) * 0.3);
+  // winding outlines: the noise lies along the axes of the map and would show straight edges
+  const wx = x + (valueNoise(x / 2.7, z / 2.7, 64) - 0.5) * 5, wz = z + (valueNoise(x / 2.7, z / 2.7, 65) - 0.5) * 5;
+  const amount = ramp(0.545, 0.635, valueNoise(wx / 5.2, wz / 5.2, 61) * 0.76 + valueNoise(x / 1.5, z / 1.5, 62) * 0.24);
   // value noise crowds around the middle: stretch it so that every kind gets its share
-  const v = Math.max(0, Math.min(0.999, (valueNoise(x / 9, z / 9, 63) - 0.5) * 1.5 + 0.5));
-  return { amount, kind: DRIFT_KINDS[Math.floor(v * DRIFT_KINDS.length)] };
+  const v = Math.max(0, Math.min(0.999, (valueNoise(wx / 9, wz / 9, 63) - 0.5) * 1.5 + 0.5));
+  return { amount, kind: DRIFT_KINDS[Math.min(4, Math.floor(v * 4.2 + 0.15))] };
 }
