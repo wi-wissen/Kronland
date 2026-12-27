@@ -587,7 +587,7 @@ function updateSoldier(sim, s) {
   const gx = L.px + off.x, gy = L.py + off.y;
   const d = isqrt((gx - s.px) ** 2 + (gy - s.py) ** 2);
   if (d < 150) return;
-  const spd = speedOf(sim, st.speed + (d > 2000 ? 60 : 0));
+  const spd = speedOf(sim, st.speed + (d > 2000 ? 40 : 0));
   if (d > 5000) {
     // Far from the squad leader: path to him; if he is unreachable (other bank), to the nearest
     // reachable spot near him. The squad leader then stays attackable (DETACHED in targetable).

@@ -916,16 +916,20 @@ Code modelliert (Distanzfelder aus `sculpt/sdf.py`), reduziert, abgewickelt und 
 ## Lauf- und Arbeitstempo
 
 Die Beine laufen mit der Bodengeschwindigkeit mit (`strideSpeed`/`strideRate` in `src/render/characters.js`):
-Beim Laden wird je Lauf-Clip (`walk`, `run`, `carry`, `haul`) gemessen, wie schnell der Standfuß relativ zum Körper nach
+Beim Laden wird je Lauf-Clip (`walk`, `run`, `carry`) gemessen, wie schnell der Standfuß relativ zum Körper nach
 hinten gleitet (Median über alle Bildpaare). Abspieltempo = tatsächliche Geschwindigkeit (Weg je Takt × Spieltempo)
 / diese natürliche Geschwindigkeit, geglättet und ohne Phasensprung.
 
-- **Gangart zu Fuß** (`footGait`): `walk` und `carry` sind ein Schlendern (0,2–0,3 Kacheln/s, Tempo höchstens ×2,2). Leibeigene,
-  Arbeiter und Truppen sind mit etwa 2 Kacheln/s unterwegs und laufen deshalb ab 0,9 Kacheln/s mit `run` (1,1–1,6 Kacheln/s, höchstens
-  ×1,7, darüber wirbeln die Beine), unter 0,7 gehen sie. Geschützmannschaften gehen immer, Reiter haben `cavalryGait`.
-- **Laufen mit Last** (`haul`): kein Clip in der Datei, sondern beim Laden aus zweien gemischt (`haulClip`): Hüfte, Beine und Rock aus
-  `run`, Arme, Last und Kopf ruhig und aufrecht aus `carry`. Neue Figuren brauchen dafür nur beide Clips und Beinknochen nach einem der zwei Namensschemata.
-- **Lange Gewänder** (Gelehrte, Händler, Priester) haben im `run` kurze Schritte und gleiten weiter etwas; der Saum verdeckt es.
+- **Gangart zu Fuß** (`footGait`): Alltagswege (1,2–1,5 Kacheln/s) gehen alle zügig (`stride`), gerannt (`run`) wird nur auf einen
+  Gegner zu oder ab 2,3 Kacheln/s (doppeltes Spieltempo). Unter 0,5 Kacheln/s bleibt das Schlendern aus der Datei (`walk`,
+  `carry`). Geschützmannschaften rennen nie, Reiter haben `cavalryGait`.
+- **Zügiges Gehen** (`stride`): kein Clip in der Datei, sondern beim Laden gemischt (`strideClip`). Der `walk` der Dateien geht mit
+  kurzen Schritten fast auf der Stelle (0,2–0,3 Kacheln/s), `run` beugt sich vor und wirft die Fersen hoch. Also: Haltung aus `walk`, Beine
+  halb Richtung Stand (`idle`) gestreckt, darauf ein Teil des Schwungs aus `run` (`SWING`: Schenkel fast ganz, Knie und Füße 60 %,
+  Arme und Rumpf 40 %). Beim Backen wird die Figur je Bild so abgesenkt, dass der tiefere Fuß am Boden bleibt. Das natürliche
+  Tempo kommt aus dem Weg eines Fußes (`natural`), höchstens ×1,5; bei den kleinsten Schritten bleibt ein Rest Gleiten.
+- **Gehen mit Last** (`haul`, `haulClip`): Hüfte, Beine und Rock aus `stride`, Arme, Last und Kopf ruhig und aufrecht aus `carry`. Neue
+  Figuren brauchen für beides nur die Clips `walk`, `run`, `carry` und Beinknochen nach einem der zwei Namensschemata.
 - **Arbeitsschläge** (`workRate`, `WORK_PERIOD`): Hämmern und Schmieden 1,05 s, Hacken und Abbau 1,3 s je Schlag, gleich wie lang der
   Clip ist; bei höherem Spieltempo bis ×1,5 schneller. Clips über 3 s sind andere Tätigkeiten (Schreiben, Segnen) und bleiben.
   Nur Bild und Ton, die Dauer der Arbeit steht in der Simulation.

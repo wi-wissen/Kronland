@@ -113,8 +113,12 @@ sie sind Balancing-Stellschrauben und stehen gebündelt in `src/sim/data/`.
   sammelt sich auf der Seite, von der sie kommt. Nur wenn wirklich alles belegt ist, stellen sie sich wie
   früher irgendwo dazu.
 - Wohnhaus 6/9/12 Betten, Bauernhof 8/10/12 Essplätze (Stufe 1/2/3).
-- Umsetzung (Werte in `src/sim/data/professions.js`): Ausdauer max. 2000 (neue Arbeiter 600),
-  ein Arbeitsgang kostet 100. Essen +260, Schlafen +520 – jeweils × Motivationswirkung; Lagerfeuer
+- **Lauftempo** **(A)** in Kacheln/s: Leibeigene 1,35, Arbeiter 1,25, Schwert und Speer 1,3, Bogen 1,2, leichte/schwere Reiterei
+  2,05/1,9, Kanonen 0,7–0,8, Helden 1,45–1,5. Eine Kachel sind etwa 3,6 m; das Vorbild liegt mit 4,0 m/s (Leibeigene), 3,2 (Arbeiter, Bogen),
+  3,6 (Schwert) und 5,0 (leichte Reiterei) bei 0,9–1,4 Kacheln/s. Etwas schneller, weil Karten und Abläufe darauf abgestimmt sind. Arbeiter
+  gehen für Essen und Schlaf seltener los, seit die Wege länger dauern (Ausdauer unten).
+- Umsetzung (Werte in `src/sim/data/professions.js`): Ausdauer max. 3200 (neue Arbeiter 600),
+  ein Arbeitsgang kostet 100. Essen +420, Schlafen +840 – jeweils × Motivationswirkung; Lagerfeuer
   fest +25. Motivationswirkung (linear dazwischen): 25 % → 10 %, 50 % → 45 %, 100 % → 100 %, 300 % → 300 %.
 - **Abgleich mit der Veredleranalyse des Vorbilds** (dedk.de, Produktion je Veredler und Minute bei
   Motivation 30…300 % und Haus/Hof/beides/nichts). Nachmessen: `node scripts/refiner-analysis.js`.
@@ -518,37 +522,38 @@ Werte: `BALANCE.ground` (alle (A)).
   `gain · p/100 · (255 − Stärke) / 255` (aufgerundet, mindestens 1): erst schnell, dann immer langsamer – nur häufige
   Wege werden zu Pfaden. `p` richtet das Trampeln nach der Größe der Siedlung: `p = √(20 / Läufer) · 100`, begrenzt
   auf 35 … 200 % (`BALANCE.ground.tracks.walkers`); Läufer = Figuren des Spielers draußen, gezählt einmal je Takt in
-  derselben Schleife über die Figuren. Ein Dorf mit einer Handvoll Leibeigener tritt nach wenigen Gängen kleine Pfade
+  derselben Schleife über die Figuren. Ein Dorf mit einer Handvoll Leibeigener tritt nach einigen Gängen kleine Pfade
   aus, eine Stadt mit 150 Figuren nur noch ihre Hauptwege. Sprünge (Teleport, Rückkehr zur Burg) hinterlassen nichts. Ein umlaufender „Besen“ besucht jede
-  Kachel alle 10 s und nimmt `decay` weg (auf Pfaden `pathDecay`: blanke Erde wächst langsamer zu als
-  niedergetretenes Gras); seine Position folgt aus dem Takt, je Takt nur Kacheln/100, keine Liste.
+  Kachel alle 30 s und nimmt `decay` weg (auf Pfaden `pathDecay`: blanke Erde wächst langsamer zu als
+  niedergetretenes Gras); seine Position folgt aus dem Takt, je Takt nur Kacheln/300, keine Liste.
+  Kleiner Zuwachs und langsamer Besen: Pfade kommen und gehen über Minuten, man sieht dem Gras nicht beim Wachsen zu.
 
   | | Sommer, Regen (Gras) | Winter (Schnee) |
   |---|---|---|
-  | Zuwachs erster Durchgang | 16 | 48 |
-  | kaum sichtbar ab | 8 | – |
-  | „getreten“ = Sensor `track` ab | 48 (4 Durchgänge) | 16 (jeder Schritt: Fußabdrücke) |
-  | Pfad bzw. festgetretene Spur ab | 128 (11 Durchgänge) | 144 (4 Durchgänge) |
-  | Verblassen je 10 s (unter / ab Pfad) | 3 / 2 | 5 / 5 |
-  | ein einzelner Gang verschwindet nach | 1 min (kaum sichtbar nur ½ min) | 100 s (Fußabdrücke ≈ 1 min) |
-  | voller Pfad verschwindet nach | ≈ 18 min (≈ 11 min bleibt er Pfad) | ≈ 8½ min |
-  | Gleichgewicht bei einem Durchgang alle … | Pfad ≲ 27 s (einmal Pfad: bis 40 s), getreten ≲ 43 s, nichts ab 52 s | Spur ≲ 42 s, Fußabdrücke ≲ 90 s |
+  | Zuwachs erster Durchgang | 5 | 48 |
+  | kaum sichtbar ab | 5 | – |
+  | „getreten“ = Sensor `track` ab | 48 (10 Durchgänge) | 16 (jeder Schritt: Fußabdrücke) |
+  | Pfad bzw. festgetretene Spur ab | 128 (32 Durchgänge) | 144 (4 Durchgänge) |
+  | Verblassen je 30 s (unter / ab Pfad) | 3 / 2 | 15 / 15 |
+  | ein einzelner Gang verschwindet nach | 1 min (kaum sichtbar nur ½ min) | 2 min (Fußabdrücke ≈ 1½ min) |
+  | voller Pfad verschwindet nach | ≈ 54 min (≈ 32 min bleibt er Pfad) | ≈ 8½ min |
+  | Gleichgewicht bei einem Durchgang alle … | Pfad ≲ 29 s (einmal Pfad: bis 46 s), getreten ≲ 48 s, nichts ab 50 s | Spur ≲ 47 s, Fußabdrücke ≲ 140 s |
 
   Regen wie Sommer (Gras wächst nicht schneller nach). Neuschnee deckt beim Wetterwechsel zu Winter alle Spuren zu,
   Tauwetter nimmt die Schneespuren mit – Spuren gehören zur Oberfläche, das Gras darunter merkt sich nichts
-  (einfach und sichtbar: nach dem Winter entstehen die Pfade auf den belebten Wegen in wenigen Minuten neu).
+  (einfach und sichtbar: nach dem Winter entstehen die Pfade auf den belebten Wegen nach einigen Minuten neu).
   Die Tabelle oben gilt für 20 Läufer (p = 100 %). Je nach Siedlungsgröße (Durchgänge ohne Verblassen, Gleichgewicht:
   wie oft eine Kachel mindestens begangen werden muss, damit sie Pfad bleibt):
 
   | Läufer | p | Gras: getreten / Pfad nach | Pfad bleibt bei einem Gang alle | Schnee: Spur nach |
   |---|---|---|---|---|
-  | 5 | 200 % | 2 / 6 Gängen | ≲ 53 s | 2 Gängen |
-  | 20 | 100 % | 4 / 11 | ≲ 27 s | 4 |
-  | 60 | 57 % | 6 / 18 | ≲ 17 s | 8 |
-  | 150 | 36 % | 9 / 27 | ≲ 10 s | 12 |
+  | 5 | 200 % | 5 / 17 Gängen | ≲ 58 s | 2 Gängen |
+  | 20 | 100 % | 10 / 32 | ≲ 29 s | 4 |
+  | 60 | 57 % | 16 / 51 | ≲ 19 s | 8 |
+  | 150 | 36 % | 24 / 71 | ≲ 9 s | 12 |
 
   Fußabdrücke im Schnee zeigt auch in der größten Stadt schon ein einzelner Schritt. Gesetzte Spuren
-  (`world.set_track`, Editor) sind absolute Stärken. Gemessen: 8 Leibeigene auf zwei Wegen haben nach 1 min erste
+  (`world.set_track`, Editor) sind absolute Stärken. Gemessen: 8 Leibeigene auf zwei Wegen haben nach einigen Minuten erste
   Pfade; eine KI-Stadt (96×96, 20 min, 40–80 Läufer) tritt die Gassen zwischen den Gebäuden und die Hauptwege aus.
 - **Spieloption Spuren** (Einstellungen, `sim.trackMode`, gespeichert und im State-Hash): **aus** – Figuren
   hinterlassen nichts, beim Umschalten verschwinden alle Spuren (Spuren, die ein Level mit `world.set_track` setzt,

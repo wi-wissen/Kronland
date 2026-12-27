@@ -24,11 +24,11 @@ import { trackLoad } from './lazyLoads.js';
 // ---------- Pure logic ----------
 
 /** Animation keys the game uses. */
-export const CLIP_KEYS = ['idle', 'walk', 'run', 'chop', 'mine', 'hammer', 'build', 'carry', 'attack', 'shoot', 'die', 'cheer', 'sit', 'forge', 'haul'];
+export const CLIP_KEYS = ['idle', 'walk', 'run', 'chop', 'mine', 'hammer', 'build', 'carry', 'attack', 'shoot', 'die', 'cheer', 'sit', 'forge', 'stride', 'haul'];
 
 /** Fallback chain if a model does not have a clip. */
 export const CLIP_FALLBACK = {
-  run: 'walk', haul: 'carry', chop: 'attack', mine: 'chop', hammer: 'chop', build: 'hammer', carry: 'walk', forge: 'hammer',
+  run: 'stride', stride: 'walk', haul: 'carry', chop: 'attack', mine: 'chop', hammer: 'chop', build: 'hammer', carry: 'walk', forge: 'hammer',
   shoot: 'attack', attack: 'idle', cheer: 'idle', sit: 'idle', walk: 'idle', die: null, idle: null,
 };
 
@@ -131,31 +131,97 @@ export function clipSource(name, hide) {
   return h ? { source: h.from, bones: h.bones } : { source: name, bones: [] };
 }
 
-/** Animation made on loading: running with a load = legs of `run` under the arms and the load of `carry` (haulClip). */
-export const HAUL = 'haul';
+/** Animations made on loading: brisk walk = posture of `walk` with the long steps of `run` (strideClip), the same with a
+ * load = its legs under the arms and the load of `carry` (haulClip). */
+export const STRIDE = 'stride', HAUL = 'haul';
 /** Bones that belong to the stride: hip, legs and the cloth that swings with them (both naming schemes of the figures) */
 const STRIDE_BONE = /^(hips|(thigh|shin|foot|toe)_[lr]|skirt.*|cloth.*|cape.*|(left|right)(upleg|leg|foot|toebase))$/i;
+/** Share of the run's swing in the brisk walk per bone: long steps, but flat feet, quiet arms and an upright body. */
+const SWING = [[/^(thigh_[lr]|(left|right)upleg)$/i, 0.95], [/^(shin_[lr]|(left|right)leg)$/i, 0.6], [/^((foot|toe)_[lr]|(left|right)(foot|toebase))$/i, 0.6],
+  [/^(skirt|cloth|cape)/i, 0.6]];
+const SWING_REST = 0.4;
+const LEG = /^((thigh|shin|foot)_[lr]|(left|right)(upleg|leg|foot))$/i;
+/** Thighs swing at most this far (rad) out of the mean pose: longer steps push the hip to the ground. */
+const THIGH_SWING = 0.8;
+/** The legs swing around a pose this far between `walk` and standing: some walk clips crouch. */
+const LEG_UPRIGHT = 0.6;
+
+/** Mean rotation of a quaternion track. */
+function meanRotation(t) {
+  const m = new THREE.Vector4(), q = new THREE.Vector4(), first = new THREE.Vector4().fromArray(t.values);
+  for (let i = 0; i < t.values.length; i += 4) { q.fromArray(t.values, i); m.addScaledVector(q, q.dot(first) < 0 ? -1 : 1); }
+  m.normalize();
+  return new THREE.Quaternion(m.x, m.y, m.z, m.w);
+}
 
 /**
- * Running with a load: the stride of `run`, everything else (arms, load, head) held as at the start of `carry`.
- * @param {THREE.AnimationClip|undefined} run @param {THREE.AnimationClip|undefined} carry
+ * Brisk walk: every bone swings around its mean pose of `walk` with a share of the swing it has in `run`. The walk clips
+ * of the files go almost on the spot, the run clips lean forward and kick up the heels.
+ * @param {THREE.AnimationClip|undefined} walk @param {THREE.AnimationClip|undefined} run
+ * @param {THREE.AnimationClip} [idle] standing: straightens the legs
  * @returns {THREE.AnimationClip|null} null without both clips or without known leg bones
  */
-export function haulClip(run, carry) {
-  if (!run || !carry) return null;
+export function strideClip(walk, run, idle) {
+  if (!walk || !run) return null;
+  const bone = (t) => t.name.slice(0, t.name.lastIndexOf('.'));
+  if (!run.tracks.some((t) => SWING[0][0].test(bone(t)))) return null;
+  // the longest swing of a thigh decides how much of the run the legs take
+  let most = 0;
+  for (const t of run.tracks) if (SWING[0][0].test(bone(t)) && t.name.endsWith('.quaternion')) {
+    const m = meanRotation(t), a = new THREE.Quaternion();
+    for (let i = 0; i < t.values.length; i += 4) most = Math.max(most, m.angleTo(a.fromArray(t.values, i)));
+  }
+  const less = Math.min(1, THIGH_SWING / (SWING[0][1] * Math.max(1e-3, most)));
+  const calm = new Map(walk.tracks.map((t) => [t.name, t]));
+  const q = new THREE.Quaternion(), inv = new THREE.Quaternion(), none = new THREE.Quaternion();
+  const tracks = run.tracks.map((t) => {
+    const w = calm.get(t.name);
+    calm.delete(t.name);
+    if (!w) return t;
+    const k = t.clone(), share = (SWING.find(([re]) => re.test(bone(t)))?.[1] ?? SWING_REST) * (LEG.test(bone(t)) ? less : 1);
+    k.values = Float32Array.from(t.values);
+    if (t.name.endsWith('.quaternion')) {
+      const pose = meanRotation(w), stand = LEG.test(bone(t)) ? idle?.tracks.find((x) => x.name === t.name) : null;
+      if (stand) pose.slerp(meanRotation(stand), LEG_UPRIGHT);
+      inv.copy(meanRotation(t)).invert();
+      for (let i = 0; i < t.values.length; i += 4) {
+        q.fromArray(t.values, i).premultiply(inv);
+        none.identity().slerp(q, share).premultiply(pose).toArray(k.values, i);
+      }
+    } else {
+      const n = t.getValueSize(), mean = (x, c) => { let a = 0; for (let i = c; i < x.length; i += n) a += x[i]; return a * n / x.length; };
+      for (let c = 0; c < n; c++) {
+        const from = mean(w.values, c), at = mean(t.values, c);
+        for (let i = c; i < t.values.length; i += n) k.values[i] = from + (t.values[i] - at) * share;
+      }
+    }
+    return k;
+  });
+  // bones only the walk moves: held in their first pose
+  for (const t of calm.values()) { const k = t.clone(); k.times = t.times.slice(0, 1); k.values = t.values.slice(0, t.getValueSize()); tracks.push(k); }
+  return new THREE.AnimationClip(STRIDE, run.duration, tracks);
+}
+
+/**
+ * Walking with a load: legs of the brisk walk, everything else (arms, load, head) held as at the start of `carry`.
+ * @param {THREE.AnimationClip|null|undefined} gait @param {THREE.AnimationClip|undefined} carry
+ * @returns {THREE.AnimationClip|null} null without both clips or without known leg bones
+ */
+export function haulClip(gait, carry) {
+  if (!gait || !carry) return null;
   const stride = (t) => STRIDE_BONE.test(t.name.slice(0, t.name.lastIndexOf('.')));
-  const legs = run.tracks.filter(stride);
+  const legs = gait.tracks.filter(stride);
   if (!legs.some((t) => /thigh|upleg/i.test(t.name))) return null;
   const held = carry.tracks.filter((t) => !stride(t)).map((t) => {
     const k = t.clone(), n = t.getValueSize();
     k.times = t.times.slice(0, 1); k.values = t.values.slice(0, n);
     return k;
   });
-  levelSpine(run, carry, held);
-  return new THREE.AnimationClip(HAUL, run.duration, [...legs, ...held]);
+  levelSpine(gait, carry, held);
+  return new THREE.AnimationClip(HAUL, gait.duration, [...legs, ...held]);
 }
 
-/** The hip of the run leans forward; the lowest spine bone takes that back, otherwise the load tips out of the arms. */
+/** The hip leans and sways with the stride; the lowest spine bone takes that back, otherwise the load tips out of the arms. */
 function levelSpine(run, carry, held) {
   const rot = (tracks, re) => tracks.find((t) => t.name.endsWith('.quaternion') && re.test(t.name.slice(0, -11)));
   const hip = rot(run.tracks, /^hips$/i), hip0 = rot(carry.tracks, /^hips$/i);
@@ -252,7 +318,7 @@ export function usedModels(m) {
 export function clipNamesFor(m, model) {
   const clips = m.models?.[model]?.clips ?? {};
   const names = new Set(Object.values(clips));
-  if (clips.run && clips.carry) names.add(HAUL);
+  if (clips.walk && clips.run) { names.add(STRIDE); if (clips.carry) names.add(HAUL); }
   for (const r of Object.values(m.roles ?? {})) {
     for (const v of [r, ...(r.variants ?? [])]) {
       if ((v.model ?? r.model) === model) for (const n of Object.values({ ...r.clips, ...v.clips })) names.add(n);
@@ -494,10 +560,13 @@ export function bakeGltfAnimations(gltf, clipNames, fps, props = [], hide = unde
   if (idle) { const a = mixer.clipAction(idle); a.play(); mixer.setTime(0); sample(); a.stop(); mixer.uncacheAction(idle); }
   else sample();
   clips.__bind = { start: 0, frames: 1, duration: 0 };
-  if (clipNames.includes(HAUL) && !byName.has(HAUL)) {
-    const haul = haulClip(byName.get('run'), byName.get('carry'));
-    if (haul) byName.set(HAUL, haul);
-  }
+  const stride = strideClip(byName.get('walk'), byName.get('run'), byName.get('idle') ?? idle), haul = haulClip(stride, byName.get('carry'));
+  if (stride) byName.set(STRIDE, stride);
+  if (haul) byName.set(HAUL, haul);
+  const feet = bones.filter((b) => /^((foot|toe)_[lr]|(left|right)(foot|toebase))$/i.test(b.name));
+  const sole = () => Math.min(...feet.map((b) => b.getWorldPosition(new THREE.Vector3()).y));
+  const at = new THREE.Vector3();
+  let ground = null; // height of the lower foot in the walk: long steps lower the hip, otherwise the figure floats
   for (const name of clipNames) {
     const { source, bones: hidden } = clipSource(name, hide);
     const clip = byName.get(source);
@@ -505,7 +574,7 @@ export function bakeGltfAnimations(gltf, clipNames, fps, props = [], hide = unde
     // loops: frame n = frame 0, hence n frames for [0, duration); one-shot clips with end frame
     const loop = !/death|die|_pose$/i.test(name);
     const frames = Math.max(1, Math.round(clip.duration * fps) + (loop ? 0 : 1));
-    const start = rows.length;
+    const start = rows.length, low = [], path = new THREE.Box3();
     current = source === HAUL ? 'carry' : source; // same tools and load as when carrying
     gone = new Set(hidden);
     const action = mixer.clipAction(clip);
@@ -514,11 +583,24 @@ export function bakeGltfAnimations(gltf, clipNames, fps, props = [], hide = unde
     action.play();
     for (let f = 0; f < frames; f++) {
       mixer.setTime(Math.min(clip.duration, f / fps));
+      if (ground !== null && (source === STRIDE || source === HAUL)) {
+        scene.updateMatrixWorld(true);
+        const y = scene.position.y, down = sole() - ground;
+        if (feet[0]) path.expandByPoint(feet[0].getWorldPosition(at));
+        scene.position.y -= down;
+        sample();
+        scene.position.y = y;
+        continue;
+      }
       sample();
+      if (source === 'walk') low.push(sole());
     }
+    if (low.length) ground = low.reduce((a, b) => a + b) / low.length;
     action.stop();
     mixer.uncacheAction(clip);
     clips[name] = { start, frames, duration: clip.duration };
+    // two steps per cycle, each as long as the way of a foot: the feet of the brisk walk do not rest long enough to measure
+    if (!path.isEmpty()) clips[name].natural = (2 * Math.max(path.max.x - path.min.x, path.max.z - path.min.z)) / clip.duration;
   }
   mixer.stopAllAction();
   scene.updateMatrixWorld(true);
@@ -1243,7 +1325,7 @@ export class Variant {
     if (!this.strideCache.has(key)) {
       const c = this.clip(key);
       // own value in the manifest (model units/s, e.g. horse: known from the gait) or measured
-      const raw = this.procedural || !MOVE_CLIPS.has(c.key) ? null : this.stride?.[c.key] ?? strideSpeed(this.levels[0], this.bake, c);
+      const raw = this.procedural || !MOVE_CLIPS.has(c.key) ? null : this.stride?.[c.key] ?? c.natural ?? strideSpeed(this.levels[0], this.bake, c);
       this.strideCache.set(key, raw ? raw * this.scale : null);
     }
     return this.strideCache.get(key);
@@ -1251,26 +1333,28 @@ export class Variant {
 }
 
 /** Clips whose legs should match the ground speed */
-const MOVE_CLIPS = new Set(['walk', 'run', 'carry', 'haul']);
+const MOVE_CLIPS = new Set(['walk', 'run', 'carry', 'stride', 'haul']);
 /** Limits for the walking pace: the walk clips are a stroll with short steps (0.2–0.3 tiles/s) – fully keeping up
- * (≈ ×7) would look like fidgeting, hence at most ×2.2 (≈ 3 steps/s). Whoever is faster runs (footGait). */
+ * (≈ ×5) would look like fidgeting, hence at most ×2.2 (≈ 3 steps/s). Whoever is faster takes long steps (footGait). */
 export const STRIDE_RATE_MIN = 0.6, STRIDE_RATE_MAX = 2.2;
-/** The run clips take 0.7 s for two long steps: above this pace the legs whirl. */
-export const RUN_RATE_MAX = 1.7;
+/** The run clips (and the brisk walk made from them) take 0.7 s for two long steps: above this pace the legs whirl. */
+export const RUN_RATE_MAX = 1.7, BRISK_RATE_MAX = 1.5;
 
-/** On foot: the stroll up to FOOT_WALK_MAX tiles/s, running from FOOT_RUN_MIN; in between the gait stays (no flicker). */
-export const FOOT_WALK_MAX = 0.7, FOOT_RUN_MIN = 0.9;
+/** On foot: the stroll up to FOOT_WALK_MAX tiles/s, the brisk walk from FOOT_STRIDE_MIN, running up from FOOT_RUN_MIN even
+ * without haste (double game speed); below each limit the gait holds on for a while (no flicker). */
+export const FOOT_WALK_MAX = 0.5, FOOT_STRIDE_MIN = 0.65, FOOT_RUN_MIN = 2.3, FOOT_RUN_KEEP = 2;
 
 /**
- * Gait of a figure on foot from the ground speed (rendering only). Serfs, workers and troops go at about 2 tiles/s:
- * the walk covers a third of that at most and the figure would glide.
+ * Gait of a figure on foot from the ground speed (rendering only). Everyday ways are walked briskly (1.2–1.5 tiles/s);
+ * only who is in a hurry runs (fighters closing in on an enemy).
  * @param {number} ground tiles/s @param {string|null|undefined} prev previous clip @param {boolean} [load] carries something
+ * @param {boolean} [hurry]
  */
-export function footGait(ground, prev, load = false) {
-  const slow = load ? 'carry' : 'walk', fast = load ? 'haul' : 'run';
-  if (ground >= FOOT_RUN_MIN) return fast;
-  if (ground <= FOOT_WALK_MAX) return slow;
-  return prev === 'walk' || prev === 'carry' ? slow : fast;
+export function footGait(ground, prev, load = false, hurry = false) {
+  const slow = prev === 'walk' || prev === 'carry';
+  if (ground <= FOOT_WALK_MAX || (slow && ground < FOOT_STRIDE_MIN)) return load ? 'carry' : 'walk';
+  if (load) return HAUL;
+  return hurry || ground >= (prev === 'run' ? FOOT_RUN_KEEP : FOOT_RUN_MIN) ? 'run' : STRIDE;
 }
 
 /** Longest cycle (s) of the clips that strike once per cycle. Longer clips are other work (writing, blessing) and stay. */
@@ -1495,6 +1579,7 @@ export class CharacterSystem {
     if (!built.length) return null;
     const levels = built.map((x) => x.geo);
     const names = { ...(def.clips ?? {}), ...(role.clips ?? {}) };
+    if (bake.clips[STRIDE]) names.stride = STRIDE;
     if (bake.clips[HAUL]) names.haul = HAUL;
     // Height from the rest posture (first frame of idle, otherwise frame 0): scale the figure so that it is def.height tiles
     // tall. The base posture (frame 0) is hunched in some models – they would be too large. The measure is always
@@ -1643,8 +1728,8 @@ export class CharacterSystem {
     let rate = s.speed ?? 1;
     if (s.ground > 0 && r.variant && MOVE_CLIPS.has(r.clip)) {
       // horses have a gallop of their own length: only two legs whirl above RUN_RATE_MAX
-      const key = r.variant.clip(r.clip).key, fast = (key === 'run' || key === HAUL) && !r.variant.mount;
-      rate = strideRate(r.variant.moveSpeed(r.clip), s.ground, rate, fast ? RUN_RATE_MAX : STRIDE_RATE_MAX);
+      const key = r.variant.clip(r.clip).key, max = r.variant.mount || key === 'walk' || key === 'carry' ? STRIDE_RATE_MAX : key === 'run' ? RUN_RATE_MAX : BRISK_RATE_MAX;
+      rate = strideRate(r.variant.moveSpeed(r.clip), s.ground, rate, max);
     }
     // strikes: pace of the work, phase-continuous when the game speed changes
     const work = r.variant && !MOVE_CLIPS.has(r.clip) ? workRate(r.variant.clip(r.clip), this.gameSpeed) : 1;
