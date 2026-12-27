@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { flyingNode, prepareFarFlags, prepareWaves } from '../../src/render/wave.js';
+import { flyingNode, injectWave, prepareFarFlags, prepareWaves } from '../../src/render/wave.js';
 import { USUAL_WIND } from '../../src/render/wind.js';
 
 const DIR = 'public/models/buildings/', wind = Math.atan2(USUAL_WIND.z, USUAL_WIND.x);
@@ -29,7 +29,8 @@ describe('flags of the building models', () => {
   });
 
   it('far models: the whole cloth is found, from the pole to its end, and nothing else', async () => {
-    expect(names.length).toBeGreaterThan(40);
+    expect(names.length).toBeGreaterThan(55);
+    for (const n of ['castle', 'castle2', 'castle3', 'tower', 'tower2', 'tower3', 'clay_mine', 'clay_mine2', 'clay_mine3']) expect(names).toContain(n);
     for (const n of names) {
       const near = await load(`${n}.glb`), far = await load(`${n}.lod2.glb`);
       if (HANGING.has(n)) { expect(flagsOf(near)).toEqual([]); expect(prepareFarFlags(near, far)).toBe(0); continue; }
@@ -51,6 +52,28 @@ describe('flags of the building models', () => {
     }
   }, 60_000);
 
+  it('near and far flags swing to the same beat: it comes from the foot of the flag, which every corner finds', async () => {
+    const s = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader };
+    injectWave(s, new THREE.MeshStandardMaterial());
+    expect(s.vertexShader).toContain('position - cross(vec3(0.0, 1.0, 0.0), aWave.xyz) * aWave.w * aFly');
+    const p = new THREE.Vector3(), a = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    for (const n of ['castle', 'tower', 'clay_mine', 'house']) {
+      const near = await load(`${n}.glb`), far = await load(`${n}.lod2.glb`);
+      prepareWaves(near); prepareFarFlags(near, far);
+      const flag = flagsOf(near)[0], foot = new THREE.Vector3().setFromMatrixPosition(flag.matrixWorld);
+      for (const root of [flag, far]) root.traverse((m) => {
+        const w = m.geometry?.attributes.aWave, fly = m.geometry?.attributes.aFly;
+        if (!w) return;
+        for (let i = 0; i < w.count; i++) {
+          if (!(fly.getX(i) > 0)) continue;
+          a.set(w.getX(i), w.getY(i), w.getZ(i)).crossVectors(up, a.clone());
+          p.fromBufferAttribute(m.geometry.attributes.position, i).addScaledVector(a, -w.getW(i) * fly.getX(i)).applyMatrix4(m.matrixWorld);
+          expect(Math.hypot(p.x - foot.x, p.z - foot.z), n).toBeLessThan(0.08);
+        }
+      });
+    }
+  });
+
   it('in the usual wind no flag cuts into roof, tower or wall, also while it searches to and fro', async () => {
     for (const n of names) {
       const near = await load(`${n}.glb`), flags = flagsOf(near), solid = [];
@@ -61,7 +84,7 @@ describe('flags of the building models', () => {
       });
       for (const flag of flags) {
         const o = new THREE.Vector3().setFromMatrixPosition(flag.matrixWorld), own = new THREE.Vector3().copy(flag.userData.wave.dir).transformDirection(flag.matrixWorld);
-        const box = new THREE.Box3().setFromObject(flag), len = 0.38, v = new THREE.Vector3();
+        const box = new THREE.Box3().setFromObject(flag), v = new THREE.Vector3(), len = Math.hypot(box.max.x - box.min.x, box.max.z - box.min.z); // castles and towers are not built in tiles
         /** Heights at which something solid stands in the way of the cloth, beyond the pole and its rings. */
         const blocked = (angle) => {
           v.set(Math.cos(angle), 0, Math.sin(angle));
