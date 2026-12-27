@@ -648,7 +648,7 @@ export class Renderer {
     const field = tallField(map, t);
     const r3 = rng(this.sim.seed * 19 + 7); // rubble on the rock, likewise
     const tuft = (x, z, s, tile, dry) => {
-      if (dry) { const g = grassPatch(x, z); if (r2() < 0.22 + g * 0.8) plant('grassWinter', x, z, s * (0.75 + g * 0.35), tile); return; }
+      if (dry) { const g = grassPatch(x, z); if (r2() < 0.22 + g * 0.8) { const rot = r2() * 6.283; if (g > 0.55) lists.grassWinter?.push({ x, z, s: s * (0.75 + g * 0.35), rot, tile }); } return; } // only a few patches look out of the snow
       // the lawn (sward.js) closes the ground: tufts only in the zones of tall grass, there in groups
       if (field.at(x, z) < 0.6 || r2() > 0.66) return;
       const n = dens < 0.5 ? 2 : 3;
