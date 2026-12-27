@@ -114,8 +114,10 @@ describe('uvInMask / animStep / procedural', () => {
   it('throttles animations by level', () => {
     expect(animStep(0)).toBe(0);
     expect(animStep(1)).toBeGreaterThan(0);
-    expect(animStep(2)).toBeGreaterThan(animStep(1));
-    expect(animStep(3)).toBe(Infinity);
+    expect(animStep(2)).toBeGreaterThan(0);
+    expect(animStep(3)).toBeGreaterThan(animStep(2));
+    // never rigid: a still figure would glide over the ground
+    for (const l of [1, 2, 3, 4]) expect(animStep(l)).toBeLessThanOrEqual(1 / 12);
   });
   it('derives procedural kinds from roles', () => {
     expect(PROCEDURAL_DEFAULT('soldier.bow.leader')).toBe('bow');

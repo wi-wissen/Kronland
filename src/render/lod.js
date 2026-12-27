@@ -13,10 +13,10 @@ import * as THREE from 'three';
 
 /**
  * Threshold distances per object group (in world units = tiles, at level "high" and 40° field of view).
- * An object beyond the last value is level thresholds.length (e.g. figures: rigid pose).
+ * An object beyond the last value is level thresholds.length (e.g. figures: slowest animation step).
  * `cull`: distance from which nothing is drawn any more (Infinity = never).
  * `minBias`: lower bound for the graphics-level factor (figures should still walk on "low" at normal
- * game height and not glide as a rigid pose).
+ * game height with a smooth stride).
  */
 export const LOD_PROFILES = {
   building: { thresholds: [38, 72], cull: Infinity },
@@ -27,7 +27,7 @@ export const LOD_PROFILES = {
   // Figures by screen height in rendered pixels (CSS pixels × pixel ratio of the renderer, at least 1, see
   // CharacterSystem.render), see screenHeightPx: near model from 80 px (even the phone on
   // "low" shows it when zoomed "close"), below that the game model; below 28 px animation throttled, below
-  // 12 px rigid, below 3 px not drawn at all
+  // 12 px more so, below 3 px not drawn at all
   character: { pixels: [80, 28, 12], cullPixels: 3, minBias: 0.8 },
   // Small decoration: base value of the fade-out; the renderer converts it into real distance (shrinking in the
   // shader) and only culls chunks once they lie entirely beyond it

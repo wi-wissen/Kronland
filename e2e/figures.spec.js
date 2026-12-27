@@ -88,3 +88,31 @@ test('Serfs appear as male and female variant with tools', async ({ page }) => {
   expect(info.clips).toContain('chop');
   expect(errors).toEqual([]);
 });
+
+test('Serfs run to their work and strike at the pace of the work', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto(playUrl('?seed=42&quality=medium&fog=off'));
+  await page.waitForFunction(() => !!window.__kronland?.renderer?.chars, null, { timeout: 120_000 });
+  const id = await page.evaluate(() => {
+    const e = window.__kronland, s = e.sim;
+    const serf = [...s.entities.values()].find((x) => x.kind === 'unit' && x.owner === 0 && !x.militia);
+    const d2 = (t) => (t.x - serf.px / 1000) ** 2 + (t.y - serf.py / 1000) ** 2;
+    // far enough to be seen on the way
+    const tree = [...s.entities.values()].filter((x) => x.kind === 'tree' && d2(x) > 100).sort((a, b) => d2(a) - d2(b))[0];
+    e.issue({ type: 'assignWork', units: [serf.id], target: tree.id });
+    const r = e.renderer.rig;
+    r.dist = 22; r.lookAt((serf.px / 1000 + tree.x) / 2, (serf.py / 1000 + tree.y) / 2); r.clamp?.(); r.update(0);
+    return serf.id;
+  });
+  const clipIs = (clip) => page.waitForFunction(({ id, clip }) => window.__kronland.renderer.chars.records.get(id)?.clip === clip, { id, clip }, { timeout: 90_000 });
+  await clipIs('run');
+  // legs keep up with the ground: natural pace × playback rate close to the walking speed (2 tiles/s)
+  await page.waitForFunction((id) => {
+    const r = window.__kronland.renderer.chars.records.get(id), n = r.variant.moveSpeed('run');
+    return r.clip !== 'run' || (n && n * r.speed > 1.5);
+  }, id, { timeout: 60_000 });
+  await page.evaluate(() => { for (let i = 0; i < 120; i++) window.__kronland.stepOnce(); });
+  await clipIs('chop');
+  const beat = await page.evaluate((id) => window.__kronland.renderer.chars.beat(id), id);
+  if (beat) expect(beat.period).toBeLessThan(1.4);
+});

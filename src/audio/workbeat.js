@@ -6,13 +6,13 @@
 
 /**
  * Position of the impact in the cycle (0…1) per animation name. Measured at the height of the right hand in the
- * serf clips (lowest point after the downswing): hammer 1.62 s of 1.87 s,
- * chop 1.17 s of 2.53 s, mine 0.93 s of 2.53 s. forge = smith at the anvil, 0.97 s of 1.4 s. `work` = procedural figure (tool at the bottom at k = 0.5).
+ * serf clips (lowest point after the downswing, mean of both serfs). A share, not seconds: the clips play faster than
+ * recorded (WORK_PERIOD in characters.js). forge = smith at the anvil. `work` = procedural figure (tool at the bottom at k = 0.5).
  */
-export const STRIKE_PHASE = { hammer: 0.87, chop: 0.46, mine: 0.37, forge: 0.69, work: 0.5 };
+export const STRIKE_PHASE = { hammer: 0.9, chop: 0.5, mine: 0.41, forge: 0.69, work: 0.5 };
 
-/** Cycle length (s) per work clip if no figure data is available (e.g. without rendering). */
-export const STRIKE_PERIOD = { build: 1.87, chop: 2.53, mine: 2.53 };
+/** Cycle length (s) per work clip if no figure data is available (e.g. without rendering); same as WORK_PERIOD in characters.js. */
+export const STRIKE_PERIOD = { build: 1.05, chop: 1.3, mine: 1.3 };
 
 /** Work clip of the figure → sound. */
 export const CLIP_SOUND = { build: 'hammer', chop: 'chop', mine: 'pickaxe', forge: 'anvil' };
@@ -34,8 +34,8 @@ export const STRIKE_JITTER = 0.06;
 export function strikeIn(t0, t1, period, phase) {
   if (!(period > 0) || !(t1 > t0)) return false;
   const off = phase * period;
-  const last = Math.floor((t1 - off) / period) * period + off;
-  return last > t0 && last <= t1;
+  // compare cycle numbers, not times: a strike exactly on a frame boundary is not lost to rounding
+  return Math.floor((t1 - off) / period) > Math.floor((t0 - off) / period);
 }
 
 /** Position of the impact for an animation name (fallback: middle of the cycle). */

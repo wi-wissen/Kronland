@@ -28,7 +28,7 @@ Spielmodell bis zu doppelt so groß wie vorgesehen (Handy „hoch“, Zoom „na
 | Gebäude | 38 / 72 (niedrig: lod1 ab 21) | Original → lod1 (meist ~50–80 % mit der Textur des Originals; 9 stark reduzierte Modelle mit **eigener gebackener Textur**, [lodbake](#detailstufen-neu-aufbauen-lodbake)) → lod2 (~25–45 %, **eigene 256er-Textur**, eigenständig). Ist das Original noch nicht geladen, die lod2 aber schon, steht sie für das ganze Gebäude (`assetState` = 1). Ruinen, Brücke, Lagerfeuer und Kanone haben keine Stufen (`ownAsset` lädt keine) |
 | Bäume | Bildschirmhöhe 80 / 40 px, gerechnet mit einem Teil der Baumhöhe (`TREE_LOD_HEIGHT`: hoch 0,5, mittel 0,4, niedrig 0,6) – Modellbäume sind doppelt so hoch wie die früheren und wechseln so bei denselben Abständen (Desktop ~30 / 62 Kacheln), mittel früher; niedrig spart über die gröberen Stufen und den Stufenfaktor 0,8 (0,6 · 0,8 ≈ 0,5), sonst wären auf dem Handy hochkant in Spielhöhe alle Bäume Fernform | Modell (~1000–2100 Dreiecke) → `.lod2` (~550–1400) → **Impostor** (Bildtafel, 2 Dreiecke, ohne Schattenwurf; siehe [unten](#ferne-bäume-als-impostor); Rückfall `.lod3` mit eigener 128er-Textur). Auf „niedrig“ fehlt das Original: `.lod2`, dann Impostor. Prozeduraler Rückfall: detailliert → einfach → Fernform (≈20–40 Dreiecke) |
 | Busch (Modell) | 26 | `.lod2` (~950 Dreiecke, mit Schatten) → Impostor (2 Dreiecke, ohne Schattenwurf; Rückfall `.lod3`) |
-| Figuren | Bildschirmhöhe 80 / 28 / 12 gerenderte px (unter 3 px weg) | **Nahmodell**, flüssig → **Spielmodell** (lod1), 24 Bilder/s ohne Mischung → Spielmodell, 8 Bilder/s → starr. Wechsel Nah ↔ Spiel mit 0,35 s Dither-Überblendung |
+| Figuren | Bildschirmhöhe 80 / 28 / 12 gerenderte px (unter 3 px weg) | **Nahmodell**, flüssig → **Spielmodell** (lod1), 24 Bilder/s ohne Mischung → unter 12 px 12 Bilder/s. Wechsel Nah ↔ Spiel mit 0,35 s Dither-Überblendung |
 | Felsen | 45 | Modell (~40–80 Dreiecke, mit Schatten) → Fernform (~12–57, ohne Schattenwurf). Rückfall ohne Modelle und prozedurale Büsche: 62, gleiche Geometrie ohne Schattenwurf |
 | Kleine Deko (Gras, Blumen, Kiesel) | 21, ab 66 weg | Gras und Blumen: voll → einfache Halme (7 Dreiecke, auf „niedrig“ immer); der Rasen dazwischen in [BODEN.md](BODEN.md#wiese-rasen-büschel-blumen); schrumpft vorher im Shader in den Boden (kein Aufploppen); ein Chunk fällt weg, sobald er ganz hinter dem Ende des Schrumpfens liegt |
 
@@ -615,7 +615,8 @@ node scripts/asset-gen/sculpt/pack.mjs <arbeit>/fresh Smith review/sculpt/SmithF
 - Pro Bild schreibt die CPU je Figur nur Matrix, Animationsbild A/B + Mischung und zwei Farben in ein
   InstancedMesh je (Rolle, Stufe). Der Vertex-Shader liest die Knochen per `texelFetch` (WebGL 2).
 - Sichtprüfung je Figur (Kugel gegen Frustum), Stufe nach Bildschirmhöhe mit Hysterese,
-  Animation ab Stufe 1 ohne Bildmischung, ab Stufe 2 mit 8 Bildern/s, Stufe 3 starr.
+  Animation ab Stufe 1 ohne Bildmischung, Stufe 3 mit 12 Bildern/s; nie starr (die Pose kommt aus der Textur, Stillstand spart nichts
+  und die Figur gleitet).
 - Tangenten: Die Normal-Maps sind gegen die MikkTSpace-Tangenten der Datei gebacken; `mergeCharacterGeometry` übernimmt sie, und
   der Shader dreht sie mit den Knochen mit. Ohne sie leitet three.js die Tangente je Dreieck aus Bildschirm-Ableitungen
   her, Gesichter wirken dann facettiert. Teile ohne Tangente (Werkzeuge) bekommen eine neutrale.
@@ -912,14 +913,22 @@ Code modelliert (Distanzfelder aus `sculpt/sdf.py`), reduziert, abgewickelt und 
 - **Knochen:** Ruhelage in `extras.bones`, Sohlen in `extras.feet`; kein glTF-Skin und keine Clips. Die Bewegung rechnet
   `src/render/wildlifePose.js` (Gangarten in `GAITS`, Haltungen in `POSTURES`).
 
-## Lauftempo
+## Lauf- und Arbeitstempo
 
 Die Beine laufen mit der Bodengeschwindigkeit mit (`strideSpeed`/`strideRate` in `src/render/characters.js`):
-Beim Laden wird je Lauf-Clip (`walk`, `run`, `carry`) gemessen, wie schnell der Standfuß relativ zum Körper nach
+Beim Laden wird je Lauf-Clip (`walk`, `run`, `carry`, `haul`) gemessen, wie schnell der Standfuß relativ zum Körper nach
 hinten gleitet (Median über alle Bildpaare). Abspieltempo = tatsächliche Geschwindigkeit (Weg je Takt × Spieltempo)
-/ diese natürliche Geschwindigkeit, geglättet und ohne Phasensprung. Die Meshy-Lauf-Clips gehen mit kurzen
-Schritten fast auf der Stelle (~0,3 Kacheln/s); volles Schritthalten wäre ×7, darum ist das Tempo auf 0,6–2,2
-begrenzt. Ein Clip mit echter Schrittlänge (Meshy „Walking“ ohne „in place“-Dämpfung) bräuchte keine Grenze.
+/ diese natürliche Geschwindigkeit, geglättet und ohne Phasensprung.
+
+- **Gangart zu Fuß** (`footGait`): `walk` und `carry` sind ein Schlendern (0,2–0,3 Kacheln/s, Tempo höchstens ×2,2). Leibeigene,
+  Arbeiter und Truppen sind mit etwa 2 Kacheln/s unterwegs und laufen deshalb ab 0,9 Kacheln/s mit `run` (1,1–1,6 Kacheln/s, höchstens
+  ×1,7, darüber wirbeln die Beine), unter 0,7 gehen sie. Geschützmannschaften gehen immer, Reiter haben `cavalryGait`.
+- **Laufen mit Last** (`haul`): kein Clip in der Datei, sondern beim Laden aus zweien gemischt (`haulClip`): Hüfte, Beine und Rock aus
+  `run`, Arme, Last und Kopf ruhig und aufrecht aus `carry`. Neue Figuren brauchen dafür nur beide Clips und Beinknochen nach einem der zwei Namensschemata.
+- **Lange Gewänder** (Gelehrte, Händler, Priester) haben im `run` kurze Schritte und gleiten weiter etwas; der Saum verdeckt es.
+- **Arbeitsschläge** (`workRate`, `WORK_PERIOD`): Hämmern und Schmieden 1,05 s, Hacken und Abbau 1,3 s je Schlag, gleich wie lang der
+  Clip ist; bei höherem Spieltempo bis ×1,5 schneller. Clips über 3 s sind andere Tätigkeiten (Schreiben, Segnen) und bleiben.
+  Nur Bild und Ton, die Dauer der Arbeit steht in der Simulation.
 
 ## Leben im Gebäude
 Jedes Gebäude hat mindestens die wehende Fahne und, wo es passt, ein bis zwei weitere Bewegungen. Das Spiel bewegt die Teile selbst, die Modelle
