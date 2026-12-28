@@ -414,8 +414,8 @@ Für Orrins Zurufe ist der neue Take `orrin-v2`. Der Aufruf bleibt `barks orrin`
 
 Der Erzähler (Helmut Stieglbauer) und die Älteste von Erlenhof (Barbel) sind Stimmen aus der Stimmenbibliothek von ElevenLabs,
 die übrigen Standardstimmen; die Zuordnung steht in `VOICES` in `dialogue.mjs`. Der Trockenlauf braucht keinen API-Schlüssel.
-Die vier bisherigen Hinweise bei der Wahl des falschen Helden bleiben ohne Aufnahme und erscheinen als
-`Without direction`. Nach der Aufnahme den Index und die Dateien in `public/audio/voice/` zusammen prüfen
+Eine Meldung `CHECK` nach dem Schneiden heißt: Die Zeile ist anders lang als von ElevenLabs gemeldet, anhören und die Szene notfalls neu aufnehmen.
+Nach der Aufnahme den Index und die Dateien in `public/audio/voice/` zusammen prüfen
 (`npx vitest run tests/audio/voices.test.js`).
 
 ```bash
