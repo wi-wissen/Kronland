@@ -28,6 +28,8 @@ const WORD_LEAD = 0.06;
 const NEXT_LEAD = 0.3;
 /** Longest recording; the box stays this long after a line that no other follows */
 const MAX_VOICE_MS = 20000, LINGER_MS = 900;
+/** A voice that ends faster than this per letter never spoke (file missing, no speech output): time to read instead */
+const MIN_VOICE_MS = 25;
 /** A recording that has not started by then waits for the first tap: the line is bright until it does */
 const START_MS = 500;
 
@@ -96,12 +98,22 @@ export default {
     /** Show and read aloud the line. With a voice it lasts exactly as long as the voice, otherwise the reading time. */
     present(seq) {
       const len = tr(this.current.text, this.lang).length;
-      const voiced = speak(this.current, this.lang, { onEnd: () => this.finish(seq) });
+      // Script lines without a voice: as long as the simulation waits
+      const silent = this.current.dur ? (this.current.dur * 100) / Math.max(0.25, this.speed) : Math.min(SHOW_MS, 6000 + len * 45);
+      const t0 = performance.now();
+      const voiced = speak(this.current, this.lang, {
+        onEnd: () => {
+          const took = performance.now() - t0;
+          if (this.current?.seq !== seq || took >= len * MIN_VOICE_MS) { this.finish(seq); return; }
+          this.stopWords();
+          clearTimeout(this.timer);
+          this.timerFor = seq;
+          this.timer = setTimeout(() => this.finish(seq), silent - took);
+        },
+      });
       if (voiced) this.followWords();
-      // Script lines without a voice: as long as the simulation waits. With a voice only a safety net, in case its
-      // end is never reported
-      const ms = voiced ? MAX_VOICE_MS : this.current.dur ? (this.current.dur * 100) / Math.max(0.25, this.speed) : Math.min(SHOW_MS, 6000 + len * 45);
-      this.timer = setTimeout(() => this.finish(seq), ms);
+      // With a voice only a safety net, in case its end is never reported
+      if (!voiced || this.timerFor !== seq) this.timer = setTimeout(() => this.finish(seq), voiced ? MAX_VOICE_MS : silent);
     },
     /** Tell the script once that the current line is (almost) heard. */
     heard() {
