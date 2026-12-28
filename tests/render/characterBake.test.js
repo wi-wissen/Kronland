@@ -11,7 +11,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder as MD, MeshoptEncoder as ME } from 'meshoptimizer';
-import { bakeGltfAnimations, HAUL, mergeCharacterGeometry, propClipNames, clipNamesFor } from '../../src/render/characters.js';
+import { bakeGltfAnimations, HAUL, STRIDE, mergeCharacterGeometry, propClipNames, clipNamesFor } from '../../src/render/characters.js';
 
 const DIR = new URL('../../public/models/characters/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', DIR), 'utf8'));
@@ -54,8 +54,14 @@ describe('Figures: no bone blows up', () => {
       const grown = new Set();
       for (let row = 0; row < height; row++) for (let b = 0; b < Math.min(W, bake.bones.length); b++) if (size(row, b) > body * 4) grown.add(bake.bones[b].name);
       expect([...grown]).toEqual([]);
-      // whoever runs and carries can run with a load (mixed on loading)
-      if (def.clips?.run && def.clips?.carry) expect(bake.clips[HAUL]?.frames, HAUL).toBe(bake.clips[def.clips.run].frames);
+      // whoever walks and runs has the brisk walk (mixed on loading), whoever carries also with a load; steps long enough
+      // for the everyday pace, i.e. the legs keep up with the ground
+      if (def.clips?.walk && def.clips?.run && model !== 'Horse') {
+        for (const k of def.clips.carry ? [STRIDE, HAUL] : [STRIDE]) {
+          expect(bake.clips[k]?.frames, k).toBe(bake.clips[def.clips.run].frames);
+          expect(bake.clips[k].natural, k).toBeGreaterThan(0);
+        }
+      }
     });
   }
 });

@@ -1794,10 +1794,10 @@ export class Renderer {
     const cycle = shot ? shotCycle(shot, UNITS[e.def]?.cooldown) : 0;
     const attacking = (hit !== undefined && this.time - hit < 0.7) || (shot !== undefined && this.time - shot.at < (ranged ? Math.max(0.7, cycle * 1.6) : 0.7));
     const ground = this.groundSpeed(e, prev);
-    // cavalry: walk when advancing slowly, otherwise gallop (horse and legs in time with the ground speed); on foot: stroll or
-    // run; a gun crew pushes at a walk
+    // cavalry: walk when advancing slowly, otherwise gallop (horse and legs in time with the ground speed); on foot: brisk walk,
+    // running only towards an enemy; a gun crew always walks
     const before = this.chars.records.get(e.id)?.clip;
-    const gait = line === 'lightCav' || line === 'heavyCav' ? cavalryGait(ground, before) : line === 'cannon' ? 'walk' : footGait(ground, before);
+    const gait = line === 'lightCav' || line === 'heavyCav' ? cavalryGait(ground, before) : footGait(ground, before, false, line !== 'cannon' && !!e.targetId);
     const clip = e.down ? 'die' : attacking && !(ranged && moving) ? (ranged ? 'shoot' : 'attack') : moving ? gait : 'idle';
     const role = this.roleOf(e);
     const rec = this.chars.set(e.id, role, { x, y, z, yaw, clip, team: playerHex(e.owner), speed: line === 'cannon' ? 0.6 : 1, ground, ...(clip === 'shoot' && shot ? { shotAt: shot.at, cycle } : {}) });

@@ -1,24 +1,38 @@
-// Pace of the figures: gait on foot, running with a load, strikes of the work clips.
+// Pace of the figures: gait on foot, brisk walk, walking with a load, strikes of the work clips.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { footGait, FOOT_WALK_MAX, FOOT_RUN_MIN, haulClip, HAUL, workRate, WORK_PERIOD, clipNamesFor, strideRate, RUN_RATE_MAX, CharacterSystem } from '../../src/render/characters.js';
+import { BALANCE } from '../../src/sim/data/balance.js';
+import { WORKER } from '../../src/sim/data/professions.js';
+import { UNITS, HEROES } from '../../src/sim/data/units.js';
+import { footGait, FOOT_WALK_MAX, FOOT_STRIDE_MIN, FOOT_RUN_MIN, FOOT_RUN_KEEP, STRIDE, strideClip, haulClip, HAUL, workRate, WORK_PERIOD, clipNamesFor, strideRate, RUN_RATE_MAX, CharacterSystem } from '../../src/render/characters.js';
 import { STRIKE_PERIOD } from '../../src/audio/workbeat.js';
 
-const quat = (name, xs) => new THREE.QuaternionKeyframeTrack(`${name}.quaternion`, xs.map((_, i) => i * 0.35), xs.flatMap((x) => [x, 0, 0, 1]));
+const HERO_SPEED = HEROES.nelia.speed;
+const quat = (name, xs) => new THREE.QuaternionKeyframeTrack(`${name}.quaternion`, xs.map((_, i) => i * 0.35), xs.flatMap((x) => new THREE.Quaternion(x, 0, 0, 1).normalize().toArray()));
 const clip = (name, dur, bones) => new THREE.AnimationClip(name, dur, Object.entries(bones).map(([b, xs]) => quat(b, xs)));
 
 describe('Gait on foot', () => {
-  it('serfs, workers and troops (1.5–2.2 tiles/s) run, whoever creeps strolls', () => {
-    for (const g of [1.5, 1.9, 2.2]) { expect(footGait(g, null)).toBe('run'); expect(footGait(g, null, true)).toBe(HAUL); }
+  const everyday = [BALANCE.serf.speed, WORKER.speed, UNITS.sword1.speed, UNITS.bow1.speed, HERO_SPEED].map((v) => v / 100);
+  it('everyday ways are walked briskly, running only in a hurry or at double game speed, whoever creeps strolls', () => {
+    for (const g of everyday) {
+      expect(footGait(g, null)).toBe(STRIDE);
+      expect(footGait(g * 1.2, STRIDE)).toBe(STRIDE); // with shoes
+      expect(footGait(g * 0.75, STRIDE)).toBe(STRIDE); // in the snow
+      expect(footGait(g, null, true)).toBe(HAUL);
+      expect(footGait(g, STRIDE, false, true)).toBe('run');
+      expect(footGait(g * 2, STRIDE)).toBe('run');
+    }
     expect(footGait(0.4, 'run')).toBe('walk');
     expect(footGait(0.4, HAUL, true)).toBe('carry');
   });
-  it('keeps the gait between the two limits, also when a load is picked up', () => {
-    const mid = (FOOT_WALK_MAX + FOOT_RUN_MIN) / 2;
+  it('keeps the gait between the limits, also when a load is picked up', () => {
+    const mid = (FOOT_WALK_MAX + FOOT_STRIDE_MIN) / 2, fast = (FOOT_RUN_MIN + FOOT_RUN_KEEP) / 2;
     expect(footGait(mid, 'walk')).toBe('walk');
-    expect(footGait(mid, 'run')).toBe('run');
+    expect(footGait(mid, STRIDE)).toBe(STRIDE);
     expect(footGait(mid, 'walk', true)).toBe('carry');
-    expect(footGait(mid, 'run', true)).toBe(HAUL);
+    expect(footGait(mid, STRIDE, true)).toBe(HAUL);
+    expect(footGait(fast, STRIDE)).toBe(STRIDE);
+    expect(footGait(fast, 'run')).toBe('run');
   });
   it('legs do not whirl: the run has a lower limit than the walk', () => {
     expect(strideRate(0.5, 2, 1, RUN_RATE_MAX)).toBe(RUN_RATE_MAX);
@@ -26,7 +40,27 @@ describe('Gait on foot', () => {
   });
 });
 
-describe('Running with a load', () => {
+describe('Brisk walk', () => {
+  const swing = (t) => { const q = [], a = new THREE.Quaternion(); for (let i = 0; i < t.values.length; i += 4) q.push(a.clone().fromArray(t.values, i)); return Math.max(...q.flatMap((x) => q.map((y) => x.angleTo(y)))); };
+  const of = (c, b) => c.tracks.find((t) => t.name === `${b}.quaternion`);
+  const run = clip('run', 0.7, { thigh_L: [0.5, -0.5, 0.5], upperarm_L: [0.9, -0.9, 0.9] });
+  const walk = clip('walk', 4, { thigh_L: [0.1, -0.1, 0.1], upperarm_L: [0.05, -0.05, 0.05], hat: [0.2, 0.2, 0.2] });
+  const s = strideClip(walk, run);
+  it('long steps in the time of the run, arms much quieter', () => {
+    expect(s.duration).toBe(0.7);
+    expect(swing(of(s, 'thigh_L'))).toBeGreaterThan(3 * swing(of(walk, 'thigh_L')));
+    expect(swing(of(s, 'thigh_L'))).toBeLessThan(swing(of(run, 'thigh_L')));
+    expect(swing(of(s, 'upperarm_L'))).toBeLessThan(0.5 * swing(of(run, 'upperarm_L')));
+  });
+  it('bones only the walk moves keep their pose; nothing without run, walk or legs', () => {
+    expect(of(s, 'hat').values).toHaveLength(4);
+    expect(strideClip(walk, undefined)).toBeNull();
+    expect(strideClip(undefined, run)).toBeNull();
+    expect(strideClip(walk, clip('run', 0.7, { bone1: [0, 1] }))).toBeNull();
+  });
+});
+
+describe('Walking with a load', () => {
   for (const [scheme, leg, arm] of [['thigh_L', 'thigh_L', 'upperarm_L'], ['LeftUpLeg', 'LeftUpLeg', 'LeftArm']]) {
     it(`legs of the run, arms of carrying (${scheme})`, () => {
       const run = clip('run', 0.7, { hips: [0, 0.1, 0], [leg]: [0.5, -0.5, 0.5], [arm]: [0.9, -0.9, 0.9] });
@@ -35,7 +69,7 @@ describe('Running with a load', () => {
       expect(h.duration).toBe(0.7);
       const track = (b) => h.tracks.filter((t) => t.name === `${b}.quaternion`);
       expect(track(leg)).toHaveLength(1);
-      expect(track(leg)[0].values[0]).toBeCloseTo(0.5);
+      expect(track(leg)[0].values[0]).toBeCloseTo(run.tracks[1].values[0]);
       expect(track(arm)).toHaveLength(1);
       expect([...track(arm)[0].values]).toEqual([...carry.tracks[2].values.slice(0, 4)]); // held still
     });
@@ -52,7 +86,7 @@ describe('Running with a load', () => {
     const run = clip('run', 0.7, { thigh_L: [0, 1, 0] });
     expect(haulClip(run, undefined)).toBeNull();
     expect(haulClip(clip('run', 0.7, { bone1: [0, 1] }), run)).toBeNull();
-    expect(clipNamesFor({ models: { A: { clips: { run: 'run', carry: 'carry' } } } }, 'A')).toContain(HAUL);
+    expect(clipNamesFor({ models: { A: { clips: { walk: 'walk', run: 'run', carry: 'carry' } } } }, 'A')).toEqual(expect.arrayContaining([STRIDE, HAUL]));
     expect(clipNamesFor({ models: { A: { clips: { run: 'run' } } } }, 'A')).not.toContain(HAUL);
   });
 });

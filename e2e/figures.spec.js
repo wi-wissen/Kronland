@@ -89,7 +89,7 @@ test('Serfs appear as male and female variant with tools', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('Serfs run to their work and strike at the pace of the work', async ({ page }) => {
+test('Serfs walk briskly to their work and strike at the pace of the work', async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto(playUrl('?seed=42&quality=medium&fog=off'));
   await page.waitForFunction(() => !!window.__kronland?.renderer?.chars, null, { timeout: 120_000 });
@@ -105,13 +105,13 @@ test('Serfs run to their work and strike at the pace of the work', async ({ page
     return serf.id;
   });
   const clipIs = (clip) => page.waitForFunction(({ id, clip }) => window.__kronland.renderer.chars.records.get(id)?.clip === clip, { id, clip }, { timeout: 90_000 });
-  await clipIs('run');
-  // legs keep up with the ground: natural pace × playback rate close to the walking speed (2 tiles/s)
+  await clipIs('stride');
+  // legs keep up with the ground: natural pace × playback rate close to the walking speed (1.35 tiles/s)
   await page.waitForFunction((id) => {
-    const r = window.__kronland.renderer.chars.records.get(id), n = r.variant.moveSpeed('run');
-    return r.clip !== 'run' || (n && n * r.speed > 1.5);
+    const r = window.__kronland.renderer.chars.records.get(id), n = r.variant.moveSpeed('stride');
+    return r.clip !== 'stride' || (n && n * r.speed > 0.9);
   }, id, { timeout: 60_000 });
-  await page.evaluate(() => { for (let i = 0; i < 120; i++) window.__kronland.stepOnce(); });
+  await page.evaluate(() => { for (let i = 0; i < 200; i++) window.__kronland.stepOnce(); });
   await clipIs('chop');
   const beat = await page.evaluate((id) => window.__kronland.renderer.chars.beat(id), id);
   if (beat) expect(beat.period).toBeLessThan(1.4);

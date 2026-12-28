@@ -53,11 +53,11 @@ describe('Track model: gain per pass', () => {
     expect(trackGain(T.snow, 0)).toBe(T.snow.gain);
   });
 
-  it('summer: one pass barely visible, a few passes trodden, many a path; snow: one step leaves footprints', () => {
+  it('summer: one pass barely visible, ten passes trodden, thirty a path; snow: one step leaves footprints', () => {
     expect(T.grass.gain).toBeLessThan(T.grass.trodden);
     expect(T.grass.gain).toBeGreaterThanOrEqual(T.grass.faint);
-    expect(passesTo(T.grass, T.grass.trodden)).toBe(4);
-    expect(passesTo(T.grass, T.grass.path)).toBe(11);
+    expect(passesTo(T.grass, T.grass.trodden)).toBe(10);
+    expect(passesTo(T.grass, T.grass.path)).toBe(32);
     expect(passesTo(T.snow, T.snow.trodden)).toBe(1);
     expect(passesTo(T.snow, T.snow.path)).toBe(4);
   });
@@ -80,7 +80,7 @@ describe('Track model: trampling relative to the walkers of the player', () => {
     expect(walkerPercent(1000)).toBe(T.walkers.minPercent);
     // table in docs/SPIELREGELN.md §14: passes to "trodden" and "path" (grass), "lane" (snow)
     const table = [5, 20, 60, 150].map((w) => [passesW(T.grass, T.grass.trodden, w), passesW(T.grass, T.grass.path, w), passesW(T.snow, T.snow.path, w)]);
-    expect(table).toEqual([[2, 6, 2], [4, 11, 4], [6, 18, 8], [9, 27, 12]]);
+    expect(table).toEqual([[5, 17, 2], [10, 32, 4], [16, 51, 8], [24, 71, 12]]);
     // footprints in the snow stay visible after one step even in a big town
     expect(passesW(T.snow, T.snow.trodden, 1000)).toBe(1);
   });
@@ -120,22 +120,23 @@ describe('Track model: fading per weather', () => {
     const after = [s, w, r].map((sim) => traffic(sim, k, 0, 10 * SWEEP));
     expect(after[1]).toBeLessThan(after[0]);
     expect(after[2]).toBe(after[0]);
-    // a single step in fresh snow: clear footprints for a while, gone after well under two minutes
+    // a single step in fresh snow: clear footprints for a while, gone after two minutes
     w.map.tracks[k] = T.snow.gain;
-    expect(traffic(w, k, 0, 3 * SWEEP)).toBeGreaterThanOrEqual(T.snow.trodden);
-    expect(traffic(w, k, 0, 7 * SWEEP)).toBe(0);
+    expect(traffic(w, k, 0, 2 * SWEEP)).toBeGreaterThanOrEqual(T.snow.trodden);
+    expect(traffic(w, k, 0, 5 * SWEEP)).toBe(0);
   });
 
-  it('traffic decides: every 10 s a path within 3 minutes; in the long run every 30 s trodden, every minute nothing', () => {
+  it('traffic decides: every 10 s a path within 8 minutes, not yet after 3; in the long run every 35 s trodden, every minute nothing', () => {
     const run = (every, seconds, weather = 'summer') => {
       const sim = mk({ weatherCycle: [[weather, 1e9]] });
       return traffic(sim, sim.map.idx(10, 4), every * 10, seconds * 10);
     };
-    expect(run(10, 180)).toBeGreaterThanOrEqual(T.grass.path);
-    const t30 = run(30, 600);
+    expect(run(10, 180)).toBeLessThan(T.grass.path);
+    expect(run(10, 480)).toBeGreaterThanOrEqual(T.grass.path);
+    const t30 = run(35, 1800);
     expect(t30).toBeGreaterThanOrEqual(T.grass.trodden);
     expect(t30).toBeLessThan(T.grass.path);
-    expect(run(60, 600)).toBeLessThan(T.grass.trodden);
+    expect(run(60, 1800)).toBeLessThan(T.grass.trodden);
     // snow: a lane with a pass every 20 s, footprints (no lane) with one per minute
     expect(run(20, 180, 'winter')).toBeGreaterThanOrEqual(T.snow.path);
     const w60 = run(60, 600, 'winter');
