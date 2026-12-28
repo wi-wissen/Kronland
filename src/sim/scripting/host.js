@@ -480,7 +480,7 @@ export class ScriptHost {
         // Waiting for its turn in the dialogue: then the line, then waiting for its end
         if (this.mayTalk(task)) {
           const dur = this.sayLine(task, w.speaker, w.text, w.ticks, w.voice, w.look);
-          task.wait = { k: 'dialog', until: sim.tick + dur };
+          task.wait = this.lineWait(dur, w.ticks);
         }
         break;
       case 'step': this.checkStep(vm, task, w); break;
@@ -656,6 +656,14 @@ export class ScriptHost {
     const dur = this.say(speaker, textV, ticks, voice, false, false, look);
     this.state.talk = { task: task.id, until: this.sim.tick + dur + 1 };
     return dur;
+  }
+
+  /**
+   * Waiting for the line just said. Without a duration of its own it can end as soon as it has been heard (`seq`,
+   * endLine); a duration set by the script (seconds=) always counts in full.
+   */
+  lineWait(dur, ticks) {
+    return { k: 'dialog', until: this.sim.tick + dur, ...(ticks == null ? { seq: this.runtime.state.seq } : {}) };
   }
 
   /** Message of a figure. @returns {number} duration in ticks (deterministic, language-independent) */
@@ -840,7 +848,7 @@ export class ScriptHost {
 
   /**
    * Command { type: 'script', action, … } from the human player.
-   * run: { sections: {id: code}, debug?: {mode: 'run'|'step', bps: {id: [lines]}} }, stop, debug: { target, cmd, bps }, skipDialog, mission debug,
+   * run: { sections: {id: code}, debug?: {mode: 'run'|'step', bps: {id: [lines]}} }, stop, debug: { target, cmd, bps }, skipDialog, endLine, mission debug,
    * check: { stage, passed } – result of „Prüfen“ (MissionRuntime.applyCheck).
    */
   command(sim, cmd) {
@@ -850,6 +858,7 @@ export class ScriptHost {
       case 'stop': this.stopPlayer(); return true;
       case 'debug': return this.debugCommand(cmd);
       case 'skipDialog': this.skipDialog(!!cmd.all); return true;
+      case 'endLine': this.endLine(cmd.seq); return true;
       case 'check': return this.runtime.applyCheck(sim, cmd);
       default: return sim.reject(cmd, 'err.unknownMissionAction');
     }
@@ -967,6 +976,19 @@ export class ScriptHost {
     }
     if (level === 'player') this.updatePlayerStatus();
     return true;
+  }
+
+  /** The player has heard line `seq` to the end: the script goes on now instead of waiting out the estimated time. */
+  endLine(seq) {
+    if (!Number.isInteger(seq)) return;
+    for (const level of ['mission', 'player']) {
+      for (const t of this.vms[level]?.tasks.values() ?? []) {
+        if (t.state !== 'waiting' || t.wait?.k !== 'dialog' || t.wait.seq !== seq) continue;
+        t.wait.until = this.sim.tick;
+        // other tasks waiting for their turn need not wait either
+        if (this.state.talk?.task === t.id) this.state.talk.until = this.sim.tick + 1;
+      }
+    }
   }
 
   /** End the line the script waits for; with `all` ("Gespräch überspringen") the rest of that conversation too. */

@@ -19,6 +19,9 @@ import { createMissionSim, createScenarioSim, createDefSim } from '../sim/missio
 import { StageSnapshot, stageKey, carryCounters } from '../sim/stage.js';
 import { checkProgramAsync } from './worldCheck.js';
 import { resetSpeech, stopSpeech } from '../audio/speech.js';
+import { preloadVoices } from '../audio/voiceLines.js';
+import { currentLang } from '../i18n/index.js';
+import { scenarioLines } from '../sim/scripting/outline.js';
 import { UNIT } from '../sim/fixed.js';
 import { Renderer } from '../render/Renderer.js';
 import { clearView, figureTargets, angleDelta } from '../render/sightline.js';
@@ -53,6 +56,8 @@ const figureLook = (role) => (role === 'bandit.bow' ? 'banditBow' : role === 'ba
 /** Dialogue camera: distance close to the figure, duration of the move, pause before the return move (ms) */
 // A line that shows a place (say(…, look=…)): distance for a spot of radius 0, more for larger places
 const LOOK_DIST = 13, LOOK_MAX = 34;
+/** Speakers within this distance (tiles) of the view need no camera move */
+const DIALOG_NEAR = 4;
 const DIALOG_DIST = 8, DIALOG_FLY_MS = 1100, DIALOG_BACK_MS = 1200;
 /** Figures checked for the clear view of a scripted camera move: kinds, search radius (tiles), at most this many. */
 const VIEW_FIGURES = new Set(['unit', 'worker', 'soldier', 'leader', 'hero', 'npc']);
@@ -1470,6 +1475,20 @@ export class Engine {
     if (this.sim.mission?.script) this.issue({ type: 'script', action: 'skipDialog', ...(all ? { all: true } : {}) });
   }
 
+  /** Line `seq` has been heard to the end: the mission script goes on at once. */
+  endLine(seq) {
+    if (this.sim.mission?.script) this.issue({ type: 'script', action: 'endLine', seq });
+  }
+
+  /** The dialogue box shows another line: camera to the speaker, recordings of the next lines ahead of time. */
+  showLine(msg) {
+    this.dialogFocus(msg);
+    const scenario = this.sim.mission?.def?.scenario;
+    if (!msg || !scenario) return;
+    if (this.voiceLines?.of !== scenario) this.voiceLines = { of: scenario, lines: scenarioLines(scenario) };
+    preloadVoices(this.voiceLines.lines, msg, currentLang());
+  }
+
   /** Smooth camera move (script: camera.fly_to; dialogue camera also with distance). */
   flyCamera(now) {
     const f = this.camFly;
@@ -1504,8 +1523,8 @@ export class Engine {
     const pos = look ? { x: look.x + 0.5, z: look.y + 0.5 } : msg?.speaker ? this.speakerPos(msg.speaker) : null;
     if (pos) {
       if (!this.dialogCam || this.dialogCam.taken) this.dialogCam = { x: rig.target.x, z: rig.target.z, dist: rig.dist, yaw: rig.yaw, pitch: rig.pitch, taken: false };
-      // already close (same speaker, conversation partner next door): do not approach again
-      if (Math.hypot(rig.target.x - pos.x, rig.target.z - pos.z) < 1.5 && Math.abs(rig.dist - want) < 0.5) return;
+      // already close (same speaker, conversation partner next to them): no swinging to and fro with every line
+      if (Math.hypot(rig.target.x - pos.x, rig.target.z - pos.z) < (look ? 1.5 : DIALOG_NEAR) && Math.abs(rig.dist - want) < 0.5) return;
       const td = look ? want : Math.min(rig.dist, want);
       this.camFly = { fx: rig.target.x, fz: rig.target.z, tx: pos.x, tz: pos.z, fd: rig.dist, td, view: look ? null : this.viewTurn(pos.x, pos.z, td, [pos]), t0: performance.now(), ms: DIALOG_FLY_MS };
       return;

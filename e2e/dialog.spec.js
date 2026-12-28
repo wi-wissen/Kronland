@@ -57,7 +57,13 @@ test('Dialogues: no talking over each other, camera close to the speaker, object
     const end = log.find((x) => x.ev === 'ended' && x.src === plays[i - 1].src);
     expect(end, `Line ${i} finished`).toBeTruthy();
     expect(plays[i].t).toBeGreaterThanOrEqual(end.t);
+    // the answer follows at once, not after the time the script estimated for the text
+    if (i !== 3) expect(plays[i].t - end.t, `Pause before line ${i + 1}`).toBeLessThan(1500);
   }
+  // no sound of its own per line; one quiet button without a count
+  expect(await page.evaluate(() => window.__kronlandAudio.played.open ?? 0)).toBe(0);
+  await expect(page.getByTestId('dialog').getByRole('button')).toHaveCount(1);
+  await expect(page.getByTestId('dialog').getByRole('button')).toHaveText('');
 
   // Dialogue camera: close up (distance 8 instead of the overview)
   // first the overview (the camera moves back there afterwards)
@@ -103,8 +109,7 @@ test('Mission 1: Orrin joins on the village square, the conversation can be skip
   await expect.poll(() => objective('meet'), { timeout: 60_000 }).toBe('done');
   // His conversation (several lines) can be skipped with one button, once it runs
   await page.waitForFunction(() => window.__kronland.sim.mission.state.messages.some((m) => m.text.de.startsWith('Endlich Kundschaft')), null, { timeout: 60_000 });
-  // When the line changes the old dialogue still fades out - take only the active one
-  const skip = page.locator('[data-testid=dialog]:not(.dlg-leave-active) [data-testid=dialog-skip-all]');
+  const skip = page.locator('[data-testid=dialog] [data-testid=dialog-skip-all]');
   await expect(skip).toBeVisible({ timeout: 30_000 });
   await page.screenshot({ path: info.outputPath('orrin-talk.png') });
   // Skip while a line is being spoken (each lasts 4 s, between two lines nothing plays that could be cut off).
@@ -112,7 +117,7 @@ test('Mission 1: Orrin joins on the village square, the conversation can be skip
   await page.waitForFunction(() => window.__voiceLog.at(-1)?.ev === 'play', null, { timeout: 30_000 });
   const before = await page.evaluate(() => {
     const log = window.__voiceLog, playing = log.at(-1).ev === 'play', n = log.length;
-    document.querySelector('[data-testid=dialog]:not(.dlg-leave-active) [data-testid=dialog-skip-all]').click();
+    document.querySelector('[data-testid=dialog] [data-testid=dialog-skip-all]').click();
     return { playing, n };
   });
   await expect(page.getByTestId('dialog')).toHaveCount(0, { timeout: 5000 });
@@ -167,7 +172,7 @@ test('Mission 1 by direct link: every line up to the first objectives is shown a
   await page.goto(playUrl('?mission=c1&no-models'));
   await page.waitForFunction(() => window.__kronland?.sim.mission?.state.id === 'c1');
   // The first line is shown at once, its recording is held back by the browser
-  await expect(page.locator('[data-testid=dialog]:not(.dlg-leave-active) [data-testid=dialog-text]')).toContainText('Als vor fünf Jahren', { timeout: 60_000 });
+  await expect(page.locator('[data-testid=dialog] [data-testid=dialog-text]')).toContainText('Als vor fünf Jahren', { timeout: 60_000 });
   await page.waitForFunction(() => window.__voiceLog.some((x) => x.ev === 'blocked'), null, { timeout: 30_000 });
   const blocked = await page.evaluate(() => window.__voiceLog.find((x) => x.ev === 'blocked').src);
   expect(await page.evaluate(() => window.__voiceLog.some((x) => x.ev === 'play'))).toBe(false);

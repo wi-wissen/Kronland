@@ -1,8 +1,8 @@
 // Read dialogues aloud: the level's own recording (MP3/OGG in its assets/), the campaign's voiced sentences
 // (public/audio/voice, see voiceLines.js) or the browser's speech output (Web Speech API) – also when a
 // recording is named but does not load.
-// Pure rendering: the simulation sets the duration of a dialogue itself, reading aloud never influences
-// the course of the game.
+// Rendering only: when a line has been heard, the dialogue box tells the simulation by a command (endLine), like
+// every other input.
 
 import { get } from '../ui/settings.js';
 import { tr } from '../i18n/index.js';
@@ -74,6 +74,9 @@ if (typeof window !== 'undefined') loadVoiceIndex();
 
 /** Position in the current recording (s); null without one, before it starts and after it ends. */
 export const speechTime = () => (audio && !audio.ended && audio.currentTime > 0 ? audio.currentTime : null);
+
+/** Rest of the current recording (s); null without one or while its length is unknown. */
+export const speechLeft = () => (audio && !audio.ended && audio.currentTime > 0 && audio.duration > 0 ? audio.duration - audio.currentTime : null);
 
 /** Is something playing right now? */
 export const speaking = () => (audio && !audio.paused) || (globalThis.speechSynthesis?.speaking ?? false);

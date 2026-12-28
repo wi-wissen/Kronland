@@ -209,10 +209,10 @@ kein Nebel, `noDefeat`, kein Sieg. Zweck: Darstellung und Simulation unter Last 
 Komponenten in `src/ui/mission/`: `CampaignMenu`, `MissionHud` (Coach, Ziele, Angebote, Dialog, Zeiger),
 `MissionResult`.
 
-**Dialoge** (`DialogBox.vue`): eine Mitteilung nach der anderen. Weiter geht es erst, wenn die Anzeigezeit um ist
-(Skript: so lange, wie die Simulation wartet; sonst Lesezeit, mit Aufnahme mindestens 2,5 s) **und** die Aufnahme
-zu Ende gesprochen ist (plus 0,45 s Pause) – so fällt kein Sprecher dem anderen ins Wort. ✕ beendet den Satz,
-„Gespräch überspringen“ alle wartenden Sätze. Vor dem ersten Satz
+**Dialoge** (`DialogBox.vue`): ein Fenster für das ganze Gespräch, nur Bild, Name und Text wechseln – ohne Einblendung und
+ohne Geräusch. Eine Zeile dauert genau so lange wie ihre Aufnahme; dann meldet das Fenster sie als gehört (`endLine`),
+und das Skript macht sofort weiter. Ohne Stimme gilt die Zeit des Skripts bzw. die Lesezeit. Tippen auf das Fenster
+springt zur nächsten Zeile, ✕ beendet das Gespräch. Folgt nichts mehr, schließt es nach 0,9 s. Vor dem ersten Satz
 wartet der Dialog auf den Index der Aufnahmen. Solange eine Stimme spricht, sinken Musik (auf 22 %) und Umgebung
 (55 %) und kommen danach weich zurück (`AudioEngine.duck`). Die Aufnahmen gehören zum Text (Index
 `sprecher|sprache|text`), darum bleiben Dialogzeilen beim Umbau wortgleich; ein Test prüft, dass jede `say()`-Zeile
