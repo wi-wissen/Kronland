@@ -1,16 +1,10 @@
 ## Was Skripte können {#intro}
 
-In Kronland kannst du programmieren – in [Python](https://de.wikipedia.org/wiki/Python_%28Programmiersprache%29),
-genauer in einer kleinen Teilmenge davon, die direkt im Spiel läuft („Kronland-Python“). Programme kommen an drei
-Stellen vor:
+Mit `nelia.step()` geht Nelia eine Kachel vorwärts. In den **Programmier-Abenteuern** tippst du solche Befehle direkt im Spiel ein. Kronland versteht dafür einen Teil von [Python](https://de.wikipedia.org/wiki/Python_%28Programmiersprache%29).
 
-- **Kursmissionen** (Startmenü → **Programmier-Abenteuer**): Du steuerst die Heldin Nelia mit Code durch den Schnee,
-  legst Taler aus, findest durchs Unterholz und baust zum Schluss Lindgrund wieder auf. Die Missionen gehören zu
-  Reihen des Programmierkurses (I.2 ist Reihe I, Mission 2; M ist das Meisterstück), jede führt etwas Neues ein:
-  {{adventures}}.
-- **Missionsskripte**: Der Ablauf einer Mission – Dialoge, Kamerafahrten, Angriffswellen, Ziele, Sieg und Niederlage –
-  ist selbst ein Python-Programm. Die Beispielmission „Der Überfall“ ist komplett so geschrieben.
-- **Welteneditor**: Eigene Karten bauen und mit Missions- und Spielerabschnitten zu eigenen Abenteuern machen.
+- **Spielen** – Öffne die Programmier-Abenteuer im Startmenü. Die Kursmissionen führen von der ersten Talerspur bis zum Wiederaufbau eines Dorfes. {{adventures}}.
+- **Eine Mission verstehen** – Öffne „Der Überfall“ im Welteneditor. Im Missionsskript siehst du, wie die Räuber angreifen und wann die Mission gewonnen ist.
+- **Eine Karte gestalten** – Lege im Welteneditor Gelände und Startplätze fest. Im Missionsskript gibst du Ziele vor, im Spielerprogramm steuerst du deine Figuren.
 
 Es gibt zwei **Rechtestufen**. Spielerprogramme (Kursmissionen) dürfen nur, was du auch mit der Maus darfst – jeder
 Befehl läuft durch dieselben Regeln, kostet dieselben Rohstoffe und wird genauso abgelehnt. Missionsskripte dürfen

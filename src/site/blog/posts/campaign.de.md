@@ -7,10 +7,9 @@ milestone: true
 
 ## Worum es geht {#what}
 
-Am Abend des 4. Oktober bekommt Kronland eine Geschichte. Die Leibeigenentochter Nelia findet unter einer alten
-Wurzel die Zacke einer zerbrochenen Krone. Der Händler Orrin macht daraus sofort eine Legende: Nelia sei die
-verlorene Prinzessin. Die Lüge wird nie aufgelöst, aber sie trägt die beiden durch sechs Missionen, bis zum Endgegner
-Malvor, der mit einem alten Wetterwerk das Land im Winter hält.
+Am Abend des 4. Oktober bekommt Kronland eine Geschichte. In dieser ersten Fassung findet Nelia eine Zacke der Königskrone. Der Händler Orrin erklärt sie zur verlorenen Prinzessin. Sechs Missionen lang bleibt die Geschichte unwidersprochen.
+
+**Nachtrag zur heutigen Kampagne** – Im Spiel erfindet Orrin die Geschichte erst, als Malvors Eintreiber drei Geflohene zurückholen wollen. In Morvale muss Nelia der Dorfältesten selbst Rede und Antwort stehen.
 
 Dafür braucht das Spiel neue Mechaniken:
 

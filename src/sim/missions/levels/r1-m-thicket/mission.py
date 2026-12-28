@@ -50,8 +50,8 @@ def thicket():
     objective("thicket", at_exit, all_worlds=True,
               de="Finde den Ausgang place(\"exit\") durch das verzweigte Dickicht: Halte dich mit der rechten Hand an den Bäumen. Ist rechts frei (nelia.right() == \"free\"), dreh nach rechts und geh. Sonst geradeaus, und wenn auch das nicht geht, dreh nach links – in allen Wäldern (Prüfen).",
               en="Find the exit place(\"exit\") through the forking thicket: keep your right hand on the trees. If the right is free (nelia.right() == \"free\"), turn right and walk. Otherwise go straight on, and if that does not work either, turn left – in every forest (Check).")
-    say("nelia", de="Wenn ich immer mit der rechten Hand an den Bäumen bleibe, komme ich überall wieder heraus.",
-                 en="If I always keep my right hand on the trees, I will get out anywhere.", wait=False)
+    say("nelia", de="Ich versuch’s mal rechts herum und bleibe immer dicht an den Bäumen.",
+                 en="I’ll try going right and keep close to the trees.", wait=False)
     until_done("thicket", at_exit, True,
                "Ich drehe mich im Kreis oder stecke fest. Erst rechts schauen, dann geradeaus, sonst links drehen – in dieser Reihenfolge.",
                "I am going round in circles or stuck. First look right, then straight ahead, otherwise turn left – in this order.")
@@ -68,13 +68,13 @@ def story():
         nelia.turn_to(CLEARING_FACE)
     camera.jump_to(place("view"))
     if world.stage is None:
-        say("nelia", de="Lindgrund liegt hinter dem Wald. Einen Weg gibt es nicht, nur Unterholz – und Hedda mit ihren Programmen ist in der Hütte geblieben. Dieses hier schreibe ich selbst.",
-                     en="Lindgrund lies beyond the forest. There is no path, only undergrowth – and Hedda with her programs stayed behind in the hut. This one I will write myself.")
+        say("nelia", de="Vater hat mir zu Hause etwas hinterlegt. Wenn ich nur wüsste, wo der alte Weg nach Lindgrund ist.",
+                     en="Father left something for me back home. If only I could find the old path to Lindgrund.")
     if first == 0:
         path()
     thicket()
-    say("nelia", de="Lindgrund. Kein Rauch, kein Hund, der bellt.", en="Lindgrund. No smoke, no barking dog.")
-    say("stranger", de="He! Du da, die aus dem Wald kommt! Komm her zum Dorfplatz – ich beiße nicht, ich handle nur.",
-                    en="Hey! You there, coming out of the forest! Come over to the square – I don't bite, I only trade.")
-    say("nelia", de="Ein Händler? Hier wohnt doch keiner mehr.", en="A merchant? But nobody lives here any more.")
+    say("nelia", de="Hallo? Ist denn hier noch jemand?",
+                 en="Hello? Is anybody still here?")
+    say("stranger", de="Hier drüben! Auf dem Dorfplatz!",
+                    en="Over here! On the village square!")
     victory()

@@ -24,6 +24,7 @@ const TAKES = process.env.DIALOGUE_DIR ?? path.join(ROOT, 'assets-src/voices/sce
 const GAME_DIR = path.join(ROOT, 'public/audio/voice');
 /** Voices supplied by ElevenLabs. */
 const VOICES = {
+  narrator: process.env.ELEVENLABS_NARRATOR_VOICE_ID,
   nelia: 'cgSgspJ2msm6clMCkdW9', orrin: 'JBFqnCBsd6RMkjVDRZzb', taran: 'nPczCjzI2devNBz1zQrb', malvor: 'cjVigY5qzO86Huf0OWal',
   villager: 'XrExE9yKIg1WjnnlVkGX', elder: 'pFZP5JQG7iQjIQuC4Bku', collector: 'SOYHLrjzK2X1ezoPC6cr', prisoner: 'CwhRBWXzGAHq8TQ4Fs17',
   merchant: 'pNInz6obpgDQGcFmaJgB', bandit: 'N2lVS1w4EtoT3dr4eOWO', miner: 'pqHfZKP75CvOlQylNhV4', herald: 'onwK4e9ZLuTAKqWW03F9',
@@ -110,10 +111,13 @@ const chars = scenes.reduce((n, s) => n + s.lines.reduce((m, l) => m + spoken(l)
 for (const s of scenes) if (s.lines.reduce((m, l) => m + spoken(l).length, 0) > 2000) { console.log(`Scene ${s.id} is over the 2,000 characters of one request`); process.exitCode = 1; }
 console.log(`${scenes.length} scenes, ${scenes.reduce((n, s) => n + s.lines.length, 0)} lines, ${chars} characters`);
 if (!rest.includes('--dry') && !process.exitCode) {
-  const base = (s) => path.join(TAKES, `${plan.mission}-${LANG}-${s.id}`);
+  const base = (s) => path.join(TAKES, `${plan.mission}-${LANG}-${s.take ?? s.id}`);
   if (!rest.includes('--cut')) {
     // two at a time (the plan allows three); a take that exists is paid for and stays, unless --again
     const todo = scenes.filter((s) => rest.includes('--again') || !fs.existsSync(`${base(s)}.json`));
+    if (!VOICES.narrator && todo.some((s) => s.lines.some(([speaker]) => speaker === 'narrator'))) {
+      throw new Error('Choose a narrator with ELEVENLABS_NARRATOR_VOICE_ID before recording.');
+    }
     await pool(todo.map((s) => () => record(s, LANG, base(s)).catch((e) => console.log(`ERROR ${e.message}`))), 2);
   }
   const file = path.join(GAME_DIR, 'index.json');

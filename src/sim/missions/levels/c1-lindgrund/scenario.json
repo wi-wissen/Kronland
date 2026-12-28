@@ -15,16 +15,16 @@
     "en": "Bring your deserted village back to life and drive off Malvor’s collectors."
   },
   "briefing": {
-    "de": "Seit fünf Wintern liegt Schnee auf dem Kronland. Korn hat nur noch einer: Malvor, der Statthalter von Hagenfurt. Wer essen will, arbeitet in seinen Lagern, auch die Leute aus Lindgrund. Nelia ist von dort weggelaufen, nachts, durch die Hintertür. Die Tür aufgehalten hat ihr Vater. Er ist geblieben. Jetzt steht sie am Rand ihres Heimatdorfs.",
-    "en": "Snow has lain on the Crownland for five winters. Only one man still has grain: Malvor, governor of Hagenfurt. If you want to eat, you work in his storehouses, and so did the people of Lindgrund. Nelia ran away from there, at night, by the back door. Her father held it open. He stayed behind. Now she stands at the edge of her home village."
+    "de": "Nelia kehrt nach Lindgrund zurück. Im Dorf wollte sie neu anfangen. Doch auf dem verlassenen Marktplatz wartet nur ein Händler.",
+    "en": "Nelia returns to Lindgrund for a fresh start. The only person left in the deserted market square is a travelling merchant."
   },
   "victoryText": {
-    "de": "In Lindgrund stehen wieder Betten, und die Eintreiber sind fort. Der Winter ist noch da.",
-    "en": "There are beds in Lindgrund again, and the collectors are gone. The winter is still here."
+    "de": "Lindgrund steht wieder. Die erste Zacke gehört Nelia.",
+    "en": "Lindgrund stands again. Nelia holds the first shard."
   },
   "debrief": {
-    "de": "Die „verlorene Prinzessin“ läuft schneller durch den Schnee als jeder Bote. Nelia sagt jedem, der fragt, dass sie keine ist. Es fragt nur keiner. Mit Orrin zieht sie nach Beaucroix, wo Markt ist und viel geredet wird. Den Handschuh ihres Vaters hat sie an. Er ist ihr zu groß.",
-    "en": "The “lost princess” travels through the snow faster than any messenger. Nelia tells anyone who asks that she isn’t one. Nobody asks. With Orrin she sets out for Beaucroix, where there is a market and plenty of talk. She is wearing her father’s glove. It is too big for her."
+    "de": "Als Nelia und Orrin nach Beaucroix aufbrechen, ist die Geschichte längst dort angekommen. Am Markt warten die Leute schon auf die verlorene Prinzessin.",
+    "en": "By the time Nelia and Orrin leave for Beaucroix, the story has beaten them there. The market is already waiting for the lost princess."
   },
   "defeatText": {
     "de": "Lindgrund ist verloren.",

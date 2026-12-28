@@ -1,70 +1,55 @@
-// Direction for the spoken dialogue of mission 4, see dialogue.mjs.
+// Direction for dialogue.mjs. New take IDs keep previous recordings separate.
 export default {
   mission: 'c4',
   scenes: [
-    { id: 'arrival', lines: [
-      ['orrin', 'Eisenhain. Eisen, Schwefel und eine Armee davor. In Beaucroix gab es wenigstens Fisch.', 'gloomy, wry'],
-      ['nelia', 'So viele Soldaten? Gegen ein paar Bergleute?', 'disbelieving'],
-      ['orrin', 'Im tiefsten Stollen soll eine Zacke liegen. Die Bergleute sagen, sie wissen von nichts.', 'low, explaining'],
-      ['nelia', 'Das hat mein Vater auch gesagt.', 'quiet'],
-      ['orrin', 'Wir brauchen Truppen. Söldner sind teuer und kämpfen sofort. Geflohene Leibeigene sind billig und bringen Vorräte mit, aber Truppen musst du dann selbst ausbilden. Such dir eins aus, unter „Angebote“.', 'practical, brisk'],
+    { id: 'v2-arrival', lines: [
+      ['narrator', 'Seit der Schnee schmilzt, können die Bauern wieder säen. In Eisenhain lässt Hauptmann Taran nicht ein Korn durch die Tore.', 'warm, measured storyteller'],
+      ['nelia', 'Was will er von den Bergleuten?', 'direct, sincere'],
+      ['orrin', 'Die dritte Zacke. Und wenn wir da reinwollen, brauchen wir Verstärkung.', 'easy, conversational'],
+      ['nelia', 'Die Söldner könnten sofort kämpfen. Nehmen wir die Flüchtlinge auf, müssen wir selbst Soldaten ausbilden.', 'direct, sincere'],
     ] },
-    { id: 'troops', lines: [
-      ['orrin', 'Bezahlt. Vier Trupps, und keiner hat gefragt, gegen wen.', 'dry'],
+    { id: 'v2-mercenaries', lines: [
+      ['orrin', 'Vier Trupps stehen bereit. Zwei davon haben Bögen.', 'easy, conversational'],
+    ] },
+    { id: 'v2-refugees', lines: [
       ['villager', 'Sind wir hier richtig bei der Prinzessin?', 'shy, exhausted'],
-      ['nelia', 'Ihr seid richtig. Ich bin keine.', 'warm'],
-      ['villager', 'Macht nichts. Gibt’s Suppe?', 'cheerful'],
-      ['miner', 'Ihr habt ja richtige Soldaten! Wir schieben euch Eisen durch den alten Stollen. WAS? Nein, den ALTEN!', 'shouting from a tunnel, hard of hearing'],
-      ['orrin', 'Bogenschützen wären gut. Dafür muss eine Hochschule „Stehendes Heer“ erforschen, danach baust du einen Schießplatz. Und Bogenschützen dürfen hinten stehen. Wie ich.', 'explaining, then smug'],
+      ['nelia', 'Kommt rein. Was habt ihr da alles mitgebracht?', 'direct, sincere'],
+      ['villager', 'Baumaterial und Eisen. Wir helfen euch, die Stadt zu befreien.', 'relieved'],
     ] },
-    { id: 'taran', lines: [
-      ['taran', 'Halt. Du bist die Prinzessin.', 'flat, stern'],
-      ['nelia', 'Nelia. Aus Lindgrund.', 'calm, firm'],
-      ['taran', 'Lindgrund. Wir hatten einen Holzfäller von da.', 'flat'],
-      ['nelia', 'Hatten?', 'alarmed'],
-      ['taran', 'Geh nach Hause. Hier wird gekämpft.', 'flat, dismissive'],
-      ['nelia', 'Gegen Bergleute.', 'angry, contained'],
-      ['taran', 'Die sollen die Zacke rausgeben. Dann gibt es Korn. So ist der Befehl.', 'flat, tired'],
+    { id: 'v2-army', lines: [
+      ['miner', 'Für eure Soldaten schicken wir euch dreihundert Eisen durch den alten Stollen.', 'plainspoken'],
     ] },
-    { id: 'siege', lines: [
-      ['taran', 'Genug. Rückzug! … Du, aus Lindgrund. Dein Vater lebt.', 'out of breath, shouting, then low and earnest'],
+    { id: 'v2-research', lines: [
+      ['orrin', 'Wenn die Hochschule das Stehende Heer erforscht hat, können wir am Schießplatz Bogenschützen ausbilden.', 'easy, conversational'],
+    ] },
+    { id: 'v2-meet-taran', lines: [
+      ['taran', 'Halt! Im Namen des Statthalters ist die Straße gesperrt.', 'restrained, military'],
+      ['nelia', 'Dann lasst wenigstens die Wagen mit dem Korn durch. Die Leute da drin hungern!', 'direct, sincere'],
+      ['taran', 'Sobald sie mir die Zacke geben. So lautet mein Befehl.', 'restrained, military'],
+      ['nelia', 'Und wenn sie die gar nicht haben?', 'direct, sincere'],
+      ['taran', 'Dann hoffe ich, dass du sie findest, bevor mir das Korn ausgeht.', 'restrained, military'],
+    ] },
+    { id: 'v2-taran-falls', lines: [
+      ['taran', 'Rückzug! Nelia, dein Vater lebt! Ich hab ihn selbst zum Schloss gebracht.', 'restrained, military'],
+    ] },
+    { id: 'v2-sorties', lines: [
       ['taran', 'Schlagt das Lager dieser Prinzessin, bevor es wächst!', 'commanding'],
       ['taran', 'Noch mal. Und diesmal zusammenbleiben.', 'gruff, weary'],
-      ['guard', 'Der Hauptmann ist weg. Hat er gesagt, wir sollen aufhören? Nein? Dann los!', 'confused, then rousing'],
-      ['guard', 'Noch mal! Rechts war schlecht, wir probieren links!', 'shouting, confident'],
+      ['guard', 'Haltet die Straße, auch ohne den Hauptmann!', 'shouting an order'],
+      ['guard', 'Ein letzter Versuch! Auf ihr Lager!', 'shouting an order'],
     ] },
-    { id: 'prong', lines: [
-      ['miner', 'Die hauen ab! Kommt rein, Prinzessin, ich hab was für euch. Liegt uns sowieso nur im Weg.', 'shouting, cheerful, hard of hearing'],
-      ['miner', 'Die Prinzessin soll selbst kommen.', 'stubborn'],
-      ['nelia', 'Ihr habt eine Zacke gefunden?', 'raising her voice'],
-      ['miner', 'Hacken? Haben wir genug.', 'shouting, hard of hearing, misunderstanding'],
-      ['nelia', 'ZACKE!', 'shouting very loudly'],
-      ['miner', 'Ach, das kalte Ding! Da stellen wir das Bier drauf. Nehmt es ruhig mit.', 'cheerful, realizing'],
-      ['nelia', 'Und warum habt ihr das nicht Taran gegeben?', 'puzzled'],
-      ['miner', 'Der hat nicht gefragt. Der hat belagert.', 'dry, matter-of-fact'],
+    { id: 'v2-siege-broken', lines: [
+      ['miner', 'Die Straße ist frei! Prinzessin, kommt zu mir in die Stadt, bitte!', 'plainspoken'],
     ] },
-    { id: 'onions', lines: [
-      ['miner', 'He, ihr da draußen! Habt ihr Zwiebeln?', 'shouting from afar, cheerful'],
-      ['nelia', 'Ihr werdet belagert und wollt Zwiebeln?', 'calling back, incredulous'],
-      ['miner', 'WAS?', 'shouting, hard of hearing'],
-      ['nelia', 'ZWIEBELN!', 'shouting'],
-      ['miner', 'Ja, gern!', 'delighted, shouting'],
-      ['orrin', 'Die haben warme Socken, drüben bei den Belagerern. Ich hab zwei Paar gekauft.', 'confiding, pleased'],
-      ['nelia', 'Vom Feind?', 'incredulous'],
-      ['orrin', 'Von einem Gefreiten. Netter Kerl. Kalte Füße hat er jetzt.', 'cheerful'],
+    { id: 'v2-miner-talk', lines: [
+      ['miner', 'Hier, die dritte Zacke. Die haben wir tief unten im Stollen versteckt.', 'plainspoken'],
+      ['nelia', 'Ihr hättet sie gegen Korn tauschen können. Warum habt Ihr das nicht getan?', 'direct, sincere'],
+      ['miner', 'Wer die Krone zusammensetzt, wird König. Soll das der Mann sein, der unsere Kinder hungern lässt?', 'plainspoken'],
+    ] },
+    { id: 'v2-weeds', lines: [
       ['nelia', 'Auf dem Feld da vorn kommt was hoch.', 'surprised'],
       ['orrin', 'Unkraut.', 'dismissive'],
       ['nelia', 'Grünes Unkraut, Orrin.', 'quiet, full of hope'],
-    ] },
-    { id: 'night', lines: [
-      ['miner', 'Uns ist Schwefel in den Tee gefallen! Schmeckt nicht! Nur, dass ihr’s wisst!', 'shouting from afar, aggrieved'],
-      ['orrin', 'Wenn das vorbei ist, verkaufe ich nur noch Knöpfe.', 'tired, sighing'],
-      ['nelia', 'Wie viele hast du denn noch?', 'gentle'],
-      ['orrin', 'Einen.', 'sheepish'],
-      ['guard', 'Hat einer die Leiter gesehen? Die lange?', 'calling, annoyed'],
-      ['miner', 'Die ist jetzt bei uns! Danke!', 'shouting from afar, cheerful'],
-      ['orrin', 'Du schnarchst.', 'sleepy, reproachful'],
-      ['nelia', 'Das war der Stollen.', 'sleepy, deadpan'],
     ] },
   ],
 };

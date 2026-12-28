@@ -11,9 +11,8 @@ export default {
       ['nelia', 'Jetzt oder nie!', 'determined, shouting'],
       ['nelia', 'Für die Leute daheim!', 'shouting, rousing'],
     ] },
-    { id: 'orrin', lines: [
+    { id: 'orrin', take: 'orrin-v2', lines: [
       ['orrin', 'Hilfe, man will mir ans Leder!', 'frightened, shouting'],
-      ['orrin', 'Meine Prinzessin?', 'charming'],
       ['orrin', 'Ein gutes Geschäft in Sicht?', 'curious, sly'],
       ['orrin', 'Bei allen Märkten, meine Füße!', 'grumbling'],
       ['orrin', 'Wenn’s denn sein muss.', 'sighing, resigned'],

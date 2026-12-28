@@ -1,15 +1,10 @@
 ## What scripts can do {#intro}
 
-Kronland can be programmed – in [Python](https://en.wikipedia.org/wiki/Python_%28programming_language%29), or more
-precisely in a small subset of it that runs right inside the game (“Kronland Python”). Programs appear in three places:
+With `nelia.step()`, Nelia moves one tile forward. In **Coding Adventures**, you enter these commands directly in the game. Kronland understands a subset of [Python](https://en.wikipedia.org/wiki/Python_%28programming_language%29).
 
-- **Course missions** (start menu → **Coding adventures**): you steer the heroine Nelia through the snow with code,
-  lay coins, find your way through the undergrowth and finally rebuild Lindgrund. The missions belong to rows of the
-  programming course (I.2 is row I, mission 2; M is the masterpiece), each introduces something new:
-  {{adventures}}.
-- **Mission scripts**: the course of a mission – dialogues, camera flights, attack waves, objectives, victory and
-  defeat – is itself a Python program. The example mission “The Raid” is written entirely that way.
-- **World editor**: build your own maps and turn them into your own adventures with mission and player sections.
+- **Play** – Open Coding Adventures in the main menu. Work your way from a trail of coins to rebuilding a village. {{adventures}}.
+- **Explore a mission** – Open “The Raid” in the world editor. Its mission script shows how the bandits attack and when you win.
+- **Design a map** – Set up terrain and starting positions in the world editor. The mission script sets objectives. The player program controls your characters.
 
 There are two **permission levels**. Player programs (course missions) may only do what you can do with the mouse –
 every command goes through the same rules, costs the same resources and is refused in the same way. Mission scripts

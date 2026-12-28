@@ -380,9 +380,15 @@ Kursmissionen mitnahm):
 
 #### Dialoge als ganze Szenen
 
-Missionsdialoge entstehen seit Dezember 2026 szenenweise mit ElevenLabs Eleven v4 (Text to Dialogue): Alle Sprecher einer Szene
-liegen in **einer** Aufnahme und antworten aufeinander, statt einzelne Sätze vorzulesen. So aufgenommen sind die ganze Kampagne und das
-Tutorial auf Deutsch und Englisch sowie die Rufe der Helden (`barks`).
+Die Szenen für Kampagne und Tutorial entstehen mit ElevenLabs Eleven v4 (Text to Dialogue). Die Aufnahmepläne
+für die überarbeitete Fassung haben neue Szenennamen (`v2-…`), damit alte Takes nicht unter neuen Texten landen.
+Für Orrins Zurufe ist der neue Take `orrin-v2`. Der Aufruf bleibt `barks orrin`. Die verbliebenen Rufe sind bereits vertont.
+
+Vor der Aufnahme die Sprechertexte prüfen. Die Stimme für den Erzähler in c1 und c4 über
+`ELEVENLABS_NARRATOR_VOICE_ID` festlegen. Der Trockenlauf braucht weder diese ID noch einen API-Schlüssel.
+Die vier bisherigen Hinweise bei der Wahl des falschen Helden bleiben ohne Aufnahme und erscheinen als
+`Without direction`. Nach der Aufnahme den Index und die Dateien in `public/audio/voice/` zusammen prüfen
+(`npx vitest run tests/audio/voices.test.js`).
 
 ```bash
 node scripts/asset-gen/dialogue.mjs c1 --dry      # Zeichen, die berechnet würden; prüft jede Zeile gegen das Missionsskript
@@ -397,7 +403,7 @@ node scripts/asset-gen/dialogue.mjs c1 … --en     # Englisch statt Deutsch (gl
 - Geschnitten wird nur in der Atempause zwischen zwei Sprechern, nie innerhalb einer Zeile. Die Lautheit wird je Szene
   angeglichen, ein Flüstern bleibt ein Flüstern.
 - Die ungeteilten Aufnahmen liegen in `assets-src/voices/scenes/` (oder `DIALOGUE_DIR`), nicht in Git.
-- Kosten: rund 43.000 Zeichen für alle Dialoge in beiden Sprachen (gut ein Viertel des Monatsguthabens im Tarif Starter). Schlüssel über `ELEVENLABS_API_KEY` oder den Proxy der Cloud-Umgebung.
+- Die Zeichenzahl pro Sprache liefert `--dry`. Die Aufnahme nutzt `ELEVENLABS_API_KEY` oder den Proxy der Cloud-Umgebung.
 - Im Spiel folgt die nächste Zeile 0,2 s nach dem Ende der Aufnahme (`GAP_MS` in `src/ui/mission/DialogBox.vue`).
 
 Neue oder geänderte Texte: `lines` erzeugt nur, was fehlt (der Schlüssel hängt am Text). Fehlt eine Aufnahme,

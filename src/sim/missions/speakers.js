@@ -3,6 +3,7 @@
 // color: colour of the name tag/coat of arms in the UI.
 
 export const SPEAKERS = {
+  narrator: { name: { de: 'Erzähler', en: 'Narrator' }, color: '#967a54', initial: '❧' },
   nelia: { name: { de: 'Nelia', en: 'Nelia' }, color: '#c9733a', initial: 'N' },
   orrin: { name: { de: 'Orrin, Händler', en: 'Orrin, Merchant' }, color: '#c9a35a', initial: 'O' },
   taran: { name: { de: 'Hauptmann Taran', en: 'Captain Taran' }, color: '#8fa0a8', initial: 'T' },

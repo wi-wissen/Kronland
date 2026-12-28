@@ -11,8 +11,8 @@
     "en": "Loops with a condition: in the blizzard Nelia looks for the hut of the runaways – to the forest edge, to a coin in the snow and along a track through every bend."
   },
   "briefing": {
-    "de": "Schneetreiben, und Ilse kann kaum noch laufen. Hinter dem Wald soll eine Hütte stehen, in der sich Geflohene aus dem Kornlager verstecken. Nelia geht voraus und sucht sie. Niemand weiß, wie weit es bis zum Waldrand ist – „while nelia.can_step():“ läuft, solange vorn frei ist. Am Waldrand entlang liegt ein Taler im Schnee, von dort führt eine Spur zur Hütte. Die drei Etappen sind eine Reise, und dein Programm wächst mit. Ausführen beginnt die Etappe jedes Mal von vorn: erst überlegen, dann ausführen. Das Schneefeld gibt es in drei Welten (drei Karten) – „Prüfen“ zeigt, ob dein Programm auf allen klappt.",
-    "en": "A blizzard, and Ilse can hardly walk any more. Beyond the forest there is said to be a hut where runaways from the granary are hiding. Nelia goes ahead to look for it. Nobody knows how far it is to the edge of the forest – “while nelia.can_step():” runs as long as the way ahead is free. Along the forest edge lies a coin in the snow, from there a track leads to the hut. The three stages are one journey, and your program grows along. Run starts the stage over every time: think first, then run. The snow field comes in three worlds (three maps) – “Check” shows whether your program works on all of them."
+    "de": "Ilse ist erschöpft. Finde für die drei eine Hütte, bevor der Schnee die Spur verdeckt. Mit while nelia.can_step(): wiederholst du die eingerückten Befehle, solange der Weg frei ist. „Prüfen“ testet deine Lösung in allen drei Welten.",
+    "en": "Ilse is exhausted. Find shelter before the snow covers the trail. Use while nelia.can_step(): to repeat the indented commands while the way is clear. Check tests your solution in all three worlds."
   },
   "victoryText": {
     "de": "Die Hütte der Geflohenen ist gefunden, Hedda und Ilse kommen nach. Nur warm ist es dort nicht: Das Holz ist aus.",

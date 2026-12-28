@@ -1,70 +1,68 @@
-// Direction for the spoken dialogue of mission 1: scenes recorded in one take each (dialogue.mjs).
-// One entry per say() line in the order of the script: [speaker, text as in mission.py, direction, { de, en } spoken
-// text if it differs (sentence rhythm, exclamations)]. Directions are short stage words, no tempo orders ("fast, no pauses" made
-// the characters sound rushed).
+// Direction for dialogue.mjs. New take IDs keep previous recordings separate.
 export default {
   mission: 'c1',
   scenes: [
-    { id: 'arrival', lines: [
-      ['nelia', 'Lindgrund. Kein Rauch, kein Hund, der bellt. Sie sind alle zu Malvor gegangen – für eine Schüssel Korn.', 'quiet, sad, to herself'],
-      ['orrin', 'He! Du da, mit dem Bündel! Komm her zum Dorfplatz – ich beiße nicht, ich handle nur.', 'calling out across the square, cheerful'],
+    { id: 'v2-arrival-1', lines: [
+      ['narrator', 'Als vor fünf Jahren mitten im Juli plötzlich der Winter hereinbrach, stürzte König Edrian vom höchsten Turm seines Schlosses in den Tod. Seine Krone zerbrach in fünf Teile, die seither verschollen sind.', 'warm, measured storyteller'],
+      ['narrator', 'Wer die Krone wieder zusammenfügt, soll nach altem Recht der neue König werden.', 'warm, measured storyteller'],
+      ['narrator', 'Seitdem durchstreift Statthalter Malvor mit den verbliebenen königlichen Truppen das Land auf der Suche nach der Krone.', 'warm, measured storyteller'],
     ] },
-    { id: 'meet', lines: [
-      ['orrin', 'Endlich ein Gesicht! Orrin, Händler in Bändern, Knöpfen und guten Ratschlägen. Mein Karrenrad ist gebrochen – und hier kauft keiner mehr.', 'delighted, chatty'],
-      ['nelia', 'Ich bin Nelia. Ich wohne hier. Also – früher.', 'reserved'],
-      ['orrin', 'Vor drei Wintern hab ich auf dem Platz noch Kuchen bekommen. Wo sind denn alle?', 'curious'],
-      ['nelia', 'In Malvors Kornlager. Ich bin raus, mein Vater hat die Tür aufgehalten. „Lauf heim“, hat er gesagt, „und schau unter den alten Baum.“', 'serious'],
-      ['orrin', 'Dann schau, bevor es ein anderer tut. Der goldene Ring zeigt dir, wo.', 'eager'],
+    { id: 'v2-arrival-2', lines: [
+      ['nelia', 'Hallo? Ist denn hier noch jemand?', 'calling into the empty village'],
+      ['orrin', 'Hier drüben! Auf dem Dorfplatz!', 'calling back from a distance'],
     ] },
-    { id: 'prong', lines: [
-      ['nelia', 'Vaters Handschuh. Und da steckt was drin … Au! Ist das kalt.', 'surprised', { de: 'Vaters Handschuh. Und da steckt was drin… [yelps] Au! Ist das kalt!', en: 'Father’s glove. And there’s something in it… [yelps] Ow! That’s freezing!' }],
-      ['orrin', 'Halt es mal ins Licht. – Kind! Das ist eine Zacke von König Edrians Krone! Die liegt doch im Thronsee, mitsamt dem König!', 'eager', { de: 'Halt es mal ins Licht. [gasps] Kind! Das ist eine Zacke von König Edrians Krone! Die liegt doch im Thronsee, mitsamt dem König!', en: 'Hold it up to the light. [gasps] Child! That’s a shard of King Edrian’s crown! That’s supposed to be in the Throne Lake, along with the king!' }],
-      ['nelia', 'Die hier lag unter unserem Baum.', 'dry'],
-      ['orrin', 'Unter eurem … Moment. He! Ihr da im Wald, ich seh euch doch! Die verlorene Prinzessin ist wieder da!', 'thinking', { de: 'Unter eurem… Moment. [shouting] He! Ihr da im Wald, ich seh euch doch! Die verlorene Prinzessin ist wieder da!', en: 'Under your… Hang on. [shouting] Hey! You in the woods, I can see you! The lost princess is back!' }],
-      ['nelia', 'Welche Prinzessin?', 'whispers, baffled'],
-      ['orrin', 'Du. Lächeln.', 'whispers, amused'],
-      ['villager', 'Eine Prinzessin? In Lindgrund? Ich hab’s immer gesagt! Wartet, wir kommen raus!', 'excited, calling from a distance'],
+    { id: 'v2-meet-orrin-1', lines: [
+      ['orrin', 'Endlich Kundschaft! Darf ich Euch ein Band zeigen? Oder braucht Ihr Knöpfe?', 'delighted, selling'],
+      ['nelia', 'Ihr wollt hier was verkaufen? In Lindgrund ist schon lange kein Markt mehr.', 'puzzled'],
+      ['orrin', 'Ich wär ja längst weitergezogen, aber mir ist ein Rad am Karren gebrochen.', 'making an excuse'],
+      ['nelia', 'Ihr seid doch Händler. Könnt Ihr mir sagen, was mein Schatz wert ist?', 'direct, sincere'],
+      ['orrin', 'Ein Schatz? Darf ich ihn sehen?', 'intrigued'],
+      ['nelia', 'Ich muss ihn erst finden. Vater hat ihn unter der alten Linde versteckt, damit ich hier neu anfangen kann.', 'confiding'],
+      ['orrin', 'Ich bin Orrin. Wenn Ihr wollt, helf ich Euch suchen.', 'easy, conversational'],
     ] },
-    { id: 'lie', lines: [
-      ['nelia', 'Orrin. Mein Vater schlägt Holz.', 'low, urgent'],
-      ['orrin', 'Und die drei saßen bis eben im Gebüsch. Jetzt stehen sie hier. Willst du es ihnen sagen?', 'low, calm'],
-      ['nelia', '… Morgen.', 'sighs', { de: 'Morgen.', en: 'Tomorrow.' }],
-      ['orrin', 'Eben. Und steck das Ding gut weg. Die Krone ist in fünf Zacken zerbrochen. Wer alle fünf hat, den müssen die Provinzen krönen, das ist altes Recht. Malvor sucht sie auch.', 'satisfied, then confiding'],
-      ['nelia', 'Wozu? Er hat doch schon alles.', 'puzzled'],
-      ['orrin', 'Er ist Statthalter. Den kann man absetzen. Einen König hat man, bis er ertrinkt.', 'wry'],
-      ['orrin', 'So, drei Paar Hände. Wähl sie aus und zeig ihnen, wohin: Bei den Trümmern liegen trockene Balken. Ohne Holz kein Dach.', 'brisk, cheerful'],
+    { id: 'v2-meet-orrin-2', lines: [
+      ['narrator', 'In Malvors Kornlager bekam Nelia kaum noch zu essen. Bevor die Soldaten ihren Vater, einen Holzfäller, nach Norden brachten, half er ihr zu fliehen.', 'warm, measured storyteller'],
+      ['narrator', 'Drei Geflohene aus den Steinbrüchen warteten im Wald. Nelia hatte versprochen, sie zu rufen, sobald der Weg ins Dorf frei war.', 'warm, measured storyteller'],
     ] },
-    { id: 'village', lines: [
-      ['orrin', 'Jetzt das Dorfzentrum, sonst zieht hier keiner her. Öffne das Baumenü und setz es auf die alten Grundmauern. Wer ausgewählt ist, baut gleich los.', 'cheerful, practical'],
-      ['nelia', 'Da oben hing mal die Glocke. Die hat immer zu früh geläutet.', 'smiling, remembering'],
-      ['orrin', 'Schön. Jetzt fehlen Betten. Bau zwei Wohnhäuser – wer am Lagerfeuer schläft, schafft am Tag nicht viel.', 'practical'],
-      ['orrin', 'Geschlafen haben sie. Jetzt wollen sie essen, das hört bei Leuten nie auf. Zwei Bauernhöfe, bitte. Der Bauer zieht gleich mit ein.', 'amused'],
-      ['orrin', 'Arbeiter kommen von selbst, wenn es Arbeit gibt. Da drüben liegt Lehm. Setz eine Lehmgrube drauf.', 'friendly'],
-      ['nelia', 'Da ist einer! Er hat gefragt, ob das Bett noch frei ist.', 'happy, surprised'],
-      ['orrin', 'Hörst du das Klimpern? Zahltag! Jeder Arbeiter zahlt Steuern, und in der Burg holst du davon neue Leibeigene.', 'delighted'],
-      ['orrin', 'Da stellst du auch ein, wie hoch die Steuern sind. Wird’s zu viel, laufen sie weg. Kennst du ja.', 'dry'],
+    { id: 'v2-prong', lines: [
+      ['nelia', 'Was meint Ihr, reicht das für einen Neuanfang?', 'hopeful'],
+      ['orrin', 'Mädchen, wisst Ihr überhaupt, was Ihr da gefunden habt?', 'incredulous'],
+      ['nelia', 'Gold, hoffe ich.', 'uncertain'],
+      ['orrin', 'Eine der fünf Zacken der Königskrone! Dafür würde Euch Malvor eine ganze Stadt kaufen.', 'amazed'],
+      ['nelia', 'Malvor wird von mir überhaupt nichts bekommen.', 'firm, suddenly cold'],
+      ['nelia', 'Ihr könnt runterkommen! Der Weg ist frei!', 'calling to the woods'],
+      ['villager', 'Und, Nelia? Hast du ein Dach für uns gefunden?', 'hopeful'],
+      ['nelia', 'Das müssen wir selber bauen. Helft ihr mir, die Balken aus den Trümmern zu holen?', 'direct, sincere'],
     ] },
-    { id: 'collectors', lines: [
-      ['collector', 'Eintreibung im Namen des Statthalters! Jeder zehnte Sack Korn. Und ein Stück Metall, gelagert unter einem Baum.', 'loud, official, self-important'],
-      ['nelia', 'Woher wisst ihr von dem Baum?', 'alarmed'],
-      ['collector', 'Von einem Holzfäller. Der hat drei Wochen lang geschworen, dass da kein Baum ist.', 'smug'],
-      ['orrin', 'Reden könnt ihr später! Ruf in der Burg „Zu den Waffen!“, dann nehmen die Leibeigenen ihre Mistgabeln. Und geh mit, das macht ihnen Mut.', 'urgent'],
-      ['nelia', 'Halt! Der Holzfäller! Wo ist er?', 'shouting after them'],
-      ['collector', 'Im Norden! Da brauchen sie Holz! Und das hier kommt alles in die Liste!', 'shouting back while running away, out of breath'],
-      ['orrin', 'Im Norden ist es bloß noch kälter. In Beaucroix ist Markt. Da weiß immer einer was.', 'gentle'],
+    { id: 'v2-beams', lines: [
+      ['nelia', 'Mein Vater ist mit den anderen Holzfällern im Norden. Wisst ihr, wohin sie ihn gebracht haben?', 'direct, sincere'],
+      ['villager', 'Bis Beaucroix waren wir zusammen. Von da sind die Holzfäller mit den Fuhrleuten weiter.', 'relieved'],
+      ['orrin', 'Ich kenne die Fuhrleute vom Markt in Beaucroix. Sobald das Dorf steht, gehen wir zusammen hin.', 'easy, conversational'],
+      ['villager', 'Wenn Malvors Eintreiber uns hier finden, müssen wir zurück in den Steinbruch.', 'worried, quietly'],
+      ['nelia', 'Ich lass euch nicht im Stich. Das verspreche ich euch.', 'direct, sincere'],
     ] },
-    { id: 'elder', lines: [
-      ['elder', 'Schick mir den Händler, Kind. Der redet für zwei.', 'old woman, dry'],
-      ['orrin', 'Ehrwürdige Mutter! Die Prinzessin ist zurück, und sie friert in Lindgrund.', 'grand, theatrical'],
-      ['elder', 'Das ist die Kleine vom Holzfäller. Der hat mir das Dach gemacht. Was braucht sie?', 'old woman, unimpressed'],
-      ['orrin', 'Äh. Holz. Und Leute.', 'caught out, small voice'],
-      ['elder', 'Dann sag das doch. Drei Mann und die Balken hinter der Scheune. Die Prinzessin kannst du behalten.', 'old woman, dry'],
+    { id: 'v2-collectors-come', lines: [
+      ['collector', 'Wir suchen drei Ausreißer aus dem Steinbruch. Die arbeiten doch hier für dich, oder?', 'commanding'],
+      ['nelia', 'Das stimmt. Und hier bleiben sie.', 'standing her ground'],
+      ['collector', 'Wer bist du denn, dass du dem Statthalter seine Leute wegnimmst?', 'commanding'],
+      ['orrin', 'Ihr sprecht mit König Edrians Tochter.', 'interrupting, bluffing'],
+      ['collector', 'Das soll ich dir glauben, Händler?', 'skeptical'],
+      ['orrin', 'Nelia, zeigt ihm die Zacke. Und Ihr fragt besser erst Malvor, ob Ihr Euch mit der Prinzessin anlegen sollt.', 'confident bluff'],
+      ['collector', 'Ich bring ihm lieber gleich die Zacke mit. Und die drei da auch. Vorwärts!', 'threatening, then shouting'],
     ] },
-    { id: 'smalltalk', lines: [
-      ['nelia', 'Du könntest das Rad doch reparieren.', 'casual'],
-      ['orrin', 'Könnte ich. Aber dann müsste ich ja weiter.', 'gentle'],
-      ['orrin', 'Was hat dein Vater eigentlich noch vergraben?', 'curious'],
-      ['nelia', 'Eine Axt. Und Rüben. Die Rüben hat er nie wiedergefunden.', 'deadpan'],
+    { id: 'v2-driven-off', lines: [
+      ['nelia', 'Orrin, Ihr müsst den Leuten sagen, dass ich keine Prinzessin bin.', 'direct, sincere'],
+      ['orrin', 'Ich wollte doch nur, dass der Kerl umkehrt!', 'defensive'],
+      ['villager', 'Hoheit? Können wir jetzt unsere Familien nachholen?', 'tentatively'],
+      ['nelia', 'Ja. Holt sie her.', 'direct, sincere'],
+      ['orrin', 'Soll ich’s ihnen jetzt sagen?', 'quietly, checking'],
+      ['nelia', 'Wartet, bis die Familien hier sind. Sonst trauen die sich nie aus dem Wald.', 'softly, reconsidering'],
+    ] },
+    { id: 'v2-elder-talk', lines: [
+      ['orrin', 'Nelia will Lindgrund wieder aufbauen. Könnt Ihr ihr helfen?', 'easy, conversational'],
+      ['elder', 'Ihr Vater hat mir damals das Dach gemacht. Was braucht sie?', 'warm, dignified'],
+      ['orrin', 'Holz und ein paar kräftige Leute.', 'easy, conversational'],
+      ['elder', 'Dann schick ich euch drei Leute und die Balken aus der Scheune.', 'warm, dignified'],
     ] },
   ],
 };

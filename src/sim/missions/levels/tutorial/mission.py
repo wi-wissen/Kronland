@@ -51,16 +51,16 @@ def first(kind):
 
 step("welcome",
      title={"de": "Willkommen", "en": "Welcome"},
-     de="Orrin mein Name, Händler und Kenner aller Preise. Oben siehst du deine Rohstoffe. Lass uns ein Dorf gründen!",
-     en="Orrin is the name, merchant and connoisseur of every price. Your resources are shown at the top. Let us found a village!",
+     de="Ich bin Orrin. Lass uns ein Dorf gründen! Oben siehst du, wie viel Baumaterial wir haben.",
+     en="I’m Orrin. Let’s start a village! The bar at the top shows how much building material we have.",
      hint={"ui": "topbar"})
 
 step("camera",
      ui="camera",
      next=True,
      title={"de": "Umsehen", "en": "Look around"},
-     de="Bewege die Kamera: WASD oder mittlere Maustaste ziehen, Q/E dreht, das Mausrad zoomt. Am Touchpad wischst du mit zwei Fingern. Auch ohne Maus geht es: Die Knöpfe im Rahmen der Minikarte drehen, neigen und zoomen.",
-     en="Move the camera: WASD or drag with the middle mouse button, Q/E rotates, the mouse wheel zooms. On a touchpad, swipe with two fingers. No mouse needed: the knobs in the minimap frame rotate, tilt and zoom.",
+     de="Sieh dich mit WASD um oder zieh mit der mittleren Maustaste. Mit Q und E drehst du die Kamera, mit dem Mausrad zoomst du. Am Touchpad wischst du mit zwei Fingern. Drehen, Neigen und Zoomen geht auch an der Minikarte.",
+     en="Use WASD or drag with the middle mouse button to look around. Rotate with Q and E and zoom with the wheel. On a touchpad, swipe with two fingers. The minimap controls also let you rotate, tilt and zoom.",
      hint={"ui": ["compass-toggle"]},
      touch={"de": "Ziehe mit einem Finger, um die Karte zu verschieben. Mit zwei Fingern drehst und zoomst du.", "en": "Drag with one finger to move the map. Use two fingers to rotate and zoom."})
 
@@ -197,8 +197,8 @@ step("fight",
      touch={"de": "Da sind sie! Wähle deine Truppe und Nelia und tippe auf die Räuber.", "en": "There they are! Select your troop and Nelia, then tap the bandits."},
      hint={"entity": leader})
 
-say("orrin", de="Na bitte! Ich sage es ja immer: Mit dem richtigen Lehrer wird aus jedem Holzklotz ein Fürst.",
-             en="There you go! I always say: with the right teacher, every blockhead becomes a lord.", wait=False)
+say("orrin", de="Das Dorf ist sicher. Von jetzt an kommst du auch ohne mich zurecht.",
+             en="The village is safe. You can manage without me from here.", wait=False)
 step("end",
      title={"de": "Geschafft", "en": "Well done"},
      de="Hervorragend! Du kennst jetzt die Grundlagen. Die Kampagne wartet – und mit ihr ein langer Winter.",

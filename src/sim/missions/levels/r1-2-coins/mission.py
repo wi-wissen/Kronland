@@ -95,8 +95,8 @@ def slope():
     objective("slope", top,
               de="Bring Nelia im Zickzack den Hang hinauf: eine Schleife, in der mehrere Befehle stehen.",
               en="Bring Nelia up the slope in a zigzag: a loop with several commands inside.")
-    say("nelia", de="Hinter den Bäumen geht es bergauf. Von dort oben sieht man weit – ein guter Platz, um auf die beiden zu warten. Durchs Dickicht geht es nur im Zickzack: ein Schritt nach Osten, einer nach Norden, immer wieder.",
-                 en="Behind the trees the land climbs. From up there you can see far – a good place to wait for the two of them. Through the thicket there is only a zigzag: one step east, one north, again and again.", wait=False)
+    say("nelia", de="Oben am Hang kann ich auf die beiden warten. Ich muss im Zickzack zwischen den Bäumen durch.",
+                 en="I can wait for them at the top of the hill. I’ll have to zigzag through the trees.", wait=False)
     while objective_status("slope") != "done":
         wait_until(lambda: objective_status("slope") == "done" or (program.runs > seen and program.status in ENDED))
         seen = program.runs
@@ -112,8 +112,8 @@ def slope():
     # Der Beutel am Ziel wird aufgehoben: genug Taler für ein Zeichen am Lagerplatz
     remove(purse)
     give(HUMAN, gold=-stock("gold") + len(RING))
-    say("nelia", de=f"Ein alter Lagerplatz, der Holzstoß liegt noch da. Und im Schnee ein Beutel – den hat wohl ein Händler verloren. {len(RING)} Taler sind drin!",
-                 en=f"An old campsite, the woodpile is still here. And a purse in the snow – some merchant must have lost it. There are {len(RING)} coins in it!", wait=False)
+    say("nelia", de=f"Hier am Holzstoß liegt ein Beutel mit {len(RING)} Talern. Damit kann ich den Platz markieren.",
+                 en=f"There’s a purse with {len(RING)} coins by the woodpile. I can use them to mark the spot.", wait=False)
 
 
 def ring_done():
@@ -128,8 +128,8 @@ def fire():
     objective("fire", ring_done,
               de=f"Leg ein Rechteck aus Talern um den Holzstoß: auf jede der {RING_WORDS[0]} Kacheln rundherum einen.",
               en=f"Lay a rectangle of coins around the woodpile: one on each of the {RING_WORDS[1]} tiles around it.")
-    say("nelia", de=f"Hier warte ich. Damit Hedda und Ilse den Platz im Dunkeln nicht verfehlen: ein Rechteck aus {RING_WORDS[0]} Talern rund um den Holzstoß – vier gleiche Seiten.",
-                 en=f"I will wait here. So that Hedda and Ilse do not miss the place in the dark: a rectangle of {RING_WORDS[1]} coins around the woodpile – four equal sides.", wait=False)
+    say("nelia", de=f"Ich lege die {RING_WORDS[0]} Taler im Quadrat um den Holzstoß. Das sehen die beiden bestimmt.",
+                 en=f"I’ll lay the {RING_WORDS[1]} coins in a square around the woodpile. They’re bound to see that.", wait=False)
     while not ring_done():
         runs = program.runs
         wait_until(lambda: ring_done() or (program.runs > runs and program.status in ENDED))
@@ -156,8 +156,8 @@ def story():
     # Umschalter und „Prüfen“ starten eine Welt bei einer Etappe (world.stage): world.py hat sie schon vorbereitet
     camera.jump_to(place("view"))
     if first == 0 and world.stage is None:
-        say("maid", de="Lauf, Nelia! Ilse und ich kommen heute Nacht nach, wenn der Aufseher schläft. Bis dahin hat der Wind deine Spur verweht – leg uns Taler in den Schnee, die glänzen auch im Mondlicht. Hier, mein Erspartes und mein Programm.",
-                    en="Run, Nelia! Ilse and I will follow tonight, when the overseer is asleep. By then the wind will have blown your tracks away – put coins in the snow for us, they glitter even in moonlight. Here, my savings and my program.", wait=False)
+        say("maid", de="Nimm meine Taler, Nelia. Der Wind verweht deine Spuren, aber die Taler sehen wir auch bei Mondlicht.",
+                    en="Take my coins, Nelia. The wind will cover your tracks, but we can see the coins by moonlight.", wait=False)
     if first == 0:
         program.load(PROGRAM)
         predict()

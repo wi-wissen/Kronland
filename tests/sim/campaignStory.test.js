@@ -100,8 +100,8 @@ describe('Decisions carry over to the finale', () => {
     expect(yes.more).toBe(2);
     expect(no.more).toBe(0);
     expect(yes.sim.mission.tributeDef('scholars').cost.gold).toBeLessThan(no.sim.mission.tributeDef('scholars').cost.gold);
-    expect(said(yes.sim, 'Kollege! Wir haben gehört')).toBeGreaterThanOrEqual(0);
-    expect(said(no.sim, 'Die haben wir verhauen')).toBeGreaterThanOrEqual(0);
+    expect(said(yes.sim, 'Orrin, du hast uns damals')).toBeGreaterThanOrEqual(0);
+    expect(said(no.sim, 'Wir haben ihr Lager gestürmt')).toBeGreaterThanOrEqual(0);
     expect(yes.sim.hash()).not.toBe(no.sim.hash());
   });
 

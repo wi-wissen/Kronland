@@ -70,7 +70,7 @@ export const BARKS = {
   },
   orrin: {
     alarm: [t('Hilfe, man will mir ans Leder!', 'Help, they are after my hide!')],
-    select: [t('Meine Prinzessin?', 'My princess?'), t('Ein gutes Geschäft in Sicht?', 'A good bargain in sight?')],
+    select: [t('Ein gutes Geschäft in Sicht?', 'A good bargain in sight?')],
     move: [t('Bei allen Märkten, meine Füße!', 'By all the markets, my feet!'), t('Wenn’s denn sein muss.', 'If it must be.')],
     attack: [t('Ich bin Händler, kein Krieger!', 'I’m a merchant, not a warrior!'), t('Das kostet extra!', 'That costs extra!')],
   },

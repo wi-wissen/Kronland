@@ -45,15 +45,39 @@ describe('Campaign: setup and texts', () => {
     let at = null;
     until(sim, () => { if (at === null && serfs() === 3) at = sim.mission.state.messages.at(-1)?.text.de; return objective(sim, 'wood').status !== 'hidden'; }, 3000);
     const texts = sim.mission.uiState(sim).messages.map((m) => m.text.de);
-    const find = texts.findIndex((x) => x.startsWith('Vaters Handschuh'));
+    const find = texts.findIndex((x) => x.startsWith('Was meint Ihr, reicht das'));
     expect(find).toBeGreaterThanOrEqual(0);
-    expect(texts.slice(find).length).toBe(14); // nothing lost, nothing in between
-    expect(texts[find + 1]).toMatch(/^Halt es mal ins Licht/);
-    expect(texts.at(-1)).toMatch(/^So, drei Paar Hände/);
-    // the three serfs come back with the cheering villager (after the princess is proclaimed)
-    expect(at).toMatch(/^Eine Prinzessin\?/);
+    expect(texts.slice(find).length).toBe(8); // nothing lost, nothing in between
+    expect(texts[find + 1]).toMatch(/^Mädchen, wisst Ihr/);
+    expect(texts.at(-1)).toMatch(/^Das müssen wir selber bauen/);
+    expect(texts[find + 3]).toMatch(/fünf Zacken der Königskrone/);
+    expect(texts.join(' ')).not.toContain('Prinzessin');
+    // The fugitives come down when Nelia calls them. The story of the princess comes later.
+    expect(at).toMatch(/^Und, Nelia/);
     // every line is a script line: the dialogue box shows it for its time (dur), lines of a conversation never mix
-    expect(sim.mission.state.messages.slice(-14).every((m) => m.dur > 0)).toBe(true);
+    expect(sim.mission.state.messages.slice(-8).every((m) => m.dur > 0)).toBe(true);
+  });
+
+  it('mission 1: the narrator explains the crown, then the collectors provoke Orrin’s bluff before combat', async () => {
+    const { MissionBot } = await import('./missionBot.js');
+    const sim = createMissionSim('c1');
+    const bot = new MissionBot(sim, {});
+    const lines = new Map();
+    for (let i = 0; i < 20000 && !refIds(sim, 'collectors').length; i++) {
+      bot.update();
+      sim.step();
+      for (const m of sim.mission.state.messages) lines.set(m.seq, m);
+    }
+    const dialogue = [...lines.values()].filter((m) => m.speaker);
+    const at = (phrase) => dialogue.findIndex((m) => m.text.de.includes(phrase));
+    expect(dialogue.slice(0, 3).map((m) => m.speaker)).toEqual(['narrator', 'narrator', 'narrator']);
+    expect(at('vor fünf Jahren')).toBe(0);
+    expect(at('Krone wieder zusammenfügt')).toBe(1);
+    expect(at('Statthalter Malvor')).toBe(2);
+    expect(at('drei Ausreißer')).toBeGreaterThan(at('Und, Nelia'));
+    expect(at('Prinzessin')).toBeGreaterThan(at('drei Ausreißer'));
+    expect(dialogue[at('Prinzessin')].speaker).toBe('orrin');
+    expect(refIds(sim, 'collectors')).toHaveLength(2);
   });
 
   it('the guard at the weatherworks speaks with the collector\'s voice and portrait', async () => {

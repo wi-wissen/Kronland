@@ -15,21 +15,21 @@
     "en": "Set up a market and get the second shard – with thalers or with swords."
   },
   "briefing": {
-    "de": "Beaucroix lebt vom Flusshandel. Die Stände sind voll, nur Korn ist knapp: Malvors Leute kaufen alles auf. Nelia will wissen, wohin sie ihren Vater gebracht haben. Orrin will wissen, wo die zweite Zacke steckt. Beides hört man auf dem Markt, und dort redet nur, wer etwas zu tauschen hat.",
-    "en": "Beaucroix lives on river trade. The stalls are full, only grain is scarce: Malvor’s people buy up every sack. Nelia wants to know where they have taken her father. Orrin wants to know where the second shard has got to. Both can be heard at the market, where nobody talks to you unless you have something to trade."
+    "de": "In Beaucroix sucht Nelia die Fuhrleute, die ihren Vater nach Norden gebracht haben. Bau ein Lager und erweitere es zum Marktplatz, damit sie bei dir abladen.",
+    "en": "In Beaucroix, Nelia is looking for the carters who took her father north. Build a storehouse and upgrade it to a marketplace so they can unload there."
   },
   "victoryText": {
     "de": "Die zweite Zacke ist euer, und in Beaucroix steht euer Marktplatz.",
     "en": "The second shard is yours, and your marketplace stands in Beaucroix."
   },
   "debrief": {
-    "de": "Der Räuberhauptmann zählt die Taler zweimal. Danach wird er gesprächig: „Einen Holzfäller sucht ihr? Die Holzfäller sind alle im Norden, hinter Hagenfurt. Da steht ein altes Wetterwerk, das frisst Holz ohne Ende. Malvor hat es wieder angeworfen. Oder dachtet ihr, der Winter kommt von allein?“ Orrin sagt zum ersten Mal seit Tagen nichts. Nelia packt.",
-    "en": "The robber chief counts the thalers twice. Then he gets chatty: “A woodcutter, is it? The woodcutters are all up north, past Hagenfurt. There’s an old weatherworks there, eats wood like nobody’s business. Malvor’s got it running again. Or did you think this winter came by itself?” For the first time in days Orrin says nothing. Nelia packs."
+    "de": "Der Räuberhauptmann zählt die Taler zweimal. Dann verrät er, wohin er die Schlitten verfolgt hat. Hinter Hagenfurt heizen die Holzfäller ein altes Wetterwerk. Seit fünf Jahren lässt Malvor es dort schneien.",
+    "en": "The bandit captain counts the thalers twice. Then he tells Nelia where he followed the sledges. Beyond Hagenfurt, the woodcutters are feeding an ancient weatherworks. Malvor has been making it snow for five years."
   },
   "debriefs": {
     "stormed": {
-      "de": "Der gefangene Räuber will nur noch weg, und dafür redet er: „Einen Holzfäller sucht ihr? Die Holzfäller sind alle im Norden, hinter Hagenfurt. Da steht ein altes Wetterwerk, das frisst Holz ohne Ende. Malvor hat es wieder angeworfen. Oder dachtet ihr, der Winter kommt von allein?“ Orrin sagt zum ersten Mal seit Tagen nichts. Nelia packt.",
-      "en": "The captured robber just wants to leave, so he talks: “A woodcutter, is it? The woodcutters are all up north, past Hagenfurt. There’s an old weatherworks there, eats wood like nobody’s business. Malvor’s got it running again. Or did you think this winter came by itself?” For the first time in days Orrin says nothing. Nelia packs."
+      "de": "Der gefangene Räuber verrät, wohin er die Schlitten verfolgt hat. Hinter Hagenfurt heizen die Holzfäller ein altes Wetterwerk. Seit fünf Jahren lässt Malvor es dort schneien.",
+      "en": "The captured robber tells Nelia where he followed the sledges. Beyond Hagenfurt, the woodcutters are feeding an ancient weatherworks. Malvor has been making it snow for five years."
     }
   },
   "defeatText": {

@@ -46,8 +46,8 @@ def hedge():
     objective("hedge", lambda: nelia.is_at(place("ruin_end")),
               de="Ändere around_ruin(): Nelia soll rechts herum um die Trümmer gehen. Die drei Aufrufe unten bleiben gleich.",
               en="Change around_ruin(): Nelia should go round the right of the rubble. The three calls below stay the same.")
-    say("orrin", de="Jetzt der Rest der Ruine. Aber Vorsicht: Ab hier ist die Nordseite mit Dornen zugewachsen. Der Schlenker muss diesmal rechts herum, südlich an den Trümmern vorbei.",
-                 en="Now the rest of the ruin. But careful: from here on the north side is overgrown with thorns. This time the swerve has to go round the right, south past the rubble.", wait=False)
+    say("orrin", de="Vorsicht, da vorn wachsen Dornen! Geht diesmal rechts um die Balken herum.",
+                 en="Watch out for those thorns! Go round the beams on the right this time.", wait=False)
     while not nelia.is_at(place("ruin_end")):
         runs = program.runs
         wait_until(lambda: nelia.is_at(place("ruin_end")) or (program.runs > runs and program.status in ENDED))
@@ -70,8 +70,8 @@ def coins(fly):
         camera.fly_to(place("view_road"), seconds=1.5)
     say("orrin", de="Da vorn liegen sie, links und rechts vom Weg, bis zum Waldrand. Von dort bin ich gekommen.",
                  en="There they are, left and right of the path, all the way to the forest edge. That is where I came from.", wait=False)
-    say("nelia", de="Ich weiß. Ein paar von deinen Talern habe ich unterwegs schon gezählt.",
-                 en="I know. I already counted a few of your coins on my way.", wait=False)
+    say("nelia", de="Ich seh sie. Hoffentlich liegen nicht noch mehr im Wald.",
+                 en="I see them. I hope there aren’t more in the woods.", wait=False)
     # Warten, bis „Prüfen“ die Etappe in allen Welten gelöst hat; nach jedem Lauf ein Tipp
     while objective_status("coins") != "done":
         wait_until(lambda: objective_status("coins") == "done" or (program.runs > seen and program.status in ENDED))
@@ -93,8 +93,8 @@ def coins(fly):
         for c in items("coin"):
             remove_item(c[0], c[1])
             give(HUMAN, gold=1)
-    say("orrin", de="Alle Taler wieder da! Mit dir als Partnerin, Mädchen, werden wir beide reich.",
-                 en="All my coins are back! With you as a partner, girl, we will both get rich.")
+    say("orrin", de="Da sind ja meine Taler! Danke, Nelia. Jetzt muss ich erst mal den Beutel flicken.",
+                 en="There are my coins! Thank you, Nelia. I’d better mend that purse.")
 
 
 @on_start
@@ -104,10 +104,12 @@ def story():
     camera.jump_to(place("view_road") if first == 2 else place("view_ruin"))
     if first == 0:
         if world.stage is None:
-            say("orrin", de="Orrin, Händler in Bändern, Knöpfen und guten Ratschlägen. Meine Geldkatze hat ein Loch – hinter der Ruine dort liegen meine Taler an der Straße. Holst du sie mir, Mädchen?",
-                         en="Orrin, merchant of ribbons, buttons and good advice. My purse has a hole – beyond that ruin my coins lie along the road. Will you fetch them for me, girl?")
-            say("orrin", de="Die Balken der eingestürzten Häuser liegen quer über der Straße. Um jeden Haufen geht es mit demselben Schlenker. Den habe ich mir als Funktion aufgeschrieben.",
-                         en="The beams of the collapsed houses lie right across the road. The same swerve gets you round every heap. I wrote it down as a function.")
+            say("orrin", de="Könnt Ihr mir helfen? Mein Beutel hat ein Loch. Ich hab die halbe Tageskasse auf der Straße verloren.",
+                         en="Could you help me? There’s a hole in my purse. I lost half the day’s takings on the road.")
+            say("nelia", de="Dann seh ich hinter der Ruine nach. Wisst Ihr, wie ich an den Balken vorbeikomme?",
+                         en="I’ll look beyond the ruin. Do you know how to get past the beams?")
+            say("orrin", de="Ja, der Umweg ist jedes Mal derselbe. Ich hab ihn Euch aufgeschrieben.",
+                         en="Yes, it’s the same detour every time. I’ve written it down for you.")
         program.load(PROGRAM)
         predict()
     if first <= 1:

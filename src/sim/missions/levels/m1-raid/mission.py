@@ -2,11 +2,11 @@
 def intro():
     camera.fly_to(place("camp"), seconds=3)
     reveal(place("camp"), seconds=20)
-    say("kunz", de="Seht ihr die Feuer im Wald? Das ist mein Lager – Kunz der Rote. Bald holen wir uns eure Vorräte!",
-                en="Do you see the fires in the forest? That is my camp – Kunz the Red. Soon we will take your supplies!")
+    say("kunz", de="Los, Männer! Auf dem Hof gibt’s Vorräte für den ganzen Winter.",
+                en="Come on, men! That farm has enough food to last us all winter.")
     camera.fly_to(hq(), seconds=2)
-    say("nelia", de="Wir brauchen eine Kaserne und mindestens drei Trupps. Dann räuchern wir das Lager aus.",
-                 en="We need a barracks and at least three troops. Then we smoke out the camp.")
+    say("nelia", de="Wir müssen den Hof verteidigen. Bau eine Kaserne und bilde drei Trupps aus.",
+                 en="We must defend the farm. Build barracks and train three squads.")
     objective("barracks", lambda: count("barracks") >= 1,
               de="Baue eine Kaserne",
               en="Build a barracks")
