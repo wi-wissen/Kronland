@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { createMissionSim } from '../../src/sim/missions/runtime.js';
 import { StageSnapshot, stageKey } from '../../src/sim/stage.js';
 import { getMission, getScenario } from '../../src/sim/missions/registry.js';
+import { scenarioLines } from '../../src/sim/scripting/outline.js';
 import { checkProgram } from '../../src/sim/check.js';
 import { tileKind } from '../../src/sim/systems/ground.js';
 import { refExample } from '../../src/ui/script/reference.js';
@@ -51,6 +52,13 @@ const SIMPLE_EXIT = PATH.replace('"clearing"', '"exit"');
 const RIGHT_HAND = (lang) => refExample('thicket', lang);
 
 describe('I.M "Heimweg durchs Unterholz": one forest per world', () => {
+  it('ends with the same exchange as the opening of Lindgrund in both languages', () => {
+    const home = scenarioLines(getScenario('r1-m')).slice(-2);
+    const opening = scenarioLines(getScenario('c1')).slice(0, 2);
+    expect(home.map((l) => l.speaker)).toEqual(['nelia', 'stranger']);
+    expect(home.map((l) => l.text)).toEqual(opening.map((l) => l.text));
+  });
+
   it('has three worlds, each a complete forest map without cliff walls and without sections', () => {
     expect(getScenario('r1-m').worlds.map((w) => w.id)).toEqual(WORLDS);
     const plans = new Set();

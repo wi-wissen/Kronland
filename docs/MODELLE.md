@@ -687,23 +687,25 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
   werden aber mit dem Platz skaliert. Zerstörte Gebäude rauchen, bis die Ruine verschwindet; Siedlungsplätze und Grundmauern in Missionen nicht.
 
 ### Händlerkarren (`sculpt/cart/`)
-Orrins Karren (`cart.glb`, `cart.lod1.glb`, `cart.lod2.glb`), reine Zierde: Wegpunkt einer Mission mit `"model": "cart"` in `landmarks` (Kapitel 1).
+Orrins Karren, reine Zierde: Wegpunkt einer Mission in `landmarks`. Zwei Modelle mit je drei Stufen: `"model": "cartBroken"` (`cart_broken*.glb`, Kapitel 1)
+mit gebrochenem Rad auf der Seite von Fass und Säcken – Lücke in der Felge, zwei Speichen ab, eine angebrochen, der Reifen aufgesprungen, Bruchstücke am
+Boden, der Karren neigt sich um 3,5° –, und `"model": "cart"` (`cart*.glb`, Kapitel 5), repariert mit zwei heilen Rädern.
 Vollständig per Programm gebaut und bemalt, mit dem Baukasten der Gebäude (`buildings/new/_base/blib`):
 - `paints.py` Farben (Felgen, Reifen, Dauben, Plane mit Flicken und Knopf-Zeichen, Bänder, Knöpfe), `cart.py` Form, Stufen, gebackene Farbe,
   Relief und Lichtmaske (nur die Laterne leuchtet), `pack.mjs` packt nach GLB (Meshopt, WebP). `build.sh` macht alles in unter einer Minute und
-  kopiert nach `public/models/buildings/`: `PY=<python> scripts/asset-gen/sculpt/cart/build.sh` (Python mit numpy, scipy, numba, pillow, xatlas, trimesh,
+  kopiert nach `public/models/buildings/`: `PY=<python> scripts/asset-gen/sculpt/cart/build.sh [broken]` (Python mit numpy, scipy, numba, pillow, xatlas, trimesh,
   embreex). `cart.py draft` zeigt nur die Form, `quick` backt grob.
 - Maße in Kacheln, Mitte des Karrens im Ursprung, Boden y = 0, Deichsel nach +x. Ein Netz, ein Material (ein Zeichenaufruf).
 
-| Stufe | Dreiecke | Datei | Textur |
+| Stufe | Dreiecke heil / gebrochen | Datei heil / gebrochen | Textur |
 |---|---|---|---|
-| Original | 8.168 | 298 KB | 1024 Farbe und Relief, 256 Maske |
-| lod1 (ab ~24 Kacheln, niedrig ~16) | 4.211 | 59 KB | die des Originals |
-| lod2 (ab ~45 Kacheln) | 1.905 | 45 KB | eigene 256er |
+| Original | 8.168 / 8.874 | 298 / 315 KB | 1024 Farbe und Relief, 256 Maske |
+| lod1 (ab ~24 Kacheln, niedrig ~16) | 4.211 / 4.423 | 59 / 68 KB | die des Originals |
+| lod2 (ab ~45 Kacheln) | 1.905 / 2.009 | 45 / 48 KB | eigene 256er |
 
-Im Spiel (`src/render/cart.js`): geladen nur, wenn die Mission einen Karren hat; bis dahin steht ein einfacher Platzhalter aus dem Code da. Material, Schnee
-und Nebel wie bei den Häusern. Unter der Plane und auf der Theke liegt kein Schnee (`sheltered`, je zusammenhängendem Stück). Ringsum bleiben
-Büsche und Gras weg (`clearCart`).
+Im Spiel (`src/render/cart.js`): jedes Modell nur geladen, wenn die Mission es hat; bis dahin steht ein einfacher Platzhalter aus dem Code da. Material, Schnee
+und Nebel wie bei den Häusern. Unter der Plane und auf der Theke liegt kein Schnee (`sheltered`, je zusammenhängendem Stück), ebenso auf dem gebrochenen Rad und seinen Teilen – im Weiß wären sie sonst nicht zu sehen. Ringsum bleiben
+Büsche und Gras weg (`clearCart`); der Karren folgt der Neigung des Bodens.
 
 ### Bergwerke in der Landschaft
 

@@ -1541,7 +1541,9 @@ export class Engine {
       this.camFly = { fx: rig.target.x, fz: rig.target.z, tx: pos.x, tz: pos.z, fd: rig.dist, td, view: v && (v.yaw !== rig.yaw || v.pitch !== rig.pitch) ? { fy: rig.yaw, dy: angleDelta(rig.yaw, v.yaw), fp: rig.pitch, tp: v.pitch } : null, t0: performance.now(), ms: DIALOG_FLY_MS };
       return;
     }
-    // no (visible) speaker any more: back after a short pause – if the next sentence follows right away, it stays
+    // a speaker out of sight in the middle of a conversation: stay, instead of swinging back and forth between the lines
+    if (msg) return;
+    // conversation over: back after a short pause – if the next sentence follows right away, it stays
     const back = this.dialogCam;
     if (!back) return;
     this.dialogCamBack = setTimeout(() => {
@@ -1549,7 +1551,7 @@ export class Engine {
       if (back.taken || this.camFly) return;
       const view = back.yaw === undefined ? null : { fy: rig.yaw, dy: angleDelta(rig.yaw, back.yaw), fp: rig.pitch, tp: back.pitch };
       this.camFly = { fx: rig.target.x, fz: rig.target.z, tx: back.x, tz: back.z, fd: rig.dist, td: back.dist, view, t0: performance.now(), ms: DIALOG_FLY_MS };
-    }, msg ? 0 : DIALOG_BACK_MS);
+    }, DIALOG_BACK_MS);
   }
 
   /** Other figures around the speaker: as obstacles, and the nearest hero or talk figure as the one spoken to. */

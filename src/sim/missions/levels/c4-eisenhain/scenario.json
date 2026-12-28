@@ -23,18 +23,12 @@
     "en": "The siege is broken. Eisenhain is free."
   },
   "debrief": {
-    "de": "Mit dem Eisen aus den Gruben kann Nelia nun Hrimgars Pläne nutzen. Drei Zacken hat sie schon. Der Bergmeister weiß, wo die vierte liegt. Die Leute von Erlenhof in Morvale halten sie vor Malvor verborgen.",
-    "en": "With iron from the mines Nelia can put Hrimgar’s plans to use. She has three shards. The mine master knows where to find the fourth. The people of Alderfarm in Morvale are hiding it from Malvor."
+    "de": "Eisenhain liefert das Eisen für die kleine Anlage. Für den Weg zum Schloss braucht Nelia noch Leute. Der Bergmeister schickt sie nach Morvale. Dort haben drei Dörfer der vermeintlichen Prinzessin Hilfe zugesagt. Eines davon, Erlenhof, verwahrt die vierte Zacke.",
+    "en": "Eisenhain will supply the iron for the small plant. Nelia still needs people to help her reach the castle. The mine master directs her to Morvale. Three villages there have promised help to the woman they believe to be the princess. One of them, Alderfarm, holds the fourth shard."
   },
   "defeatText": {
     "de": "Euer Lager ist gefallen.",
     "en": "Your camp has fallen."
-  },
-  "defeatTexts": {
-    "hq": {
-      "de": "Euer Lager ist gefallen. Eisenhain bleibt belagert.",
-      "en": "Your camp has fallen. Eisenhain stays besieged."
-    }
   },
   "world": {
     "base": "generate",

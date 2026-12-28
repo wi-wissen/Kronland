@@ -64,7 +64,7 @@ und greifen an, sobald Feinde näher als `r` + 3 Kacheln kommen, danach kehren s
 Gebäude bekommen sie mit `place_building("moorbrook", …)`, Freundschaft mit `set_diplomacy()`.
 
 Weitere Felder: `available` (schrittweise Freischaltung, unten), `shafts` (Grubenplätze nur für diese Rohstoffe),
-`landmarks` (Wahrzeichen, nur Darstellung: Grundmauern eines Gebäudes oder Orrins Karren, `model: "cart"`, an einem Ort), `weatherCycle` (Wetterfolge in
+`landmarks` (Wahrzeichen, nur Darstellung: Grundmauern eines Gebäudes oder Orrins Karren, `model: "cartBroken"` mit gebrochenem Rad (Kapitel 1) oder `"cart"` heil (Kapitel 5), an einem Ort), `weatherCycle` (Wetterfolge in
 Takten), `world.fog`/`world.vision`, `noDefeat` (Tutorial), Texte `briefing`, `victoryText`, `debrief`,
 `defeatTexts` und `debriefs` je Grund. Alle sichtbaren Texte sind zweisprachig `{ de, en }`, im Code `de=`/`en=`.
 

@@ -80,7 +80,7 @@ export const OWN_BUILDING_ZERO = new Set([
   'stonemason', 'stonemason2', 'storehouse', 'storehouse2', 'sulfur_mine', 'sulfur_mine2', 'sulfur_mine3',
   'university', 'university2', 'village', 'village2', 'village3',
   'house', 'house2', 'house3', 'clock', 'fountain', 'statue', 'windwheel', 'weather_tower', 'weather_plant', 'bandit_camp',
-  'house_ruin', 'village_ruin', 'campfire', 'cart',
+  'house_ruin', 'village_ruin', 'campfire', 'cart', 'cart_broken',
 ]);
 /** @param {string|null} asset */
 export const ownBuildingZero = (asset) => !!asset && OWN_BUILDING_ZERO.has(bareName(asset));

@@ -37,7 +37,7 @@ import { figureRole } from './variants.js';
 import { LevelModels } from './levelModels.js';
 import { cloneMaterial, sharedModelMaterials } from './models.js';
 import { setPeek } from './peek.js';
-import { CART_ASSET, CART_LOD_SCALE, cartModel } from './cart.js';
+import { CART_ASSETS, CART_LOD_SCALE, cartModel } from './cart.js';
 import { playerHex } from './playerColors.js';
 import { WorkPlaces, placeSpot } from './workSpots.js';
 import { rubble } from './cliff.js';
@@ -1553,26 +1553,27 @@ export class Renderer {
   }
 
   /**
-   * Landmark of the mission (rendering only): Orrin's cart (`cart`, middle on tile `at`) or foundations of a building (`ruin` with `building`, top left corner
+   * Landmark of the mission (rendering only): Orrin's cart (`cart`, or `cartBroken` with a broken wheel; middle on tile `at`) or foundations of a building (`ruin` with `building`, top left corner
    * at `at`; disappear as soon as something is built there).
    * Visible as soon as the place is explored.
    * @param {Array<{model:string, building?:string|null, at:{x:number,y:number}}>|null} list
    */
   syncLandmarks(list, fog, map) {
     // own ruin model or cart reloaded → rebuild once
-    const loaded = [...Object.values(RUIN_ASSETS), CART_ASSET].map((f) => (hasAsset(`buildings/${f}`) ? 1 : 0)).join('');
+    const loaded = [...Object.values(RUIN_ASSETS), ...Object.values(CART_ASSETS)].map((f) => (hasAsset(`buildings/${f}`) ? 1 : 0)).join('');
     const key = list?.length ? list.map((l) => `${l.model}@${l.at.x},${l.at.y}`).join(';') + loaded : '';
     if (key !== this.landmarkKey) {
       for (const g of this.landmarks ?? []) this.scene.remove(g.mesh);
       this.landmarks = [];
       this.landmarkKey = key;
       for (const l of list ?? []) {
-        if (l.model === 'cart') {
-          const mesh = cartModel();
+        if (Object.hasOwn(CART_ASSETS, l.model)) {
+          const mesh = cartModel(l.model);
           snowObject(mesh);
           patchFogTree(mesh);
           mesh.position.set(l.at.x + 0.5, this.terrain.heightAt(l.at.x + 0.5, l.at.y + 0.5), l.at.y + 0.5);
-          mesh.rotation.y = CART_YAW;
+          // it follows the slope, otherwise legs, wheels and what lies beside it would hang in the air downhill
+          mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), this.groundNormal(l.at.x + 0.5, l.at.y + 0.5, 0.8, 1)).multiply(tmpQ.setFromAxisAngle(new THREE.Vector3(0, 1, 0), CART_YAW));
           this.scene.add(mesh);
           this.clearCart(l.at);
           this.landmarks.push({ mesh, x: l.at.x + 0.5, z: l.at.y + 0.5, foot: l.at, lodScale: CART_LOD_SCALE });

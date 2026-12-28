@@ -545,7 +545,7 @@ const SPEAKER_PORTRAITS = new Set(['elder', 'elderErlenhof', 'villager', 'collec
 export function speakerPortrait(id) {
   if (!id) return null;
   if (PORTRAITS[`hero-${id}`]) return PORTRAITS[`hero-${id}`];
-  const sp = { kunz: 'bandit', guard: 'collector', father: 'prisoner', elderNeighbor: 'elder' }[id] ?? id;
+  const sp = { kunz: 'bandit', robber: 'prisoner', guard: 'collector', father: 'prisoner', elderNeighbor: 'elder' }[id] ?? id;
   return SPEAKER_PORTRAITS.has(sp) ? `portraits/sp-${sp}.webp` : null;
 }
 

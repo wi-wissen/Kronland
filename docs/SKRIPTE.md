@@ -126,6 +126,7 @@ diplomacy(HUMAN, ENEMY)            # "allied", "neutral" oder "hostile"
 say("nelia", de="Da hinten!", en="Over there!")   # zweisprachig oder ein Text; wartet, bis die Zeile vorbei ist
 say("orrin", de="…", en="…", wait=False)          # nur einreihen, sofort weiter
 say("taran", de="Dort!", en="There!", look=place("camp"))   # Kamera zeigt während der Zeile den Ort statt den Sprecher
+                                                  # ohne sichtbare Figur bleibt sie mitten im Gespräch stehen; Besucher kurz mit npc(…) aufstellen
 step("farm", until=lambda: count("farm", placed=True) >= 1, de=…, en=…, hint={"ui": "build-farm"})   # Tutorial-Schritt
 camera.fly_to(place("camp"), seconds=3)   camera.jump_to(nelia)   reveal(ort)   message(de=…, en=…)
 objective("homes", lambda: (count("residence"), 2), de="Baue 2 Wohnhäuser", en="Build 2 residences")
