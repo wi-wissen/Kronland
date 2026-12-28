@@ -108,5 +108,8 @@ export default {
       ['nelia', 'Und?', 'direct, sincere'],
       ['elderErlenhof', 'Der Tochter vom Holzfäller. Hier, nimm sie.', 'affectionate'],
     ] },
+    { id: 'v5-wrong-hero', lines: [
+      ['elderErlenhof', 'Nelia soll selbst kommen.', 'dignified, firm'],
+    ] },
   ],
 };

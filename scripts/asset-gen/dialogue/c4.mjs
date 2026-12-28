@@ -52,5 +52,8 @@ export default {
       ['orrin', 'Unkraut.', 'dismissive'],
       ['nelia', 'Grünes Unkraut, Orrin.', 'quiet, full of hope'],
     ] },
+    { id: 'v5-wrong-hero', lines: [
+      ['miner', 'Die Prinzessin soll selbst kommen.', 'plainspoken, wary'],
+    ] },
   ],
 };

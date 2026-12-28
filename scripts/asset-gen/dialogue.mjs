@@ -30,7 +30,7 @@ const VOICES = {
   nelia: 'cgSgspJ2msm6clMCkdW9', orrin: 'JBFqnCBsd6RMkjVDRZzb', taran: 'nPczCjzI2devNBz1zQrb', malvor: 'cjVigY5qzO86Huf0OWal',
   villager: 'XrExE9yKIg1WjnnlVkGX', elder: 'pFZP5JQG7iQjIQuC4Bku', collector: 'SOYHLrjzK2X1ezoPC6cr', prisoner: 'CwhRBWXzGAHq8TQ4Fs17',
   merchant: 'pNInz6obpgDQGcFmaJgB', bandit: 'N2lVS1w4EtoT3dr4eOWO', miner: 'pqHfZKP75CvOlQylNhV4', herald: 'onwK4e9ZLuTAKqWW03F9',
-  scholar: 'Xb7hH8MSUJpSbSDYk0k2',
+  scholar: 'Xb7hH8MSUJpSbSDYk0k2', serf: 'bIHbv24MWmeRgasZH58o', serfF: 'EXAVITQu4vr4xnSDxMaL',
 };
 /** Silence kept before and after a line (s). */
 const LEAD = 0.05, TAIL = 0.15;

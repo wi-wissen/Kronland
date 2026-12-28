@@ -64,5 +64,8 @@ export default {
       ['orrin', 'Holz und ein paar kräftige Leute.', 'easy, conversational'],
       ['elderNeighbor', 'Dann schick ich euch drei Leute und die Balken aus der Scheune.', 'warm, dignified'],
     ] },
+    { id: 'v5-wrong-hero', lines: [
+      ['elderNeighbor', 'Schick mir den Händler, Kind. Der redet für zwei.', 'dignified, dry'],
+    ] },
   ],
 };

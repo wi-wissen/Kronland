@@ -48,5 +48,8 @@ export default {
     { id: 'v2-raids', lines: [
       ['bandit', 'Holt euch, was die Prinzessin hortet!', 'roaring, attacking'],
     ] },
+    { id: 'v5-wrong-hero', lines: [
+      ['merchant', 'Ich warte auf Orrin. Er schuldet mir etwas.', 'gruff, impatient'],
+    ] },
   ],
 };
