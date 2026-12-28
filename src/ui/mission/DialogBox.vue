@@ -28,8 +28,6 @@ const WORD_LEAD = 0.06;
 const NEXT_LEAD = 0.3;
 /** Longest recording; the box stays this long after a line that no other follows */
 const MAX_VOICE_MS = 20000, LINGER_MS = 900;
-/** A voice that ends faster than this per letter never spoke (file missing, no speech output): time to read instead */
-const MIN_VOICE_MS = 25;
 /** A recording that has not started by then waits for the first tap: the line is bright until it does */
 const START_MS = 500;
 
@@ -102,13 +100,13 @@ export default {
       const silent = this.current.dur ? (this.current.dur * 100) / Math.max(0.25, this.speed) : Math.min(SHOW_MS, 6000 + len * 45);
       const t0 = performance.now();
       const voiced = speak(this.current, this.lang, {
-        onEnd: () => {
-          const took = performance.now() - t0;
-          if (this.current?.seq !== seq || took >= len * MIN_VOICE_MS) { this.finish(seq); return; }
+        onEnd: (spoken) => {
+          if (this.current?.seq !== seq || spoken) { this.finish(seq); return; }
+          // the file is missing and the browser does not speak either: time to read
           this.stopWords();
           clearTimeout(this.timer);
           this.timerFor = seq;
-          this.timer = setTimeout(() => this.finish(seq), silent - took);
+          this.timer = setTimeout(() => this.finish(seq), silent - (performance.now() - t0));
         },
       });
       if (voiced) this.followWords();
