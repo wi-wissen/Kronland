@@ -24,6 +24,7 @@ Die generative Musik aus `composer.js` bleibt als Ersatz erhalten.
 | `voices.js` | Stimmenbegrenzung je Klangart, Abklingzeit, globale Obergrenze mit Vorrang |
 | `notify.js` | Ruhezeiten für Meldungsklänge aus Massenereignissen (Einzug, Beförderung) |
 | `battle.js` | Kampfintensität in Kameranähe, Kampfmusik an/aus (Beteiligung des Spielers, Nachfrist) |
+| `banks.js` | Soundbanks laden, Index prüfen und die einzelnen Aufnahmen trennen |
 | `manifest.js` | Manifest prüfen, Pfade auflösen, Datei wählen (reine Funktionen) |
 | `settings.js` | Lautstärke-Einstellungen, Speicher, Brücke zur Einstellungs-Oberfläche |
 | `index.js` | Öffentliche Schnittstelle |
@@ -128,8 +129,7 @@ Direktzugriff: `getAudio().setVolume('sfx', 0.5)`, `getAudio().toggleMute()`.
   Eigene Regen- und Kampfaufnahmen unterdrücken synthetische Tropfen und ferne Klingen.
   Donner und die separaten Vogelrufe bleiben ereignisgesteuert.
 - Unbekannte Namen, absolute Pfade, `..` und fremde Adressen werden ignoriert.
-- Das Manifest wird beim Start ohne Cache geladen; die PWA hält Audiodateien nach dem ersten Abspielen
-  offline vor. Fehlt `manifest.json` ganz, ist alles synthetisch.
+- Die PWA speichert das Manifest, die Soundbanks und weitere Audiodateien beim ersten Laden für die Offline-Nutzung. Fehlt `manifest.json` ganz, ist alles synthetisch.
 
 ### Namen
 
@@ -204,11 +204,31 @@ teils geschichtet. Nahkampftreffer verwenden ausschließlich nachklingendes Meta
 09–11. Beim Fallen einer Einheit raschelt kurz die Rüstung. Es gibt keine Soldatenschritte,
 Stöhnlaute oder Schlachtrufe. Die gesprochenen Angriffsalarme, Befehle und Dialoge sind davon unabhängig.
 
-Jede Tätigkeit hat einen Schlüssel im Manifest. Die Engine lädt zunächst eine Datei pro Schlüssel,
-danach weitere Varianten, mit höchstens drei gleichzeitigen Effektanfragen auf schwächeren Geräten
-und sechs auf dem Desktop. Sie wählt aus bereits dekodierten Varianten, vermeidet direkte Wiederholungen
-und berücksichtigt die tatsächliche Abspieldauer einschließlich Geschwindigkeitsänderung bei der Begrenzung.
-Die MP3-Dateien belegen zusammen rund 1,95 MB. Das Spiel lädt sie nach der ersten Interaktion.
+### Soundbanks im Produktionsbuild
+
+Im Entwicklungsserver bleiben alle Aufnahmen einzeln austauschbar. Bei `npm run build` bündelt
+`scripts/audio-banks.js` die MP3-Dateien automatisch. Das Plugin `scripts/vite-hashed-assets.js`
+schreibt die Banken nach `dist/audio/banks/` und ergänzt das ausgelieferte Manifest um `banks`.
+Für jede Bank nennt der Index in Reihenfolge die logischen Dateinamen und ihre Länge in Bytes.
+Der Anfang eines Clips ergibt sich aus der Summe aller vorangehenden Längen in der Bank.
+Die MP3-Daten bleiben unverändert. Im Build entfällt die zweite Kopie als Einzeldatei.
+
+| Wann | Abrufe | Inhalt |
+|---|---:|---|
+| Erste Eingabe, parallel zum Manifest | 1 | Klick, Zeiger über Schaltfläche, Axt und Nahkampf in rund 19 kB |
+| Sobald das Manifest vorliegt | 5 | Je eine Aufnahme der übrigen Effektarten |
+| Weitere Varianten | 3 | Handwerk und Menü, Kampf, übrige Geräusche |
+| Start der Spielumgebung | 2 | Landschaft, Wetter und fernes Gefecht |
+
+Für die 107 Aufnahmen fallen elf Abrufe mit zusammen rund 1,97 MB an. Manifest, Musik und Sprache
+kommen separat dazu. Die Engine verarbeitet bis zu drei Effektbanken gleichzeitig auf schwächeren
+Geräten und vier auf dem Desktop. Sie gibt jede Variante nach dem Dekodieren sofort frei.
+Ein eigener Puffer je Clip erhält die Grenzen und die Informationen für lückenlose Schleifen.
+Beim letzten Ausschnitt kann der Browser die komprimierten Daten der Bank freigeben.
+
+Fehlt eine Bank, spielen verfügbare Varianten aus anderen Banken weiter. Wo keine Aufnahme geladen
+ist, greift der synthetische Ersatz. Die Engine vermeidet direkte Wiederholungen und berücksichtigt
+die tatsächliche Abspieldauer einschließlich Geschwindigkeitsänderung bei der Begrenzung.
 Die sechs Schleifen starten im Spiel an zufälligen Positionen.
 
 Die frühere Säge aus Hörprobe 08 liegt in drei einzelnen Arbeitszyklen vor. Wasser ist ausschließlich

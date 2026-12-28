@@ -34,7 +34,10 @@ public/audio/manifest.json              →  dist/audio/manifest.4b1c…….json
 - **Regel:** Jede Adresse einer Datei aus `public/` geht durch eine dieser Funktionen. Wer `fetch('../models/x.glb')`
   direkt schreibt, bekommt im Build einen 404.
 - Im Entwicklungsserver, in Vitest und in Node-Skripten fehlt die Zuordnung: Pfade bleiben, wie sie sind.
-- Test: `tests/build/hashedAssets.test.js`.
+- Die [Soundbanks](AUDIO.md#soundbanks-im-produktionsbuild) ersetzen im Build die einzelnen Effekte und
+  Umgebungsschleifen. Jede Bank hat einen eigenen Inhalts-Hash. Bei einer Änderung der Schnittlängen
+  erhält auch das Manifest mit dem Index einen neuen Hash.
+- Tests in `tests/build/hashedAssets.test.js` und `tests/audio/banks.test.js`.
 
 ## Service-Worker
 
@@ -46,7 +49,7 @@ public/audio/manifest.json              →  dist/audio/manifest.4b1c…….json
 | Code, Seiten, CSS, Oberflächenbilder (Symbol-Atlas, Porträts, Menükulissen) | Vorab-Cache (~4,7 MB) | beim ersten Besuch, im Hintergrund |
 | Modelle, Figuren-Manifest | CacheFirst `models` | beim ersten Laden |
 | Boden- und Naturtexturen | CacheFirst `textures` | beim ersten Laden (nur die Größe der Grafikstufe) |
-| Musik, Effekte, Stimmen, Ton-Manifeste | CacheFirst `audio` | beim ersten Abspielen |
+| Musik, Soundbanks, Stimmen, Ton-Manifeste | CacheFirst `audio` | beim ersten Laden |
 | Website-Bilder | CacheFirst `site-images` | beim ersten Ansehen |
 
 CacheFirst heißt: liegt die Datei im Cache, fragt der Browser nie wieder beim Server nach. Das ist nur mit
