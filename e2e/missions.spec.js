@@ -202,7 +202,7 @@ test('Conversation figure: Orrin talks to the village elder, the neighbouring vi
   await page.waitForFunction(() => window.__kronland.sim.mission.state.objectives.find((o) => o.id === 'neighbors').status === 'done', null, { timeout: 150_000 });
   clearInterval(skipping);
   // The conversation is in the notices (the display itself changes quickly depending on speed)
-  expect(await page.evaluate(() => window.__kronland.sim.mission.state.messages.some((m) => m.speaker === 'elder'))).toBe(true);
+  expect(await page.evaluate(() => window.__kronland.sim.mission.state.messages.some((m) => m.speaker === 'elderNeighbor'))).toBe(true);
   const rel = await page.evaluate(() => { const s = window.__kronland.sim; return s.relation(0, s.mission.playerOf('neighbors')); });
   expect(rel).toBe('allied');
   expect(errors).toEqual([]);
