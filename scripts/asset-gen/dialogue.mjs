@@ -17,7 +17,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ffmpeg, lineKey, voiceFileName, pool } from './voice.mjs';
-import { wordTimes } from './word-times.mjs';
+import { wordTimes, reported } from './word-times.mjs';
 import { speakerVoice } from '../../src/audio/voiceLines.js';
 
 const LANG = process.argv.includes('--en') ? 'en' : 'de';
@@ -89,6 +89,9 @@ function divide(scene, lang, base, index) {
     const last = quiet.at(-1), end = own.at(-1).end_time_seconds;
     const to = i < scene.lines.length - 1 ? breaths.path[i][0] : last && last[1] >= end - 0.1 ? last[0] : end;
     const a = Math.max(0, from - LEAD), b = to + TAIL;
+    // the real line is about as long as the reported one; otherwise the take was divided in the wrong pause
+    const r = take.alignment && reported(own, take.alignment), told = r ? r.end - r.starts[0] : to - from;
+    if (scene.lines.length > 1 && Math.abs(to - from - told) > 0.5) console.log(`CHECK ${scene.id} line ${i}: ${(to - from).toFixed(1)} s cut, ${told.toFixed(1)} s reported`);
     const file = voiceFileName(speakerVoice(l[0]), lang, l[1]), len = b - a, letters = (l[1].match(/\p{L}/gu) ?? []).length;
     ffmpeg(['-ss', a.toFixed(3), '-t', len.toFixed(3), '-i', wav, '-af', `afade=t=in:d=0.01,afade=t=out:st=${Math.max(0, len - 0.03).toFixed(3)}:d=0.03`, '-ar', '24000', '-ac', '1', '-b:a', '64k', path.join(GAME_DIR, file)]);
     index.files[lineKey(speakerVoice(l[0]), lang, l[1])] = file;
