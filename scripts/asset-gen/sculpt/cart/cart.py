@@ -1,11 +1,13 @@
 """Cart of the pedlar Orrin (ribbons and buttons), built and painted in code like the houses: parts and painting come from
 ../buildings/new (_base/blib, storehouse_text/blib/store.py), its own paints from paints.py. Lengths in tiles, +x = shafts, y = 0 ground.
-Story: he claims that a wheel is broken. Both wheels are sound, and must look sound.
+Two models: `cart` with two sound wheels (chapter 5, repaired) and `cart_broken` with a broken wheel on the +z side, next to
+barrel and sacks (chapter 1); everything else is the same in both.
 
-usage: python cart.py [draft|quick]    -> out/cart.* (raw), build.sh packs them"""
+usage: python cart.py [broken] [draft|quick]    -> out/cart.* or out/cart_broken.* (raw), build.sh packs them"""
 import os
 import sys
 import numpy as np
+from scipy.interpolate import CubicSpline
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, HERE + '/../buildings/new/_base']
 import blib
@@ -25,19 +27,22 @@ RAIL = .275                                                                 # to
 flare = lambda h: HW + .012 + .055 * h / .25                                # the sides lean outwards
 Y0, X0, X1 = BED + RAIL - .012, -.565, .515                                 # foot and ends of the cover
 BOWS, TIES = (-.545, -.185, .165, .495), (-.47, -.30, -.10, .08, .26, .43)
+LEAN = np.radians(3.5)                                                      # the broken cart leans towards +z (also in src/render/cart.js)
+GAP = np.radians((-37, 66))                                                 # missing piece of the rim: angles from the lowest point towards the back
 ARC = 1.36                                                                  # way round the cover (about)
 
 
 class Cart(TB):
-    def __init__(s, seed=4):
+    def __init__(s, seed=4, broken=False):
         super().__init__(seed)
+        s.lean = LEAN if broken else 0.
         W, O = M.wood, dict(k=.40, lo=.55)
         dark = M.worn(W((106, 62, 32), (62, 34, 17), (184, 124, 72)), **O)
         mid = M.worn(W((142, 90, 48), (92, 54, 26), (214, 156, 98)), **O)
         pale = M.worn(W((186, 132, 74), (134, 86, 42), (238, 194, 130), wear=.8), k=.30, lo=.58)
         grey = M.worn(W((152, 118, 82), (102, 74, 48), (210, 176, 134), wear=.8), (198, 180, 150), .5, lo=.5)
         s.m.update(dark=dark, mid=mid, pale=pale, grey=grey, red=P.paintwork(mid, worn=.46), felloe=P.felloe(dark, R - .03), tyre=P.tyre(R),
-                   stave=P.staves(mid), iron=M.forged((98, 86, 76), (176, 168, 160), (50, 45, 45), .35), rope=P.rope(),
+                   stave=P.staves(mid), strip=P.tyre(R, strip=True), raw=M.worn(W((236, 190, 118), (196, 142, 78), (255, 232, 178), wear=.9), k=.2, lo=.7), iron=M.forged((98, 86, 76), (176, 168, 160), (50, 45, 45), .35), rope=P.rope(),
                    canvas=P.Canvas(X0, X1, ARC, BOWS, TIES, (-.01, .275), .118, ((.33, .47, .13, .15, .2), (-.36, 1.02, .15, .12, -.25), (.32, .98, .10, .10, .1))).mat(),
                    inner=M.flat((116, 84, 52), .10, (.5, .4, .3)), blanket=P.striped(((176, 74, 40), (176, 74, 40), (232, 200, 142), (62, 104, 94), (232, 200, 142), (214, 150, 56))),
                    heap1=P.button_heap((0, 5, 2)), heap2=P.button_heap((1, 7)), heap3=P.button_heap((3, 6)), heap4=P.button_heap((4, 2, 7)), heap5=P.button_heap((1, 0, 3, 2)),
@@ -86,6 +91,110 @@ class Cart(TB):
             d = F[1] * np.cos(turn + .35) + F[2] * np.sin(turn + .35)
             s.beam(c + ax * .092 - d * .036, c + ax * .092 + d * .040, .010, .010, up=ax, mat='iron', ch=0., mid=False, wob=0, group='pin', lod2=False)
 
+    # ---- the broken wheel
+    def tilt(s, p, back=False):
+        """leaning of the broken cart: it pivots on the foot of the sound wheel. back = from the world to the upright cart"""
+        a = -s.lean if back else s.lean
+        p = np.asarray(p, float)
+        y, z = p[..., 1] + .008, p[..., 2] + WZ
+        return np.stack([p[..., 0], y * np.cos(a) - z * np.sin(a) - .008, y * np.sin(a) + z * np.cos(a) - WZ], -1)
+
+    def band(s, pts, wide, sect, mat, **k):
+        """bar of the cross-section sect (thickness, width) that follows a curve; wide = direction of its width, one or one per point"""
+        Q = A(pts, float)
+        w = np.broadcast_to(A(wide, float), Q.shape)
+        L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]
+        T = N(np.gradient(Q, L, axis=0))
+        w = N(w - T * (w * T).sum(1, keepdims=True))
+        n = np.cross(w, T)
+        ip = lambda x, a: np.stack([np.interp(x, L, a[:, j]) for j in range(3)], -1)
+        warp = lambda v: ip(v[..., 0], Q) + ip(v[..., 0], n) * v[..., 1:2] + ip(v[..., 0], w) * v[..., 2:3]
+        h, b = sect[0] / 2, sect[1] / 2
+        q = A([(-h, -b), (h, -b), (h, b), (-h, b)])
+        return s.add(loft(s.m[mat], (0, 0, 0), np.eye(3), [(x, q) for x in L], warp=warp, **k))
+
+    def splinters(s, p, d, up, w, h, n=5, long=.055, **k):
+        """torn end of a piece of wood: pale slivers of uneven length. p = middle of the end, d = direction, w across, h along up"""
+        f = frame(d, up)
+        for i in range(n):
+            t = (i + .5) / n - .5
+            o = V(*p) + f[1] * t * w * .92 + f[2] * s.r(h * .16) - f[0] * .012
+            l = long * (.45 + .75 * s.rng.random()) + .012
+            e = A([(-1, -1), (1, -1), (0, 1)][::1]) * A([w / n * .75, h * (.40 + .12 * s.rng.random())]) * (1 if i % 2 else -1)
+            lean = A([s.r(w * .16), s.r(h * .22)])
+            s.add(loft(s.m['raw'], o, f, [(0, e), (l, e * .12 + lean)], cap=(False, False), group='splinter', dens=1.3, **k))
+
+    def stump(s, a, b, w, h, up, ends=(False, True), long=.055, **k):
+        """piece of a spoke from a to b, torn off at the marked ends"""
+        a, b = V(*a), V(*b)
+        s.beam(a, b, w, h, up=up, mat='pale', mid=False, ch=.006, wob=2, group='spoke', dens=.9, **k)
+        for e, p, d in ((ends[0], a, a - b), (ends[1], b, b - a)):
+            if e:
+                s.splinters(p, N(d), up, w, h, 4, long)
+
+    def brokenwheel(s):
+        """+z wheel: a third of the rim has broken out, two spokes are torn off, a third one is cracked, the tyre has sprung open"""
+        rng, s.rng = s.rng, np.random.default_rng(21)
+        ax = V(0, 0, 1)
+        c = V(AX, R - .008, WZ)
+        u = lambda t: V(-np.sin(t), -np.cos(t), 0)                          # t: angle from the lowest point towards the back
+        ro, ri, w = R - .016, R - .074, .054
+        rm = (ro + ri) / 2
+        g0, g1 = GAP
+        # what is left of the rim: four felloes, the open ends torn
+        t = np.linspace(g1, g0 + 2 * np.pi, 5)
+        for i in range(4):
+            q = [c + u(x) * rm for x in np.linspace(t[i] + (.012 if i else 0), t[i + 1] - (.012 if i < 3 else 0), 7)]
+            s.band(q, ax, (ro - ri, w), 'dark', ch=.008, capch=(.004 if i else 0, .004 if i < 3 else 0), group='rim', dens=1.15, thin=(1, 3, 5))
+        for x, d in ((g1, -1), (g0, 1)):
+            s.splinters(c + u(x) * rm, d * V(-np.cos(x), np.sin(x), 0), ax, ro - ri, w, 6, .075)
+        # the tyre still sits on the front and top, then it has sprung off and lies bent on the ground
+        on = np.linspace(g0 + 2 * np.pi + .05, np.radians(122), 15)
+        q = [c + u(x) * (R - .006) for x in on]
+        way = A([s.tilt(q[-3]), s.tilt(q[-1]), (-.405, .215, .458), (-.465, .112, .486), (-.545, .042, .530), (-.655, .036, .580), (-.735, .100, .612)])
+        k = np.r_[0, np.cumsum(np.linalg.norm(np.diff(way, axis=0), axis=1))]
+        free = s.tilt(CubicSpline(k, way)(np.linspace(k[1], k[-1], 12)[1:]), back=True)
+        s.band(np.r_[q, free], np.r_[[ax] * len(q), [N(V(-.055 * i, .028 * i, 1)) for i in range(len(free))]], (.013, .064), 'strip', group='tyre', dens=.8, thin=tuple(range(1, 25, 2)))
+        # spokes: five whole ones, one cracked, two torn off
+        for i in range(8):
+            a = np.radians(-12 + 45 * i)
+            d = u(a)
+            if i == 0:
+                s.stump(c + d * .040, c + d * .135, .038, .030, ax)
+            elif i == 1:
+                s.stump(c + d * .040, c + d * .165, .037, .029, ax, long=.075)
+            elif i == 2:
+                k = c + d * .150 + ax * .030 + V(0, -.012, 0)
+                s.stump(c + d * .040, k, .038, .030, ax, long=.045)
+                s.stump(c + d * (ri + .006), k + d * .022 - ax * .006 + V(0, .022, 0), .029, .024, ax, long=.045)
+            else:
+                s.beam(c + d * .040, c + d * (ri + .006) + ax * s.r(.004), .040, .030, up=ax, mat='pale', taper=.70, mid=False, ch=.0075, wob=2, group='spoke', dens=.9)
+        s.lathe(c, ax, [(-.060, .034), (-.060, .050), (-.030, .061), (.030, .061), (.062, .048), (.062, .048), (.070, .040), (.070, .040), (.070, .002)], 10, 'mid', ph=.12, group='hub')
+        s.ring(c + ax * .034, ax, .0600, .015, .005, 10)
+        s.ring(c + ax * .060, ax, .0475, .012, .005, 10)
+        s.lathe(c + ax * .066, ax, [(0, .021), (.036, .021), (.036, .021), (.041, .016), (.041, .002)], 8, 'iron', ph=.12, group='axle')
+        s.beam(c + V(-.036, 0, .092), c + V(.040, .006, .092), .010, .010, up=ax, mat='iron', ch=0., mid=False, wob=0, group='pin', lod2=False)
+        s.rng = rng
+
+    def wreckage(s):
+        """on the ground beside the broken wheel: the broken-out piece of the rim with the end of a spoke, and a torn-off spoke"""
+        rng, s.rng = s.rng, np.random.default_rng(8)
+        ro, ri, w = R - .016, R - .074, .054
+        rm = (ro + ri) / 2
+        up = N(V(.10, 1, -.16))                                             # it lies a little askew
+        e0, e1 = N(np.cross(up, V(0, 0, 1))), None
+        e1 = N(np.cross(e0, up))
+        m = V(-.215, .040, .520)
+        at = lambda a, r: m + (e0 * np.sin(a) + e1 * np.cos(a)) * r
+        t = np.linspace(-.62, .74, 8)
+        s.band([at(a, rm) for a in t], up, (ro - ri, w), 'dark', ch=.008, group='rim', dens=1.15, thin=(1, 3, 5))
+        for a, b in ((t[0], t[1]), (t[-1], t[-2])):
+            s.splinters(at(a, rm), N(at(a, rm) - at(b, rm)), up, ro - ri, w, 6, .070)
+        s.stump(at(.16, ri + .006), at(.22, ri - .105), .030, .026, up)
+        s.stump(V(.135, .022, .640), V(.040, .030, .850), .030, .034, Y, long=.075)
+        s.stump(V(-.500, .030, .770), V(-.405, .030, .830), .028, .026, Y, ends=(True, True), long=.05)
+        s.rng = rng
+
     # ---- frame and body
     def body(s):
         for sd in (-1, 1):
@@ -133,18 +242,18 @@ class Cart(TB):
         # shafts: bent ash poles, let down to the ground, with a pull bar
         for sd in (-1, 1):
             z = sd * .205
-            pts = [V(.40, BED - .100, z), V(.70, BED - .104, z * 1.02), V(1.00, .235, z * 1.10), V(1.44, .020, z * 1.14)]
+            pts = [V(.40, BED - .100, z), V(.70, BED - .104, z * 1.02), V(1.00, .235, z * 1.10), s.tilt(V(1.44, .020, z * 1.14), back=True)]
             s.pipe(pts, .0255, 7, 'mid', bend=.16, k=2, cap=(True, True), taper=.72, group='shaft')
             s.strap(V(.545, BED - .102, z * 1.01), V(1, 0, 0), .050, .056, .030)
             s.strap(V(.445, BED - .101, z * 1.005), V(1, 0, 0), .050, .056, .024)
-            s.lathe(V(1.385, .047, z * 1.137), N(V(.44, -.215, z * .04)), [(0, .0205), (.050, .0195), (.066, .012), (.066, .002)], 7, 'iron', group='band')
+            s.lathe(s.tilt(V(1.385, .047, z * 1.137), back=True), N(V(.44, -.215, z * .04)), [(0, .0205), (.050, .0195), (.066, .012), (.066, .002)], 7, 'iron', group='band')
         s.beam(V(1.13, .188, -.262), V(1.13, .188, .262), .030, .032, mat='pale', ch=.007, capch=.007, group='bar')
         for sd in (-1, 1):
             s.beam(V(1.13, .186, sd * .229 - .022), V(1.13, .186, sd * .229 + .022), .042, .046, mat='rope', ch=.008, mid=False, wob=0, group='rope', lod2=False)
         # legs that keep it level while it stands
         for sd in (-1, 1):
-            s.beam(V(-.555, BED - .03, sd * .165), V(-.60, -.03, sd * .205), .040, .040, up=V(1, 0, 0), mat='dark', ch=.006, taper=.85, group='leg')
-        s.beam(V(.555, BED - .03, 0), V(.60, -.03, .01), .044, .044, up=V(1, 0, 0), mat='dark', ch=.006, taper=.85, group='leg')
+            s.beam(V(-.555, BED - .03, sd * .165), s.tilt(V(-.60, -.03, sd * .205), back=True), .040, .040, up=V(1, 0, 0), mat='dark', ch=.006, taper=.85, group='leg')
+        s.beam(V(.555, BED - .03, 0), s.tilt(V(.60, -.03, .01), back=True), .044, .044, up=V(1, 0, 0), mat='dark', ch=.006, taper=.85, group='leg')
         s.beam(V(.545, BED - .056, -.25), V(.545, BED - .056, .25), .050, .044, mat='dark', ch=.006, group='frame')
 
     # ---- cover
@@ -334,15 +443,8 @@ class Cart(TB):
             s.roll((-.525 + s.r(.02), BED + .012 + y, z), (.10, BED + .012 + y, z + s.r(.01)), q, m, 10)
         s.sackp(V(-.42, BED + .012, .135), .125, .27, (-.06, .05))
         s.sackp(V(-.20, BED + .012, .02), .13, .33, (-.05, -.02))
-        # on the grass next to the shafts: his barrel and two sacks, clear of the wheel
-        c = V(.600, -.012, .600)
-        H, r = .33, .128
-        s.lathe(c, Y, [(0, r * .82), (.20 * H, r * .95), (.5 * H, r * 1.02), (.80 * H, r * .95), (H, r * .82), (H, r * .82), (H, r * .70), (H, r * .70), (H * .93, r * .70)], 12, 'stave', ph=.1, group='barrel', thin=(1, 3))
-        s.add(loft(s.m['pale'], c + Y * H * .925, frame(Y), [(0, ngon(12, r * .74, .1)), (.004, ngon(12, r * .74, .1))], cap=(False, True), sides=False, group='barrel', grain='v'))
-        for x, k in ((.10, .905), (.27, .985), (.70, .985), (.87, .905)):
-            s.ring(c + Y * x * H, Y, r * k, .020, .0055, 12, ph=.1)
-        s.sackp(V(.815, -.012, .545), .110, .235, (.05, .06))
-        s.sackp(V(.745, -.012, .745), .098, .165, (.10, .22))
+
+    def hanging(s):
         # lantern on an iron arm at the front, a bucket under the tail
         a = V(HL + .055, BED + RAIL + .015, -flare(RAIL) - .035)
         s.pipe([a - Y * .10 + V(-.04, 0, .02), a + Y * .175 + V(-.04, 0, .02), a + V(.055, .195, -.010)], .0085, 5, 'iron', bend=.05, k=2, group='lantern')
@@ -360,37 +462,76 @@ class Cart(TB):
             s.ring(b + Y * y, Y, q, .013, .004, 9)
         s.pipe([b + V(0, .10, .066), b + V(0, .205, .020), b + V(0, .205, -.020), b + V(0, .10, -.066)], .006, 4, 'rope', bend=.03, k=2, group='rope')
 
+    def goods(s):
+        # on the grass next to the shafts: his barrel and two sacks, clear of the wheel
+        c = V(.600, -.012, .600)
+        H, r = .33, .128
+        s.lathe(c, Y, [(0, r * .82), (.20 * H, r * .95), (.5 * H, r * 1.02), (.80 * H, r * .95), (H, r * .82), (H, r * .82), (H, r * .70), (H, r * .70), (H * .93, r * .70)], 12, 'stave', ph=.1, group='barrel', thin=(1, 3))
+        s.add(loft(s.m['pale'], c + Y * H * .925, frame(Y), [(0, ngon(12, r * .74, .1)), (.004, ngon(12, r * .74, .1))], cap=(False, True), sides=False, group='barrel', grain='v'))
+        for x, k in ((.10, .905), (.27, .985), (.70, .985), (.87, .905)):
+            s.ring(c + Y * x * H, Y, r * k, .020, .0055, 12, ph=.1)
+        s.sackp(V(.815, -.012, .545), .110, .235, (.05, .06))
+        s.sackp(V(.745, -.012, .745), .098, .165, (.10, .22))
 
-def build(seed=4):
-    b = Cart(seed)
-    b.cartwheel(1, .12)
+
+def lean(b, parts):
+    """tilt finished parts with the broken cart"""
+    for p in parts:
+        if len(p.edges):
+            p.edges = b.tilt(p.edges)
+        turn = lambda v: (b.tilt(v[0]), b.tilt(v[1]) - b.tilt(np.zeros(3))) + tuple(v[2:])
+        p.tri = [[tuple(turn(v) for v in t[:3]) + (t[3],) for t in T] for T in p.tri]
+
+
+def build(seed=4, broken=False):
+    b = Cart(seed, broken)
+    if broken:
+        b.brokenwheel()
+    else:
+        b.cartwheel(1, .12)
     b.cartwheel(-1, .70)
     b.body()
     b.canvas()
     b.counter()
     b.ware()
     b.load()
+    i = len(b.parts)
+    b.goods()
+    j = len(b.parts)
+    b.hanging()
+    if broken:
+        lean(b, b.parts[:i] + b.parts[j:])
+        b.wreckage()
     for p in b.parts:
         p.lod1 = p.lod1 and p.group not in MID_DROP
     return b
 
 
-def proxies():
+def proxies(broken=False):
     """plain shapes that stand in for the wheel rims in the far level"""
-    p = Cart(3)
-    for sd in (-1, 1):
+    p = Cart(3, broken)
+    if broken:
+        c, u = V(AX, R - .008, WZ), lambda t: V(-np.sin(t), -np.cos(t), 0)
+        p.lathe(c, V(0, 0, 1), [(-.06, .055), (.06, .050), (.06, .050), (.075, .002)], 7, 'mid', group='far')
+        p.band([c + u(t) * (R - .039) for t in np.linspace(GAP[1], GAP[0] + 2 * np.pi, 11)], V(0, 0, 1), (.078, .060), 'strip', group='far')
+        p.band(p.tilt([V(-.335, .37, .440), V(-.420, .205, .462), V(-.520, .030, .520), V(-.700, .030, .600)], back=True), V(0, 0, 1), (.020, .064), 'strip', group='far')
+    for sd in (-1,) if broken else (-1, 1):
         c = V(AX, R - .008, sd * WZ)
         w = .030
         p.lathe(c, V(0, 0, sd), [(-.06, .055), (.06, .050), (.06, .050), (.075, .002)], 7, 'mid', group='far')
         p.lathe(c, V(0, 0, sd), [(-w, R - .078), (-w, R), (-w, R), (w, R), (w, R), (w, R - .078)], 14, 'tyre', group='far')
     p.box(V(-.755, BED + .035, .125), (.185, .045, .265), 'red', ch=0., group='far')
     p.lathe(V(HL + .068, BED + RAIL + .072, -flare(RAIL) - .045), Y, [(0, .033), (.085, .033), (.12, .010)], 5, 'iron', group='far')
+    if broken:
+        lean(p, p.parts)
+        a = np.linspace(-.62, .74, 5)
+        p.band([V(-.215 + .265 * np.sin(t), .035, .520 + .265 * np.cos(t)) for t in a], Y, (.058, .054), 'dark', group='far')
     return p
 
 
 # too small to be seen from where the middle and the far level take over
 MID_DROP = ('nail', 'ball', 'button', 'pin', 'hinge', 'mend', 'tie', 'band', 'bow', 'hoop', 'strap', 'axle')
-FAR_DROP = ('rim', 'tyre', 'axle', 'strap', 'rope', 'hoop', 'inner', 'leg', 'bucket', 'floor', 'spool', 'hem', 'hub', 'buttons', 'tray', 'lantern')
+FAR_DROP = ('rim', 'tyre', 'axle', 'strap', 'rope', 'hoop', 'inner', 'leg', 'bucket', 'floor', 'spool', 'hem', 'hub', 'buttons', 'tray', 'lantern', 'splinter')
 
 
 def draft(b):
@@ -406,23 +547,25 @@ def draft(b):
         print(e, len(Q['P']), W.min(0).round(2), W.max(0).round(2))
 
 
-def mask(b, uv, S, size):
+def mask(b, uv, S, size, name):
     """picture for light, roughness and metal like that of the houses: only the lantern shines, iron is smoother than wood"""
     from blib import bake as K
-    look = {id(b.m['lamp']): (205, 60, 0), id(b.m['iron']): (0, 140, 50), id(b.m['tyre']): (0, 165, 30)}
+    look = {id(b.m['lamp']): (205, 60, 0), id(b.m['iron']): (0, 140, 50), id(b.m['tyre']): (0, 165, 30), id(b.m['strip']): (0, 165, 30)}
     silk = {'ribbon': (0, 135, 0), 'button': (0, 110, 0), 'buttons': (0, 130, 0), 'cover': (0, 235, 0), 'front': (0, 235, 0), 'sack': (0, 240, 0)}
     rgb = A([look.get(id(p.mat)) or silk.get(p.group) or (0, 205, 0) for p in b.parts], np.uint8)
     v = np.where(uv.any((1, 2)))[0]
     tri, _, _ = K.raster(uv[v], size, 3.5)
     out = np.full((size, size, 3), (0, 205, 0), np.uint8)
     out[tri >= 0] = rgb[S['I'][v[tri[tri >= 0]]]]
-    K.Image.fromarray(out).save('out/cart_mask.png')
+    K.Image.fromarray(out).save(f'out/{name}_mask.png')
 
 
 if __name__ == '__main__':
     os.chdir(HERE)
     os.makedirs('out', exist_ok=True)
-    b = build()
+    broken = 'broken' in sys.argv
+    model = 'cart_broken' if broken else 'cart'
+    b = build(broken=broken)
     if 'draft' in sys.argv:
         draft(b)
         sys.exit()
@@ -431,8 +574,8 @@ if __name__ == '__main__':
 
     def keep(out, name, S, uv, size, **k):
         write(out, name, S, uv, size, **k)
-        if name == 'cart':
-            mask(b, uv, S, size)
+        if name == model:
+            mask(b, uv, S, size, name)
     bake.write = keep
     seen = bake.visible
 
@@ -441,4 +584,4 @@ if __name__ == '__main__':
         lining = A([p.group == 'inner' for p in parts])
         return seen(parts, S, *a, **k) | lining[S['I']]
     bake.visible = visible
-    far.export(b, 0., 'cart', 'cart', proxies().parts, lambda q: q.group not in FAR_DROP, quick='quick' in sys.argv, low=-.05, lights=())
+    far.export(b, 0., model, 'cart', proxies(broken).parts, lambda q: q.group not in FAR_DROP, quick='quick' in sys.argv, low=-.05, lights=())

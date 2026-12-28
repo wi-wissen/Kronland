@@ -55,10 +55,10 @@ def felloe(wood, R, n=6, seed=3):
     return m
 
 
-def tyre(R, n=12):
-    """iron hoop: hammered, rubbed bright where it rolls, nails, rust and dried mud"""
+def tyre(R, n=12, strip=False):
+    """iron hoop: hammered, rubbed bright where it rolls, nails, rust and dried mud. strip = torn open, grain coordinates run along it"""
     def nails(L):
-        a, r, d = around(L)
+        a, r, d = (L[:, 0] / R, L[:, 1], L[:, 2]) if strip else around(L)
         _, e = frac(a, n, .5)
         return ss(.0, .5, np.clip(1 - np.hypot(e * R, d - np.median(d)) / .011, 0, 1))
 
