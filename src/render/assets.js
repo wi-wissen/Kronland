@@ -80,7 +80,7 @@ export const OWN_BUILDING_ZERO = new Set([
   'stonemason', 'stonemason2', 'storehouse', 'storehouse2', 'sulfur_mine', 'sulfur_mine2', 'sulfur_mine3',
   'university', 'university2', 'village', 'village2', 'village3',
   'house', 'house2', 'house3', 'clock', 'fountain', 'statue', 'windwheel', 'weather_tower', 'weather_plant', 'bandit_camp',
-  'house_ruin', 'village_ruin', 'campfire',
+  'house_ruin', 'village_ruin', 'campfire', 'cart',
 ]);
 /** @param {string|null} asset */
 export const ownBuildingZero = (asset) => !!asset && OWN_BUILDING_ZERO.has(bareName(asset));
@@ -253,11 +253,14 @@ function requestAsset(n, withLods = true) {
 /** Own bridge model (a whole bridge, models.js stretches the middle part). */
 export const BRIDGE_ASSET = 'bridge';
 
-/** Own model without LOD levels (scene) or null – then it is reloaded (ruins, bridge, campfire, cannon). */
-export function ownAsset(file) {
+/**
+ * Own model (scene) or null – then it is reloaded (ruins, bridge, campfire, cannon; cart).
+ * @param {string} file @param {boolean} [withLods] the model has LOD levels (cart)
+ */
+export function ownAsset(file, withLods = false) {
   const n = `buildings/${file}`;
   if (cache.has(n)) return cache.get(n).scene;
-  requestAsset(n, false);
+  requestAsset(n, withLods);
   return null;
 }
 

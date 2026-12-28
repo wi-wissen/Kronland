@@ -37,7 +37,7 @@ import { figureRole } from './variants.js';
 import { LevelModels } from './levelModels.js';
 import { cloneMaterial, sharedModelMaterials } from './models.js';
 import { setPeek } from './peek.js';
-import { cartModel } from './cart.js';
+import { CART_ASSET, CART_LOD_SCALE, cartModel } from './cart.js';
 import { playerHex } from './playerColors.js';
 import { WorkPlaces, placeSpot } from './workSpots.js';
 import { rubble } from './cliff.js';
@@ -83,8 +83,8 @@ export const figureSync = (kind) => (kind === 'unit' || kind === 'worker' || kin
 /** Rotation per viewing direction from scripts (0 = north/−z, 1 = east/+x, 2 = south/+z, 3 = west). */
 /** No offset / intermediate value for jitter() (read immediately, never stored). */
 const NO_JITTER = Object.freeze({ dx: 0, dz: 0 }), JITTER_TMP = { dx: 0, dz: 0 }, OFFSET_TMP = { dx: 0, dz: 0 };
-/** Orrin's cart stands at an angle, its open back and one wheel towards the usual view */
-const CART_YAW = 0.5;
+/** Orrin's cart stands at an angle, its open back and one wheel towards the usual view (CameraRig: yaw 0.7) */
+const CART_YAW = 1.15;
 const FACE_YAW = [Math.PI, Math.PI / 2, 0, -Math.PI / 2];
 
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpN = new THREE.Vector3();
@@ -403,6 +403,7 @@ export class Renderer {
       const e = this.sim.entities.get(id);
       if (e) this.hideScatter(e.x, e.y, e.w, e.h);
     }
+    for (const l of this.landmarks ?? []) if (l.lodScale) this.clearCart(l.foot);
     const snow = this.weather === 'winter';
     for (const m of this.scatter) m.visible = snow ? m.userData.winter : true;
     this.setNatureSeason(snow);
@@ -1351,20 +1352,21 @@ export class Renderer {
     } else if (this.lastChunkCounts) {
       for (const [k, v] of Object.entries(this.lastChunkCounts)) v.forEach((n, i) => this.lodCounter.add(k, i, n));
     }
-    // buildings: one level per building (group with userData.lods)
+    // buildings and the pedlar's cart: one level per model (group with userData.lods)
     const bs = lodSettings('building', this.quality.tier);
-    for (const g of this.buildings.values()) {
+    const choose = (g, scale = 1) => {
       const lods = g.userData.lods;
-      if (!lods || lods.length < 2) { this.lodCounter.add('building', 0); continue; }
+      if (!lods || lods.length < 2) return 0;
       const st = (g.userData.lodState ??= new LodState());
-      const d = eff(cam.position.distanceTo(g.position));
-      const lvl = Math.min(st.update(d, bs), lods.length - 1);
+      const lvl = Math.min(st.update(eff(cam.position.distanceTo(g.position) * scale), bs), lods.length - 1);
       if (lvl !== g.userData.lodLevel) {
         lods.forEach((m, i) => { m.visible = i === lvl; });
         g.userData.lodLevel = lvl;
       }
-      this.lodCounter.add('building', lvl);
-    }
+      return lvl;
+    };
+    for (const l of this.landmarks ?? []) if (l.lodScale) choose(l.mesh, l.lodScale);
+    for (const g of this.buildings.values()) this.lodCounter.add('building', choose(g));
   }
 
   /** Numbers for the debug display and measurements. */
@@ -1557,8 +1559,8 @@ export class Renderer {
    * @param {Array<{model:string, building?:string|null, at:{x:number,y:number}}>|null} list
    */
   syncLandmarks(list, fog, map) {
-    // own ruin model reloaded → rebuild once
-    const loaded = Object.values(RUIN_ASSETS).map((f) => (hasAsset(`buildings/${f}`) ? 1 : 0)).join('');
+    // own ruin model or cart reloaded → rebuild once
+    const loaded = [...Object.values(RUIN_ASSETS), CART_ASSET].map((f) => (hasAsset(`buildings/${f}`) ? 1 : 0)).join('');
     const key = list?.length ? list.map((l) => `${l.model}@${l.at.x},${l.at.y}`).join(';') + loaded : '';
     if (key !== this.landmarkKey) {
       for (const g of this.landmarks ?? []) this.scene.remove(g.mesh);
@@ -1572,7 +1574,8 @@ export class Renderer {
           mesh.position.set(l.at.x + 0.5, this.terrain.heightAt(l.at.x + 0.5, l.at.y + 0.5), l.at.y + 0.5);
           mesh.rotation.y = CART_YAW;
           this.scene.add(mesh);
-          this.landmarks.push({ mesh, x: l.at.x + 0.5, z: l.at.y + 0.5, foot: l.at });
+          this.clearCart(l.at);
+          this.landmarks.push({ mesh, x: l.at.x + 0.5, z: l.at.y + 0.5, foot: l.at, lodScale: CART_LOD_SCALE });
           continue;
         }
         if (l.model !== 'ruin' || !BUILDINGS[l.building]) continue;
@@ -1590,6 +1593,9 @@ export class Renderer {
     // foundations disappear as soon as something stands there (construction site or building)
     for (const l of this.landmarks) l.mesh.visible = fog.exploredAt(l.x, l.z) && !map.owner[map.idx(l.foot.x, l.foot.y)];
   }
+
+  /** No bushes and grass in and in front of the cart: its wheels must stay in sight. @param {{x:number,y:number}} at */
+  clearCart(at) { this.hideScatter(at.x - 1, at.y - 1, 3, 3); }
 
   /** Ruin from the simulation (if present). @param {any} e @param {boolean} [ghost] last seen state: no smoke */
   syncRuin(e, ghost = false) {

@@ -1,10 +1,21 @@
 // Orrin's merchant cart (landmark `cart` of a mission): two sound wheels, a bowed canvas cover, ribbons, a tray of
-// buttons and his goods. Built in code, one mesh with vertex colours, so it costs one draw call. Decoration only.
+// buttons and his goods. The model is public/models/buildings/cart.glb (built by scripts/asset-gen/sculpt/cart), loaded only
+// where a mission has a cart; until then a simple stand-in of the same size, one mesh with vertex colours. Decoration only.
 // Story: in chapter 1 Orrin claims a wheel is broken; it never was (chapter 5). Both wheels must look sound.
 
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from './nature.js';
+import { assetLods, fittedModel, ownAsset } from './assets.js';
+import { teamMaterial } from './models.js';
+import { measureFoot } from './snow.js';
+
+/** File of the model below public/models/buildings */
+export const CART_ASSET = 'cart';
+/** The cart is much smaller than a house: its LOD levels count as this many times farther away (levels from ~24 and ~45 tiles) */
+export const CART_LOD_SCALE = 1.6;
+/** Top of the floor boards (tiles); how far below the ground sheltered places pretend to be for the snow */
+const BED_TOP = 0.38, DEEP = 3;
 
 const WOOD = 0x8a5f3a, WOOD_DARK = 0x5c3d25, IRON = 0x4a4744, CANVAS = 0xd9c7a0, SACK = 0xb89a68, RUST = 0xb0512c, GOLD = 0xd9a441;
 const RIBBONS = [0xb83a36, 0x2f6f8f, 0xd9a441, 0x5b7d3a];
@@ -88,8 +99,64 @@ export function cartGeometry(seed = 7) {
   return mergeGeometries(parts);
 }
 
-/** @returns {THREE.Mesh} */
+/** Is a place (tiles, model coordinates) under the cover or on the counter? No snow lies on ribbons, buttons and load. */
+export function sheltered(x, y, z) {
+  if (y < BED_TOP || x > 0.6 || x < -0.92) return false;
+  if (x < -0.61 && y < 0.6) return true; // counter: swept
+  if (x < -0.68) return false;
+  const h = Math.max(0, y - 0.69) / 0.45, w = z / (y < 0.69 ? 0.34 : 0.37);
+  return h * h + w * w < 0.92;
+}
+
+/**
+ * Connected pieces of surface that lie for the most part in the shelter. Always whole pieces: a height that changes within
+ * a triangle would pass through the band where the snow shader heaps snow against walls (white lines).
+ * @param {ArrayLike<number>} index @param {number} count vertices @param {(i:number)=>boolean} dry @returns {boolean[]} per vertex
+ */
+export function dryPieces(index, count, dry) {
+  const up = Array.from({ length: count }, (_, i) => i);
+  const find = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  for (let t = 0; t + 2 < index.length; t += 3) { up[find(index[t])] = find(index[t + 1]); up[find(index[t + 1])] = find(index[t + 2]); }
+  const votes = new Int32Array(count);
+  for (let i = 0; i < count; i++) votes[find(i)] += dry(i) ? 1 : -1;
+  return up.map((_, i) => votes[find(i)] > 0);
+}
+
+/** Tells the snow shader (attribute aFoot of snow.js: height above the ground) that sheltered pieces lie deep down, where hardly any snow falls. */
+function keepDry(root) {
+  root.updateWorldMatrix(true, true);
+  measureFoot(root);
+  const p = new THREE.Vector3();
+  root.traverse((o) => {
+    const g = o.geometry;
+    if (!o.isMesh || !g.index || g.userData.dry) return;
+    const pos = g.attributes.position, foot = g.attributes.aFoot ?? new THREE.BufferAttribute(new Float32Array(pos.count), 1);
+    const deep = DEEP / o.matrixWorld.getMaxScaleOnAxis();
+    dryPieces(g.index.array, pos.count, (i) => { p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); return sheltered(p.x, p.y, p.z); })
+      .forEach((d, i) => { if (d) foot.setX(i, foot.getX(i) - deep); });
+    g.setAttribute('aFoot', foot);
+    g.userData.dry = true;
+  });
+}
+
+/**
+ * The cart with its LOD levels (userData.lods, like buildingModel), or the stand-in while it loads (the renderer then builds it again).
+ * @returns {THREE.Object3D}
+ */
 export function cartModel() {
+  if (ownAsset(CART_ASSET, true)) {
+    const g = new THREE.Group(), name = `buildings/${CART_ASSET}`;
+    g.userData.lods = assetLods(name).map((n, i) => {
+      const m = fittedModel(n, 1, 1, 1, name, true);
+      // same material as the houses: one shader for both, and "low" does without the mask
+      m.traverse((o) => { if (o.isMesh) o.material = teamMaterial(o.material, -1); });
+      keepDry(m);
+      m.visible = i === 0;
+      g.add(m);
+      return m;
+    });
+    return g;
+  }
   const m = new THREE.Mesh(cartGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }));
   m.castShadow = m.receiveShadow = true;
   return m;
