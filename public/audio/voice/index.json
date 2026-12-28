@@ -986,7 +986,9 @@
   "nelia|de|Ihr seid doch Händler. Könnt Ihr mir sagen, was mein Schatz wert ist?": "de/nelia-8ede8fec.mp3",
   "orrin|de|Ein Schatz? Darf ich ihn sehen?": "de/orrin-b6f73dba.mp3",
   "nelia|de|Ich muss ihn erst finden. Vater hat ihn unter der alten Linde versteckt, damit ich hier neu anfangen kann.": "de/nelia-cdee963b.mp3",
-  "orrin|de|Ich bin Orrin. Wenn Ihr wollt, helf ich Euch suchen.": "de/orrin-34430522.mp3"
+  "orrin|de|Ich bin Orrin. Wenn Ihr wollt, helf ich Euch suchen.": "de/orrin-34430522.mp3",
+  "orrin|de|Das Dorf ist sicher. Von jetzt an kommst du auch ohne mich zurecht.": "de/orrin-74eab101.mp3",
+  "orrin|en|The village is safe. You can manage without me from here.": "en/orrin-e1edd07a.mp3"
  },
  "words": {
   "de/narrator-cd81085f.mp3": [
@@ -1156,6 +1158,53 @@
    2.06,
    2.14,
    2.35
+  ],
+  "de/bandit-b743a200.mp3": [
+   0,
+   0.59,
+   1.45,
+   1.7,
+   2.06,
+   2.47,
+   2.92
+  ],
+  "de/orrin-74eab101.mp3": [
+   0.05,
+   0.12,
+   0.46,
+   0.62,
+   1.53,
+   1.69,
+   1.94,
+   2.15,
+   2.41,
+   2.53,
+   2.79,
+   3.04,
+   3.34
+  ],
+  "en/bandit-ec45ee6a.mp3": [
+   0.05,
+   0.54,
+   1.3,
+   1.67,
+   2,
+   2.52,
+   2.73,
+   3.05
+  ],
+  "en/orrin-e1edd07a.mp3": [
+   0.05,
+   0.13,
+   0.55,
+   0.71,
+   1.37,
+   1.63,
+   1.87,
+   2.21,
+   2.45,
+   2.62,
+   2.79
   ]
  }
 }
