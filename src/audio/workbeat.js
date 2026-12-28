@@ -18,7 +18,7 @@ export const STRIKE_PERIOD = { build: 1.05, chop: 1.3, mine: 1.3 };
 export const CLIP_SOUND = { build: 'hammer', chop: 'chop', mine: 'pickaxe', forge: 'anvil' };
 
 /** Minimum gap (s) between two strikes of the same sound kind, across all workers within hearing range. */
-export const STRIKE_GAP = { hammer: 0.42, chop: 0.45, pickaxe: 0.45, anvil: 0.6, saw: 0.9, chisel: 0.4, bubble: 1.2 };
+export const STRIKE_GAP = { hammer: 0.42, chop: 0.45, pickaxe: 0.45, anvil: 0.6, saw: 1.55, chisel: 0.4, bubble: 1.2, hen: 24, ledger: 13, count: 15, cart: 11, gear: 6, kiln: 5 };
 
 /** Minimum gap (s) between two work sounds of different kinds (otherwise shifted back slightly). */
 export const STRIKE_ANY_GAP = 0.12;

@@ -72,7 +72,7 @@ describe('Manual', () => {
 
   it('all placeholders filled, acknowledgements included', () => {
     for (const s of [...de, ...en]) expect(s.html, s.id).not.toMatch(/\{\{\w+\}\}/);
-    expect(de.find((s) => s.id === 'licenses').html).toContain('Freesound');
+    expect(de.find((s) => s.id === 'licenses').html).toContain('OpenAI Sound');
     expect(creditsMarkdown('# T\n\n## A\n[x](docs/A.md) [y](https://e.org)')).toBe('### A\nx [y](https://e.org)');
   });
 

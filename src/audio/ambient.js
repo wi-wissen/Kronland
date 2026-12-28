@@ -192,21 +192,15 @@ export class Ambient {
         // babbling brook: band-pass noise with fast, irregular modulation
         const f = filt('bandpass', 900, 1.2);
         lfo(0.6, 300, f.frequency);
-        const g = level(0.13);
-        lfo(1.7, 0.05, g.gain);
+        const g = level(0.009);
+        lfo(1.7, 0.003, g.gain);
         loop(noiseBuffer(ctx), 0.7).connect(f).connect(g).connect(L.gain);
         const low = filt('lowpass', 500);
-        loop(brownNoiseBuffer(ctx), 1.4).connect(low).connect(level(0.18)).connect(L.gain);
+        loop(brownNoiseBuffer(ctx), 1.4).connect(low).connect(level(0.006)).connect(L.gain);
         break;
       }
       case 'battle': {
-        // distant melee: deep rumble; blades come as one-off events from tick()
-        const f = filt('lowpass', 380);
-        const g = level(0.3);
-        lfo(0.23, 0.1, g.gain);
-        loop(brownNoiseBuffer(ctx), 0.7).connect(f).connect(g).connect(L.gain);
-        const m = filt('bandpass', 900, 0.8);
-        loop(noiseBuffer(ctx), 0.6).connect(m).connect(level(0.02)).connect(L.gain);
+        // Fallback: only the distant steel contacts scheduled in tick().
         break;
       }
       default: break;
@@ -244,10 +238,11 @@ export class Ambient {
 
   /**
    * Occasional bird calls: only if birdsAllowed, one short call, then 20–60 s (and more) of quiet. If the
-   * manifest holds a file for the foliage layer, it brings its own birds.
+   * foliage file includes birds, omit the separate bird entry.
    */
   birds(now, ctx, out, r, lite) {
-    if (this.layers.summer?.file || this.zoom <= 0) return;
+    const recorded = this.eng.manifest.sfx.bird;
+    if ((this.layers.summer?.file && !recorded) || this.zoom <= 0) return;
     if (!birdsAllowed(this.weather, this.forest, this.dist)) {
       // camera only just arrives at the forest: do not call right away
       this.nextBird = Math.max(this.nextBird, now + 6 + r() * 10);
@@ -257,8 +252,9 @@ export class Ambient {
     if (now < this.nextBird) return;
     const kind = pickBirdKind(r, this.lastBird);
     this.lastBird = kind;
-    const pan = this.eng.panNode(out, (r() - 0.5) * 1.4);
-    birdCall(ctx, pan, now + 0.05, r, kind, birdGain(this.forest, this.dist) * this.zoom);
+    const gain = birdGain(this.forest, this.dist) * this.zoom;
+    if (recorded) this.eng.play('bird', { gain: gain / 0.045, at: now + 0.05 });
+    else birdCall(ctx, this.eng.panNode(out, (r() - 0.5) * 1.4), now + 0.05, r, kind, gain);
     this.birdCount = (this.birdCount ?? 0) + 1;
     this.nextBird = now + birdDelay(r, this.forest, lite);
   }
@@ -280,7 +276,7 @@ export class Ambient {
       if (this.nextThunder > 0) this.eng.play('thunder', { gain: 0.7 + r() * 0.3, at: now });
       this.nextThunder = now + 25 + r() * 40;
     }
-    if (bat > 0.1 && now >= this.nextClash) {
+    if (bat > 0.1 && !this.layers.battle?.file && now >= this.nextClash) {
       const pan = this.eng.panNode(out, (r() - 0.5) * 1.2);
       distantClash(ctx, pan, now + 0.02, r, 0.05 * bat);
       this.nextClash = now + 0.15 + r() * (0.9 - bat * 0.6);

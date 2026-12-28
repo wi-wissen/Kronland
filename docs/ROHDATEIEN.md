@@ -10,6 +10,11 @@ lokal vor und sichert ihn selbst. Das Spiel braucht davon nichts – es lädt nu
 lesen (Stimmbesetzung in `tests/audio/voices.test.js`, Bogenvorlage in `tests/ui/icons.test.js`), werden
 ohne den Ordner übersprungen.
 
+Die ergänzenden Tonquellen liegen in `assets-src/sound/`. Das separate ZIP enthält `originals/`
+mit den Rohaufnahmen, `masters/` mit den geschnittenen WAV-Dateien sowie die Schnittskripte.
+Es lässt sich neben dem übrigen Bestand entpacken. Es enthält keine fremden Stimmen oder Musikdateien.
+Siehe [Effektaufnahmen](AUDIO.md#effektaufnahmen-und-mischung).
+
 ## Welche Skripte den Ordner brauchen
 
 Alle Erzeuger der Pipeline lesen oder schreiben unter `assets-src/`: Figuren und Gebäude
