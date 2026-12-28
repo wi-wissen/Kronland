@@ -33,7 +33,7 @@ keine eigene Anzeige. Die Missionsziele und der jeweilige Abschluss halten den S
 | Nelia | ihren Vater zurück | dass sie die Prinzessinnen-Lüge stehen lässt | kurz, konkret, fragt nach |
 | Orrin | es wiedergutmachen, ohne es sagen zu müssen | dass er vor drei Wintern Lindgrunds Korn an Malvor verkauft hat (drei Wagen); sein Rad war nie gebrochen | plaudert, rechnet, weicht aus |
 | Vater | dass Nelia in Ruhe gelassen wird | wo die Zacke lag; dass er das Feuer im Wetterwerk gelöscht hat | wortkarg, Holz und Essen |
-| Taran | dass niemand mehr verhungert (seine Schwester war sieben) | dass er den Vater zum Thronsee gebracht hat | Meldungen, kaum ein Nebensatz |
+| Taran | dass niemand mehr verhungert (seine Schwester war sieben) | wie seine Schwester starb | Meldungen, kaum ein Nebensatz |
 | Malvor | die Krone: einen Statthalter kann man absetzen, einen König nicht | dass seine Speicher leer sind (drei Säcke) | höflich, zählt alles |
 
 **Der Bogen**
@@ -46,10 +46,13 @@ keine eigene Anzeige. Die Missionsziele und der jeweilige Abschluss halten den S
    Nelia will zuerst ihren Vater sehen. Der Räuberhauptmann hat eine zweite Zacke und kennt den Weg zum Werk.
 3. **Wetterwerk** – Am Tor erfährt Nelia, dass ihr Vater das Feuer gelöscht und Taran ihn zum Thronsee mitgenommen hat.
    Sie zerstört das Werk und birgt die Pläne. Die Gefangenen wissen, wie es ihrem Vater beim Abtransport ging.
-4. **Eisenhain** – Nelia braucht Eisen für ein eigenes Werk. Die Bergleute verweigern Malvor die dritte Zacke,
-   weil sie den Mann, der sie aushungert, als König fürchten.
-5. **Morvale** – Vor dem Treueeid sagt Nelia der Ältesten und den Männern, wer sie ist. Der Herold verrät, dass Orrin Malvor vor drei Wintern das letzte Korn von
-   Lindgrund verkauft hat. Taran verweigert den Brandbefehl. Die Dörfer vertrauen Nelia nach ihrer Hilfe die vierte Zacke an.
+4. **Eisenhain** – Nelia fragt Taran an der Sperre nach dem Holzfäller, ohne sich als dessen Tochter zu erkennen
+   zu geben. Umgeht sie die Sperre, erfährt sie nach der Schlacht von einem Soldaten, dass ihr Vater lebt.
+   Die Bergleute geben ihr die dritte Zacke. Das Eisen braucht sie für ein eigenes Werk.
+5. **Morvale** – Vor dem Treueeid sagt Nelia der Ältesten und den Männern, wer sie ist. Der Herold verrät, dass
+   Orrin Malvor vor drei Wintern das letzte Korn von Lindgrund verkauft hat. Nelia will erst einmal allein sein.
+   Taran verweigert den Brandbefehl. Vor dem Aufbruch sagt Nelia Orrin, dass sie ihn trotz ihrer Wut dabeihaben will.
+   Die Dörfer vertrauen ihr nach ihrer Hilfe die vierte Zacke an.
 6. **Thronsee** – Orrin bricht ein. Seine Rettung entscheidet, ob er die Krönung erlebt. Der Holzfäller hat die
    Vorräte auf der Insel gezählt. Steht das Schloss noch, wenden sich die Soldaten gegen Malvor. Mit dem Fall des
    Schlosses erhält Nelia die letzte Zacke. Ihr Vater erklärt, wo er die erste gefunden hat.
@@ -247,8 +250,9 @@ dem Eis zum Tauen verleiten und den See wieder einfrieren, sobald das eigene Kra
 
 - **Landung:** Betritt der Erste von uns im Winter die Insel, schickt Malvor seine Reserve (4 Trupps) zum Holzplatz, und
   Orrin, der hinterherlief, bricht dort ein, wo die wenigsten von uns stehen (75 s, irgendjemand muss hin).
-- **Der Vater:** Er steht von Beginn an auf dem Holzplatz vor dem Schloss. Nur Nelia kann mit ihm reden. Danach wechseln
-  Malvors Soldaten und Leibeigene der Insel samt Turm die Seite und greifen das Schloss an; die Garde über Land hört auf.
+- **Der Vater:** Er steht von Beginn an auf dem Holzplatz vor dem Schloss. Er erkennt Taran wieder, wenn dieser zuerst kommt.
+  Erst wenn Nelia ihren Vater erreicht, wechseln die Soldaten, die Leibeigenen und der Turm der Insel die Seite.
+  Die Soldaten greifen das Schloss an und die Angriffe der Garde hören auf.
 - Wer das Schloss vorher einnimmt, holt den Vater danach ab (kurze Fassung des Gesprächs).
 
 ## Regeln für die Dialoge

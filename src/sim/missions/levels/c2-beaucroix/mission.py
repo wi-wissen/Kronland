@@ -97,8 +97,8 @@ def first_trade(give, take, amount):
     if not shard:
         say("nelia", de="Orrin, hast du bei den Fuhrleuten etwas über Vater erfahren?",
                      en="Orrin, did the carters know anything about Father?")
-        say("orrin", de="Sie mussten die Holzfäller am Flusswald absetzen. Wer sie von dort abgeholt hat, weiß nur der Räuberhauptmann.",
-                     en="They had to drop the woodcutters off at the river woods. Only the bandit captain knows who picked them up.")
+        say("orrin", de="Ja. Am Flusswald haben Malvors Soldaten ihn abgeholt. Der Räuberhauptmann ist ihnen gefolgt.",
+                     en="Yes. Malvor’s soldiers took him from the river woods. The bandit captain followed them.")
         say("nelia", de="Wie kriegen wir ihn zum Reden?",
                      en="How do we get him to talk?")
         say("orrin", de="Er hat eine Zacke zu verkaufen. Wenn wir ihm zwölfhundert Taler bieten, erzählt er uns bestimmt, was er weiß.",

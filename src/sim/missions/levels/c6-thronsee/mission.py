@@ -217,8 +217,9 @@ def lake_frozen():
         say("taran", de="Der See trägt. Aber sein Kraftwerk steht noch. Ist es voll, taut er, sobald wir auf dem Eis sind.",
                      en="The lake holds. But his plant’s still up. Once it’s full, he thaws as soon as we’re on the ice.",
                      look=place("worksIsle"))
-        say("nelia", de="Dann nehmen wir das Kraftwerk vom Ufer aus unter Beschuss.",
-                     en="Then let’s fire on the plant from the shore.")
+        if plant_up() and weather() == "winter":
+            say("nelia", de="Dann nehmen wir das Kraftwerk vom Ufer aus unter Beschuss.",
+                         en="Then let’s fire on the plant from the shore.")
     else:
         say("taran", de="Der See trägt. Sein Kraftwerk ist Schutt. Los.",
                      en="The lake holds. His plant is rubble. Go.",
@@ -311,9 +312,17 @@ def save_orrin():
 
 @on_talk("father")
 def father_talk(visitor):
+    if visitor.name == "taran":
+        say("father", de="Wohin bringt Ihr mich diesmal, Hauptmann?",
+                      en="Where are you taking me this time, Captain?")
+        say("taran", de="Nach Hause. Ich bin mit Eurer Tochter hier.",
+                     en="Home. I came here with your daughter.")
+        say("father", de="Mit Nelia? Wo ist sie denn?",
+                      en="With Nelia? Where is she?")
+        return
     if visitor.name != "nelia":
-        say("father", de="Dich kenn ich nicht. Wo ist Nelia?",
-                      en="Don’t know you. Where’s Nelia?")
+        say("father", de="Ist Nelia bei Euch? Könnt Ihr sie zu mir bringen?",
+                      en="Is Nelia with you? Could you bring her to me?")
         return
     father.stop_talking()
     say("nelia", de="Papa.",
@@ -409,7 +418,7 @@ def raids():
         n += 1
         attack(spawn(ENEMY, [("sword1", 2, 4), ("bow1", 1, 4)], place("northGate")), base)
         # Malvor announces his guard once – the same sentence every five minutes for forty minutes wears thin
-        if n > 1:
+        if n > 1 or not castle.alive:
             continue
         say("malvor", de="Schickt die Garde über Land. Noch sind das da unten wenige.",
                       en="Send the guard round by land. There are still only a few of them down there.")
@@ -433,7 +442,7 @@ def castle_fallen(id, status):
                  en="The farmers have already sown their fields, Malvor. This time we’ll let summer come.")
 
 
-# The slow chopping mentioned at the gate in Hagenfurt points to the wood yard.
+# The sound locates the wood yard. From across the lake, Taran cannot tell who is there.
 @on_start
 def chopping():
     wait_until(lambda: quiet() >= 200 and weather() != "winter")
@@ -441,5 +450,5 @@ def chopping():
         return
     say("nelia", de="Hörst du das? Da drüben am Schloss hackt jemand Holz.",
                  en="Do you hear that? Someone’s chopping wood over by the castle.")
-    say("taran", de="Das ist dein Vater. Er lässt sich immer noch Zeit.",
-                 en="That’s your father. Still taking his time.", look=place("woodYard"))
+    say("taran", de="Das könnte dein Vater sein. Genau da hab ich ihn hingebracht.",
+                 en="It could be your father. That’s exactly where I took him.", look=place("woodYard"))

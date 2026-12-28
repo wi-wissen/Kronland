@@ -30,6 +30,11 @@ export default {
       ['nelia', 'Deshalb warst du in Lindgrund? Und das kaputte Rad?', 'putting it together'],
       ['orrin', 'Mit dem Rad war alles in Ordnung. Ich hab mich geschämt, Nelia.', 'quiet, ashamed'],
     ] },
+    { id: 'v4-after-the-herald', lines: [
+      ['nelia', 'Wenn der Herold heute nicht gekommen wär, hättest du’s mir je erzählt?', 'hurt, asking quietly'],
+      ['orrin', 'Ich hab’s mir jeden Morgen vorgenommen.', 'ashamed, after a pause'],
+      ['nelia', 'Lass mich bitte eine Weile allein, Orrin.', 'hurt, holding back tears'],
+    ] },
     { id: 'v2-moorbrook-supplied', lines: [
       ['villager', 'Holz und Lehm! Was schulden wir euch dafür?', 'relieved'],
       ['nelia', 'Nichts. Seht zu, dass ihr die Dächer vor dem nächsten Regen dicht bekommt.', 'direct, sincere'],
@@ -39,9 +44,6 @@ export default {
     ] },
     { id: 'v2-alderfarm-supplied', lines: [
       ['elder', 'Jetzt können wir alle Felder bestellen. Erlenhof steht euch bei, Nelia.', 'warm, dignified'],
-    ] },
-    { id: 'v2-short-of-money', lines: [
-      ['orrin', 'Für das Saatgut fehlen uns Taler. Wenn wir ein Lager zum Markt ausbauen, können wir dort Stein verkaufen.', 'easy, conversational'],
     ] },
     { id: 'v2-the-order-1', lines: [
       ['herald', 'Hauptmann Taran! Die Dörfer nehmen Nelias Hilfe an. Malvor befiehlt, die Höfe von Moorbrook niederzubrennen.', 'projecting to the crowd'],
@@ -73,6 +75,9 @@ export default {
     { id: 'v2-gate-talk-4', lines: [
       ['taran', 'Drei Trupps sind nach Moorbrook unterwegs. Mit Fackeln. Zwei sind mit mir gekommen.', 'flat, urgent'],
     ] },
+    { id: 'v4-gate-talk-late', lines: [
+      ['taran', 'Ich hab zwei Trupps mitgebracht. Wir müssen die Höfe von Moorbrook schützen.', 'urgent, ready to help'],
+    ] },
     { id: 'v2-gate-talk-5', lines: [
       ['nelia', 'In Eisenhain hast du die Leute noch hungern lassen. Warum hilfst du uns jetzt?', 'direct, sincere'],
       ['taran', 'Ich dachte, wenn ich ihm die Zacke bringe, hat der Hunger ein Ende. Jetzt soll ich die nächste Ernte anzünden.', 'restrained, military'],
@@ -83,9 +88,15 @@ export default {
     { id: 'v2-reinforce', lines: [
       ['herald', 'Verstärkung für Moorbrook! Zu den Höfen!', 'projecting to the crowd'],
     ] },
-    { id: 'v2-ride-talk', lines: [
-      ['nelia', 'Taran, wo genau auf der Insel ist mein Vater?', 'direct, sincere'],
+    { id: 'v4-ride-talk', lines: [
+      ['nelia', 'Taran, der Holzfäller aus Lindgrund ist mein Vater. Wo genau finde ich ihn?', 'quietly, asking for directions'],
       ['taran', 'Auf dem Holzplatz vor dem Schloss. Ich zeig dir den Weg.', 'restrained, military'],
+    ] },
+    { id: 'v4-leaving-morvale', lines: [
+      ['orrin', 'Nelia? Wenn ihr zum Thronsee aufbrecht, bleib ich wohl besser hier.', 'tentative, expecting rejection'],
+      ['nelia', 'Willst du meinem Vater aus dem Weg gehen?', 'wary'],
+      ['orrin', 'Nein. Ich dachte, du willst mich nicht mehr dabeihaben.', 'quietly, vulnerable'],
+      ['nelia', 'Ich bin immer noch wütend auf dich, Orrin. Aber ich möchte, dass du mitkommst.', 'still hurt, softening'],
     ] },
     { id: 'v2-elder-ready', lines: [
       ['elder', 'Nelia, komm bitte nach Erlenhof. Wir haben über die Zacke entschieden.', 'warm, dignified'],

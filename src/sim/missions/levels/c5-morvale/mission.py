@@ -132,6 +132,12 @@ def herald():
                  en="That’s why you were in Lindgrund? What about the broken wheel?")
     say("orrin", de="Mit dem Rad war alles in Ordnung. Ich hab mich geschämt, Nelia.",
                  en="There was nothing wrong with the wheel. I was ashamed, Nelia.")
+    say("nelia", de="Wenn der Herold heute nicht gekommen wär, hättest du’s mir je erzählt?",
+                 en="If the herald hadn’t come today, would you ever have told me?")
+    say("orrin", de="Ich hab’s mir jeden Morgen vorgenommen.",
+                 en="Every morning I told myself I would.")
+    say("nelia", de="Lass mich bitte eine Weile allein, Orrin.",
+                 en="I’d like to be alone for a while, Orrin.")
 
 
 # ---------- Deliveries win the villages back ----------
@@ -165,16 +171,15 @@ def alderfarm_supplied(id):
                  en="Now we can sow every field. Alderfarm stands with you, Nelia.")
 
 
-# Thalers for the deliveries: taxes alone are slow. If the purse is still too light for Alderfarm four minutes after the
-# herald, Orrin names the way out once (a market: stone for thalers) – otherwise a player may wait twenty minutes.
+# Keep the market hint available without interrupting the fallout from the grain sale.
 @on_start
 def short_of_money():
     wait_until(lambda: herald_at is not None and time() >= herald_at + 240)
     wait_until(lambda: diplomacy(HUMAN, player("alderfarm")) == "allied" or stock("gold") < 300)
     if diplomacy(HUMAN, player("alderfarm")) == "allied":
         return
-    say("orrin", de="Für das Saatgut fehlen uns Taler. Wenn wir ein Lager zum Markt ausbauen, können wir dort Stein verkaufen.",
-                 en="We’re short of money for seed. If we upgrade a storehouse to a market, we can sell stone there.")
+    message(de="Für das Saatgut fehlen Taler. Verkaufe Stein am Markt. Wenn du noch keinen Markt hast, baue ein Lager aus.",
+            en="You need more thalers for seed. Sell stone at the market. If you don’t have a market yet, upgrade a storehouse.")
 
 
 # ---------- Malvor's order: Taran says no – and only then changes sides ----------
@@ -294,9 +299,12 @@ def gate_talk(visitor):
     if driven:
         say("taran", de="Ihr wart schneller als ich. Gut. Zwei Trupps sind mit mir gekommen.",
                      en="You were quicker than me. Good. Two squads came with me.")
-    else:
+    elif time() < fire_at and len(loyalists) - gone(loyalists) == LOYAL:
         say("taran", de="Drei Trupps sind nach Moorbrook unterwegs. Mit Fackeln. Zwei sind mit mir gekommen.",
                      en="Three squads are on their way to Moorbrook. With torches. Two came with me.")
+    else:
+        say("taran", de="Ich hab zwei Trupps mitgebracht. Wir müssen die Höfe von Moorbrook schützen.",
+                     en="I brought two squads with me. We have to protect the farms at Moorbrook.")
     say("nelia", de="In Eisenhain hast du die Leute noch hungern lassen. Warum hilfst du uns jetzt?",
                  en="You let people starve in Eisenhain. Why help us now?")
     say("taran", de="Ich dachte, wenn ich ihm die Zacke bringe, hat der Hunger ein Ende. Jetzt soll ich die nächste Ernte anzünden.",
@@ -352,21 +360,17 @@ def villages_back(id, status):
 def troops_gone(id, status):
     global driven
     driven = True
-    if taran_joined:
-        ride_talk()
     elder_ready()
 
 
 @on_objective("taran", "done")
 def taran_in(id, status):
-    if driven:
-        ride_talk()
     elder_ready()
 
 
 def ride_talk():
-    say("nelia", de="Taran, wo genau auf der Insel ist mein Vater?",
-                 en="Taran, where on the island is my father?")
+    say("nelia", de="Taran, der Holzfäller aus Lindgrund ist mein Vater. Wo genau finde ich ihn?",
+                 en="Taran, the woodcutter from Lindgrund is my father. Where exactly can I find him?")
     say("taran", de="Auf dem Holzplatz vor dem Schloss. Ich zeig dir den Weg.",
                  en="In the wood yard outside the castle. I’ll show you the way.")
 
@@ -379,6 +383,20 @@ def elder_ready():
         remember("moorbrook")
     show_objective("shard")
     elder = npc("elder", look="npc.elder", at=place("alderfarmArea"), speaker="elder", owner=player("alderfarm"))
+    # All three objectives can finish in any order. The elder is set before anyone
+    # speaks, so two simultaneous completions cannot start the same exchange twice.
+    lead = hero_of(HUMAN, "nelia")
+    if lead is not None and lead.down:
+        wait_until(lambda: not lead.down)
+    ride_talk()
+    say("orrin", de="Nelia? Wenn ihr zum Thronsee aufbrecht, bleib ich wohl besser hier.",
+                 en="Nelia? When you leave for Throne Lake, I’d better stay here.")
+    say("nelia", de="Willst du meinem Vater aus dem Weg gehen?",
+                 en="Are you trying to avoid my father?")
+    say("orrin", de="Nein. Ich dachte, du willst mich nicht mehr dabeihaben.",
+                 en="No. I thought you wouldn’t want me along anymore.")
+    say("nelia", de="Ich bin immer noch wütend auf dich, Orrin. Aber ich möchte, dass du mitkommst.",
+                 en="I’m still angry with you, Orrin. But I want you to come with me.")
     say("elder", de="Nelia, komm bitte nach Erlenhof. Wir haben über die Zacke entschieden.",
                  en="Nelia, please come to Alderfarm. We’ve decided what to do with the shard.")
 

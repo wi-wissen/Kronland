@@ -18,23 +18,26 @@ export default {
     { id: 'v2-army', lines: [
       ['miner', 'Für eure Soldaten schicken wir euch dreihundert Eisen durch den alten Stollen.', 'plainspoken'],
     ] },
-    { id: 'v2-meet-taran', lines: [
-      ['taran', 'Halt! Im Namen des Statthalters ist die Straße gesperrt.', 'restrained, military'],
+    { id: 'v4-meet-taran', lines: [
+      ['nelia', 'Hauptmann Taran! Lebt der Holzfäller aus Lindgrund noch?', 'calling out, anxious'],
+      ['taran', 'Ja. Ich hab ihn selbst zum Schloss gebracht.', 'matter-of-fact'],
+      ['taran', 'Und jetzt kehr um. Die Straße ist gesperrt.', 'firm, dismissing her'],
       ['nelia', 'Dann lasst wenigstens die Wagen mit dem Korn durch. Die Leute da drin hungern!', 'direct, sincere'],
       ['taran', 'Sobald sie mir die Zacke geben. So lautet mein Befehl.', 'restrained, military'],
       ['nelia', 'Und wenn sie die gar nicht haben?', 'direct, sincere'],
-      ['taran', 'Dann hoffe ich, dass du sie findest, bevor mir das Korn ausgeht.', 'restrained, military'],
+      ['taran', 'Dann hilf ihnen suchen. Ohne die Zacke darf ich keinen Wagen durchlassen.', 'impatient, bound by orders'],
     ] },
-    { id: 'v3-taran-falls', lines: [
+    { id: 'v4-taran-falls', lines: [
       ['taran', 'Rückzug!', 'restrained, military'],
-      ['nelia', 'Taran! Der Holzfäller aus Lindgrund ist mein Vater. Lebt er noch?', 'calling after him, desperate'],
-      ['taran', 'Ja. Ich hab ihn selbst zum Schloss gebracht.', 'restrained, military'],
     ] },
     { id: 'v2-sorties', lines: [
       ['taran', 'Schlagt das Lager dieser Prinzessin, bevor es wächst!', 'commanding'],
       ['taran', 'Noch mal. Und diesmal zusammenbleiben.', 'gruff, weary'],
       ['guard', 'Haltet die Straße, auch ohne den Hauptmann!', 'shouting an order'],
       ['guard', 'Ein letzter Versuch! Auf ihr Lager!', 'shouting an order'],
+    ] },
+    { id: 'v4-news-after-siege', lines: [
+      ['narrator', 'Nach der Schlacht erfuhr Nelia von einem der Soldaten, dass ihr Vater lebend auf der Schlossinsel angekommen war.', 'quiet relief'],
     ] },
     { id: 'v2-siege-broken', lines: [
       ['miner', 'Die Straße ist frei! Prinzessin, kommt zu mir in die Stadt, bitte!', 'plainspoken'],

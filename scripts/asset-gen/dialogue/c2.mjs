@@ -13,9 +13,9 @@ export default {
       ['malvor', 'Nelia, dein Vater fällt für mich die Bäume im Norden. Gib meinem Boten die Zacke und ich lasse ihn frei.', 'reading a letter, smooth threat'],
       ['nelia', 'Sagt Malvor, er soll meinen Vater mitbringen. Dann können wir darüber reden.', 'firm'],
     ] },
-    { id: 'v3-first-trade-2', lines: [
+    { id: 'v4-first-trade-2', lines: [
       ['nelia', 'Orrin, hast du bei den Fuhrleuten etwas über Vater erfahren?', 'direct, sincere'],
-      ['orrin', 'Sie mussten die Holzfäller am Flusswald absetzen. Wer sie von dort abgeholt hat, weiß nur der Räuberhauptmann.', 'easy, conversational'],
+      ['orrin', 'Ja. Am Flusswald haben Malvors Soldaten ihn abgeholt. Der Räuberhauptmann ist ihnen gefolgt.', 'quiet, sharing a lead'],
       ['nelia', 'Wie kriegen wir ihn zum Reden?', 'direct, sincere'],
       ['orrin', 'Er hat eine Zacke zu verkaufen. Wenn wir ihm zwölfhundert Taler bieten, erzählt er uns bestimmt, was er weiß.', 'easy, conversational'],
     ] },

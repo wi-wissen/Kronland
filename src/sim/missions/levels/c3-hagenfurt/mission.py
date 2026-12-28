@@ -88,14 +88,14 @@ def arrival():
 
 @on_enter(place("gorge"), who="army")
 def gorge_seen(who):
-    if first_time("gorge"):
+    if first_time("gorge") and len(ford_guards) == 2 and gone(ford_guards) == 0 and stock("gold") >= 350:
         say("orrin", de="Nur zwei Trupps am Ausgang der Schlucht. Für 350 Taler wechselt einer davon die Seiten – glaub mir.",
                      en="Only two squads at the end of the gorge. For 350 thalers one of them will switch sides – trust me.")
 
 
 @on_enter(place("gate"), who="army")
 def gate_seen(who):
-    if first_time("gate"):
+    if first_time("gate") and gate_tower and gate_tower.alive and len(gate_guards) == 5 and gone(gate_guards) == 0:
         say("nelia", de="Ein Turm und fünf Trupps am Tor. Da kommen wir nur mit schweren Verlusten durch.",
                      en="A tower and five squads at the gate. We’d lose a lot of people getting through there.")
 
@@ -130,7 +130,7 @@ def freed(id, status):
 
 @on_enter(place("valley"), who="army")
 def valley_seen(who):
-    if first_time("valley"):
+    if first_time("valley") and works and works.alive:
         reveal(place("isle"), seconds=30)
         say("nelia", de="Hörst du das Brummen? Das kommt von der Insel.",
                      en="Hear that humming? It’s coming from the island.",

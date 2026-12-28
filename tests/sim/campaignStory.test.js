@@ -10,6 +10,47 @@ const said = (sim, start) => sim.mission.state.messages.findIndex((m) => m.text.
 const put = (h, p, dx = 0) => { h.px = p.x * 1000 + 500 + dx; h.py = p.y * 1000 + 500; h.path = []; h.order = { type: 'idle' }; };
 const NOBODY = { c1: [], c2: [], c3: [], c4: [], c5: [] };
 
+describe('Mission 3: scouting', () => {
+  it.each([true, false])('only describes guards and a working machine while they are there (intact: %s)', (intact) => {
+    const sim = createMissionSim('c3', { ai: false });
+    if (!intact) takeOut(sim, [...refIds(sim, 'gate_guards'), ...refIds(sim, 'ford_guards'), ref(sim, 'works')]);
+    for (const place of ['gate', 'gorge', 'valley']) {
+      put(heroOf(sim, 'nelia'), ref(sim, place));
+      expect(until(sim, () => py(sim, 'seen').includes(place), 30)).toBe(true);
+    }
+    sim.run(1100);
+    const lines = sim.mission.state.messages.map((m) => m.text.de);
+    for (const phrase of ['fünf Trupps', 'Ausgang der Schlucht', 'Brummen']) {
+      expect(lines.some((line) => line.includes(phrase)), phrase).toBe(intact);
+    }
+    expect(sim.mission.script.state.errors).toEqual([]);
+  });
+});
+
+describe('Mission 4: news of the woodcutter', () => {
+  it.each([true, false])('the news reaches Nelia exactly once (visited roadblock: %s)', (visit) => {
+    const sim = createMissionSim('c4', { ai: false });
+    const nelia = heroOf(sim, 'nelia');
+    if (visit) {
+      put(nelia, ref(sim, 'siegeA'));
+      expect(until(sim, () => py(sim, 'met_taran'), 30)).toBe(true);
+      put(nelia, ref(sim, 'town'));
+      expect(until(sim, () => said(sim, 'Dann lasst wenigstens') >= 0, 900)).toBe(true);
+      const question = said(sim, 'Hauptmann Taran!');
+      expect(question).toBeGreaterThanOrEqual(0);
+      expect(said(sim, 'Ja. Ich hab ihn selbst')).toBe(question + 1);
+    }
+    const taran = sim.entities.get(py(sim, 'taran_foe'));
+    taran.hp = 0; taran.down = true;
+    sim.run(2);
+    takeOut(sim, refIds(sim, 'siege_guards'));
+    expect(until(sim, () => said(sim, 'Die Straße ist frei!') >= 0, 1000)).toBe(true);
+    expect(said(sim, 'Nach der Schlacht') >= 0).toBe(!visit);
+    expect(sim.mission.state.messages.filter((m) => /selbst zum Schloss gebracht|lebend auf der Schlossinsel/.test(m.text.de))).toHaveLength(1);
+    expect(sim.mission.script.state.errors).toEqual([]);
+  });
+});
+
 describe('Mission 5: Taran changes sides', () => {
   /** Up to Taran in front of the camp; keeps every line, the state only holds the latest ones. */
   const toTheGate = () => {
@@ -52,6 +93,28 @@ describe('Mission 5: Taran changes sides', () => {
     expect(leaders(sim).length).toBe(before + 2);
     sim.run(2);
     expect(objective(sim, 'taran').status).toBe('done');
+  });
+
+  it('Nelia needs time after the confession and invites Orrin along only before departure', () => {
+    const { sim, lines } = toTheGate();
+    const question = lines.findIndex((l) => l.startsWith('nelia: Wenn der Herold'));
+    expect(question).toBeGreaterThan(0);
+    expect(lines[question + 1]).toMatch(/^orrin: Ich hab’s mir jeden Morgen/);
+    expect(lines[question + 2]).toMatch(/^nelia: Lass mich/);
+    expect(lines.some((l) => l.includes('immer noch wütend'))).toBe(false);
+    Object.assign(sim.players[0].stock, { wood: 2000, stone: 2000, clay: 2000, iron: 2000, gold: 2000 });
+    for (const id of ['supplyAlderfarm', 'supplyReedham', 'supplyMoorbrook']) act(sim, { type: 'mission', action: 'tribute', id });
+    takeOut(sim, refIds(sim, 'loyalists'));
+    const nelia = heroOf(sim, 'nelia');
+    put(nelia, tileOf(sim.entities.get(sim.mission.state.npcs.deserter.entity)), 900);
+    talkTo(sim, [nelia.id], 'deserter');
+    expect(until(sim, () => said(sim, 'Nelia, komm bitte') >= 0, 1800)).toBe(true);
+    const start = said(sim, 'Nelia? Wenn ihr');
+    expect(said(sim, 'Auf dem Holzplatz')).toBeGreaterThanOrEqual(0);
+    expect(start).toBeGreaterThan(said(sim, 'Auf dem Holzplatz'));
+    expect(said(sim, 'Ich bin immer noch wütend')).toBe(start + 3);
+    expect(sim.mission.state.messages.filter((m) => m.text.de.startsWith('Nelia? Wenn ihr'))).toHaveLength(1);
+    expect(sim.mission.script.state.errors).toEqual([]);
   });
 
   it('comes along at once if Nelia lies wounded', () => {
@@ -174,6 +237,23 @@ describe('Mission 6: the turning point on the island', () => {
     for (const o of sim.mission.state.objectives) if (sim.mission.objectiveDef(o.id).primary) o.status = 'done';
     until(sim, () => sim.mission.state.result, 2000);
     expect(sim.mission.uiState(sim).result.debrief.de).toMatch(/Stuhl leer/);
+  });
+
+  it('the woodcutter recognises Taran and waits for Nelia before the soldiers turn', () => {
+    const sim = land(), st = sim.mission.state;
+    const visitor = heroOf(sim, 'taran'), father = sim.entities.get(st.npcs.father.entity);
+    put(visitor, tileOf(father), 900);
+    talkTo(sim, [visitor.id], 'father');
+    expect(until(sim, () => said(sim, 'Mit Nelia?') >= 0, 1500)).toBe(true);
+    expect(said(sim, 'Wohin bringt Ihr mich diesmal, Hauptmann?')).toBeGreaterThanOrEqual(0);
+    expect(st.npcs.father.state).toBe('open');
+    expect(py(sim, 'turned')).toBe(false);
+    const nelia = heroOf(sim, 'nelia');
+    put(nelia, tileOf(father), -900);
+    talkTo(sim, [nelia.id], 'father');
+    expect(until(sim, () => py(sim, 'turned'), 1500)).toBe(true);
+    expect(said(sim, 'Da bist du ja. Hast du gegessen?')).toBeGreaterThan(said(sim, 'Mit Nelia?'));
+    expect(st.npcs.father.state).toBe('closed');
   });
 
   it('only when Nelia reaches her father, Malvor\'s soldiers change sides and the raids end', () => {

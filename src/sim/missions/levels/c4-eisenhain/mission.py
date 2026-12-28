@@ -115,19 +115,23 @@ if "siegeA" in places():
     def meet_taran(who):
         global met_taran
         # Taran only speaks while he is there: after his retreat the camp is just a camp
-        if met_taran or taran_gone:
+        if met_taran or taran_gone or done_siege():
             return
         met_taran = True
-        say("taran", de="Halt! Im Namen des Statthalters ist die Straße gesperrt.",
-                     en="Halt! By order of the governor, this road is closed.")
+        say("nelia", de="Hauptmann Taran! Lebt der Holzfäller aus Lindgrund noch?",
+                     en="Captain Taran! Is the woodcutter from Lindgrund still alive?")
+        say("taran", de="Ja. Ich hab ihn selbst zum Schloss gebracht.",
+                     en="Yes. I took him to the castle myself.")
+        say("taran", de="Und jetzt kehr um. Die Straße ist gesperrt.",
+                     en="Now turn back. The road is closed.")
         say("nelia", de="Dann lasst wenigstens die Wagen mit dem Korn durch. Die Leute da drin hungern!",
                      en="At least let the grain carts through. People in there are starving!")
         say("taran", de="Sobald sie mir die Zacke geben. So lautet mein Befehl.",
                      en="As soon as they hand over the shard. Those are my orders.")
         say("nelia", de="Und wenn sie die gar nicht haben?",
                      en="And if they don’t have it?")
-        say("taran", de="Dann hoffe ich, dass du sie findest, bevor mir das Korn ausgeht.",
-                     en="Then I hope you find it before I run out of grain.")
+        say("taran", de="Dann hilf ihnen suchen. Ohne die Zacke darf ich keinen Wagen durchlassen.",
+                     en="Then help them look. I can’t let a single cart through without that shard.")
 
 
 @on_start
@@ -138,10 +142,6 @@ def taran_falls():
     taran_gone = True
     say("taran", de="Rückzug!",
                  en="Fall back!")
-    say("nelia", de="Taran! Der Holzfäller aus Lindgrund ist mein Vater. Lebt er noch?",
-                 en="Taran! The woodcutter from Lindgrund is my father. Is he still alive?")
-    say("taran", de="Ja. Ich hab ihn selbst zum Schloss gebracht.",
-                 en="Yes. I took him to the castle myself.")
 
 
 # Milestone: our first troop (hired or trained) – at the latest after 10 minutes. Two minutes later Taran strikes,
@@ -185,6 +185,10 @@ def siege_broken(id, status):
     show_objective("shard")
     if "town" in places():
         miner = npc("miner", look="worker.miner", at=place("town"), speaker="miner", owner=player("eisenhain"))
+    # Nelia may never have gone to the roadblock, even if Taran was defeated.
+    if not met_taran:
+        say("narrator", de="Nach der Schlacht erfuhr Nelia von einem der Soldaten, dass ihr Vater lebend auf der Schlossinsel angekommen war.",
+                        en="After the battle, one of the soldiers told Nelia that her father had reached the castle island alive.")
     say("miner", de="Die Straße ist frei! Prinzessin, kommt zu mir in die Stadt, bitte!",
                  en="The road is clear! Princess, please come and see me in town!")
 

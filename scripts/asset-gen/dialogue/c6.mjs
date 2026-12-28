@@ -73,8 +73,13 @@ export default {
       ['orrin', 'Wo ist Nelia?', 'weak, shivering'],
       ['taran', 'Sie ist hier am See. Bleib wach, Orrin. Hörst du mich?', 'firmly, keeping him conscious'],
     ] },
-    { id: 'v3-father-talk-1', lines: [
-      ['father', 'Dich kenn ich nicht. Wo ist Nelia?', 'confused, gruff'],
+    { id: 'v4-father-taran', lines: [
+      ['father', 'Wohin bringt Ihr mich diesmal, Hauptmann?', 'weary, wary of the captain'],
+      ['taran', 'Nach Hause. Ich bin mit Eurer Tochter hier.', 'gently, reassuring'],
+      ['father', 'Mit Nelia? Wo ist sie denn?', 'surprised, suddenly hopeful'],
+    ] },
+    { id: 'v4-father-talk-1', lines: [
+      ['father', 'Ist Nelia bei Euch? Könnt Ihr sie zu mir bringen?', 'eager, hopeful'],
     ] },
     { id: 'v3-father-talk-2', lines: [
       ['nelia', 'Papa.', 'whispers, choked up'],
@@ -113,9 +118,9 @@ export default {
       ['malvor', 'Hier hast du die fünfte Zacke. Und wie willst du jetzt all die Leute satt kriegen?', 'defeated'],
       ['nelia', 'Die Bauern haben schon gesät, Malvor. Diesmal lassen wir den Sommer kommen.', 'quiet confidence'],
     ] },
-    { id: 'v2-chopping', lines: [
+    { id: 'v4-chopping', lines: [
       ['nelia', 'Hörst du das? Da drüben am Schloss hackt jemand Holz.', 'direct, sincere'],
-      ['taran', 'Das ist dein Vater. Er lässt sich immer noch Zeit.', 'restrained, military'],
+      ['taran', 'Das könnte dein Vater sein. Genau da hab ich ihn hingebracht.', 'quietly, looking across the lake'],
     ] },
   ],
 };
