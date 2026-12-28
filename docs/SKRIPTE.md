@@ -272,8 +272,9 @@ führt (kein automatischer Wechsel wie bei Fehlern). Eine Mission
 schaltet sie mit `hints(False)` ab, etwa für eine „Finde den Fehler“-Etappe. Texte: `script.hint.*` in
 `src/i18n/script.js`.
 
-**Dialoge** dauern eine feste Zeit (aus der Textlänge der deutschen Fassung oder `seconds`) – das
-Vorlesen beeinflusst den Ablauf nie. Wegklicken schickt `skipDialog` und beendet das Warten sofort.
+**Dialoge** dauern höchstens eine feste Zeit (aus der Textlänge der deutschen Fassung). Ist die Zeile früher zu Ende
+gesprochen, schickt das Dialogfenster `endLine` mit ihrer Nummer, und das Skript macht sofort weiter; `seconds` gilt immer ganz.
+Wegklicken schickt `skipDialog` und beendet das Warten sofort.
 **Gespräche:** Die `say()`-Zeilen einer Aufgabe sind ein Gespräch. Spricht gerade eine andere Aufgabe, wartet die
 Zeile (`wait.k = 'say'`), bis deren Gespräch vorbei ist (`state.talk`: Aufgabe und Ende der Zeile plus ein Takt, damit
 die nächste Zeile desselben Gesprächs anschließt) – zwei Ereignisse reden nie durcheinander. „Gespräch überspringen“

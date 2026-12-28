@@ -1272,9 +1272,9 @@ export class Renderer {
       if (!v || t.x < x0 - 3 || t.x > x1 + 3 || t.z < z0 - 3 || t.z > z1 + 3) return;
       const bb = v.geometry.boundingBox ?? (v.geometry.computeBoundingBox(), v.geometry.boundingBox);
       const h = bb.max.y * t.s, base = this.terrain.heightAt(t.x, t.z);
-      // crowns are irregular and let light through at the rim: a bit narrower than the bounding box
-      const r = 0.38 * Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * t.s;
-      out.push({ type: 'cyl', x: t.x, z: t.z, r, y0: base + h * 0.3, y1: base + h });
+      // crowns are irregular at the rim: a bit narrower than the bounding box; conifers reach almost to the ground
+      const r = 0.45 * Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * t.s;
+      out.push({ type: 'cyl', x: t.x, z: t.z, r, y0: base + h * 0.12, y1: base + h });
     };
     for (const t of this.treeIndex.values()) tree(t);
     for (const t of this.decoTrees ?? []) tree(t);
@@ -1302,13 +1302,14 @@ export class Renderer {
   /** Small map of a programming mission: a tree marks a blocked tile, the player counts tiles and must see the ways. */
   get puzzleMap() { return this.steered && Math.min(this.sim.map.width, this.sim.map.height) < 48; }
 
-  /** Trees in front of the figure steered by the program open up (peek.js). */
+  /** Trees in front of the figure steered by the program, or of a hidden speaker (talker), open up (peek.js). */
   syncPeek() {
     const sim = this.sim;
-    if (!this.steered) return;
-    let hero = null;
-    for (const e of sim.entities.values()) if (e.kind === 'hero' && e.owner === 0) { hero = e; break; }
+    let hero = this.talker ? { id: this.talker } : null;
+    if (!this.steered && !hero && !this.peeking) return;
+    if (this.steered && !hero) for (const e of sim.entities.values()) if (e.kind === 'hero' && e.owner === 0) { hero = e; break; }
     const g = hero && this.chars.records.get(hero.id)?.position;
+    this.peeking = !!g;
     const el = this.renderer.domElement;
     setPeek(g ? { x: g.x, y: g.y + 0.6, z: g.z } : null, this.camera, el.width, el.height);
   }

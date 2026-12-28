@@ -436,7 +436,8 @@ node scripts/asset-gen/dialogue.mjs c1 … --en     # Englisch statt Deutsch (gl
   angeglichen, ein Flüstern bleibt ein Flüstern.
 - Die ungeteilten Aufnahmen liegen in `assets-src/voices/scenes/` (oder `DIALOGUE_DIR`), nicht in Git.
 - Die Zeichenzahl pro Sprache liefert `--dry`. Die Aufnahme nutzt `ELEVENLABS_API_KEY` oder den Proxy der Cloud-Umgebung.
-- Im Spiel folgt die nächste Zeile 0,2 s nach dem Ende der Aufnahme (`GAP_MS` in `src/ui/mission/DialogBox.vue`).
+- Im Spiel folgt die nächste Zeile sofort nach dem Ende der Aufnahme (sie enthält 0,15 s Ausklang). Die nächsten drei
+  Aufnahmen werden vorab geladen (`preloadVoices`).
 
 Neue oder geänderte Texte: `lines` erzeugt nur, was fehlt (der Schlüssel hängt am Text). Fehlt eine Aufnahme,
 liest der Browser den Dialog vor (Einstellung „Dialoge vorlesen“), Sprüche bleiben dann still.

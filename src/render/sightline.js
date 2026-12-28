@@ -9,7 +9,7 @@
  * @typedef {{type:'cyl', x:number, z:number, r:number, y0:number, y1:number}} CylBlocker vertical cylinder (tree crown)
  * @typedef {{type:'box', x0:number, z0:number, x1:number, z1:number, y0:number, y1:number}} BoxBlocker axis-aligned box (house)
  * @typedef {CylBlocker|BoxBlocker} Blocker
- * @typedef {{x:number, y:number, z:number}} P3
+ * @typedef {{x:number, y:number, z:number, own?:Blocker}} P3 own: stand-in of the target figure itself, never in its own way
  */
 
 /** Heights above the ground at which a figure is checked (tiles: legs/body and head). */
@@ -20,6 +20,8 @@ export const YAW_STEPS = [0, 25, -25, 50, -50, 75, -75, 100, -100, 130, -130, 16
 export const PITCH_LIFT = 0.3;
 /** Cost per degree of turning compared with one blocked line of sight (a clear view always wins over turning). */
 const TURN_COST = 0.002;
+/** Cost of every obstacle in a line of sight: in the thick of a forest the thinnest spot wins. */
+const HIT_COST = 0.15;
 /** Last part of the line of sight in front of the target that the terrain test leaves out (the figure stands there). */
 const GROUND_TAIL = 0.1;
 
@@ -57,10 +59,9 @@ export function segmentHits(a, b, o) {
   return Math.max(ya, yb) >= o.y0 && Math.min(ya, yb) <= o.y1;
 }
 
-/** Does the blocker stand on the target itself (figure under a crown, point inside a house)? Then no turn helps. */
+/** Is the target inside the house? Then no turn helps. (Under a crown the height decides: a low view passes below it.) */
 function contains(o, p) {
-  if (o.type === 'cyl') return (p.x - o.x) ** 2 + (p.z - o.z) ** 2 <= o.r * o.r;
-  return p.x >= o.x0 && p.x <= o.x1 && p.z >= o.z0 && p.z <= o.z1;
+  return o.type === 'box' && p.x >= o.x0 && p.x <= o.x1 && p.z >= o.z0 && p.z <= o.z1;
 }
 
 /**
@@ -68,11 +69,14 @@ function contains(o, p) {
  * @param {P3} cam @param {P3[]} targets @param {Blocker[]} blockers
  * @param {(x:number, z:number)=>number} [groundAt] terrain (optional)
  */
-export function blockedCount(cam, targets, blockers, groundAt) {
-  let n = 0;
+export function blockedCount(cam, targets, blockers, groundAt) { return sight(cam, targets, blockers, groundAt).n; }
+
+/** Blocked lines of sight (n) and all obstacles in them (hits): how dense the view is where none is clear. */
+function sight(cam, targets, blockers, groundAt) {
+  let n = 0, hits = 0;
   for (const p of targets) {
     let hit = false;
-    for (const o of blockers) if (!contains(o, p) && segmentHits(cam, p, o)) { hit = true; break; }
+    for (const o of blockers) if (o !== p.own && !contains(o, p) && segmentHits(cam, p, o)) { hit = true; hits++; }
     if (!hit && groundAt) {
       for (let k = 1; k < 16 && !hit; k++) {
         const f = (k / 16) * (1 - GROUND_TAIL);
@@ -81,7 +85,7 @@ export function blockedCount(cam, targets, blockers, groundAt) {
     }
     if (hit) n++;
   }
-  return n;
+  return { n, hits };
 }
 
 /** Target points for figures standing at the given ground positions. @param {{x:number, z:number}[]} spots @param {(x:number,z:number)=>number} groundAt */
@@ -96,26 +100,28 @@ export function figureTargets(spots, groundAt) {
 
 /**
  * Choose rotation and tilt for a clear view of the targets.
- * @param {(yaw:number, pitch:number)=>P3} camAt camera position for rotation and tilt (target and distance fixed)
+ * @param {(yaw:number, pitch:number, dist?:number)=>P3} camAt camera position for rotation, tilt and distance (target fixed)
  * @param {number} yaw current rotation @param {number} pitch current set tilt
  * @param {P3[]} targets @param {Blocker[]} blockers @param {(x:number, z:number)=>number} [groundAt]
- * @param {{pitchMax?: number}} [opts]
- * @returns {{yaw:number, pitch:number, blocked:number, before:number}} `before`: blocked lines of sight with the old view
+ * @param {{pitchMax?: number, dist?: number, far?: number}} [opts] dist, far: distance and a larger one for the steeper view
+ *   (close up the camera always looks flat, steeper only counts from further away)
+ * @returns {{yaw:number, pitch:number, dist?:number, blocked:number, before:number}} `before`: blocked lines of sight with the old view
  */
 export function clearView(camAt, yaw, pitch, targets, blockers, groundAt, opts = {}) {
   const pitchMax = opts.pitchMax ?? 1.5;
-  const before = blockedCount(camAt(yaw, pitch), targets, blockers, groundAt);
-  let best = { yaw, pitch, blocked: before, before, cost: before };
+  const first = sight(camAt(yaw, pitch, opts.dist), targets, blockers, groundAt), before = first.n;
+  let best = { yaw, pitch, dist: opts.dist, blocked: before, before, cost: before + first.hits * HIT_COST };
   if (!before || !targets.length) return best;
   const pitches = [pitch];
   if (pitch < pitchMax - 0.05) pitches.push(Math.min(pitchMax, pitch + PITCH_LIFT));
   for (const p of pitches) {
+    const dist = p === pitch ? opts.dist : opts.far ?? opts.dist;
     for (const deg of YAW_STEPS) {
       const y = yaw + (deg * Math.PI) / 180;
-      const n = blockedCount(camAt(y, p), targets, blockers, groundAt);
+      const { n, hits } = sight(camAt(y, p, dist), targets, blockers, groundAt);
       // steeper view costs like a medium turn: rotation is preferred when it suffices
-      const cost = n + Math.abs(deg) * TURN_COST + (p !== pitch ? 60 * TURN_COST : 0);
-      if (cost < best.cost - 1e-9) best = { yaw: y, pitch: p, blocked: n, before, cost };
+      const cost = n + hits * HIT_COST + Math.abs(deg) * TURN_COST + (p !== pitch ? 60 * TURN_COST : 0);
+      if (cost < best.cost - 1e-9) best = { yaw: y, pitch: p, dist, blocked: n, before, cost };
     }
     if (best.blocked === 0) break;
   }

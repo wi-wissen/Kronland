@@ -19,9 +19,12 @@ import { createMissionSim, createScenarioSim, createDefSim } from '../sim/missio
 import { StageSnapshot, stageKey, carryCounters } from '../sim/stage.js';
 import { checkProgramAsync } from './worldCheck.js';
 import { resetSpeech, stopSpeech } from '../audio/speech.js';
+import { preloadVoices } from '../audio/voiceLines.js';
+import { currentLang } from '../i18n/index.js';
+import { scenarioLines } from '../sim/scripting/outline.js';
 import { UNIT } from '../sim/fixed.js';
 import { Renderer } from '../render/Renderer.js';
-import { clearView, figureTargets, angleDelta } from '../render/sightline.js';
+import { clearView, blockedCount, figureTargets, angleDelta, FIGURE_SAMPLES } from '../render/sightline.js';
 import { cursorCss } from './cursors.js';
 import { characterManifest } from '../render/characters.js';
 import { figureRole, figureSex } from '../render/variants.js';
@@ -53,6 +56,10 @@ const figureLook = (role) => (role === 'bandit.bow' ? 'banditBow' : role === 'ba
 /** Dialogue camera: distance close to the figure, duration of the move, pause before the return move (ms) */
 // A line that shows a place (say(…, look=…)): distance for a spot of radius 0, more for larger places
 const LOOK_DIST = 13, LOOK_MAX = 34;
+/** Distance of the steeper view when nothing closer is clear; the view is checked again this often (ms) while a line runs */
+const DIALOG_FAR = 13, DIALOG_CHECK_MS = 700;
+/** A figure as an obstacle between the camera and the speaker (tiles) */
+const FIGURE_R = 0.3, FIGURE_H = 1.05;
 const DIALOG_DIST = 8, DIALOG_FLY_MS = 1100, DIALOG_BACK_MS = 1200;
 /** Figures checked for the clear view of a scripted camera move: kinds, search radius (tiles), at most this many. */
 const VIEW_FIGURES = new Set(['unit', 'worker', 'soldier', 'leader', 'hero', 'npc']);
@@ -1470,10 +1477,25 @@ export class Engine {
     if (this.sim.mission?.script) this.issue({ type: 'script', action: 'skipDialog', ...(all ? { all: true } : {}) });
   }
 
+  /** Line `seq` has been heard to the end: the mission script goes on at once. */
+  endLine(seq) {
+    if (this.sim.mission?.script) this.issue({ type: 'script', action: 'endLine', seq });
+  }
+
+  /** The dialogue box shows another line: camera to the speaker, recordings of the next lines ahead of time. */
+  showLine(msg) {
+    this.dialogLine = msg?.speaker && !msg.look ? msg : null;
+    this.dialogFocus(msg);
+    const scenario = this.sim.mission?.def?.scenario;
+    if (!msg || !scenario) return;
+    if (this.voiceLines?.of !== scenario) this.voiceLines = { of: scenario, lines: scenarioLines(scenario) };
+    preloadVoices(this.voiceLines.lines, msg, currentLang());
+  }
+
   /** Smooth camera move (script: camera.fly_to; dialogue camera also with distance). */
   flyCamera(now) {
     const f = this.camFly;
-    if (!f) return;
+    if (!f) { this.checkDialogView(now); return; }
     const rig = this.renderer.rig;
     // player moved or zoomed the camera themselves: abort the move (the dialogue camera then does not return)
     if (f.last && (Math.abs(rig.target.x - f.last.x) > 0.05 || Math.abs(rig.target.z - f.last.z) > 0.05 || Math.abs(rig.dist - f.last.dist) > 0.05)) {
@@ -1487,7 +1509,10 @@ export class Engine {
     if (f.view) { rig.yaw = f.view.fy + f.view.dy * e; rig.pitch = f.view.fp + (f.view.tp - f.view.fp) * e; }
     rig.lookAt(f.fx + (f.tx - f.fx) * e, f.fz + (f.tz - f.fz) * e);
     f.last = { x: rig.target.x, z: rig.target.z, dist: rig.dist };
-    if (t >= 1) this.camFly = null;
+    if (t >= 1) {
+      this.camFly = null;
+      if (this.dialogCam) this.dialogCam.at = { ...f.last, yaw: rig.yaw };
+    }
   }
 
   /**
@@ -1498,16 +1523,22 @@ export class Engine {
    */
   dialogFocus(msg) {
     clearTimeout(this.dialogCamBack);
+    if (this.renderer) this.renderer.talker = null;
     if (!this.renderer || !setting('dialogCamera')) return;
     const rig = this.renderer.rig;
     const look = msg?.look, want = look ? Math.min(LOOK_MAX, LOOK_DIST + look.r * 1.4) : DIALOG_DIST;
     const pos = look ? { x: look.x + 0.5, z: look.y + 0.5 } : msg?.speaker ? this.speakerPos(msg.speaker) : null;
     if (pos) {
       if (!this.dialogCam || this.dialogCam.taken) this.dialogCam = { x: rig.target.x, z: rig.target.z, dist: rig.dist, yaw: rig.yaw, pitch: rig.pitch, taken: false };
-      // already close (same speaker, conversation partner next door): do not approach again
-      if (Math.hypot(rig.target.x - pos.x, rig.target.z - pos.z) < 1.5 && Math.abs(rig.dist - want) < 0.5) return;
-      const td = look ? want : Math.min(rig.dist, want);
-      this.camFly = { fx: rig.target.x, fz: rig.target.z, tx: pos.x, tz: pos.z, fd: rig.dist, td, view: look ? null : this.viewTurn(pos.x, pos.z, td, [pos]), t0: performance.now(), ms: DIALOG_FLY_MS };
+      const near = Math.hypot(rig.target.x - pos.x, rig.target.z - pos.z) < 1.5;
+      // already close (same speaker, conversation partner next door): only move if something hides the speaker
+      if (near && (look ? Math.abs(rig.dist - want) < 0.5 : rig.dist <= DIALOG_FAR + 0.5 && !this.speakerHidden(pos))) return;
+      const v = look ? null : this.dialogView(pos, Math.min(rig.dist, want));
+      // no clear view anywhere: trees in front of the speaker open up, and no further search during this line
+      if (v?.blocked) { this.dialogCam.stuck = msg; this.renderer.talker = pos.id ?? null; }
+      if (near && v && v.yaw === rig.yaw && Math.abs(v.dist - rig.dist) < 0.5) return;
+      const td = v?.dist ?? (look ? want : Math.min(rig.dist, want));
+      this.camFly = { fx: rig.target.x, fz: rig.target.z, tx: pos.x, tz: pos.z, fd: rig.dist, td, view: v && (v.yaw !== rig.yaw || v.pitch !== rig.pitch) ? { fy: rig.yaw, dy: angleDelta(rig.yaw, v.yaw), fp: rig.pitch, tp: v.pitch } : null, t0: performance.now(), ms: DIALOG_FLY_MS };
       return;
     }
     // no (visible) speaker any more: back after a short pause – if the next sentence follows right away, it stays
@@ -1519,6 +1550,59 @@ export class Engine {
       const view = back.yaw === undefined ? null : { fy: rig.yaw, dy: angleDelta(rig.yaw, back.yaw), fp: rig.pitch, tp: back.pitch };
       this.camFly = { fx: rig.target.x, fz: rig.target.z, tx: back.x, tz: back.z, fd: rig.dist, td: back.dist, view, t0: performance.now(), ms: DIALOG_FLY_MS };
     }, msg ? 0 : DIALOG_BACK_MS);
+  }
+
+  /** Other figures around the speaker: as obstacles, and the nearest hero or talk figure as the one spoken to. */
+  aroundSpeaker(pos) {
+    const r = this.renderer, blockers = [];
+    let partner = null, best = VIEW_RADIUS;
+    for (const e of this.sim.entities.values()) {
+      if (!VIEW_FIGURES.has(e.kind) || e.px === undefined || !this.canSee(e)) continue;
+      const x = e.px / UNIT, z = e.py / UNIT, d = Math.hypot(x - pos.x, z - pos.z);
+      if (d < 0.05 || d > DIALOG_DIST) continue;
+      const y0 = r.terrain.heightAt(x, z);
+      blockers.push({ type: 'cyl', x, z, r: FIGURE_R, y0, y1: y0 + FIGURE_H });
+      if (d < best && (e.kind === 'hero' || e.kind === 'npc')) { best = d; partner = { x, z }; }
+    }
+    return { blockers, partner };
+  }
+
+  /** Is the speaker hidden in the current view? */
+  speakerHidden(pos) {
+    const r = this.renderer, rig = r?.rig;
+    if (!rig?.positionFor || !r.sightBlockers) return false;
+    const g = (px, pz) => r.terrain.heightAt(px, pz), reach = rig.dist + 4;
+    const blockers = [...r.sightBlockers(pos.x - reach, pos.z - reach, pos.x + reach, pos.z + reach), ...this.aroundSpeaker(pos).blockers];
+    return blockedCount(rig.positionFor(rig.target.x, rig.target.z, rig.yaw, rig.pitch, rig.dist), figureTargets([pos], g), blockers, g) > 0;
+  }
+
+  /**
+   * View of a conversation: free sight of the speaker, if possible also of the figure spoken to, so the camera can
+   * stay when that one answers.
+   */
+  dialogView(pos, dist) {
+    const r = this.renderer, rig = r?.rig;
+    if (!rig?.positionFor || !r.sightBlockers) return null;
+    const g = (px, pz) => r.terrain.heightAt(px, pz), reach = DIALOG_FAR + 4;
+    const { blockers: figures, partner } = this.aroundSpeaker(pos);
+    const blockers = [...r.sightBlockers(pos.x - reach, pos.z - reach, pos.x + reach, pos.z + reach), ...figures];
+    // the speaker counts twice; a figure does not hide itself
+    const spots = partner ? [pos, pos, partner] : [pos];
+    const targets = figureTargets(spots, g), own = partner && figures.find((o) => o.x === partner.x && o.z === partner.z);
+    if (own) for (const t of targets.slice(-FIGURE_SAMPLES.length)) t.own = own;
+    const self = { type: 'cyl', x: pos.x, z: pos.z, r: FIGURE_R, y0: g(pos.x, pos.z), y1: g(pos.x, pos.z) + FIGURE_H };
+    for (const t of targets.slice(0, spots.length > 1 ? -FIGURE_SAMPLES.length : undefined)) t.own = self;
+    return clearView((yaw, pitch, d) => rig.positionFor(pos.x, pos.z, yaw, pitch, d), rig.yaw, this.dialogCam?.pitch ?? rig.pitch, targets, partner ? [...blockers, self] : blockers, g, { dist, far: Math.max(dist, DIALOG_FAR) });
+  }
+
+  /** While a line runs: figures walk on and may get hidden – look again now and then (not after the player took over). */
+  checkDialogView(now) {
+    if (!this.dialogLine || this.camFly || !this.dialogCam || this.dialogCam.taken || this.dialogCam.stuck === this.dialogLine || now < (this.dialogCheckAt ?? 0)) return;
+    this.dialogCheckAt = now + DIALOG_CHECK_MS;
+    const c = this.dialogCam.at, rig = this.renderer.rig;
+    // moved by the player since the last move
+    if (c && (Math.abs(rig.target.x - c.x) > 0.05 || Math.abs(rig.target.z - c.z) > 0.05 || Math.abs(rig.dist - c.dist) > 0.05 || Math.abs(angleDelta(c.yaw, rig.yaw)) > 0.02)) { this.dialogCam.taken = true; return; }
+    this.dialogFocus(this.dialogLine);
   }
 
   /** Target panel: camera to the location of a target (hint { entity } | { area }). */
@@ -1543,7 +1627,7 @@ export class Engine {
       if (!match || !this.canSee(e)) continue;
       if (!best || (e.owner === this.player && best.owner !== this.player)) best = e;
     }
-    return best ? { x: best.px / UNIT, z: best.py / UNIT } : null;
+    return best ? { x: best.px / UNIT, z: best.py / UNIT, id: best.id } : null;
   }
 
   /**
