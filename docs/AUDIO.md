@@ -408,7 +408,7 @@ Kursmissionen mitnahm):
 
 #### Dialoge als ganze Szenen
 
-Die Szenen für Kampagne und Tutorial entstehen mit ElevenLabs Eleven v4 (Text to Dialogue). Die Aufnahmepläne
+Die Szenen für Kampagne, Tutorial, Kursmissionen und Beispielmission entstehen mit ElevenLabs Eleven v4 (Text to Dialogue). Die Aufnahmepläne
 für die überarbeitete Fassung haben neue Szenennamen (`v2-…`, `v3-…` und `v4-…`), damit alte Takes nicht unter neuen Texten landen.
 Für Orrins Zurufe ist der neue Take `orrin-v2`. Der Aufruf bleibt `barks orrin`. Die verbliebenen Rufe sind bereits vertont.
 
