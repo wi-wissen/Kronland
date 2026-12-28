@@ -178,8 +178,8 @@ def short_of_money():
     wait_until(lambda: diplomacy(HUMAN, player("alderfarm")) == "allied" or stock("gold") < 300)
     if diplomacy(HUMAN, player("alderfarm")) == "allied":
         return
-    message(de="Für das Saatgut fehlen Taler. Verkaufe Stein am Markt. Wenn du noch keinen Markt hast, baue ein Lager aus.",
-            en="You need more thalers for seed. Sell stone at the market. If you don’t have a market yet, upgrade a storehouse.")
+    message(de="Für das Saatgut fehlen Taler. Beschäftige Arbeiter, damit du am Zahltag Steuern einnimmst. Am Markt kannst du auch Stein verkaufen.",
+            en="You need more thalers for seed. Employ workers to collect taxes on payday. You can also sell stone at the market.")
 
 
 # ---------- Malvor's order: Taran says no – and only then changes sides ----------
@@ -326,6 +326,8 @@ def taran_joins():
 @on_start
 def first_fire():
     wait_until(lambda: fire_at is not None and time() >= fire_at)
+    # The attack may have been intercepted before anyone reached the farms.
+    wait_until(lambda: driven or len([f for f in granaries if not f.alive or f.hp < f.max_hp]) > 0)
     if driven or "moorbrookArea" not in places():
         return
     reveal(place("moorbrookArea"), seconds=40)

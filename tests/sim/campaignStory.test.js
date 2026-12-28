@@ -10,6 +10,44 @@ const said = (sim, start) => sim.mission.state.messages.findIndex((m) => m.text.
 const put = (h, p, dx = 0) => { h.px = p.x * 1000 + 500 + dx; h.py = p.y * 1000 + 500; h.path = []; h.order = { type: 'idle' }; };
 const NOBODY = { c1: [], c2: [], c3: [], c4: [], c5: [] };
 
+describe('Mission 2: the carters’ lead', () => {
+  it('the last guard falls on the tick of the purchase: one handover and the gold is returned', () => {
+    const sim = createMissionSim('c2', { ai: false });
+    stepWithEvent(sim, { type: 'tradeDone', give: 'wood', take: 'gold', amount: 100 });
+    sim.players[0].stock.gold = 4000;
+    takeOut(sim, refIds(sim, 'robber_guards'));
+    act(sim, { type: 'mission', action: 'tribute', id: 'buyShard' });
+    sim.run(3);
+    expect(sim.players[0].stock.gold).toBe(4000);
+    sim.run(1300);
+    expect(said(sim, 'Hört auf!')).toBeGreaterThan(-1);
+    expect(said(sim, 'Zwölfhundert')).toBe(-1);
+    expect(sim.mission.state.deeds).not.toContain('bought');
+    expect(sim.mission.script.state.errors).toEqual([]);
+  });
+
+  it.each(['buy', 'storm', 'both'])('survives an early acquisition of the shard (%s)', (route) => {
+    const sim = createMissionSim('c2', { ai: false });
+    if (route === 'storm') {
+      takeOut(sim, refIds(sim, 'robber_guards'));
+      sim.run(4);
+    }
+    stepWithEvent(sim, { type: 'tradeDone', give: 'wood', take: 'gold', amount: 100 });
+    if (route !== 'storm') {
+      sim.players[0].stock.gold = 2000;
+      act(sim, { type: 'mission', action: 'tribute', id: 'buyShard' });
+      if (route === 'both') takeOut(sim, refIds(sim, 'robber_guards'));
+    }
+    sim.run(1300);
+    expect(py(sim, 'shard')).toBe(true);
+    expect(said(sim, 'Orrin, hast du bei den Fuhrleuten')).toBeGreaterThan(-1);
+    expect(said(sim, 'Ja. Am Flusswald')).toBe(said(sim, 'Orrin, hast du bei den Fuhrleuten') + 1);
+    expect(said(sim, 'Er hat eine Zacke zu verkaufen')).toBe(-1);
+    expect(sim.mission.state.deeds.includes('stormedAfterPurchase')).toBe(route === 'both');
+    expect(sim.mission.script.state.errors).toEqual([]);
+  });
+});
+
 describe('Mission 3: scouting', () => {
   it.each([true, false])('only describes guards and a working machine while they are there (intact: %s)', (intact) => {
     const sim = createMissionSim('c3', { ai: false });
@@ -28,6 +66,15 @@ describe('Mission 3: scouting', () => {
 });
 
 describe('Mission 4: news of the woodcutter', () => {
+  it('Taran retreats once even when the guards fall before him', () => {
+    const sim = createMissionSim('c4', { ai: false });
+    takeOut(sim, refIds(sim, 'siege_guards'));
+    sim.run(1000);
+    expect(py(sim, 'taran_gone')).toBe(true);
+    expect(sim.mission.state.messages.filter((m) => m.text.de === 'Rückzug!')).toHaveLength(1);
+    expect(sim.mission.script.state.errors).toEqual([]);
+  });
+
   it.each([true, false])('the news reaches Nelia exactly once (visited roadblock: %s)', (visit) => {
     const sim = createMissionSim('c4', { ai: false });
     const nelia = heroOf(sim, 'nelia');
@@ -220,12 +267,46 @@ describe('Mission 6: the turning point on the island', () => {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) expect(sim.map.flags[sim.map.idx(t.x + dx, t.y + dy)] & 1).toBe(1);
     const serf = [...sim.entities.values()].find((e) => e.kind === 'unit' && e.owner === 0);
     serf.job = null; put(serf, t, 700);
+    // The rescuer is already there when the objective opens. Nelia may still be calling for help.
+    sim.setWeather('winter', 30);
     // the save game in the middle of it goes on identically
     const copy = loadGame(JSON.parse(JSON.stringify(saveGame(sim))));
     until(sim, () => objective(sim, 'rescue').status === 'done', 700);
     until(copy, () => objective(copy, 'rescue').status === 'done', 700);
     expect(py(sim, 'orrin_state')).toBe('saved');
     expect(copy.hash()).toBe(sim.hash());
+  });
+
+  it.each([false, true])('no rescue order on open water (thaw after Orrin calls: %s)', (afterCall) => {
+    const sim = land(), st = sim.mission.state;
+    if (afterCall) expect(until(sim, () => said(sim, 'Nelia! Das Eis') >= 0, 1000)).toBe(true);
+    sim.setWeather('rain', 2000);
+    sim.run(1000);
+    expect(py(sim, 'orrin_state')).toBe('lost');
+    expect(st.endReason).toBe('orrinLost');
+    expect(said(sim, 'Helft ihm!')).toBe(-1);
+    expect(said(sim, 'Nelia! Das Eis') >= 0).toBe(afterCall);
+    expect(said(sim, 'Der See trägt')).toBe(-1);
+    expect(objective(sim, 'rescue').status).toBe('hidden');
+    expect(sim.mission.script.state.errors).toEqual([]);
+  });
+
+  it.each([true, false])('an early victory waits for the outcome on the ice (saved: %s)', (saved) => {
+    const sim = land(), st = sim.mission.state;
+    expect(until(sim, () => objective(sim, 'rescue').status === 'active', 1000)).toBe(true);
+    for (const o of st.objectives) if (sim.mission.objectiveDef(o.id).primary) o.status = 'done';
+    sim.run(350);
+    expect(py(sim, 'orrin_state')).toBe('ice');
+    expect(st.result).toBeFalsy();
+    if (saved) {
+      const serf = [...sim.entities.values()].find((e) => e.kind === 'unit' && e.owner === 0);
+      serf.job = null;
+      put(serf, tileOf(sim.entities.get(st.npcs.orrinIce.entity)), 700);
+    }
+    expect(until(sim, () => st.result, 2000)).toBe(true);
+    expect(st.result.won).toBe(true);
+    expect(py(sim, 'orrin_state')).toBe(saved ? 'saved' : 'lost');
+    expect(sim.mission.uiState(sim).result.debrief.de).toMatch(saved ? /drei Decken/ : /Stuhl leer/);
   });
 
   it('nobody comes: Orrin is lost, and the epilogue knows it', () => {

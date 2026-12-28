@@ -99,7 +99,8 @@
       "techs": [
         "conscription",
         "education",
-        "construction"
+        "construction",
+        "trade"
       ],
       "stock": {
         "gold": 800,

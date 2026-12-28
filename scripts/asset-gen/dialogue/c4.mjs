@@ -4,7 +4,11 @@ export default {
   scenes: [
     { id: 'v3-arrival', lines: [
       ['narrator', 'Seit der Schnee geschmolzen war, konnten die Bauern wieder säen. Doch in Eisenhain ließ Hauptmann Taran kein Korn durch die Tore, solange die Bergleute ihm die dritte Zacke verweigerten.', 'warm, measured storyteller'],
-      ['nelia', 'Taran ist hier? Wo hat er denn meinen Vater gelassen?', 'startled, worried'],
+    ] },
+    { id: 'v6-taran', lines: [
+      ['nelia', 'Taran ist hier? Ob er meinen Vater lebend zum Schloss gebracht hat?', 'startled, worried'],
+    ] },
+    { id: 'arrival-reply', lines: [
       ['orrin', 'Das wird er uns wohl selbst sagen müssen.', 'quietly, determined'],
     ] },
     { id: 'v2-mercenaries', lines: [

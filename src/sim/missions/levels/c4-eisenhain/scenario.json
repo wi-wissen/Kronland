@@ -30,12 +30,6 @@
     "de": "Euer Lager ist gefallen.",
     "en": "Your camp has fallen."
   },
-  "defeatTexts": {
-    "hq": {
-      "de": "Euer Lager ist gefallen. Eisenhain bleibt belagert.",
-      "en": "Your camp has fallen. Eisenhain stays besieged."
-    }
-  },
   "world": {
     "base": "generate",
     "seed": 4404,

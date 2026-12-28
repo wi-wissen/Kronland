@@ -102,13 +102,17 @@ describe('Campaign: setup and texts', () => {
     const dialogue = [...lines.values()].filter((m) => m.speaker);
     const at = (phrase) => dialogue.findIndex((m) => m.text.de.includes(phrase));
     expect(dialogue.some((m) => m.speaker === 'narrator')).toBe(false);
-    const order = ['alten Linde', 'Zacken der Königskrone', 'fünf Wintern', 'Holzfällern nach Norden',
+    const order = ['alten Linde', 'Zacken der Königskrone', 'mitten im Juli', 'fünf Wintern', 'Holzfällern nach Norden',
       'Statthalter', 'altem Recht', 'in der Burg', 'Balken', 'Steinbruch', 'Beaucroix', 'drei Ausreißer', 'Prinzessin'];
     let last = -1;
     for (const phrase of order) {
       expect(at(phrase), phrase).toBeGreaterThan(last);
       last = at(phrase);
     }
+    expect(dialogue[at('mitten im Juli')]).toMatchObject({
+      speaker: 'nelia',
+      text: { de: expect.stringContaining('seitdem nicht mehr aufgehört hat'), en: expect.stringContaining('hasn’t stopped since') },
+    });
     expect(dialogue[at('altem Recht')].speaker).toBe('orrin');
     expect(dialogue[at('Steinbruch')].speaker).toBe('villager');
     for (const m of dialogue.slice(at('in der Burg'), at('Prinzessin'))) {

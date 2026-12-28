@@ -32,16 +32,16 @@
   },
   "defeatTexts": {
     "heroes": {
-      "de": "Nelia und Orrin sind gefallen. Der Winter bleibt.",
-      "en": "Nelia and Orrin have fallen. The winter stays."
+      "de": "Nelia und Orrin sind gefallen.",
+      "en": "Nelia and Orrin have fallen."
     },
     "ice": {
-      "de": "Das Eis ist gebrochen, mitten auf dem See.",
-      "en": "The ice broke, right in the middle of the lake."
+      "de": "Das Eis ist gebrochen. Nicht alle haben es ans Ufer geschafft.",
+      "en": "The ice gave way. Not everyone made it to shore."
     },
     "island": {
-      "de": "Das Eis ist geschmolzen. Auf der Insel sitzen Nelia und Orrin fest, bis Malvors Leute kommen.",
-      "en": "The ice has melted. Nelia and Orrin are stranded on the island until Malvor’s men arrive."
+      "de": "Das Eis ist geschmolzen. Wer noch auf der Insel ist, sitzt dort fest.",
+      "en": "The ice has melted. Anyone still on the island is stranded."
     }
   },
   "world": {

@@ -46,7 +46,7 @@ objective("workers", lambda: (count("worker"), 6), hidden=True,
           de="Beschäftige 6 Arbeiter. Baue eine Lehmgrube auf dem markierten Schacht.",
           en="Employ 6 workers. Build a clay pit on the marked shaft.")
 hint("workers", area="clayShaft", ui=["build-clayMine", "quick-all"], ui_until=lambda: count("clayMine", placed=True) >= 1)
-objective("collectors", lambda: (len(collectors) - alive(collectors), len(collectors)), hidden=True,
+objective("collectors", lambda: (len([unit for unit in collectors if not unit.alive or unit.owner == HUMAN]), len(collectors)), hidden=True,
           de="Vertreibe Malvors Eintreiber. Rufe in der Burg „Zu den Waffen!“",
           en="Drive off Malvor’s collectors. Choose “To arms!” at the castle.")
 objective("neighbors", lambda: helped, primary=False, hidden=True,
@@ -107,8 +107,8 @@ def prong(id, status):
                  en="How did my father get hold of a piece of the royal crown?", seconds=4)
     say("orrin", de="König Edrian ist doch vom höchsten Schlossturm in den Tod gestürzt. Dabei ist seine Krone zerbrochen.",
                  en="Remember how King Edrian fell to his death from the tallest tower of his castle? That’s when his crown broke.", seconds=6)
-    say("nelia", de="Damals, als es mitten im Juli geschneit hat?",
-                 en="You mean the day it snowed in the middle of July?", seconds=3)
+    say("nelia", de="Damals, als es mitten im Juli begonnen hat zu schneien und seitdem nicht mehr aufgehört hat.",
+                 en="That was when it started snowing in the middle of July. It hasn’t stopped since.", seconds=6)
     say("orrin", de="Ja, vor fünf Wintern. Wo Euer Vater die Zacke gefunden hat, müsst Ihr ihn selbst fragen.",
                  en="Yes, five winters ago. As for where your father found the shard, you’d have to ask him.", seconds=5.5)
     say("nelia", de="Das würd ich ja gern. Malvors Leute haben ihn mit den anderen Holzfällern nach Norden gebracht.",

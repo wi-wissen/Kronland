@@ -28,7 +28,7 @@ export default {
       ['orrin', 'Eine der fünf Zacken der Königskrone!', 'astonished'],
       ['nelia', 'Wie kommt denn mein Vater an ein Stück von der Königskrone?', 'bewildered'],
       ['orrin', 'König Edrian ist doch vom höchsten Schlossturm in den Tod gestürzt. Dabei ist seine Krone zerbrochen.', 'explaining'],
-      ['nelia', 'Damals, als es mitten im Juli geschneit hat?', 'remembering'],
+      ['nelia', 'Damals, als es mitten im Juli begonnen hat zu schneien und seitdem nicht mehr aufgehört hat.', 'remembering'],
       ['orrin', 'Ja, vor fünf Wintern. Wo Euer Vater die Zacke gefunden hat, müsst Ihr ihn selbst fragen.', 'gentle'],
       ['nelia', 'Das würd ich ja gern. Malvors Leute haben ihn mit den anderen Holzfällern nach Norden gebracht.', 'worried'],
     ] },

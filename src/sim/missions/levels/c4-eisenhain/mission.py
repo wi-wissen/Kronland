@@ -59,8 +59,8 @@ if "town" in places():
 def arrival():
     say("narrator", de="Seit der Schnee geschmolzen war, konnten die Bauern wieder säen. Doch in Eisenhain ließ Hauptmann Taran kein Korn durch die Tore, solange die Bergleute ihm die dritte Zacke verweigerten.",
                     en="Now that the snow had melted, the farmers could sow again. But Captain Taran refused to let any grain into Eisenhain until the miners handed over the third shard.", look=place("town") if "town" in places() else None)
-    say("nelia", de="Taran ist hier? Wo hat er denn meinen Vater gelassen?",
-                 en="Taran’s here? Where did he leave my father?")
+    say("nelia", de="Taran ist hier? Ob er meinen Vater lebend zum Schloss gebracht hat?",
+                 en="Taran’s here? I wonder if my father made it to the castle alive.")
     say("orrin", de="Das wird er uns wohl selbst sagen müssen.",
                  en="We’ll have to ask him ourselves.")
 
@@ -136,8 +136,14 @@ if "siegeA" in places():
 
 @on_start
 def taran_falls():
+    wait_until(lambda: taran_gone or (taran_foe is not None and not taran_foe.alive))
+    retreat()
+
+
+def retreat():
     global taran_gone
-    wait_until(lambda: taran_foe is not None and not taran_foe.alive)
+    if taran_gone or taran_foe is None:
+        return
     remove(taran_foe)
     taran_gone = True
     say("taran", de="Rückzug!",
@@ -164,11 +170,11 @@ def sorties():
         elif not taran_gone:
             say("taran", de="Noch mal. Und diesmal zusammenbleiben.",
                          en="Again. And stay together this time.")
-        elif not guard_spoke:
+        elif i < 2 and not guard_spoke:
             guard_spoke = True
             say("guard", de="Haltet die Straße, auch ohne den Hauptmann!",
                          en="Hold the road, even without the captain!")
-        else:
+        elif i == 2:
             say("guard", de="Ein letzter Versuch! Auf ihr Lager!",
                          en="One last push! Take their camp!")
 
@@ -182,6 +188,7 @@ def done_siege():
 @on_objective("siege", "done")
 def siege_broken(id, status):
     global miner
+    retreat()
     show_objective("shard")
     if "town" in places():
         miner = npc("miner", look="worker.miner", at=place("town"), speaker="miner", owner=player("eisenhain"))

@@ -447,6 +447,7 @@ lindgrund/
 |---|---|
 | `kind` | `adventure` (Code-Panel sichtbar), `mission` (Code unsichtbar, normales Spiel) oder `map` (Karte für freie Spiele, ohne Code) |
 | `end` | `objectives` (Standard): gewonnen, wenn alle Hauptziele erfüllt sind; verloren mit der Burg oder einem gescheiterten Hauptziel. `script`: nur `victory()`/`defeat()` |
+| `victoryAfter` | Optional für `end=objectives`. Solange das Nebenziel mit dieser ID aktiv ist, wartet der Sieg auf seinen Ausgang. Erfolg und Scheitern erlauben jeweils einen eigenen Abspann. |
 | `world.base` | `flat` (Wiese, `width`/`height`), `generate` (Zufallskarte, `seed`/`size`) oder `terrain` (Editor-Karte in `world.terrain`) |
 | `world.places` | benannte Orte (Kreise), im Code `place("name")`; mit `make_place` eine gemeinsame Tabelle |
 | `world.things` | im Editor gesetzte Gebäude und Figuren, siehe [Dinge](#dinge) |

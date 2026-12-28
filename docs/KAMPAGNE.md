@@ -7,7 +7,7 @@ Bausteine: [Missionen](MISSIONEN.md), [Skripte](SKRIPTE.md#kampagne-in-python).
 
 ## Welt und Figuren (Kurzfassung)
 
-Vor fünf Jahren brach mitten im Juli der Winter herein. König Edrian stürzte vom höchsten Turm seines Schlosses.
+Vor fünf Wintern begann es mitten im Juli zu schneien. Als Nelia nach Lindgrund zurückkehrt, schneit es noch immer. König Edrian stürzte vom höchsten Turm seines Schlosses.
 Seine Krone zerbrach in fünf Zacken. Warum Edrian stürzte, bleibt offen. Orrin erkennt die erste Zacke und erklärt
 Nelia, warum Malvor sie sucht. Wer die Krone wieder zusammensetzt, wird König. Statthalter Malvor lässt nach den Zacken suchen.
 
@@ -67,7 +67,7 @@ günstig entschieden. Mission 6 ist auch ganz ohne Verbündete zu gewinnen (`cam
 |---|---|---|---|
 | 1: Nachbardorf gewonnen | `neighbors` | 3 Leibeigene, 500 Holz | niemand |
 | 2: Orrins Lehmschuld bezahlt | `clay` | Gelehrte nehmen 1500 statt 1800 Taler | voller Preis |
-| 2: Zacke gekauft, nicht erstürmt | `bought` | 2 Räubertrupps | niemand |
+| 2: Zacke gekauft, nicht erstürmt | `bought` ohne `stormedAfterPurchase` | 2 Räubertrupps | niemand |
 | 3: Gefangene befreit | `prisoners` | 2 Trupps Speerträger | niemand |
 | 4: Flüchtlinge aufgenommen | `refugees` | 6 Leibeigene, 400 Eisen | – |
 | 4: Söldner bezahlt | `mercs` | 2 Trupps für 400 Taler im Angebot | 300 Schwefel, wenn weder noch |
