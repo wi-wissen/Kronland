@@ -8,8 +8,8 @@ Bausteine: [Missionen](MISSIONEN.md), [Skripte](SKRIPTE.md#kampagne-in-python).
 ## Welt und Figuren (Kurzfassung)
 
 Vor fünf Jahren brach mitten im Juli der Winter herein. König Edrian stürzte vom höchsten Turm seines Schlosses.
-Seine Krone zerbrach in fünf Zacken. Warum Edrian stürzte, bleibt offen. Der Erzähler erklärt das alte Recht gleich
-zu Beginn. Wer die Krone wieder zusammensetzt, wird König. Statthalter Malvor lässt nach den Zacken suchen.
+Seine Krone zerbrach in fünf Zacken. Warum Edrian stürzte, bleibt offen. Orrin erkennt die erste Zacke und erklärt
+Nelia, warum Malvor sie sucht. Wer die Krone wieder zusammensetzt, wird König. Statthalter Malvor lässt nach den Zacken suchen.
 
 Die Leute glauben, mit dem König sei der Sommer gestorben. Erst die Auskunft in Beaucroix bringt Nelia auf die
 Spur von Hrimgars Wetterwerk. Als die Maschine in Kapitel 3 stillsteht, taut der Schnee. Für die Zacken gibt es
@@ -38,9 +38,9 @@ keine eigene Anzeige. Die Missionsziele und der jeweilige Abschluss halten den S
 
 **Der Bogen**
 
-1. **Lindgrund** – Nelias Vater verhilft ihr zur Flucht aus dem Kornlager. Das Gold unter der Linde soll ihr einen
-   Neuanfang ermöglichen. Orrin will ihr erst etwas verkaufen, dann erkennt er die erste Zacke. Nelia ruft drei
-   Geflohene aus dem Wald. Erst als Malvors Eintreiber sie in den Steinbruch zurückholen wollen, gibt Orrin Nelia
+1. **Lindgrund** – Nelias Vater verhilft ihr zur Flucht aus dem Kornlager. Orrin bietet ihr auf dem Dorfplatz seine Waren an.
+   Nelia sucht einen Käufer für den Schatz ihres Vaters. Unter der Linde erkennt Orrin die erste Zacke. Drei Geflohene
+   kommen unabhängig von Nelia an der Burg an. Erst als Malvors Eintreiber sie in den Steinbruch zurückholen wollen, gibt Orrin Nelia
    als Edrians Tochter aus. Nelia lässt die anderen im Glauben, damit ihre Familien sich ins Dorf trauen.
 2. **Beaucroix** – Die Fuhrleute sind die Spur zum Vater. Malvor bietet dessen Freilassung gegen die Zacke an.
    Nelia will zuerst ihren Vater sehen. Der Räuberhauptmann hat eine zweite Zacke und kennt den Weg zum Werk.
@@ -178,10 +178,21 @@ kleinem Vorrat (Eisen für die Lieferung muss erst gefördert werden), Mission 6
 
 ## Mission 1: Lindgrund (Einführung)
 
-Der Erzähler führt in den Winter und den Streit um die Krone ein. Nelia und Orrin verständigen sich über den
-leeren Dorfplatz hinweg. Während Nelia zur Linde unterwegs ist, erklärt der Erzähler ihre Flucht und das
-Versprechen an die drei Geflohenen. Die nächsten Handgriffe stehen in den Zielen. Die Spieler können einzelne
-Sätze oder ein ganzes Gespräch überspringen.
+Nelia ruft ins leere Dorf. Orrin antwortet vom Dorfplatz. Erst als Nelia sagt, alle seien geflohen, fragt er nach.
+So erfährt er, wie sie zurückgekommen ist. Seine Ausrede mit dem kaputten Rad löst sich in Morvale auf.
+Nelia will wissen, ob der Händler auch etwas ankauft. Auf seine Frage, was sie zu verkaufen hat, erzählt sie vom
+Versteck unter der Linde. Orrin geht schon einmal los. Den Fund löst nur Nelia aus.
+
+Auf dem Weg zur Linde gibt es keinen weiteren Dialog. Beim Fund erklärt Orrin, wie die Krone zerbrach. Woher
+ihr Vater die Zacke hat, erfährt Nelia erst von ihm selbst am Thronsee. Nur Orrin weiß in diesem Gespräch,
+dass sie ihren Vater unter den Holzfällern sucht. Er kann die Zacke nicht bezahlen. Nelia will sie Malvor
+nicht verkaufen.
+
+Erst danach kommen drei Fremde an die Burg und rufen ins Dorf. Diesmal antwortet Nelia. Die drei suchen ein
+Dach für die Nacht und helfen ihr beim Wiederaufbau. Jetzt kann Orrin im Nachbardorf um Holz und Leute bitten.
+Bei der Arbeit erzählen die drei von ihrer Flucht aus dem Steinbruch im Norden. Sie kennen den Weg der Holzfäller,
+wissen aber nichts von Nelias Herkunft. Die Eintreiber kommen nach dem zweiten Hof oder nach 25 Spielminuten.
+In beiden Fällen warten sie, bis Nelia den dreien Schutz versprochen hat.
 
 Nelia ist aus Malvors Kornlager davongelaufen und kommt in ihr **verlassenes Heimatdorf**: Die Burg steht leer,
 vom Dorfzentrum sind nur Grundmauern übrig (Platzhalter-Ruine, bis ein eigenes Modell da ist), zwei Häuser sind
@@ -191,7 +202,7 @@ sind Kulisse und lassen sich nicht abbauen). Keine Leibeigenen, keine Arbeiter.
 | Schritt | Ziel | Lernt man |
 |---|---|---|
 | 1 | Nelia zum Fremden auf dem Dorfplatz (Orrin, Ausrufezeichen; schließt sich als Held an) | Held auswählen, laufen, Gesprächsfiguren |
-| 2 | Nelia zur Linde schicken. Sie findet die Zacke und ruft die drei Geflohenen | Zielorte (Ring, Knopf im Zielpanel) |
+| 2 | Nelia zur Linde schicken. Sie findet die Zacke. Drei Fremde rufen von der Burg herüber | Zielorte (Ring, Knopf im Zielpanel) |
 | 3 | Leibeigene an die Balken bei den Trümmern | Leibeigene auswählen, Rohstoffe abbauen |
 | 4 | Dorfzentrum auf den alten Grundmauern | Baumenü, Siedlungsplatz; ohne Dorfzentrum kommen keine Arbeiter |
 | 5 | 2 Wohnhäuser | Arbeiter brauchen Betten (sonst Lagerfeuer) |
@@ -258,7 +269,8 @@ dem Eis zum Tauen verleiten und den See wieder einfrieren, sobald das eigene Kra
 ## Regeln für die Dialoge
 
 - Zuerst klären, was passiert und was der Spieler danach tun kann. Die fünf Zacken und die spielbaren Entscheidungen bleiben erhalten.
-- Der Erzähler übernimmt die Vorgeschichte in wenigen Sätzen. Das Briefing hilft nach einer Pause beim Wiedereinstieg.
+- Kein Wissen auf Vorrat. Wenn eine Figur etwas nicht weiß und ihr Gegenüber es erklären kann, ergibt sich daraus ein Gespräch. In Lindgrund braucht es keinen Erzähler.
+- Für jede Figur getrennt prüfen, was sie weiß, was sie vermutet und was sie verschweigt. Orrin erfährt erst auf dem Dorfplatz von Nelias Flucht. An der Linde weiß er es schon.
 - Jede Figur spricht aus einem konkreten Anlass. Die Antwort muss zur letzten Frage passen. Beide Rollen laut lesen.
 - Ein optionales Gespräch darf keine Voraussetzung für das Verständnis der nächsten Szene sein. Prüfe auch die umgekehrte Reihenfolge von Zielen.
 - Zeige Handlungen mit vorhandenen Mitteln wie einem Ziel, einer Figur, einem Ortswechsel oder einem Angebot.

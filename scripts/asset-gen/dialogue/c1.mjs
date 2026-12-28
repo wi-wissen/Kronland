@@ -1,41 +1,58 @@
-// Direction for dialogue.mjs. New take IDs keep previous recordings separate.
+// Direction for dialogue.mjs. Only v6-* scenes need new recordings for the revised opening.
 export default {
   mission: 'c1',
   scenes: [
-    { id: 'v2-arrival-1', lines: [
-      ['narrator', 'Als vor fünf Jahren mitten im Juli plötzlich der Winter hereinbrach, stürzte König Edrian vom höchsten Turm seines Schlosses in den Tod. Seine Krone zerbrach in fünf Teile, die seither verschollen sind.', 'warm, measured storyteller'],
-      ['narrator', 'Wer die Krone wieder zusammenfügt, soll nach altem Recht der neue König werden.', 'warm, measured storyteller'],
-      ['narrator', 'Seitdem durchstreift Statthalter Malvor mit den verbliebenen königlichen Truppen das Land auf der Suche nach der Krone.', 'warm, measured storyteller'],
-    ] },
     { id: 'v2-arrival-2', lines: [
       ['nelia', 'Hallo? Ist denn hier noch jemand?', 'calling into the empty village'],
       ['orrin', 'Hier drüben! Auf dem Dorfplatz!', 'calling back from a distance'],
     ] },
-    { id: 'v2-meet-orrin-1', lines: [
+    { id: 'greeting', lines: [
       ['orrin', 'Endlich Kundschaft! Darf ich Euch ein Band zeigen? Oder braucht Ihr Knöpfe?', 'delighted, selling'],
-      ['nelia', 'Ihr wollt hier was verkaufen? In Lindgrund ist schon lange kein Markt mehr.', 'puzzled'],
-      ['orrin', 'Ich wär ja längst weitergezogen, aber mir ist ein Rad am Karren gebrochen.', 'making an excuse'],
-      ['nelia', 'Ihr seid doch Händler. Könnt Ihr mir sagen, was mein Schatz wert ist?', 'direct, sincere'],
-      ['orrin', 'Ein Schatz? Darf ich ihn sehen?', 'intrigued'],
-      ['nelia', 'Ich muss ihn erst finden. Vater hat ihn unter der alten Linde versteckt, damit ich hier neu anfangen kann.', 'confiding'],
-      ['orrin', 'Ich bin Orrin. Wenn Ihr wollt, helf ich Euch suchen.', 'easy, conversational'],
     ] },
-    { id: 'v2-meet-orrin-2', lines: [
-      ['narrator', 'In Malvors Kornlager bekam Nelia kaum noch zu essen. Bevor die Soldaten ihren Vater, einen Holzfäller, nach Norden brachten, half er ihr zu fliehen.', 'warm, measured storyteller'],
-      ['narrator', 'Drei Geflohene aus den Steinbrüchen warteten im Wald. Nelia hatte versprochen, sie zu rufen, sobald der Weg ins Dorf frei war.', 'warm, measured storyteller'],
+    { id: 'v6-market', lines: [
+      ['nelia', 'Ihr wollt hier was verkaufen? In Lindgrund ist schon lange kein Markt mehr. Wir sind vor Jahren alle geflohen.', 'puzzled'],
+      ['orrin', 'Aber Ihr seid ja hier?', 'curious'],
+      ['nelia', 'Ja, jetzt wieder. Mein Vater hat mir geholfen, aus einem von Malvors Kornarbeitslagern zu fliehen.', 'matter-of-fact'],
+      ['orrin', 'Davon hab ich gehört. Grausig, wie’s da zugeht. Und ich beklag mich, weil ich hier mit einem kaputten Rad festsitze.', 'sympathetic, then self-deprecating'],
+      ['nelia', 'Kauft Ihr denn auch was an, Herr …?', 'fishing for his name'],
+      ['orrin', 'Orrin. Kommt drauf an. Was habt Ihr denn, Frau …?', 'returning the question'],
+      ['nelia', 'Nelia. Und was ich hab, weiß ich selber noch nicht. Vater hat mir unter der alten Linde einen Schatz vergraben. Damit ich neu anfangen kann.', 'hopeful, slightly unsure'],
+      ['orrin', 'Wenn Ihr wollt, helf ich Euch suchen.', 'warm, helpful'],
     ] },
-    { id: 'v2-prong', lines: [
+    { id: 'find', lines: [
       ['nelia', 'Was meint Ihr, reicht das für einen Neuanfang?', 'hopeful'],
       ['orrin', 'Mädchen, wisst Ihr überhaupt, was Ihr da gefunden habt?', 'incredulous'],
       ['nelia', 'Gold, hoffe ich.', 'uncertain'],
-      ['orrin', 'Eine der fünf Zacken der Königskrone! Dafür würde Euch Malvor eine ganze Stadt kaufen.', 'amazed'],
-      ['nelia', 'Malvor wird von mir überhaupt nichts bekommen.', 'firm, suddenly cold'],
-      ['nelia', 'Ihr könnt runterkommen! Der Weg ist frei!', 'calling to the woods'],
-      ['villager', 'Und, Nelia? Hast du ein Dach für uns gefunden?', 'hopeful'],
-      ['nelia', 'Das müssen wir selber bauen. Helft ihr mir, die Balken aus den Trümmern zu holen?', 'direct, sincere'],
     ] },
-    { id: 'v3-beams', lines: [
-      ['nelia', 'Mein Vater ist mit den anderen Holzfällern im Norden. Wisst ihr, wohin sie ihn gebracht haben?', 'direct, sincere'],
+    { id: 'v6-crown', lines: [
+      ['orrin', 'Eine der fünf Zacken der Königskrone!', 'astonished'],
+      ['nelia', 'Wie kommt denn mein Vater an ein Stück von der Königskrone?', 'bewildered'],
+      ['orrin', 'König Edrian ist doch vom höchsten Schlossturm in den Tod gestürzt. Dabei ist seine Krone zerbrochen.', 'explaining'],
+      ['nelia', 'Damals, als es mitten im Juli geschneit hat?', 'remembering'],
+      ['orrin', 'Ja, vor fünf Wintern. Wo Euer Vater die Zacke gefunden hat, müsst Ihr ihn selbst fragen.', 'gentle'],
+      ['nelia', 'Das würd ich ja gern. Malvors Leute haben ihn mit den anderen Holzfällern nach Norden gebracht.', 'worried'],
+    ] },
+    { id: 'v6-buyer', lines: [
+      ['orrin', 'Wollt Ihr ihn suchen?', 'concerned'],
+      ['nelia', 'Ja. Aber für die Reise brauch ich Geld. Kauft Ihr mir die Zacke ab?', 'hopeful'],
+      ['orrin', 'Ich kann sie Euch nicht bezahlen. Und vor dem, der’s könnte, seid Ihr gerade erst geflohen.', 'gently, reluctant to name him'],
+      ['nelia', 'Der Statthalter? Was will der denn mit einer kaputten Krone?', 'perplexed'],
+      ['orrin', 'König werden. Wer die fünf Zacken zusammenfügt, dem gehört nach altem Recht der Thron. Deshalb suchen seine Soldaten überall danach.', 'plainly'],
+      ['nelia', 'Dann sollen sie weitersuchen. Malvor hat uns im Kornlager hungern lassen. Dem geb ich gar nichts.', 'quiet, determined'],
+    ] },
+    { id: 'v6-shelter', lines: [
+      ['villager', 'Hallo? Ist jemand in der Burg?', 'calling out'],
+      ['nelia', 'Hier drüben! An der Linde!', 'calling back'],
+      ['villager', 'Habt ihr noch ein Dach für uns? Wir sind zu dritt.', 'asking for shelter'],
+      ['nelia', 'Platz haben wir genug. Nur das Dach müssen wir selber bauen. Helft ihr mir, die Balken aus den Trümmern zu holen?', 'welcoming, practical'],
+    ] },
+    { id: 'v6-woodcutters', lines: [
+      ['villager', 'Wenn die Häuser stehen, können wir dann unsere Familien aus dem Wald holen?', 'hopeful'],
+      ['nelia', 'Aus dem Wald? Warum habt ihr sie denn nicht gleich mitgebracht?', 'concerned'],
+      ['villager', 'Wir sind aus dem Steinbruch im Norden geflohen. Wir wollten erst sehen, ob hier Eintreiber sind.', 'cautiously confiding'],
+      ['nelia', 'Nach Norden haben sie auch die Holzfäller aus dem Kornlager gebracht. Habt ihr die unterwegs gesehen?', 'anxious for news'],
+    ] },
+    { id: 'beaucroix', lines: [
       ['villager', 'Bis Beaucroix waren wir zusammen. Von da sind die Holzfäller mit den Fuhrleuten weiter.', 'relieved'],
       ['orrin', 'Ich kenne die Fuhrleute vom Markt in Beaucroix. Sobald das Dorf steht, gehen wir zusammen hin.', 'easy, conversational'],
       ['villager', 'Und wenn die Eintreiber kommen, während ihr weg seid? Die bringen uns zurück in den Steinbruch.', 'quietly, worried'],

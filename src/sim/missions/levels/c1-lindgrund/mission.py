@@ -1,5 +1,5 @@
-# Three fugitives return after the find. Orrin invents the princess to protect them.
-challenged = False
+# Nelia returns alone. Three strangers arrive at the castle after the find.
+promised = False     # the newcomers have told Nelia about the quarry
 met = False          # Nelia has talked to the stranger on the square
 helped = False       # the neighbouring village sends people and wood
 paid = False         # the first payday with workers has been explained
@@ -54,19 +54,12 @@ objective("neighbors", lambda: helped, primary=False, hidden=True,
           en="Optional: Have Orrin talk to the elder next door")
 
 
-# Arrival, the five shards and the reason the three fugitives are waiting in the woods.
 @on_start
 def arrival():
-    say("narrator", de="Als vor fünf Jahren mitten im Juli plötzlich der Winter hereinbrach, stürzte König Edrian vom höchsten Turm seines Schlosses in den Tod. Seine Krone zerbrach in fünf Teile, die seither verschollen sind.",
-                    en="Five years ago, winter came without warning in the middle of July. King Edrian fell to his death from the highest tower of his castle. His crown broke into five pieces. All five vanished that day.")
-    say("narrator", de="Wer die Krone wieder zusammenfügt, soll nach altem Recht der neue König werden.",
-                    en="By ancient law, whoever can piece the crown back together shall be the next king.")
-    say("narrator", de="Seitdem durchstreift Statthalter Malvor mit den verbliebenen königlichen Truppen das Land auf der Suche nach der Krone.",
-                    en="Ever since, Governor Malvor and what remains of the royal army have been searching the land for the crown.")
     say("nelia", de="Hallo? Ist denn hier noch jemand?",
-                 en="Hello? Is anybody still here?")
+                 en="Hello? Is anybody still here?", seconds=3)
     say("orrin", de="Hier drüben! Auf dem Dorfplatz!",
-                 en="Over here! On the village square!")
+                 en="Over here! On the village square!", seconds=3)
 
 
 @on_talk("stranger")
@@ -75,61 +68,95 @@ def meet_orrin(visitor):
     stranger.stop_talking()
     met = True
     say("orrin", de="Endlich Kundschaft! Darf ich Euch ein Band zeigen? Oder braucht Ihr Knöpfe?",
-                 en="A customer at last! May I show you a ribbon? Or do you need buttons?")
-    say("nelia", de="Ihr wollt hier was verkaufen? In Lindgrund ist schon lange kein Markt mehr.",
-                 en="You came here to sell things? Lindgrund hasn’t had a market in years.")
-    say("orrin", de="Ich wär ja längst weitergezogen, aber mir ist ein Rad am Karren gebrochen.",
-                 en="I’d have moved on by now, but a wheel broke on my cart.")
-    say("nelia", de="Ihr seid doch Händler. Könnt Ihr mir sagen, was mein Schatz wert ist?",
-                 en="You’re a merchant? Perhaps you can tell me what my treasure’s worth.")
-    say("orrin", de="Ein Schatz? Darf ich ihn sehen?",
-                 en="Treasure? Now that I’d like to see!")
-    say("nelia", de="Ich muss ihn erst finden. Vater hat ihn unter der alten Linde versteckt, damit ich hier neu anfangen kann.",
-                 en="I have to find it first. Father hid it under the old lime tree so I could make a fresh start here.")
-    say("orrin", de="Ich bin Orrin. Wenn Ihr wollt, helf ich Euch suchen.",
-                 en="I’m Orrin. I could help you look, if you like.")
+                 en="A customer at last! May I show you a ribbon? Or do you need buttons?", seconds=5)
+    say("nelia", de="Ihr wollt hier was verkaufen? In Lindgrund ist schon lange kein Markt mehr. Wir sind vor Jahren alle geflohen.",
+                 en="You want to sell things here? Lindgrund hasn’t had a market in years. We all fled a long time ago.", seconds=7)
+    say("orrin", de="Aber Ihr seid ja hier?",
+                 en="But you’re here, aren’t you?", seconds=2)
+    say("nelia", de="Ja, jetzt wieder. Mein Vater hat mir geholfen, aus einem von Malvors Kornarbeitslagern zu fliehen.",
+                 en="I am now. My father helped me escape. I was doing forced labour in one of Malvor’s granaries.", seconds=6)
+    say("orrin", de="Davon hab ich gehört. Grausig, wie’s da zugeht. Und ich beklag mich, weil ich hier mit einem kaputten Rad festsitze.",
+                 en="I’ve heard about those camps. Dreadful places. And here I am complaining about being stranded with a broken wheel.", seconds=7)
+    say("nelia", de="Kauft Ihr denn auch was an, Herr …?",
+                 en="Do you buy things too, Master …?", seconds=2.5)
+    say("orrin", de="Orrin. Kommt drauf an. Was habt Ihr denn, Frau …?",
+                 en="Orrin. That depends. What have you got, Mistress …?", seconds=3.5)
+    say("nelia", de="Nelia. Und was ich hab, weiß ich selber noch nicht. Vater hat mir unter der alten Linde einen Schatz vergraben. Damit ich neu anfangen kann.",
+                 en="Nelia. And I don’t know yet. Father buried a treasure for me under the old lime tree. Something to give me a fresh start.", seconds=8.5)
+    say("orrin", de="Wenn Ihr wollt, helf ich Euch suchen.",
+                 en="I can help you look, if you like.", seconds=2.5)
     remove(stranger)
-    add_hero(HUMAN, "orrin", place("orrinSeat"))
+    merchant = add_hero(HUMAN, "orrin", place("orrinSeat"))
+    merchant.move_to(place("oldRoot"), wait=False)
     show_objective("root")
     reveal(place("oldRoot"), seconds=60)
-    say("narrator", de="In Malvors Kornlager bekam Nelia kaum noch zu essen. Bevor die Soldaten ihren Vater, einen Holzfäller, nach Norden brachten, half er ihr zu fliehen.",
-                    en="Nelia was going hungry in Malvor’s granary. Before the soldiers took her father, a woodcutter, north, he helped her escape.")
-    say("narrator", de="Drei Geflohene aus den Steinbrüchen warteten im Wald. Nelia hatte versprochen, sie zu rufen, sobald der Weg ins Dorf frei war.",
-                    en="Three others who’d escaped from the quarries were waiting in the woods. Nelia had promised to call them once the way was clear.")
 
 
 @on_objective("root", "done")
 def prong(id, status):
     global elder
+    say("nelia", de="Was meint Ihr, reicht das für einen Neuanfang?",
+                 en="What do you think? Is that enough to start over?", seconds=3)
+    say("orrin", de="Mädchen, wisst Ihr überhaupt, was Ihr da gefunden habt?",
+                 en="My dear, do you have any idea what you’ve found?", seconds=4)
+    say("nelia", de="Gold, hoffe ich.",
+                 en="Gold, I hope.", seconds=2)
+    say("orrin", de="Eine der fünf Zacken der Königskrone!",
+                 en="It’s one of the five shards of the royal crown!", seconds=3)
+    say("nelia", de="Wie kommt denn mein Vater an ein Stück von der Königskrone?",
+                 en="How did my father get hold of a piece of the royal crown?", seconds=4)
+    say("orrin", de="König Edrian ist doch vom höchsten Schlossturm in den Tod gestürzt. Dabei ist seine Krone zerbrochen.",
+                 en="Remember how King Edrian fell to his death from the tallest tower of his castle? That’s when his crown broke.", seconds=6)
+    say("nelia", de="Damals, als es mitten im Juli geschneit hat?",
+                 en="You mean the day it snowed in the middle of July?", seconds=3)
+    say("orrin", de="Ja, vor fünf Wintern. Wo Euer Vater die Zacke gefunden hat, müsst Ihr ihn selbst fragen.",
+                 en="Yes, five winters ago. As for where your father found the shard, you’d have to ask him.", seconds=5.5)
+    say("nelia", de="Das würd ich ja gern. Malvors Leute haben ihn mit den anderen Holzfällern nach Norden gebracht.",
+                 en="I wish I could. Malvor’s men took him north with the other woodcutters.", seconds=6.5)
+    say("orrin", de="Wollt Ihr ihn suchen?",
+                 en="Are you going to look for him?", seconds=2)
+    say("nelia", de="Ja. Aber für die Reise brauch ich Geld. Kauft Ihr mir die Zacke ab?",
+                 en="Yes. But I’ll need money for the journey. Will you buy the shard?", seconds=4.5)
+    say("orrin", de="Ich kann sie Euch nicht bezahlen. Und vor dem, der’s könnte, seid Ihr gerade erst geflohen.",
+                 en="I can’t afford it. And the man who could is the very man you just escaped from.", seconds=6)
+    say("nelia", de="Der Statthalter? Was will der denn mit einer kaputten Krone?",
+                 en="The governor? What does he want with a broken crown?", seconds=4)
+    say("orrin", de="König werden. Wer die fünf Zacken zusammenfügt, dem gehört nach altem Recht der Thron. Deshalb suchen seine Soldaten überall danach.",
+                 en="He wants to be king. By ancient law, whoever puts the five shards back together wins the throne. That’s why his soldiers are looking everywhere for them.", seconds=8)
+    say("nelia", de="Dann sollen sie weitersuchen. Malvor hat uns im Kornlager hungern lassen. Dem geb ich gar nichts.",
+                 en="Then let them keep looking. Malvor left us to starve in that camp. He’s not getting a thing from me.", seconds=6.5)
+
+    # The newcomers reach the castle independently, after the private conversation.
+    spawn_serfs(HUMAN, 3)
+    say("villager", de="Hallo? Ist jemand in der Burg?",
+                    en="Hello? Is there anyone in the castle?", seconds=2.5, look=home)
+    say("nelia", de="Hier drüben! An der Linde!",
+                 en="Over here! By the lime tree!", seconds=2)
+    say("villager", de="Habt ihr noch ein Dach für uns? Wir sind zu dritt.",
+                    en="Have you got room for us under your roof? There are three of us.", seconds=3.5, look=home)
+    say("nelia", de="Platz haben wir genug. Nur das Dach müssen wir selber bauen. Helft ihr mir, die Balken aus den Trümmern zu holen?",
+                 en="Plenty of room. But we’ll have to build the roof ourselves. Will you help me get the beams out of the rubble?", seconds=7, look=place("ruins") if "ruins" in places() else home)
+    show_objective("wood")
+
+    # Only now do we need hands and timber from the next village.
     if "villageArea" in places():
         show_objective("neighbors")
         elder = npc("elder", look="npc.elder", at=place("villageArea"), owner=player("neighbors"), speaker="elderNeighbor")
         reveal(place("villageArea"), seconds=40)
-    say("nelia", de="Was meint Ihr, reicht das für einen Neuanfang?",
-                 en="What do you think? Is that enough to start over?")
-    say("orrin", de="Mädchen, wisst Ihr überhaupt, was Ihr da gefunden habt?",
-                 en="My dear, do you have any idea what you’ve found?")
-    say("nelia", de="Gold, hoffe ich.",
-                 en="Gold, I hope.")
-    say("orrin", de="Eine der fünf Zacken der Königskrone! Dafür würde Euch Malvor eine ganze Stadt kaufen.",
-                 en="It’s one of the five shards of the royal crown! Malvor would give you a whole town for that.")
-    say("nelia", de="Malvor wird von mir überhaupt nichts bekommen.",
-                 en="Malvor won’t get a thing from me.")
-    say("nelia", de="Ihr könnt runterkommen! Der Weg ist frei!",
-                 en="Come on down! It’s safe!")
-    spawn_serfs(HUMAN, 3)
-    say("villager", de="Und, Nelia? Hast du ein Dach für uns gefunden?",
-                    en="Well, Nelia? Did you find us a roof to sleep under?")
-    say("nelia", de="Das müssen wir selber bauen. Helft ihr mir, die Balken aus den Trümmern zu holen?",
-                 en="We’ll have to build one. Will you help me get those beams out of the rubble?")
-    show_objective("wood")
 
 
 @on_objective("wood", "done")
 def beams(id, status):
+    global promised
     show_objective("center")
-    say("nelia", de="Mein Vater ist mit den anderen Holzfällern im Norden. Wisst ihr, wohin sie ihn gebracht haben?",
-                 en="My father’s in the north with the other woodcutters. Do you know where they took him?")
+    say("villager", de="Wenn die Häuser stehen, können wir dann unsere Familien aus dem Wald holen?",
+                    en="Once the houses are up, can we bring our families out of the woods?", seconds=5)
+    say("nelia", de="Aus dem Wald? Warum habt ihr sie denn nicht gleich mitgebracht?",
+                 en="The woods? Why didn’t you bring them with you?", seconds=4)
+    say("villager", de="Wir sind aus dem Steinbruch im Norden geflohen. Wir wollten erst sehen, ob hier Eintreiber sind.",
+                    en="We escaped from the quarry up north. We wanted to make sure there weren’t any collectors here.", seconds=6)
+    say("nelia", de="Nach Norden haben sie auch die Holzfäller aus dem Kornlager gebracht. Habt ihr die unterwegs gesehen?",
+                 en="They took the woodcutters from the granary north too. Did you see them on the way?", seconds=6)
     say("villager", de="Bis Beaucroix waren wir zusammen. Von da sind die Holzfäller mit den Fuhrleuten weiter.",
                      en="We travelled together as far as Beaucroix. The woodcutters went on with the carters.")
     say("orrin", de="Ich kenne die Fuhrleute vom Markt in Beaucroix. Sobald das Dorf steht, gehen wir zusammen hin.",
@@ -138,6 +165,7 @@ def beams(id, status):
                     en="What if the collectors come while you’re away? They’ll take us back to the quarry.")
     say("nelia", de="Wir gehen erst, wenn ihr hier sicher seid. Versprochen.",
                  en="We won’t leave until you’re safe here. I promise.")
+    promised = True
 
 
 @on_objective("center", "done")
@@ -153,7 +181,6 @@ def homes(id, status):
 @on_objective("farms", "done")
 def farms(id, status):
     show_objective("workers")
-    collectors_come()
 
 
 @on_event("payday")
@@ -166,12 +193,11 @@ def payday(income, wages):
             en="Payday! Use the workers’ taxes to hire more serfs at the castle.")
 
 
-# Announce the demand BEFORE the attack. The lie buys time, not an alliance.
+# Even after the time limit, let the newcomers explain who is after them first.
+@on_start
 def collectors_come():
-    global collectors, challenged
-    if challenged:
-        return
-    challenged = True
+    global collectors
+    wait_until(lambda: promised and (time() >= 1500 or objective_status("farms") == "done"))
     say("collector", de="Wir suchen drei Ausreißer aus dem Steinbruch. Die arbeiten doch hier für dich, oder?",
                      en="We’re looking for three runaways from the quarry. We hear they work for you.")
     say("nelia", de="Das stimmt. Und hier bleiben sie.",
@@ -192,13 +218,6 @@ def collectors_come():
     if collectors:
         reveal(collectors[0], seconds=30)
         camera.jump_to(collectors[0])
-
-
-@on_start
-def deadline():
-    # The fugitives have to be in Lindgrund before the collectors can demand them.
-    wait_until(lambda: time() >= 1500 and objective_status("wood") == "done")
-    collectors_come()
 
 
 @on_objective("collectors", "done")
