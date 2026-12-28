@@ -62,7 +62,7 @@ export const SFX = {
     },
   },
   saw: {
-    dur: 0.7, max: 2, cooldown: 0.3, priority: 1,
+    dur: 1.55, max: 1, cooldown: 1.52, priority: 1,
     play(ctx, out, t, r) {
       const p = vary(r, 0.06);
       // two saw strokes: noise with rough modulation
@@ -164,7 +164,7 @@ export const SFX = {
 
   // ---------- Combat ----------
   clash: {
-    dur: 0.45, max: 4, cooldown: 0.05, priority: 2,
+    dur: 0.45, max: 3, cooldown: 0.14, priority: 2,
     play(ctx, out, t, r) {
       const p = vary(r, 0.12);
       noise(ctx, out, t, { filter: 'highpass', freq: 2800, q: 0.7, dur: 0.035, gain: 0.35 });
@@ -223,12 +223,11 @@ export const SFX = {
     },
   },
   death: {
-    dur: 0.6, max: 3, cooldown: 0.08, priority: 2,
+    dur: 0.6, max: 1, cooldown: 0.55, priority: 2,
     play(ctx, out, t, r) {
       const p = vary(r, 0.1);
-      // collapsing: dull fall, armour rattles briefly – deliberately not drastic
-      tone(ctx, out, t, { freq: 150 * p, to: 70, glide: 0.12, dur: 0.18, gain: 0.4 });
-      noise(ctx, out, t + 0.02, { filter: 'lowpass', freq: 900 * p, q: 0.7, dur: 0.22, gain: 0.3 });
+      // A brief jingle of armour, no fall impact or vocalisation.
+      noise(ctx, out, t, { filter: 'highpass', freq: 3500 * p, dur: 0.11, gain: 0.045 });
       for (let i = 0; i < 2; i++) bell(ctx, out, t + 0.12 + i * 0.07 + r() * 0.03, 1500 * vary(r, 0.15), 0.1, 0.03, BLADE);
     },
   },
@@ -283,8 +282,7 @@ export const SFX = {
   might: {
     dur: 1.4, max: 1, cooldown: 0.3, priority: 3,
     play(ctx, out, t) {
-      // aura of strength: deep drum beat + rising fifth chime
-      tone(ctx, out, t, { freq: 110, to: 55, glide: 0.2, dur: 0.5, gain: 0.5 });
+      // Aura of strength
       recorder(ctx, out, t + 0.1, 57, 0.9, 0.8);
       recorder(ctx, out, t + 0.1, 64, 0.9, 0.7);
     },
@@ -426,6 +424,37 @@ export function droplet(ctx, out, t, r, gain = 0.05) {
 export function distantClash(ctx, out, t, r, gain = 0.05) {
   bell(ctx, out, t, 1300 + r() * 900, 0.25, gain, BLADE);
 }
+
+// Keep a related synthesised fallback when a recording is unavailable.
+// Spatial cues always use the effects bus, including those based on UI sounds.
+function spatialCue(base, dur, cooldown) {
+  return { play: SFX[base].play, dur, cooldown, max: 1, priority: 1 };
+}
+
+SFX.cannonHit = { ...spatialCue('buildingCrash', 1, 0.24), priority: 2 };
+SFX.bribe = spatialCue('coin', 1.2, 0.4);
+SFX.scout = spatialCue('heal', 1.8, 0.4);
+SFX.rout = spatialCue('whirl', 1.6, 0.4);
+SFX.cart = spatialCue('hammer', 2, 11);
+SFX.count = spatialCue('coin', 1, 15);
+SFX.gear = spatialCue('chisel', 1.5, 6);
+SFX.ledger = spatialCue('open', 1, 13);
+SFX.kiln = {
+  dur: 1.1, cooldown: 5, max: 1, priority: 1,
+  play(ctx, out, t) {
+    noise(ctx, out, t, { filter: 'bandpass', freq: 1200, to: 360, attack: 0.13, dur: 0.55, gain: 0.07 });
+  },
+};
+SFX.hen = {
+  dur: 1, cooldown: 24, max: 1, priority: 1,
+  play(ctx, out, t) {
+    for (const dt of [0, 0.18]) noise(ctx, out, t + dt, { filter: 'bandpass', freq: 740, to: 510, q: 8, dur: 0.09, gain: 0.08 });
+  },
+};
+SFX.bird = {
+  bus: 'ambient', dur: 1.4, cooldown: 15, max: 1, priority: 0,
+  play(ctx, out, t, r) { birdCall(ctx, out, t, r, Math.floor(3 * r()), 0.045); },
+};
 
 /** Names of all effects (for docs, tests, check script). */
 export const SFX_NAMES = Object.keys(SFX);

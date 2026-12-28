@@ -103,7 +103,7 @@ export default defineConfig({
           // painted ground and nature textures: only one size per graphics level, therefore not upfront but on first load
           { urlPattern: /\/textures\/.*\.webp$/, handler: 'CacheFirst', options: { cacheName: 'textures', expiration: { maxEntries: 40 } } },
           // Sound: manifests, music, effects, voices (see docs/AUDIO.md)
-          { urlPattern: /\/audio\/.*\.(json|ogg|mp3|m4a|wav|webm|opus)$/, handler: 'CacheFirst', options: { cacheName: 'audio', expiration: { maxEntries: 800 } } },
+          { urlPattern: /\/audio\/.*\.(json|ogg|mp3|m4a|wav|webm|opus|bank)$/, handler: 'CacheFirst', options: { cacheName: 'audio', expiration: { maxEntries: 800 } } },
           // Website images (screenshots) only on demand
           { urlPattern: /\/site\/.*\.(webp|jpg|png)$/, handler: 'CacheFirst', options: { cacheName: 'site-images', expiration: { maxEntries: 60 } } },
           // Blog images and diagrams (public/blog/<article>/…) likewise

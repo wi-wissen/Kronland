@@ -1,10 +1,10 @@
 # Ton
 
-Umgebung und die meisten Klänge werden zur Laufzeit mit der Web Audio API **synthetisiert**.
-Die Musik sind erzeugte Aufnahmen (Lyria 3, siehe [Musik](#musik-lyria-3)), einige Arbeits- und Kampfgeräusche
-echte Aufnahmen (CC0, siehe [Effekt-Aufnahmen](#effekt-aufnahmen-cc0)), die Stimmen sind erzeugt
-(siehe [Stimmen](#stimmen)). Die generative Musik aus `composer.js` bleibt Rückfall. Was in `public/audio/` liegt und im Manifest steht, spielt
-das Spiel statt der Synthese. Fehlt eine Datei oder lässt sie sich nicht dekodieren, bleibt es beim synthetischen Klang.
+Kronland spielt 101 kurze Aufnahmen für 50 Effektarten und sechs Umgebungsschleifen ab.
+Das [Manifest](../public/audio/manifest.json) legt Varianten und Pegel fest.
+Wenn der Browser keine Aufnahme laden oder dekodieren kann, erzeugt Web Audio den Ersatzklang.
+Die Musik stammt aus Lyria 3, die Dialoge und Figurenstimmen haben eigene Aufnahmen.
+Die generative Musik aus `composer.js` bleibt als Ersatz erhalten.
 
 ## Aufbau (`src/audio/`)
 
@@ -24,6 +24,7 @@ das Spiel statt der Synthese. Fehlt eine Datei oder lässt sie sich nicht dekodi
 | `voices.js` | Stimmenbegrenzung je Klangart, Abklingzeit, globale Obergrenze mit Vorrang |
 | `notify.js` | Ruhezeiten für Meldungsklänge aus Massenereignissen (Einzug, Beförderung) |
 | `battle.js` | Kampfintensität in Kameranähe, Kampfmusik an/aus (Beteiligung des Spielers, Nachfrist) |
+| `banks.js` | Soundbanks laden, Index prüfen und die einzelnen Aufnahmen trennen |
 | `manifest.js` | Manifest prüfen, Pfade auflösen, Datei wählen (reine Funktionen) |
 | `settings.js` | Lautstärke-Einstellungen, Speicher, Brücke zur Einstellungs-Oberfläche |
 | `index.js` | Öffentliche Schnittstelle |
@@ -125,10 +126,10 @@ Direktzugriff: `getAudio().setVolume('sfx', 0.5)`, `getAudio().toggleMute()`.
   außer bei Friedensthemen. Themenwechsel blenden über (~3 s); der Wechsel zwischen `build` und `winter`
   wartet das laufende Stück ab (liegt gerade eine Pause, kommt nach ihr gleich das neue Thema).
 - **Umgebung**: wird immer geschleift; die Datei ersetzt die synthetische Fläche der Schicht.
-  Vogelrufe bzw. Tropfen kommen dann nicht mehr zusätzlich (Donner und ferne Klingen schon).
+  Eigene Regen- und Kampfaufnahmen unterdrücken synthetische Tropfen und ferne Klingen.
+  Donner und die separaten Vogelrufe bleiben ereignisgesteuert.
 - Unbekannte Namen, absolute Pfade, `..` und fremde Adressen werden ignoriert.
-- Das Manifest wird beim Start ohne Cache geladen; die PWA hält Audiodateien nach dem ersten Abspielen
-  offline vor. Fehlt `manifest.json` ganz, ist alles synthetisch.
+- Die PWA speichert das Manifest, die Soundbanks und weitere Audiodateien beim ersten Laden für die Offline-Nutzung. Fehlt `manifest.json` ganz, ist alles synthetisch.
 
 ### Namen
 
@@ -143,11 +144,11 @@ Direktzugriff: `getAudio().setVolume('sfx', 0.5)`, `getAudio().toggleMute()`.
 | `victory` | Sieg (einmalig) | kurze Fanfare, 5–25 s |
 | `defeat` | Niederlage (einmalig) | kurze traurige Weise, 5–15 s |
 
-**Umgebung** (`ambient`, schleifbar, 30–90 s, ohne erkennbare Einzelereignisse am Anfang/Ende)
+**Umgebung** (`ambient`, Schleifen mit weichen Übergängen)
 
 | Name | Wann |
 |---|---|
-| `summer` | Sommer, nur bei Wald nahe der Bildmitte: Laubrascheln (Datei darf Vögel enthalten, dann keine synthetischen) |
+| `summer` | Sommer, nur bei Wald nahe der Bildmitte: Laubrascheln, `bird` separat |
 | `rain` | Regenwetter |
 | `winter` | Winter: kalter Wind |
 | `wind` | Wind in der Höhe bzw. im Gebirge: nur weit herausgezoomt oder bei vielen Steilhängen im Bild |
@@ -160,68 +161,95 @@ Direktzugriff: `getAudio().setVolume('sfx', 0.5)`, `getAudio().toggleMute()`.
 |---|---|---|
 | `chop` | Leibeigener fällt Holz (ein Schlag je Axt-Animation, siehe [Arbeitsgeräusche](#arbeitsgeräusche)) | räumlich |
 | `pickaxe` | Abbau an Stein-/Lehm-/Eisen-/Schwefelhaufen (je Spitzhacken-Animation); Bergmann im Schacht | räumlich |
-| `hammer` | Leibeigener baut (je Hammer-Animation); Ziegelbrenner | räumlich |
+| `hammer` | Leibeigener baut (je Hammer-Animation) | räumlich |
 | `anvil` | Schmied arbeitet | räumlich |
 | `saw` | Sägewerker arbeitet | räumlich |
 | `chisel` | Steinmetz arbeitet | räumlich |
 | `bubble` | Alchimist arbeitet | räumlich |
+| `hen`, `cart`, `count` | Bauernhof, Lagerhaus, Bank | räumlich |
+| `ledger`, `gear`, `kiln` | Hochschule oder Kapelle, Wetteranlage, Ziegelei | räumlich |
+| `bird` | seltener Vogelruf am Wald (ambient) | global |
 | `place` | Baustelle gesetzt (ui) | global |
-| `buildingDone` | Gebäude fertig – kurze Fanfare (ui) | global |
+| `buildingDone` | Gebäude fertig – Holz und Glocke (ui) | global |
 | `serfBought` | Leibeigener gekauft (ui) | global |
 | `coin` | Zahltag (ui) | global |
 | `research` | Forschung abgeschlossen, Missionsziel erfüllt (ui) | global |
 | `workerArrived` | Arbeiter eingezogen (ui), höchstens alle 8 s (`notify.js`) | global |
 | `upgrade` | Ausbau begonnen, Truppenlinie verbessert (ui) | global |
 | `blessing` | Segen in der Kapelle (ui) | global |
-| `recruited` | Truppe rekrutiert – Hornruf (ui) | global |
+| `recruited` | Truppe rekrutiert – Rüstung und Klinge (ui) | global |
 | `clash` | Nahkampftreffer | räumlich |
 | `arrowShot` / `arrowHit` | Bogenschuss / Einschlag (verzögert um Flugzeit) | räumlich |
 | `ballista` | Turmschuss (Balliste) | räumlich |
-| `cannon` | Kanonenschuss | räumlich |
+| `cannon` / `cannonHit` | Kanonenschuss und zeitversetzter Einschlag | räumlich |
 | `explosion` | Bombe explodiert | räumlich, eigene auch fern leise |
 | `death` | Einheit fällt | räumlich |
 | `heroDown` | eigener Held bewusstlos (ui) | global |
 | `buildingCrash` | Gebäude zerstört | räumlich, eigene auch fern leise |
-| `whirl`, `might`, `heal`, `trap`, `fuse`, `turret` | Heldenfähigkeiten (fuse = Bombe gelegt) | räumlich |
+| `whirl`, `might`, `heal`, `trap`, `turret` | Schildstoß, Mut, Salbe, Fußangeln, Feldgeschütz | räumlich |
+| `scout`, `bribe`, `rout` | Weitblick, Bestechung, Einschüchtern | räumlich |
+| `fuse` | reservierte Zündschnur ohne aktuelle Heldenaktion | räumlich |
+| `alarm` | Warnung bei einem Angriff (ui), zusätzlich zur gesprochenen Meldung | global |
 | `thunder` | gelegentlich bei Regen (ambient) | global |
 | `click`, `hover`, `confirm`, `error`, `notify`, `open` | Oberfläche: Knopf, Maus über Knopf, Hauptknopf (`.primary`), abgelehnter Befehl, Hinweis/Welle, Dialog (ui) | global |
 
 Effekt-Dateien: kurz (≤ 2 s, Explosion/Einsturz ≤ 4 s), ohne Stille am Anfang, mit kurzem Ausklang,
-Spitzenpegel um −3 dBFS; Lautheit untereinander angleichen, Feinabstimmung über `gain`.
+mit Reserve für gleichzeitige Ereignisse; Lautheit untereinander angleichen, Feinabstimmung über `gain`.
 Ein Knopf mit `data-no-sound` bleibt stumm.
 
-## Effekt-Aufnahmen (CC0)
+## Effektaufnahmen und Mischung
 
-Wo eine echte Aufnahme klar besser klingt als die Synthese, liegt sie als MP3 in `public/audio/sfx/` und steht
-im Manifest. Quellen: Kenney „RPG Audio“ und „Impact Sounds“ (kenney.nl, CC0), für den Amboss einzelne
-Aufnahmen von Freesound (nur CC0, Lizenz wird beim Laden auf der Seite des Klangs geprüft).
+Die eigens für Kronland mit OpenAI Sound erzeugten Geräusche sind zugeschnitten, gefiltert und
+teils geschichtet. Nahkampftreffer verwenden ausschließlich nachklingendes Metall aus den Proben
+09–11. Beim Fallen einer Einheit raschelt kurz die Rüstung. Es gibt keine Soldatenschritte,
+Stöhnlaute oder Schlachtrufe. Die gesprochenen Angriffsalarme, Befehle und Dialoge sind davon unabhängig.
 
-| Effekt | Dateien | Quelle | `gain` |
-|---|---|---|---|
-| `chop` | 3 | RPG Audio `chop` (Original, Tonhöhe ×0,9 und ×1,08) | 1,15 |
-| `pickaxe` | 4 | Impact `impactMining_000/001/003/004` | 0,95 |
-| `hammer` | 3 | Impact `impactWood_light_000/002/004` | 1,4 |
-| `anvil` | 5 | Freesound [„Hammer and anvil“](https://freesound.org/people/Duasun/sounds/321889/) (Duasun, 4 Schläge) und [„Anvil – Lokomo 125 kg“](https://freesound.org/people/ldezem/sounds/386129/) (ldezem), je bis 1,6 s Nachklang | 0,5 |
-| `clash` | 4 | Impact `impactMetal_light_000…003` | 0,6 |
-| `arrowHit` | 3 | Impact `impactWood_medium_000/002/004` | 1,0 |
-| `coin` | 2 | RPG Audio `handleCoins`, `handleCoins2` | 0,5 |
+### Soundbanks im Produktionsbuild
 
-Alle anderen Effekte bleiben synthetisch: Oberflächenklänge, Fanfaren und Signale (bewusst schlicht und
-stimmig mit der Musik), `saw`, `chisel`, `bubble`, `arrowShot`, Geschütze, Explosion, Einsturz, `death`,
-Heldenfähigkeiten – dafür gibt es in den Paketen keine passende Aufnahme, oder die Synthese ist gleichwertig.
+Im Entwicklungsserver bleiben alle Aufnahmen einzeln austauschbar. Bei `npm run build` bündelt
+`scripts/audio-banks.js` die MP3-Dateien automatisch. Das Plugin `scripts/vite-hashed-assets.js`
+schreibt die Banken nach `dist/audio/banks/` und ergänzt das ausgelieferte Manifest um `banks`.
+Für jede Bank nennt der Index in Reihenfolge die logischen Dateinamen und ihre Länge in Bytes.
+Der Anfang eines Clips ergibt sich aus der Summe aller vorangehenden Längen in der Bank.
+Die MP3-Daten bleiben unverändert. Im Build entfällt die zweite Kopie als Einzeldatei.
 
-Neu schneiden bzw. Auswahl ändern (Tabelle `SELECTION` im Skript):
+| Wann | Abrufe | Inhalt |
+|---|---:|---|
+| Erste Eingabe, parallel zum Manifest | 1 | Klick, Zeiger über Schaltfläche, Axt und Nahkampf in rund 19 kB |
+| Sobald das Manifest vorliegt | 5 | Je eine Aufnahme der übrigen Effektarten |
+| Weitere Varianten | 3 | Handwerk und Menü, Kampf, übrige Geräusche |
+| Start der Spielumgebung | 2 | Landschaft, Wetter und fernes Gefecht |
+
+Für die 107 Aufnahmen fallen elf Abrufe mit zusammen rund 1,97 MB an. Manifest, Musik und Sprache
+kommen separat dazu. Die Engine verarbeitet bis zu drei Effektbanken gleichzeitig auf schwächeren
+Geräten und vier auf dem Desktop. Sie gibt jede Variante nach dem Dekodieren sofort frei.
+Ein eigener Puffer je Clip erhält die Grenzen und die Informationen für lückenlose Schleifen.
+Beim letzten Ausschnitt kann der Browser die komprimierten Daten der Bank freigeben.
+
+Fehlt eine Bank, spielen verfügbare Varianten aus anderen Banken weiter. Wo keine Aufnahme geladen
+ist, greift der synthetische Ersatz. Die Engine vermeidet direkte Wiederholungen und berücksichtigt
+die tatsächliche Abspieldauer einschließlich Geschwindigkeitsänderung bei der Begrenzung.
+Die sechs Schleifen starten im Spiel an zufälligen Positionen.
+
+Die frühere Säge aus Hörprobe 08 liegt in drei einzelnen Arbeitszyklen vor. Wasser ist ausschließlich
+eine leise Landschaftsschicht. So rauscht keine Werkstatt, wenn sie abseits eines Gewässers steht.
+Die Kamera, das Wetter und die Aktivitäten im sichtbaren Bereich bestimmen die Mischung.
+
+### Dateien bearbeiten
+
+Die Rohaufnahmen, WAV-Schnitte und die Skripte für den Export liegen im separaten
+[Quellenarchiv](ROHDATEIEN.md) unter `assets-src/sound/`. Für die Wiedergabe reichen die MP3-Dateien
+und `public/audio/manifest.json`. Zum erneuten Schneiden das Archiv im Projektstamm entpacken und mit
+Python 3, NumPy, SciPy und FFmpeg mit libmp3lame ausführen.
 
 ```bash
-node scripts/asset-gen/sfx-cc0.mjs   # lädt Pakete/Aufnahmen (Lizenz wird geprüft), schneidet, schreibt Dateien + Manifest
+cd assets-src/sound
+python3 render.py
 ```
 
-Schnitt: Mono, Stille am Anfang weg (bei Freesound ab der angegebenen Startzeit), Ende bei −50 dB, kurze Blenden
-(bei abgeschnittenem Nachklang 0,4 s Ausblenden), Spitze −3 dBFS, MP3 (Safari vor
-iOS 17 kann kein Ogg). `gain` gleicht an die Lautheit der Synthese an (größter 50-ms-Effektivwert, grob
-gehörgewichtet, gegen die Offline-Renderings aus `scripts/audio-check.html`). Mehrere Dateien je Effekt plus
-±4 % Tonhöhe beim Abspielen verhindern hörbare Wiederholung. Etwa 115 KB insgesamt, beim Laden des Manifests
-vorgeladen.
+Der Export schreibt Effekte, Umgebung und deren Manifestabschnitte neu. Bei Änderungen an Pegeln daher
+auch `render.py` anpassen. Das frühere Importskript `sfx-cc0.mjs` ist für die alte Auswahl bestimmt und
+würde gleichnamige Effekte ersetzen.
 
 ## Musik (Lyria 3)
 
@@ -287,8 +315,8 @@ Gesucht wurde nach fertigen Klängen mit „Siedler-Gefühl“. Regel des Projek
 
 | Quelle | Lizenz | Ergebnis |
 |---|---|---|
-| [Kenney RPG Audio](https://kenney.nl/assets/rpg-audio), [Impact Sounds](https://kenney.nl/assets/impact-sounds) | CC0 | übernommen (Effekte, siehe oben) |
-| [Freesound](https://freesound.org) mit Filter „Creative Commons 0“ | CC0 je Datei | Amboss übernommen (Kenney-Amboss klang zu dumpf, ohne Nachklang); gut auch für Umgebung (Dorf, Vögel, Wasser) |
+| [Kenney RPG Audio](https://kenney.nl/assets/rpg-audio), [Impact Sounds](https://kenney.nl/assets/impact-sounds) | CC0 | frühere Auswahl |
+| [Freesound](https://freesound.org) mit Filter „Creative Commons 0“ | CC0 je Datei | frühere Ambossaufnahmen |
 | OpenGameArt, z. B. [The Old Tower Inn](https://opengameart.org/content/medieval-the-old-tower-inn) (RandomMind), Sammlung [CC0 Fantasy Music & Sounds](https://opengameart.org/content/cc0-fantasy-music-sounds) | CC0 (je Stück prüfen) | eher Rollenspiel-Taverne; nicht genutzt |
 | [Village Medieval Music Pack](https://thesoundrack.itch.io/village-medieval-music-pack) | CC BY 4.0 | passt nicht (Nutzerentscheid) |
 | [Sonniss GDC Bundle](https://sonniss.com/gdc-bundle-license/) | lizenzfrei, aber keine Weitergabe der Rohdateien, kein KI-Training | ungeeignet: im offenen Repo/Browserspiel sind die Dateien einzeln abrufbar |
@@ -467,12 +495,14 @@ Arbeitsgeräusche der Leibeigenen folgen der **Animation** (`src/audio/workbeat.
   Leibeigenen): `hammer` 0,90, `chop` 0,50, `mine` 0,41; prozedurale Figuren (`work`) in der Mitte. Ein Zyklus dauert
   1,05 s (Hammer) oder 1,3 s (Axt, Spitzhacke), siehe docs/MODELLE.md#lauf--und-arbeitstempo. Ohne Darstellung (Tests) gilt ein fester Rückfalltakt (`STRIKE_PERIOD`).
 - **Gemeinsames Tor** (`StrikeGate`): je Klangart höchstens ein Schlag je `STRIKE_GAP` (Hammer 0,42 s, Axt und
-  Spitzhacke 0,45 s, Amboss 0,6 s, Säge 0,9 s, Meißel 0,4 s, Kessel 1,2 s), verschiedene Arten mindestens 0,12 s
+  Spitzhacke 0,45 s, Amboss 0,6 s, Säge 1,55 s, Meißel 0,4 s, Kessel 1,2 s), verschiedene Arten mindestens 0,12 s
   versetzt, 0–60 ms Zufallsverzögerung, Lautstärke ±13 % gestreut. Die Schläge eines Bildes kommen nach Nähe zur
   Bildmitte dran; ein deutlich lauterer (näherer) Schlag darf schon nach dem halben Abstand. Entfernte sind über
   die [räumliche Mischung](#räumlicher-klang) leiser.
 - Schmiede am sichtbaren Amboss (`workSpots.js`, Clip `forge`, Aufschlag bei 0,69) schlagen im Takt ihres Hammers.
-- Übrige Werkstätten (Arbeiter im Gebäude, ohne sichtbare Animation) schlagen weiter je Arbeiter alle 2,3 s Spielzeit,
+- Details wie Karren, Hühner, Ofen, Papier, Münzen und Zahnräder erklingen nur in besetzten Betrieben,
+  je Gebäude alle 7,1 bis 31,3 Sekunden Spielzeit. Weitere Werkstattgeräusche ohne sichtbare Animation
+  laufen je Arbeiter alle 2,3 s Spielzeit,
   ebenfalls durch das Tor. Pausiert das Spiel, schweigt die Arbeit.
 
 Vorher (gemessen über 60 s, 3 Leibeigene mit aufeinanderfolgenden Nummern an einer Baustelle): 257 Hammerschläge,

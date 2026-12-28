@@ -30,12 +30,16 @@ export function workClip(targetKind) { return targetKind === 'building' ? 'build
 
 /** Workshop → work sound of the workers inside. */
 export const WORKSHOP_SOUND = {
-  sawmill: 'saw', smithy: 'anvil', stonemason: 'chisel', brickworks: 'hammer', alchemist: 'bubble',
+  sawmill: 'saw', smithy: 'anvil', stonemason: 'chisel', brickworks: 'kiln', alchemist: 'bubble',
+  farm: 'hen', university: 'ledger', bank: 'count', chapel: 'ledger', storehouse: 'cart', weatherPlant: 'gear',
   clayMine: 'pickaxe', stoneMine: 'pickaxe', ironMine: 'pickaxe', sulfurMine: 'pickaxe',
 };
 
+// Simulation ticks per detail. The real-time gate also applies at accelerated speed.
+const YARD_PERIOD = { hen: 313, ledger: 173, count: 199, cart: 137, gear: 89, kiln: 71 };
+
 /** Hero ability → sound. */
-export const ABILITY_SOUND = { shieldBash: 'whirl', courage: 'might', salve: 'heal', caltrops: 'trap', fieldGun: 'turret', intimidate: 'might', bribe: 'heal', farsight: 'might' };
+export const ABILITY_SOUND = { shieldBash: 'whirl', courage: 'might', salve: 'heal', caltrops: 'trap', fieldGun: 'turret', intimidate: 'rout', bribe: 'bribe', farsight: 'scout' };
 
 /** Voice per bark role while the figure manifest is missing */
 const DEFAULT_VOICE = { sword: 'sword', spear: 'sword', bow: 'soldierF', cavalry: 'sword', cannon: 'cannon' };
@@ -148,7 +152,7 @@ export class GameAudio {
           const from = { x: ev.from.x / UNIT, z: ev.from.y / UNIT }, to = { x: ev.to.x / UNIT, z: ev.to.y / UNIT };
           this.heat(from, 1);
           const flight = Math.max(0.15, Math.hypot(to.x - from.x, to.z - from.z) / 22);
-          if (ev.kind === 'ball') { this.at('cannon', from); this.at('arrowHit', to, { delay: flight, gain: 1.2 }); }
+          if (ev.kind === 'ball') { this.at('cannon', from); this.at('cannonHit', to, { delay: flight, gain: 0.85 }); }
           else if (ev.kind === 'bolt') { this.at('ballista', from); this.at('arrowHit', to, { delay: flight }); }
           else { this.at('arrowShot', from, { gain: 0.8 }); this.at('arrowHit', to, { delay: flight, gain: 0.7 }); }
           break;
@@ -227,6 +231,7 @@ export class GameAudio {
     /** @type {{ snd: string, x: number, z: number, gain: number, d2: number }[]} */
     const hits = [];
     const working = [];
+    const visited = new Set();
     for (const e of sim.entities.values()) {
       if (e.kind === 'unit') {
         const job = e.job;
@@ -243,12 +248,18 @@ export class GameAudio {
           if (d2 >= 0) working.push({ id: e.id, x, z, d2, clip: 'forge' });
           continue;
         }
-        if ((tick + e.id * 7) % 23 !== 0) continue;
         const wp = sim.entities.get(e.workplace);
         const snd = wp && WORKSHOP_SOUND[wp.type];
-        if (!snd) continue;
+        if (!snd || visited.has(wp.id)) continue;
+        // A busy yard belongs to the building, not to each person inside.
+        // Leave the beat of visible tools to the character animation.
+        const interval = YARD_PERIOD[snd];
+        if (interval) {
+          if ((tick + wp.id * 7) % interval !== 0) continue;
+          visited.add(wp.id);
+        } else if ((tick + e.id * 7) % 23 !== 0) continue;
         const x = wp.x + wp.w / 2, z = wp.y + wp.h / 2, d2 = near(x, z);
-        if (d2 >= 0) hits.push({ snd, x, z, gain: 0.5, d2 });
+        if (d2 >= 0) hits.push({ snd, x, z, gain: interval ? 0.36 : 0.5, d2 });
       }
     }
     this.working = working;

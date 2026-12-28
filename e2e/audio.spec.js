@@ -53,6 +53,12 @@ test('In game: build music, ambience, spatial sounds, events', async ({ page }) 
   });
   expect(st).toEqual({ theme: 'build', listener: true, near: true, far: false, ui: true });
 
+  // The actual browser decoder must accept each environmental loop.
+  await page.waitForFunction(() => {
+    const layers = window.__kronlandAudio.ambient.layers;
+    return Object.keys(layers).length === 6 && Object.values(layers).every(layer => layer.file);
+  });
+
   // Calm: work beat from the rendering, wind only quiet and with a reason, birds rare
   const calm = await page.evaluate(() => {
     const e = window.__kronland, a = window.__kronlandAudio;
@@ -124,7 +130,11 @@ test('Files from the manifest replace synthetic sounds and music', async ({ page
   expect(errors).toEqual([]);
 });
 
-test('Bundled effect recordings (Kenney, CC0) are loaded and decoded', async ({ page }) => {
+test('Bundled effect recordings are loaded and decoded', async ({ page }) => {
+  const requests = [];
+  page.on('request', r => {
+    if (/\/audio\/(banks|sfx|ambient)\//.test(r.url())) requests.push(r.url());
+  });
   test.setTimeout(90_000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -140,8 +150,54 @@ test('Bundled effect recordings (Kenney, CC0) are loaded and decoded', async ({ 
     return out;
   });
   expect(Object.values(r).every(Boolean), JSON.stringify(r)).toBe(true);
+  expect(requests).toHaveLength(9);
+  expect(new Set(requests).size).toBe(9);
+  for (const url of requests) expect(url).toMatch(/\/audio\/banks\/[a-z-]+\.[0-9a-f]{10}\.bank$/);
+  await page.evaluate(() => window.__kronlandAudio.setAmbient(true));
+  await page.waitForFunction(() => Object.values(window.__kronlandAudio.ambient.layers).filter(l => l.file).length === 6);
+  expect(requests).toHaveLength(11);
   expect(errors).toEqual([]);
 });
+
+test('A missing bank leaves the other recordings and synthetic fallback playable', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/audio/banks/heroes.*.bank', route => route.abort());
+  await page.goto(playUrl());
+  await page.waitForFunction(() => !!window.__kronlandAudio);
+  await page.mouse.click(5, 5);
+  await page.waitForFunction(() => {
+    const a = window.__kronlandAudio;
+    const total = Object.values(a.manifest.sfx).flatMap(e => e.files).filter(f => !a.banks.clips.get(f).bank.url.endsWith('/heroes.bank')).length;
+    return total > 0 && a.sfxFiles.size === total;
+  });
+  const result = await page.evaluate(() => {
+    const a = window.__kronlandAudio;
+    return [a.play('heal'), a.lastFile.has('heal'), a.play('clash'), a.lastFile.has('clash')];
+  });
+  expect(result).toEqual([true, false, true, true]);
+  expect(errors).toEqual([]);
+});
+});
+
+test('Sound banks survive an offline reload after first use', async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await page.goto(playUrl());
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  const load = async () => {
+    await page.waitForFunction(() => !!window.__kronlandAudio);
+    await page.mouse.click(5, 5);
+    await page.waitForFunction(() => window.__kronlandAudio.sfxFiles.size === 101);
+    await page.evaluate(() => window.__kronlandAudio.setAmbient(true));
+    await page.waitForFunction(() => Object.values(window.__kronlandAudio.ambient.layers).filter(l => l.file).length === 6);
+  };
+  await load();
+  await page.waitForFunction(async () => (await (await caches.open('audio')).keys()).filter(r => r.url.endsWith('.bank')).length === 11);
+  await context.setOffline(true);
+  try {
+    await page.reload();
+    await load();
+  } finally { await context.setOffline(false); }
 });
 
 test('Voices: mission dialogue with recording, serf bark on selecting', async ({ page }) => {

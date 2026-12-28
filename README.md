@@ -156,7 +156,7 @@ Aufbau, Erweitern von Handbuch und Kompendium, Pfade, PWA, Linkvorschau und Ver�
   (`kronland-<name>-<datum>.json`, wahlweise kompakt) – per Dateiauswahl (auch Handy) oder Ziehen & Ablegen.
   Gespeichert wird der vollständige Simulationszustand (inkl. eingeebnetem Gelände), nicht der Entwicklermodus.
   Format, Prüfung und Migration: [Architektur → Spielstände](docs/ARCHITEKTUR.md#spielstände-srcsave).
-- **Ton**: eigene Musik (Lyria 3: fünf Aufbaustücke, eigene Wintermusik, zwei Kampfthemen, Menü, Sieg/Niederlage) mit Pausen zwischen den Friedensstücken, echte Arbeitsgeräusche (Kenney, CC0), räumliche Effekte, vertonte Dialoge – [docs/AUDIO.md](docs/AUDIO.md).
+- **Ton**: eigene Musik (Lyria 3: fünf Aufbaustücke, eigene Wintermusik, zwei Kampfthemen, Menü, Sieg/Niederlage) mit Pausen zwischen den Friedensstücken, eigene Arbeitsgeräusche, räumliche Effekte und sechs Umgebungsschichten in automatisch erzeugten Soundbanks, vertonte Dialoge – [docs/AUDIO.md](docs/AUDIO.md).
 - Spielerfarbe wählbar (Blau, Rot, Grün, Ocker) unter Einstellungen; wer sonst diese Farbe hätte, bekommt die bisherige des Spielers (gilt ab dem nächsten Spielstart, auch in Missionen).
 - Sprache Deutsch/Englisch, Grafikstufe, Lautstärken, Pausen zwischen Musikstücken, Häufigkeit der Sprüche der Figuren, Oberflächengröße, Randscrollen, Beschriftungen, „Dialoge vorlesen“ und „Kamera bei Dialogen“ (fährt nah an die sprechende Figur) im Menü „Einstellungen“ (Startmenü und Spielmenü).
 - **Spieloberfläche** aus freistehenden Schildern mit Abstand zum Bildrand, jedes nur so breit wie sein Inhalt – die Mitte gehört
