@@ -167,7 +167,8 @@ function pickVoice(lang) {
  * Read a message aloud. Each message at most once (seq).
  * @param {{ seq: number, speaker?: string|null, text: any, voice?: string|null }} msg
  * @param {string} lang
- * @param {{ volume?: number, onEnd?: () => void }} [opts] onEnd: recording or reading finished (also on error)
+ * @param {{ volume?: number, onEnd?: (spoken: boolean) => void }} [opts] onEnd: recording or reading finished; false if
+ *   nothing was heard (file missing and no working speech output)
  * @returns {boolean} whether something is playing
  */
 export function speak(msg, lang, opts = {}) {
@@ -196,7 +197,7 @@ export function speak(msg, lang, opts = {}) {
         if (failed || playerLine !== id) return;
         failed = true;
         if (audio === a) audio = null;
-        if (!readAloud(msg, lang, volume, end)) end();
+        if (!readAloud(msg, lang, volume, end)) end(false);
       };
       if (!a.kronlandWired) {
         // Listeners once per element; they hand the event to the current line
@@ -231,6 +232,9 @@ export function speak(msg, lang, opts = {}) {
   return readAloud(msg, lang, volume, end);
 }
 
+/** Speech output that ends faster than this per letter has not spoken (ms) */
+const MIN_LETTER_MS = 20;
+
 /** The browser's speech output. @returns {boolean} whether it speaks */
 function readAloud(msg, lang, volume, end) {
   const synth = globalThis.speechSynthesis;
@@ -246,10 +250,13 @@ function readAloud(msg, lang, volume, end) {
     u.volume = volume;
     u.rate = 1;
     u.pitch = HIGH.has(msg.speaker ?? '') ? 1.15 : 0.92;
-    u.onend = end;
+    // Without a voice installed some browsers report the end at once
+    let from = performance.now();
+    u.onstart = () => { from = performance.now(); };
+    u.onend = () => end(performance.now() - from >= text.length * MIN_LETTER_MS);
     u.onerror = (ev) => {
-      if (notAllowed(ev)) waitForGesture(() => { try { synth.speak(u); } catch { end(); } });
-      else end();
+      if (notAllowed(ev)) waitForGesture(() => { try { synth.speak(u); } catch { end(false); } });
+      else end(false);
     };
     synth.speak(u);
     if (holds.size) synth.pause();
@@ -257,10 +264,10 @@ function readAloud(msg, lang, volume, end) {
   } catch { return false; }
 }
 
-/** Callback at most once. @param {(() => void)|undefined} f */
+/** Callback at most once (spoken unless told otherwise). @param {((spoken: boolean) => void)|undefined} f */
 function once(f) {
   let done = !f;
-  return () => { if (!done) { done = true; f(); } };
+  return (spoken = true) => { if (!done) { done = true; f(spoken); } };
 }
 
 /** On a new game: reset counters. */
