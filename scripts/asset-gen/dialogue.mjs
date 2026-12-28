@@ -24,9 +24,9 @@ const LANG = process.argv.includes('--en') ? 'en' : 'de';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const TAKES = process.env.DIALOGUE_DIR ?? path.join(ROOT, 'assets-src/voices/scenes');
 const GAME_DIR = path.join(ROOT, 'public/audio/voice');
-/** Voices supplied by ElevenLabs. */
+/** Voices supplied by ElevenLabs; the narrator (Helmut Stieglbauer) and the elder of Erlenhof (Barbel) from its voice library. */
 const VOICES = {
-  narrator: process.env.ELEVENLABS_NARRATOR_VOICE_ID,
+  narrator: process.env.ELEVENLABS_NARRATOR_VOICE_ID ?? 'JiW03c2Gt43XNUQAumRP', elderErlenhof: '2u6kiLUHZQyWv9FSjahn',
   nelia: 'cgSgspJ2msm6clMCkdW9', orrin: 'JBFqnCBsd6RMkjVDRZzb', taran: 'nPczCjzI2devNBz1zQrb', malvor: 'cjVigY5qzO86Huf0OWal',
   villager: 'XrExE9yKIg1WjnnlVkGX', elder: 'pFZP5JQG7iQjIQuC4Bku', collector: 'SOYHLrjzK2X1ezoPC6cr', prisoner: 'CwhRBWXzGAHq8TQ4Fs17',
   merchant: 'pNInz6obpgDQGcFmaJgB', bandit: 'N2lVS1w4EtoT3dr4eOWO', miner: 'pqHfZKP75CvOlQylNhV4', herald: 'onwK4e9ZLuTAKqWW03F9',
@@ -92,7 +92,7 @@ function divide(scene, lang, base, index) {
     const file = voiceFileName(speakerVoice(l[0]), lang, l[1]), len = b - a, letters = (l[1].match(/\p{L}/gu) ?? []).length;
     ffmpeg(['-ss', a.toFixed(3), '-t', len.toFixed(3), '-i', wav, '-af', `afade=t=in:d=0.01,afade=t=out:st=${Math.max(0, len - 0.03).toFixed(3)}:d=0.03`, '-ar', '24000', '-ac', '1', '-b:a', '64k', path.join(GAME_DIR, file)]);
     index.files[lineKey(speakerVoice(l[0]), lang, l[1])] = file;
-    const words = wordTimes(l[1], own, take.alignment, from, to, a);
+    const words = wordTimes(l[1], own, take.alignment, from, to, a, quiet);
     if (words) (index.words ??= {})[file] = words; else { delete index.words?.[file]; console.log(`No word times: ${l[1]}`); }
     console.log(`${scene.id.padEnd(11)}${l[0].padEnd(10)}${len.toFixed(1).padStart(5)} s ${(letters / len).toFixed(1).padStart(5)}/s  ${l[1].slice(0, 60)}`);
   });
@@ -120,9 +120,6 @@ if (!rest.includes('--dry') && !process.exitCode) {
   if (!rest.includes('--cut')) {
     // two at a time (the plan allows three); a take that exists is paid for and stays, unless --again
     const todo = scenes.filter((s) => rest.includes('--again') || !fs.existsSync(`${base(s)}.json`));
-    if (!VOICES.narrator && todo.some((s) => s.lines.some(([speaker]) => speaker === 'narrator'))) {
-      throw new Error('Choose a narrator with ELEVENLABS_NARRATOR_VOICE_ID before recording.');
-    }
     await pool(todo.map((s) => () => record(s, LANG, base(s)).catch((e) => console.log(`ERROR ${e.message}`))), 2);
   }
   const file = path.join(GAME_DIR, 'index.json');

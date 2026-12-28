@@ -184,6 +184,8 @@ describe('Words of a recording', () => {
     expect(wordTimes('Hallo? Ist – hier?', own, al, 1, 2.7, 1)).toEqual([0, 0.7, 1.3]);
     expect(wordTimes('Hallo? Ist – hier?', own, al, 1, 4.4, 0.95)).toEqual([0.05, 1.45, 2.65]); // spoken at half the pace
     expect(wordTimes('Hallo? Ist er hier?', own, al, 1, 2.7, 1)).toBeNull();
+    // the word after a mark waits for the end of the pause, others do not
+    expect(wordTimes('Hallo? Ist – hier?', own, al, 1, 2.7, 1, [[1.6, 1.9], [2.2, 2.4]])).toEqual([0, 0.9, 1.4]);
     expect(wordTimes('Hallo?', own, undefined, 0, 1, 0)).toBeNull();
   });
   it('the game only takes times that fit the text', () => {

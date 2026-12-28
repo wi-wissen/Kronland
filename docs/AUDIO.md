@@ -412,8 +412,8 @@ Die Szenen für Kampagne und Tutorial entstehen mit ElevenLabs Eleven v4 (Text t
 für die überarbeitete Fassung haben neue Szenennamen (`v2-…`, `v3-…` und `v4-…`), damit alte Takes nicht unter neuen Texten landen.
 Für Orrins Zurufe ist der neue Take `orrin-v2`. Der Aufruf bleibt `barks orrin`. Die verbliebenen Rufe sind bereits vertont.
 
-Vor der Aufnahme die Sprechertexte prüfen. Die Stimme für den Erzähler in c1, c3, c4 und c5 über
-`ELEVENLABS_NARRATOR_VOICE_ID` festlegen. Der Trockenlauf braucht weder diese ID noch einen API-Schlüssel.
+Der Erzähler (Helmut Stieglbauer) und die Älteste von Erlenhof (Barbel) sind Stimmen aus der Stimmenbibliothek von ElevenLabs,
+die übrigen Standardstimmen; die Zuordnung steht in `VOICES` in `dialogue.mjs`. Der Trockenlauf braucht keinen API-Schlüssel.
 Die vier bisherigen Hinweise bei der Wahl des falschen Helden bleiben ohne Aufnahme und erscheinen als
 `Without direction`. Nach der Aufnahme den Index und die Dateien in `public/audio/voice/` zusammen prüfen
 (`npx vitest run tests/audio/voices.test.js`).
