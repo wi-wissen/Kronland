@@ -47,6 +47,12 @@ taran_foe = None
 if "taranCamp" in places():
     taran_foe = add_hero(BANDITS, "taran", (place("taranCamp").x, place("taranCamp").y + 2))
 
+# Orrin's cart (decoration) stands in our camp: both wheels are sound, as he admits here
+cart_near = (home.x - 4, home.y + 6)
+cart_at = find_open(cart_near, max_r=6, clear=2) or find_open(cart_near, max_r=8, clear=1)
+if cart_at:
+    make_place("orrinCart", cart_at.x, cart_at.y, 0)
+
 # Later Taran stands in front of our camp and waits for Nelia
 gate = find_open(toward(home, middle, 9), max_r=8, reachable_from=home) or home
 make_place("campGate", gate.x, gate.y, 3)

@@ -14,7 +14,7 @@ nicht im Repository (siehe [docs/ROHDATEIEN.md](docs/ROHDATEIEN.md)).
 
 - **Direkt in 3D gebaute Gebäude** (Dorfzentrum, Hof, Kapelle, Lager, Hochschule, Bank, Ziegelei, Sägewerk, Steinmetz, Schmiede,
   Alchemist, Kaserne, Schießplatz, Stall, Gießerei, Bergwerke, Wohnhaus; je alle Stufen; dazu Burg, Kanonenturm, Uhr, Windrad, Brunnen, Denkmal, Wetterturm,
-  Wetterkraftwerk, Räuberlager, Lagerfeuer, Brücke, Ruinen, Trümmer, Baugerüst und Bauphasen): vollständig per Programm nach eigener Beschreibung modelliert und
+  Wetterkraftwerk, Räuberlager, Lagerfeuer, Händlerkarren, Brücke, Ruinen, Trümmer, Baugerüst und Bauphasen): vollständig per Programm nach eigener Beschreibung modelliert und
   bemalt, ohne Bild- oder 3D-Generator. Eigene Erzeugnisse des Projekts.
 
 - **Figuren** (alle 46, `public/models/characters/`): Körper, Skelett, Werkzeuge, Lasten und Bewegungen der heutigen Fassung mit eigenen

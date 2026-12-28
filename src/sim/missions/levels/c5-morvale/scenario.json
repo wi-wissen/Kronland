@@ -46,6 +46,12 @@
     "size": 96,
     "fog": true
   },
+  "landmarks": [
+    {
+      "at": "orrinCart",
+      "model": "cart"
+    }
+  ],
   "weatherCycle": [
     [
       "summer",
