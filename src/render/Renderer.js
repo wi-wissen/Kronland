@@ -37,6 +37,7 @@ import { figureRole } from './variants.js';
 import { LevelModels } from './levelModels.js';
 import { cloneMaterial, sharedModelMaterials } from './models.js';
 import { setPeek } from './peek.js';
+import { cartModel } from './cart.js';
 import { playerHex } from './playerColors.js';
 import { WorkPlaces, placeSpot } from './workSpots.js';
 import { rubble } from './cliff.js';
@@ -82,6 +83,8 @@ export const figureSync = (kind) => (kind === 'unit' || kind === 'worker' || kin
 /** Rotation per viewing direction from scripts (0 = north/−z, 1 = east/+x, 2 = south/+z, 3 = west). */
 /** No offset / intermediate value for jitter() (read immediately, never stored). */
 const NO_JITTER = Object.freeze({ dx: 0, dz: 0 }), JITTER_TMP = { dx: 0, dz: 0 }, OFFSET_TMP = { dx: 0, dz: 0 };
+/** Orrin's cart stands at an angle, its open back and one wheel towards the usual view */
+const CART_YAW = 0.5;
 const FACE_YAW = [Math.PI, Math.PI / 2, 0, -Math.PI / 2];
 
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpN = new THREE.Vector3();
@@ -1548,7 +1551,7 @@ export class Renderer {
   }
 
   /**
-   * Landmark of the mission (rendering only): foundations of a building (`ruin` with `building`, top left corner
+   * Landmark of the mission (rendering only): Orrin's cart (`cart`, middle on tile `at`) or foundations of a building (`ruin` with `building`, top left corner
    * at `at`; disappear as soon as something is built there).
    * Visible as soon as the place is explored.
    * @param {Array<{model:string, building?:string|null, at:{x:number,y:number}}>|null} list
@@ -1562,6 +1565,16 @@ export class Renderer {
       this.landmarks = [];
       this.landmarkKey = key;
       for (const l of list ?? []) {
+        if (l.model === 'cart') {
+          const mesh = cartModel();
+          snowObject(mesh);
+          patchFogTree(mesh);
+          mesh.position.set(l.at.x + 0.5, this.terrain.heightAt(l.at.x + 0.5, l.at.y + 0.5), l.at.y + 0.5);
+          mesh.rotation.y = CART_YAW;
+          this.scene.add(mesh);
+          this.landmarks.push({ mesh, x: l.at.x + 0.5, z: l.at.y + 0.5, foot: l.at });
+          continue;
+        }
         if (l.model !== 'ruin' || !BUILDINGS[l.building]) continue;
         const { w, h } = BUILDINGS[l.building];
         const mesh = ruinModel(w, h, l.building);
