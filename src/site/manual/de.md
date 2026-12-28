@@ -358,7 +358,7 @@ dauerhaft, auch wenn das Gebäude später abgerissen wird. Klippen und Gipfel si
 Das **Tutorial** erklärt in kleinen Schritten Leibeigene, Bauen, Arbeiter, Forschung und Kampf. Es
 wartet jeweils, bis du den Schritt ausgeführt hast; „Weiter“ und „Überspringen“ helfen, wenn du es schon kennst.
 
-Seit König Edrians Sturz vor fünf Jahren herrscht Winter. Wer die fünf Zacken seiner Krone wieder zusammenfügt, soll über Kronland regieren. Die Kampagne **Krone aus Eis** führt dich in {{campaignCount}} Kapiteln von Lindgrund bis zum Thronsee.
+Seit dem Tod von König Edrian vor fünf Jahren herrscht Winter. Wer die fünf Zacken seiner Krone wieder zusammenfügt, kann vor den Städten und Dörfern Anspruch auf den Thron erheben. Die Kampagne **Krone aus Eis** führt dich in {{campaignCount}} Kapiteln von Lindgrund bis zum Thronsee.
 
 {{campaignList}}
 

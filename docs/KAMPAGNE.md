@@ -7,55 +7,42 @@ Bausteine: [Missionen](MISSIONEN.md), [Skripte](SKRIPTE.md#kampagne-in-python).
 
 ## Welt und Figuren (Kurzfassung)
 
-Vor fünf Jahren brach mitten im Juli der Winter herein. König Edrian stürzte vom höchsten Turm seines Schlosses.
-Seine Krone zerbrach in fünf Zacken. Warum Edrian stürzte, bleibt offen. Der Erzähler erklärt das alte Recht gleich
-zu Beginn. Wer die Krone wieder zusammensetzt, wird König. Statthalter Malvor lässt nach den Zacken suchen.
+Vor fünf Wintern begann es mitten im Juli zu schneien. Beim Unglück der königlichen Kutsche zerbrach
+Edrians Krone in fünf Zacken. Von seiner Tochter fehlt jede Spur. Nach fünf Jahren ohne Thronerben
+darf jeder, der die Krone wieder vereint, vor den Städten und Dörfern Anspruch auf den Thron erheben.
+Ob sie Nelia anerkennen, zeigt sich am Thronsee.
 
-Die Leute glauben, mit dem König sei der Sommer gestorben. Erst die Auskunft in Beaucroix bringt Nelia auf die
-Spur von Hrimgars Wetterwerk. Als die Maschine in Kapitel 3 stillsteht, taut der Schnee. Für die Zacken gibt es
-keine eigene Anzeige. Die Missionsziele und der jeweilige Abschluss halten den Stand fest.
-
-| Figur | Rolle | Im Spiel |
-|---|---|---|
-| Nelia | Heldin | alle Missionen |
-| Orrin | Händler, Mentor, Kauf-Optionen | Missionen 1–6, bricht im Finale im Eis ein (rettbar), stirbt im Abspann |
-| Taran | Malvors Hauptmann, läuft über | Gegner in 4 und 5 (Mitte), dann spielbar |
-| Malvor | Endgegner | Sprecher ab Mission 2 (Brief, Tor, Schloss); Held des Computergegners in Mission 6 |
-| Nelias Vater | Holzfäller aus Lindgrund | Spur durch alle Missionen, Gesprächsfigur in Mission 6 (`father`; Porträt und Stimme des Gefangenen) |
-| Nebenfiguren | Dorfälteste, Bergmeister, Herold, Kaufmann, Räuberhauptmann, Gelehrte … | namenlos (`speakers.js`) |
+| Figur | Rolle in der Kampagne |
+|---|---|
+| Nelia | Die Tochter eines Holzfällers sucht ihren Vater. Sie lässt das Gerücht, sie sei die Prinzessin, zunächst stehen. |
+| Orrin | Händler auf dem Weg nach Beaucroix. Er erkennt die erste Zacke und versucht, die Eintreiber mit einem Bluff abzuschrecken. |
+| Taran | Malvors Hauptmann hofft, dass Malvor den Hunger beendet. Als er die nächste Ernte vernichten soll, verweigert er den Befehl. |
+| Malvor | Der Statthalter hält den Winter aufrecht, damit die Dörfer auf sein Korn angewiesen bleiben. Der Herold liest seinen Brief vor. Malvor spricht erstmals in Kapitel 3. |
+| Nelias Vater | Der Holzfäller hat Arbeit angenommen, um Korn zu verdienen. Am Wetterwerk löscht er das Feuer. Nelia findet ihn am Holzplatz. |
 
 ## Die Geschichte auf einer Seite
 
-**Wer will was, wer verschweigt was**
-
-| Figur | will | verschweigt | klingt so |
-|---|---|---|---|
-| Nelia | ihren Vater zurück | dass sie die Prinzessinnen-Lüge stehen lässt | kurz, konkret, fragt nach |
-| Orrin | es wiedergutmachen, ohne es sagen zu müssen | dass er vor drei Wintern Lindgrunds Korn an Malvor verkauft hat (drei Wagen); sein Rad war nie gebrochen | plaudert, rechnet, weicht aus |
-| Vater | dass Nelia in Ruhe gelassen wird | wo die Zacke lag; dass er das Feuer im Wetterwerk gelöscht hat | wortkarg, Holz und Essen |
-| Taran | dass niemand mehr verhungert (seine Schwester war sieben) | wie seine Schwester starb | Meldungen, kaum ein Nebensatz |
-| Malvor | die Krone: einen Statthalter kann man absetzen, einen König nicht | dass seine Speicher leer sind (drei Säcke) | höflich, zählt alles |
-
-**Der Bogen**
-
-1. **Lindgrund** – Nelias Vater verhilft ihr zur Flucht aus dem Kornlager. Das Gold unter der Linde soll ihr einen
-   Neuanfang ermöglichen. Orrin will ihr erst etwas verkaufen, dann erkennt er die erste Zacke. Nelia ruft drei
-   Geflohene aus dem Wald. Erst als Malvors Eintreiber sie in den Steinbruch zurückholen wollen, gibt Orrin Nelia
-   als Edrians Tochter aus. Nelia lässt die anderen im Glauben, damit ihre Familien sich ins Dorf trauen.
-2. **Beaucroix** – Die Fuhrleute sind die Spur zum Vater. Malvor bietet dessen Freilassung gegen die Zacke an.
-   Nelia will zuerst ihren Vater sehen. Der Räuberhauptmann hat eine zweite Zacke und kennt den Weg zum Werk.
-3. **Wetterwerk** – Am Tor erfährt Nelia, dass ihr Vater das Feuer gelöscht und Taran ihn zum Thronsee mitgenommen hat.
-   Sie zerstört das Werk und birgt die Pläne. Die Gefangenen wissen, wie es ihrem Vater beim Abtransport ging.
-4. **Eisenhain** – Nelia fragt Taran an der Sperre nach dem Holzfäller, ohne sich als dessen Tochter zu erkennen
-   zu geben. Umgeht sie die Sperre, erfährt sie nach der Schlacht von einem Soldaten, dass ihr Vater lebt.
-   Die Bergleute geben ihr die dritte Zacke. Das Eisen braucht sie für ein eigenes Werk.
-5. **Morvale** – Vor dem Treueeid sagt Nelia der Ältesten und den Männern, wer sie ist. Der Herold verrät, dass
-   Orrin Malvor vor drei Wintern das letzte Korn von Lindgrund verkauft hat. Nelia will erst einmal allein sein.
-   Taran verweigert den Brandbefehl. Vor dem Aufbruch sagt Nelia Orrin, dass sie ihn trotz ihrer Wut dabeihaben will.
-   Die Dörfer vertrauen ihr nach ihrer Hilfe die vierte Zacke an.
-6. **Thronsee** – Orrin bricht ein. Seine Rettung entscheidet, ob er die Krönung erlebt. Der Holzfäller hat die
-   Vorräte auf der Insel gezählt. Steht das Schloss noch, wenden sich die Soldaten gegen Malvor. Mit dem Fall des
-   Schlosses erhält Nelia die letzte Zacke. Ihr Vater erklärt, wo er die erste gefunden hat.
+1. **Lindgrund** – Orrin ist mit einem gebrochenen Rad liegen geblieben. Er bietet Nelia an, den Wert des Goldes
+   zu schätzen, das ihr Vater unter der Linde versteckt hat. Es ist die erste Zacke. Drei Menschen aus dem
+   Steinbruch helfen beim Wiederaufbau. Sie kennen den Holzfäller und nennen die Fuhrleute in Beaucroix.
+   Als die Eintreiber kommen, stellt Orrin Nelia als Königstochter vor. Die drei wissen, wer ihr Vater ist.
+2. **Beaucroix** – Malvors Herold liest Nelia das Angebot vor, ihren Vater gegen die Zacke freizulassen.
+   Nelia hofft, ihren Vater mit der zweiten Zacke freizukaufen und die eigene zu behalten. Die Zacke
+   bekommt man durch Kauf oder Kampf. In jedem Fall
+   erfährt Nelia vom Räuberhauptmann oder einem Zeugen, dass die Wagen nach Hagenfurt fuhren.
+3. **Das Wetterwerk** – Auf dem Weg zum Tor hören Nelia und Orrin, dass der Holzfäller den Ofen gelöscht hat.
+   Taran hat ihn zum Thronsee gebracht. Nelia entscheidet sich, das Werk zu zerstören. Für die kleinere
+   Anlage auf Hrimgars Plänen braucht sie Eisen aus Eisenhain.
+4. **Eisenhain** – An der Sperre fragt Nelia Taran nach ihrem Vater. Umgeht sie die Sperre, antwortet nach der
+   Schlacht eine Wache. Die Bergleute geben Nelia die dritte Zacke. Der Bergmeister weiß, wo sie Verbündete
+   finden kann und wer die vierte Zacke verwahrt.
+5. **Morvale** – Vor dem Treueschwur sagt Nelia, wer sie ist. Die fremden Speerträger gehen. Das eigene Lager
+   bleibt. Malvors Herold bietet Saatkorn für die Zacke an. Nelia hilft den Dörfern ohne Gegenleistung.
+   Taran verweigert den Brandbefehl und schließt sich ihr an. Die Dörfer geben Nelia die vierte Zacke.
+6. **Thronsee** – Am Rand des Sees bricht Orrin ein. Ob er überlebt, hängt von seiner Rettung ab.
+   Der Holzfäller fand das Gold in den Trümmern der Kutsche. Malvor gesteht den Anschlag auf Edrian,
+   bevor er die letzte Zacke herausgibt. Nach dem Wiedersehen und der Übergabe erkennen die Dörfer und
+   Städte Nelia als Königin an. Sie muss die Menschen bis zur nächsten Ernte versorgen.
 
 ### Was ins Finale mitgeht
 
@@ -67,7 +54,7 @@ günstig entschieden. Mission 6 ist auch ganz ohne Verbündete zu gewinnen (`cam
 |---|---|---|---|
 | 1: Nachbardorf gewonnen | `neighbors` | 3 Leibeigene, 500 Holz | niemand |
 | 2: Orrins Lehmschuld bezahlt | `clay` | Gelehrte nehmen 1500 statt 1800 Taler | voller Preis |
-| 2: Zacke gekauft, nicht erstürmt | `bought` | 2 Räubertrupps | niemand |
+| 2: Zacke gekauft, nicht erstürmt | `bought` ohne `stormedAfterPurchase` | 2 Räubertrupps | niemand |
 | 3: Gefangene befreit | `prisoners` | 2 Trupps Speerträger | niemand |
 | 4: Flüchtlinge aufgenommen | `refugees` | 6 Leibeigene, 400 Eisen | – |
 | 4: Söldner bezahlt | `mercs` | 2 Trupps für 400 Taler im Angebot | 300 Schwefel, wenn weder noch |
@@ -106,7 +93,7 @@ nah am Original.
 | Neutrale/verbündete Dörfer | Diplomatie feindlich/neutral/verbündet, per Aktion änderbar; Dörfer als Spielerplätze ohne Burg. |
 | Mit Figuren reden | Gesprächsfiguren mit Ausrufezeichen, bestimmter Held spricht sie an. |
 | Taran wechselt die Seite | Gespielt: Er sagt Nein, verlässt sein Lager und steht als Gesprächsfigur vor unserem; erst nach dem Gespräch mit Nelia ist er unser Held (Mission 5). |
-| Orrins Tod | Beim Sturm bricht er im Eis ein; wer ihn binnen 75 s erreicht, rettet ihn (Nebenziel). Gerettet stirbt er nach der Krönung, sonst im See – zwei Nachgeschichten (`orrinLost`). |
+| Orrins Rettung | Wer ihn binnen 75 Sekunden vor dem Auftauen erreicht, rettet ihn. Nur bei gescheiterter Rettung ertrinkt er (`orrinLost`). |
 | Malvors Leute drehen um | Nelias Gespräch mit ihrem Vater: Truppen, Leibeigene und Turm der Insel wechseln die Seite (`convert`), die Garde kommt nicht mehr. |
 | Wetterturm der Vorgabe, Tauwetter | heißt im Spiel durchgehend **Wetterkraftwerk** (der Wetterturm ist ein anderes Gebäude: die Vorhersage; Hrimgars altes Werk heißt „das Wetterwerk“) (Alchimist: Wettervorhersage → Meteorologie); bei Tauwetter ertrinkt, wer auf dem Eis steht. Malvor hat in Mission 6 ein eigenes Kraftwerk und dieselben Regeln (Ladung, Wartezeit). |
 | Söldner | Tribut „Söldner anheuern“ (Truppen erscheinen sofort), kein Wirtshaus. |
@@ -147,8 +134,8 @@ Aufbau- und Echtzeitstrategiespielen.
 | 2 | Beaucroix, Räuber im Flusswald | Herold bietet 1000 Taler und bringt Malvors Brief; die Räuber verkaufen trotzdem lieber an Orrin (Malvor hängt Räuber, bevor er zahlt) und überfallen das Lager der „Prinzessin“ | freikaufen oder stürmen |
 | – | Wetterwerk | Malvor lässt den Ofen wieder anheizen | – |
 | 3 | Eisenhain, tiefster Stollen | Taran belagert die Stadt, damit die Bergleute sie herausgeben | Belagerung brechen, Bergmeister |
-| 4 | Morvale, Dorfälteste | Der Herold bietet Saatkorn für die Zacke. Beim Aufbruch erfährt Nelia von Malvors Kette. | Dörfer halten und zurückgewinnen |
-| 5 | Thronsee, an Malvors Hals | Malvor verlangt alle vier Zacken im Tausch gegen den Vater | Inselschloss erobern |
+| 4 | Morvale, Dorfälteste | Der Herold bietet Saatkorn für die Zacke. Taran weiß, dass die letzte Zacke im Schloss liegt. | Dörfer halten und zurückgewinnen |
+| 5 | Thronsee, im Schloss | Malvor verlangt alle vier Zacken im Tausch gegen den Vater | Inselschloss erobern |
 
 ### Druck nach Meilensteinen
 
@@ -178,20 +165,27 @@ kleinem Vorrat (Eisen für die Lieferung muss erst gefördert werden), Mission 6
 
 ## Mission 1: Lindgrund (Einführung)
 
-Der Erzähler führt in den Winter und den Streit um die Krone ein. Nelia und Orrin verständigen sich über den
-leeren Dorfplatz hinweg. Während Nelia zur Linde unterwegs ist, erklärt der Erzähler ihre Flucht und das
-Versprechen an die drei Geflohenen. Die nächsten Handgriffe stehen in den Zielen. Die Spieler können einzelne
-Sätze oder ein ganzes Gespräch überspringen.
+Nelia ruft ins Dorf. Orrin antwortet vom Dorfplatz. Die beiden stellen sich vor. Nelia und ihr Vater
+sind in Lindgrund geblieben, als alle anderen fortzogen. Seit der Holzfäller für Malvor arbeitet, wartet
+Nelia auf ein Lebenszeichen. Mit dem Gold will sie Vorräte kaufen und ihren Vater suchen.
 
-Nelia ist aus Malvors Kornlager davongelaufen und kommt in ihr **verlassenes Heimatdorf**: Die Burg steht leer,
-vom Dorfzentrum sind nur Grundmauern übrig (Platzhalter-Ruine, bis ein eigenes Modell da ist), zwei Häuser sind
-eingestürzt; ihre Balken liegen als **Holzhaufen** daneben (Rohstoffhaufen wie im Vorbild – die Ruinen selbst
-sind Kulisse und lassen sich nicht abbauen). Keine Leibeigenen, keine Arbeiter.
+Auf dem Weg zur Linde gibt es keinen weiteren Dialog. Erst als Nelia dort ist, erkennt Orrin das Wappen.
+Er erklärt, was es mit den fünf Zacken und dem Anspruch auf den Thron auf sich hat. Woher ihr Vater das
+Gold hat, erfährt Nelia erst von ihm selbst am Thronsee.
+
+Danach rufen drei Fremde von der Burg herüber. Sie helfen beim Wiederaufbau. Jetzt kann Orrin im
+Nachbardorf um Holz und Leute bitten. Beim Holzsammeln erzählen die drei von den Holzfällern.
+Die Eintreiber kommen nach dem zweiten Hof oder nach 25 Spielminuten. In beiden Fällen warten sie,
+bis Nelia den dreien Schutz versprochen hat.
+
+Die Burg steht leer, vom Dorfzentrum sind nur Grundmauern übrig. Neben zwei eingestürzten Häusern
+liegen Balken als **Holzhaufen**. Die Ruinen selbst sind Kulisse. Zu Beginn gibt es keine Leibeigenen
+und keine Arbeiter.
 
 | Schritt | Ziel | Lernt man |
 |---|---|---|
 | 1 | Nelia zum Fremden auf dem Dorfplatz (Orrin, Ausrufezeichen; schließt sich als Held an) | Held auswählen, laufen, Gesprächsfiguren |
-| 2 | Nelia zur Linde schicken. Sie findet die Zacke und ruft die drei Geflohenen | Zielorte (Ring, Knopf im Zielpanel) |
+| 2 | Nelia zur Linde schicken. Sie findet die Zacke. Drei Fremde rufen von der Burg herüber | Zielorte (Ring, Knopf im Zielpanel) |
 | 3 | Leibeigene an die Balken bei den Trümmern | Leibeigene auswählen, Rohstoffe abbauen |
 | 4 | Dorfzentrum auf den alten Grundmauern | Baumenü, Siedlungsplatz; ohne Dorfzentrum kommen keine Arbeiter |
 | 5 | 2 Wohnhäuser | Arbeiter brauchen Betten (sonst Lagerfeuer) |
@@ -253,12 +247,16 @@ dem Eis zum Tauen verleiten und den See wieder einfrieren, sobald das eigene Kra
 - **Der Vater:** Er steht von Beginn an auf dem Holzplatz vor dem Schloss. Er erkennt Taran wieder, wenn dieser zuerst kommt.
   Erst wenn Nelia ihren Vater erreicht, wechseln die Soldaten, die Leibeigenen und der Turm der Insel die Seite.
   Die Soldaten greifen das Schloss an und die Angriffe der Garde hören auf.
-- Wer das Schloss vorher einnimmt, holt den Vater danach ab (kurze Fassung des Gesprächs).
+- Wer das Schloss vorher einnimmt, holt den Vater danach ab. Die Prüfung des Speichers entfällt.
+- Auch nach einem einzigen vernichtenden Treffer gesteht Malvor den Anschlag vor der Übergabe.
+  Wiedersehen und Geständnis warten auf den Ausgang der Rettung. Das letzte Hauptziel endet mit dem
+  Gespräch der Ältesten, Nelias und ihres Vaters am Holzplatz.
 
 ## Regeln für die Dialoge
 
 - Zuerst klären, was passiert und was der Spieler danach tun kann. Die fünf Zacken und die spielbaren Entscheidungen bleiben erhalten.
-- Der Erzähler übernimmt die Vorgeschichte in wenigen Sätzen. Das Briefing hilft nach einer Pause beim Wiedereinstieg.
+- Kein Wissen auf Vorrat. Wenn eine Figur etwas nicht weiß und ihr Gegenüber es erklären kann, ergibt sich daraus ein Gespräch. In Lindgrund braucht es keinen Erzähler.
+- Für jede Figur getrennt prüfen, was sie weiß, was sie vermutet und was sie verschweigt. Nelia kennt Malvors Namen. Erst Orrin erklärt ihr, wozu der Statthalter die Krone braucht.
 - Jede Figur spricht aus einem konkreten Anlass. Die Antwort muss zur letzten Frage passen. Beide Rollen laut lesen.
 - Ein optionales Gespräch darf keine Voraussetzung für das Verständnis der nächsten Szene sein. Prüfe auch die umgekehrte Reihenfolge von Zielen.
 - Zeige Handlungen mit vorhandenen Mitteln wie einem Ziel, einer Figur, einem Ortswechsel oder einem Angebot.

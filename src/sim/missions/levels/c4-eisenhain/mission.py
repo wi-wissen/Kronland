@@ -57,12 +57,14 @@ if "town" in places():
 
 @on_start
 def arrival():
-    say("narrator", de="Seit der Schnee geschmolzen war, konnten die Bauern wieder säen. Doch in Eisenhain ließ Hauptmann Taran kein Korn durch die Tore, solange die Bergleute ihm die dritte Zacke verweigerten.",
-                    en="Now that the snow had melted, the farmers could sow again. But Captain Taran refused to let any grain into Eisenhain until the miners handed over the third shard.", look=place("town") if "town" in places() else None)
-    say("nelia", de="Taran ist hier? Wo hat er denn meinen Vater gelassen?",
-                 en="Taran’s here? Where did he leave my father?")
-    say("orrin", de="Das wird er uns wohl selbst sagen müssen.",
-                 en="We’ll have to ask him ourselves.")
+    say("orrin", de="Die Kornhändler vor der Stadt haben mir erzählt, was los ist. Taran hält ihre Wagen auf. Er verlangt eine Kronenzacke von den Bergleuten.",
+                 en="The grain merchants outside the town told me what’s going on. Taran’s holding up their carts. He’s demanding a shard of the crown from the miners.", look=place("town") if "town" in places() else None)
+    say("nelia", de="Taran? Der Hauptmann, der Vater mitgenommen hat?",
+                 en="Taran? The captain who took Father away?")
+    say("orrin", de="Genau der.",
+                 en="That’s him.")
+    say("nelia", de="Wenn er hier ist, hat er Vater vielleicht schon zum Schloss gebracht. Und die Leute in Eisenhain können wir nicht hungern lassen.",
+                 en="If he’s here, he may have taken Father to the castle already. And we can’t let the people of Eisenhain starve.")
 
 
 # ---------- Mercenaries or runaway serfs ----------
@@ -72,7 +74,7 @@ def mercenaries(id):
     spawn(HUMAN, [("sword1", 2, 4), ("bow1", 2, 4)], base)
     remember("mercs")
     say("orrin", de="Vier Trupps stehen bereit. Zwei davon haben Bögen.",
-                 en="Four squads ready. Two of them have bows.")
+                 en="Four squads are ready. Two have bows.")
 
 
 @on_event("tribute", id="refugees")
@@ -81,11 +83,11 @@ def refugees(id):
     give(HUMAN, wood=600, stone=400, clay=400, iron=400)
     remember("refugees")
     say("villager", de="Sind wir hier richtig bei der Prinzessin?",
-                    en="Is this the right place for the princess?")
-    say("nelia", de="Ja, kommt rein. Könnt ihr uns beim Aufbau helfen?",
-                 en="Yes, come in. Can you help us build the camp?")
-    say("villager", de="Natürlich. Wir haben sogar Werkzeug und Eisen mitgebracht.",
-                    en="Of course. We even brought tools and iron.")
+                    en="Is this where we’ll find the princess?")
+    say("nelia", de="Kommt rein. Könnt ihr beim Aufbau helfen?",
+                 en="Come in. Can you help us build?")
+    say("villager", de="Ja. Werkzeug und Eisen haben wir mitgebracht.",
+                    en="Yes. We’ve brought tools and iron.")
 
 
 @on_recruited
@@ -97,8 +99,8 @@ def trained(troop):
 @on_objective("army", "done")
 def army(id, status):
     give(HUMAN, iron=300)
-    say("miner", de="Für eure Soldaten schicken wir euch dreihundert Eisen durch den alten Stollen.",
-                 en="We’re sending three hundred iron through the old tunnel for your soldiers.")
+    say("miner", de="Wir schicken euch dreihundert Eisen durch den alten Stollen.",
+                 en="We’re sending you three hundred iron through the old tunnel.")
 
 
 # The optional objective explains how to unlock archers.
@@ -118,26 +120,34 @@ if "siegeA" in places():
         if met_taran or taran_gone or done_siege():
             return
         met_taran = True
-        say("nelia", de="Hauptmann Taran! Lebt der Holzfäller aus Lindgrund noch?",
-                     en="Captain Taran! Is the woodcutter from Lindgrund still alive?")
-        say("taran", de="Ja. Ich hab ihn selbst zum Schloss gebracht.",
-                     en="Yes. I took him to the castle myself.")
-        say("taran", de="Und jetzt kehr um. Die Straße ist gesperrt.",
-                     en="Now turn back. The road is closed.")
-        say("nelia", de="Dann lasst wenigstens die Wagen mit dem Korn durch. Die Leute da drin hungern!",
-                     en="At least let the grain carts through. People in there are starving!")
-        say("taran", de="Sobald sie mir die Zacke geben. So lautet mein Befehl.",
-                     en="As soon as they hand over the shard. Those are my orders.")
-        say("nelia", de="Und wenn sie die gar nicht haben?",
-                     en="And if they don’t have it?")
-        say("taran", de="Dann hilf ihnen suchen. Ohne die Zacke darf ich keinen Wagen durchlassen.",
-                     en="Then help them look. I can’t let a single cart through without that shard.")
+        say("nelia", de="Seid Ihr Hauptmann Taran? Ihr habt meinen Vater vom Wetterwerk weggebracht. Den Holzfäller aus Lindgrund. Lebt er noch?",
+                     en="Are you Captain Taran? You took my father away from the weatherworks. The woodcutter from Lindgrund. Is he still alive?")
+        say("taran", de="Als ich ihn zum Schloss brachte, lebte er.",
+                     en="He was alive when I brought him to the castle.")
+        say("nelia", de="Wie komme ich zum Schloss? Und warum haltet Ihr die Kornwagen auf?",
+                     en="How do I get to the castle? And why are you stopping the grain carts?")
+        say("taran", de="An meiner Sperre kommt niemand vorbei, bis die Bergleute die Zacke herausgeben.",
+                     en="Nobody gets past my roadblock until the miners hand over the shard.")
+        say("nelia", de="Und wenn sie sich weigern?",
+                     en="And if they refuse?")
+        say("taran", de="Dann bleiben die Wagen hier.",
+                     en="Then the carts stay here.")
+        say("nelia", de="Wie lange wollt Ihr die Menschen noch hungern lassen?",
+                     en="How much longer will you let these people go hungry?")
+        say("taran", de="Wenn das Land endlich geeint ist, soll damit Schluss sein. Kehrt um.",
+                     en="Once the land is united, that’s supposed to end. Turn back.")
 
 
 @on_start
 def taran_falls():
+    wait_until(lambda: taran_gone or (taran_foe is not None and not taran_foe.alive))
+    retreat()
+
+
+def retreat():
     global taran_gone
-    wait_until(lambda: taran_foe is not None and not taran_foe.alive)
+    if taran_gone or taran_foe is None:
+        return
     remove(taran_foe)
     taran_gone = True
     say("taran", de="Rückzug!",
@@ -159,18 +169,18 @@ def sorties():
         attack(wave, base)
         # Taran only gives the order as long as he is there; after his retreat his men go on without him
         if not taran_gone and i == 0:
-            say("taran", de="Schlagt das Lager dieser Prinzessin, bevor es wächst!",
-                         en="Hit this princess’s camp before it grows!")
+            say("taran", de="Schlagt ihr Lager, bevor es wächst!",
+                         en="Strike their camp before it grows!")
         elif not taran_gone:
-            say("taran", de="Noch mal. Und diesmal zusammenbleiben.",
-                         en="Again. And stay together this time.")
-        elif not guard_spoke:
+            say("taran", de="Noch einmal. Bleibt zusammen!",
+                         en="Again. Stay together!")
+        elif i < 2 and not guard_spoke:
             guard_spoke = True
             say("guard", de="Haltet die Straße, auch ohne den Hauptmann!",
                          en="Hold the road, even without the captain!")
-        else:
+        elif i == 2:
             say("guard", de="Ein letzter Versuch! Auf ihr Lager!",
-                         en="One last push! Take their camp!")
+                         en="One last try! Attack their camp!")
 
 
 def done_siege():
@@ -182,15 +192,22 @@ def done_siege():
 @on_objective("siege", "done")
 def siege_broken(id, status):
     global miner
+    retreat()
     show_objective("shard")
     if "town" in places():
         miner = npc("miner", look="worker.miner", at=place("town"), speaker="miner", owner=player("eisenhain"))
     # Nelia may never have gone to the roadblock, even if Taran was defeated.
     if not met_taran:
-        say("narrator", de="Nach der Schlacht erfuhr Nelia von einem der Soldaten, dass ihr Vater lebend auf der Schlossinsel angekommen war.",
-                        en="After the battle, one of the soldiers told Nelia that her father had reached the castle island alive.")
-    say("miner", de="Die Straße ist frei! Prinzessin, kommt zu mir in die Stadt, bitte!",
-                 en="The road is clear! Princess, please come and see me in town!")
+        lead = hero_of(HUMAN, "nelia") or home
+        spot = find_open(lead, min_r=2, max_r=4) or lead
+        guard = npc("escort", look="soldier.sword.leader", at=spot, speaker="guard")
+        say("nelia", de="Wo ist der Holzfäller, den Taran vom Wetterwerk weggebracht hat?",
+                     en="Where’s the woodcutter Taran took away from the weatherworks?")
+        say("guard", de="Der aus Lindgrund? Der lebt. Der Hauptmann hat ihn zum Schloss gebracht.",
+                     en="The one from Lindgrund? He’s alive. The captain took him to the castle.")
+        remove(guard)
+    say("miner", de="Die Straße ist frei! Prinzessin, kommt bitte in die Stadt!",
+                 en="The road is clear! Princess, please come into town!")
 
 
 @on_talk("miner")
@@ -198,24 +215,24 @@ def miner_talk(visitor):
     global shard
     if visitor.name != "nelia":
         say("miner", de="Die Prinzessin soll selbst kommen.",
-                     en="The princess should come herself.")
+                     en="The princess must come in person.")
         return
     miner.stop_talking()
     shard = True
-    say("miner", de="Hier, die dritte Zacke. Die haben wir tief unten im Stollen versteckt.",
-                 en="Here’s the third shard. We hid it deep in the mine.")
-    say("nelia", de="Ihr hättet sie gegen Korn tauschen können. Warum habt Ihr das nicht getan?",
-                 en="You could have traded it for grain. Why didn’t you?")
-    say("miner", de="Wer die Krone zusammensetzt, wird König. Soll das der Mann sein, der unsere Kinder hungern lässt?",
-                 en="Whoever puts the crown together becomes king. Should that be the man who starves our children?")
+    say("miner", de="Hier. Wir hatten sie tief im Stollen versteckt.",
+                 en="Here. We hid it deep in the tunnels.")
+    say("nelia", de="Ihr hättet sie gegen Korn tauschen können.",
+                 en="You could have traded it for grain.")
+    say("miner", de="Damit Malvor König wird? Der Mann lässt unsere Kinder hungern. Nein. Bei Euch ist sie besser aufgehoben.",
+                 en="And let Malvor be king? He’s letting our children starve. No. It’s safer with you.")
 
 
 # The first sign of spring
 @on_start
 def weeds():
     wait_until(lambda: quiet() >= 200)
-    say("nelia", de="Auf dem Feld da vorn kommt was hoch.",
-                 en="Something’s coming up in that field.")
+    say("nelia", de="Schau, da wächst etwas.",
+                 en="Look, something’s growing.")
     say("orrin", de="Unkraut.",
                  en="Weeds.")
     say("nelia", de="Grünes Unkraut, Orrin.",

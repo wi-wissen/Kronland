@@ -3,7 +3,7 @@
 // The full matrix (4 maps, table) is delivered by `node scripts/campaign-matrix.js`.
 
 import { describe, it, expect } from 'vitest';
-import { playMission, TIME_LIMITS, ref, refIds, objective, until, py, stepWithEvent, takeOut, heroOf } from './missionBot.js';
+import { playMission, TIME_LIMITS, gatherWood, ref, refIds, objective, until, py, stepWithEvent, takeOut, heroOf } from './missionBot.js';
 import { meetOrrin } from './playthroughs.js';
 import { getMission } from '../../src/sim/missions/registry.js';
 import { createMissionSim } from '../../src/sim/missions/runtime.js';
@@ -34,7 +34,34 @@ describe('Campaign: setup and texts', () => {
     }
   });
 
-  it('mission 1: the whole find conversation reaches the UI in order, line by line, the serfs come with the villager', () => {
+  it('mission 1: Orrin answers, joins and walks to the lime tree, but only Nelia can trigger the find', () => {
+    const sim = createMissionSim('c1');
+    const { state } = sim.mission;
+    sim.run(200);
+    expect(state.messages.map((m) => m.speaker)).toEqual(['nelia', 'orrin']);
+    meetOrrin(sim);
+    expect(objective(sim, 'root').status).toBe('active');
+    const market = state.messages.slice(2);
+    expect(market.map((m) => m.speaker)).toEqual(Array(6).fill(['orrin', 'nelia']).flat());
+    expect(market[0].text.de).toContain('Wagen');
+    expect(market[2].text.de).toContain('Rad gebrochen');
+    expect(market[5].text.de).toContain('Vater und ich sind geblieben');
+    expect(market[7].text.de).toContain('Statthalters Malvor');
+    expect(market[9].text.de).toContain('Vorräte kaufen');
+    expect(market[11].text.de).toContain('alten Linde');
+    for (const { text } of state.messages) {
+      expect(text.de).not.toMatch(/Krone|Zacke|Steinbruch|Prinzessin/);
+      expect(text.en).not.toMatch(/crown|shard|quarry|princess/i);
+    }
+    const last = state.seq;
+    sim.run(900);
+    expect(state.seq).toBe(last);
+    const tree = ref(sim, 'oldRoot'), orrin = heroOf(sim, 'orrin');
+    expect(Math.hypot(Math.floor(orrin.px / 1000) - tree.x, Math.floor(orrin.py / 1000) - tree.y)).toBeLessThanOrEqual(2);
+    expect(objective(sim, 'root').status).toBe('active');
+  });
+
+  it('mission 1: Orrin and Nelia talk privately before the three newcomers call from the castle', () => {
     const sim = createMissionSim('c1');
     meetOrrin(sim);
     const r = ref(sim, 'oldRoot'), nelia = heroOf(sim, 'nelia');
@@ -42,42 +69,71 @@ describe('Campaign: setup and texts', () => {
     expect(until(sim, () => objective(sim, 'root').status === 'done', 50)).toBe(true);
     const serfs = () => [...sim.entities.values()].filter((e) => e.kind === 'unit' && e.owner === 0).length;
     expect(serfs()).toBe(0);
-    let at = null;
-    until(sim, () => { if (at === null && serfs() === 3) at = sim.mission.state.messages.at(-1)?.text.de; return objective(sim, 'wood').status !== 'hidden'; }, 3000);
-    const texts = sim.mission.uiState(sim).messages.map((m) => m.text.de);
-    const find = texts.findIndex((x) => x.startsWith('Was meint Ihr, reicht das'));
+    expect(until(sim, () => serfs() === 3, 2000)).toBe(true);
+    const arrival = sim.mission.state.messages.at(-1);
+    expect(arrival.speaker).toBe('villager');
+    expect(arrival.text.de).toContain('Burg');
+    const castle = sim.findBuilding(0, 'headquarters');
+    expect(arrival.look).toMatchObject({ x: castle.x + Math.floor(castle.w / 2), y: castle.y + Math.floor(castle.h / 2) });
+    expect(until(sim, () => objective(sim, 'wood').status === 'active', 1000)).toBe(true);
+    const messages = sim.mission.uiState(sim).messages;
+    const find = messages.findIndex((m) => m.text.de.startsWith('Da ist es.'));
     expect(find).toBeGreaterThanOrEqual(0);
-    expect(texts.slice(find).length).toBe(8); // nothing lost, nothing in between
-    expect(texts[find + 1]).toMatch(/^Mädchen, wisst Ihr/);
-    expect(texts.at(-1)).toMatch(/^Das müssen wir selber bauen/);
-    expect(texts[find + 3]).toMatch(/fünf Zacken der Königskrone/);
-    expect(texts.join(' ')).not.toContain('Prinzessin');
-    // The fugitives come down when Nelia calls them. The story of the princess comes later.
-    expect(at).toMatch(/^Und, Nelia/);
-    // every line is a script line: the dialogue box shows it for its time (dur), lines of a conversation never mix
-    expect(sim.mission.state.messages.slice(-8).every((m) => m.dur > 0)).toBe(true);
+    const talk = messages.slice(find);
+    const strangers = talk.findIndex((m) => m.seq === arrival.seq);
+    expect(strangers).toBeGreaterThan(0);
+    expect(talk.slice(0, strangers).every((m) => ['nelia', 'orrin'].includes(m.speaker))).toBe(true);
+    expect(talk.slice(strangers).map((m) => m.speaker)).toEqual(['villager', 'nelia', 'villager', 'nelia']);
+    expect(talk[strangers + 1].text.de).toContain('Linde');
+    expect(talk.at(-1).text.de).toContain('Häuser');
+    expect(talk.every((m) => m.dur > 0)).toBe(true);
+    expect(talk.map((m) => m.text.de).join(' ')).not.toMatch(/Steinbruch|Prinzessin/);
   });
 
-  it('mission 1: the narrator explains the crown, then the collectors provoke Orrin’s bluff before combat', async () => {
+  it('mission 1: the quarry workers know the father before the bluff and question it afterwards', async () => {
     const { MissionBot } = await import('./missionBot.js');
     const sim = createMissionSim('c1');
     const bot = new MissionBot(sim, {});
     const lines = new Map();
-    for (let i = 0; i < 20000 && !refIds(sim, 'collectors').length; i++) {
+    for (let i = 0; i < 20000 && !sim.mission.state.messages.some((m) => m.text.de === 'Fürs Erste, ja.'); i++) {
       bot.update();
       sim.step();
       for (const m of sim.mission.state.messages) lines.set(m.seq, m);
     }
     const dialogue = [...lines.values()].filter((m) => m.speaker);
     const at = (phrase) => dialogue.findIndex((m) => m.text.de.includes(phrase));
-    expect(dialogue.slice(0, 3).map((m) => m.speaker)).toEqual(['narrator', 'narrator', 'narrator']);
-    expect(at('vor fünf Jahren')).toBe(0);
-    expect(at('Krone wieder zusammenfügt')).toBe(1);
-    expect(at('Statthalter Malvor')).toBe(2);
-    expect(at('drei Ausreißer')).toBeGreaterThan(at('Und, Nelia'));
-    expect(at('Prinzessin')).toBeGreaterThan(at('drei Ausreißer'));
-    expect(dialogue[at('Prinzessin')].speaker).toBe('orrin');
+    expect(dialogue.some((m) => m.speaker === 'narrator')).toBe(false);
+    const order = ['Statthalters Malvor', 'alten Linde', 'Zacke von König Edrians Krone', 'nach seiner Tochter',
+      'Statthalter Malvor lässt', 'Was will Malvor', 'Anspruch auf den Thron', 'auf der Burg', 'Steinbruch',
+      'seiner Tochter Nelia', 'Fuhrleute haben', 'verteidigen könnt', 'Drei Arbeiter', 'König Edrians Tochter',
+      'Die Prinzessin?', 'Ihr habt doch selbst nach Eurem Vater gefragt', 'Gerücht stehen lassen', 'Fürs Erste, ja.'];
+    let last = -1;
+    for (const phrase of order) {
+      expect(at(phrase), phrase).toBeGreaterThan(last);
+      last = at(phrase);
+    }
+    expect(dialogue[at('Statthalters Malvor')].speaker).toBe('nelia');
+    expect(dialogue[at('Statthalters Malvor')].text.en).toContain('Governor Malvor');
+    expect(dialogue[at('Statthalter Malvor lässt')].speaker).toBe('orrin');
+    expect(dialogue[at('seiner Tochter Nelia')].speaker).toBe('villager');
+    expect(dialogue[at('König Edrians Tochter')].speaker).toBe('orrin');
+    expect(dialogue[at('Ihr habt doch selbst')].speaker).toBe('villager');
     expect(refIds(sim, 'collectors')).toHaveLength(2);
+  });
+
+  it('mission 1: a late start on wood cannot bring the collectors before the promise, even without a ruins marker', () => {
+    const sim = createMissionSim('c1');
+    meetOrrin(sim);
+    delete sim.mission.script.state.places.ruins;
+    const r = ref(sim, 'oldRoot'), nelia = heroOf(sim, 'nelia');
+    nelia.px = r.x * 1000 + 500; nelia.py = r.y * 1000 + 500; nelia.path = [];
+    expect(until(sim, () => objective(sim, 'wood').status === 'active', 2000)).toBe(true);
+    sim.tick = 15500; // past the 25-minute fallback for the attack
+    gatherWood(sim);
+    expect(until(sim, () => sim.mission.state.messages.at(-1)?.speaker === 'collector', 2000)).toBe(true);
+    const messages = sim.mission.state.messages;
+    expect(messages.at(-2).text.de).toContain('verteidigen könnt');
+    expect(objective(sim, 'farms').status).toBe('hidden');
   });
 
   it('the guard at the weatherworks speaks with the collector\'s voice and portrait', async () => {
@@ -97,8 +153,8 @@ describe('Campaign: setup and texts', () => {
       until(sim, () => sim.mission.state.result, 1000);
       return sim.mission.uiState(sim).result.debrief.de;
     };
-    expect(debrief(false)).toMatch(/Räuberhauptmann zählt/);
-    expect(debrief(true)).toMatch(/gefangene Räuber/);
+    expect(debrief(false)).toMatch(/Räuberhauptmann hat/);
+    expect(debrief(true)).toMatch(/Spur der Brennholzwagen/);
   });
 });
 

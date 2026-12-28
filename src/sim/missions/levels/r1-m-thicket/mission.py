@@ -73,8 +73,8 @@ def story():
     if first == 0:
         path()
     thicket()
-    say("nelia", de="Hallo? Ist denn hier noch jemand?",
-                 en="Hello? Is anybody still here?")
-    say("stranger", de="Hier drüben! Auf dem Dorfplatz!",
+    say("nelia", de="Hallo? Wer ist da?",
+                 en="Hello? Who’s there?")
+    say("stranger", de="Hier! Auf dem Dorfplatz!",
                     en="Over here! On the village square!")
     victory()

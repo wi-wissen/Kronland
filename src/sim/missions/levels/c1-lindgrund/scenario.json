@@ -15,16 +15,16 @@
     "en": "Bring your deserted village back to life and drive off Malvor’s collectors."
   },
   "briefing": {
-    "de": "Nelia kehrt nach Lindgrund zurück. Im Dorf wollte sie neu anfangen. Doch auf dem verlassenen Marktplatz wartet nur ein Händler.",
-    "en": "Nelia returns to Lindgrund for a fresh start. The only person left in the deserted market square is a travelling merchant."
+    "de": "Vor fünf Wintern begann es mitten im Juli zu schneien. Damals kam König Edrian bei einem Kutschenunglück ums Leben. Heute hört Nelia in Lindgrund eine Stimme. Geh mit ihr zum Dorfplatz.",
+    "en": "Five winters ago, snow began to fall in the middle of July. King Edrian died in a carriage accident that summer. Today Nelia hears a voice in Lindgrund. Take her to the village square."
   },
   "victoryText": {
     "de": "Lindgrund steht wieder. Die erste Zacke gehört Nelia.",
     "en": "Lindgrund stands again. Nelia holds the first shard."
   },
   "debrief": {
-    "de": "Als Nelia und Orrin nach Beaucroix aufbrechen, ist die Geschichte längst dort angekommen. Am Markt warten die Leute schon auf die verlorene Prinzessin.",
-    "en": "By the time Nelia and Orrin leave for Beaucroix, the story has beaten them there. The market is already waiting for the lost princess."
+    "de": "Die drei aus dem Steinbruch wissen, wer Nelia ist. In Beaucroix ist nur das Gerücht angekommen, die verschollene Prinzessin sei wieder da. Nelia und Orrin machen sich auf den Weg zu den Fuhrleuten.",
+    "en": "The three quarry workers know who Nelia is. All Beaucroix has heard is a rumour that the missing princess has returned. Nelia and Orrin set out to find the carters."
   },
   "defeatText": {
     "de": "Lindgrund ist verloren.",

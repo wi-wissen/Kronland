@@ -23,8 +23,8 @@
     "en": "The villages stand by Nelia again. This time they know who she is."
   },
   "debrief": {
-    "de": "Nun fehlt nur noch eine Zacke. Taran hat sie mit eigenen Augen gesehen, an einer Kette um Malvors Hals. Gemeinsam brechen sie zum Thronsee auf.",
-    "en": "Only one shard remains. Taran has seen it with his own eyes, on a chain around Malvor’s neck. Together they set out for Throne Lake."
+    "de": "Die Dörfer von Morvale stehen hinter Nelia. Taran führt sie zum Thronsee. Dort hält Malvor ihren Vater fest und bewacht die letzte Zacke im Schloss.",
+    "en": "The villages of Morvale stand with Nelia. Taran guides her to Throne Lake, where Malvor holds her father captive and guards the last shard in his castle."
   },
   "defeatText": {
     "de": "Morvale ist verloren.",
@@ -105,7 +105,8 @@
       "techs": [
         "conscription",
         "education",
-        "construction"
+        "construction",
+        "trade"
       ],
       "stock": {
         "gold": 800,

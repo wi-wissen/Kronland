@@ -15,16 +15,16 @@
     "en": "Freeze the Throne Lake, fetch Nelia’s father from the wood yard and take Malvor’s island castle."
   },
   "briefing": {
-    "de": "Auf der Schlossinsel hält Malvor Nelias Vater gefangen. Die letzte Zacke trägt er selbst. Baue nach Hrimgars Plänen ein Wetterkraftwerk, um den Thronsee zu vereisen. Du kannst selbst forschen oder unter „Angebote“ die Gelehrten aus Beaucroix bezahlen.",
-    "en": "Malvor holds Nelia’s father on the castle island and wears the last shard himself. Use Hrimgar’s plans to build a weather plant and freeze Throne Lake. Do your own research or pay the scholars from Beaucroix under Offers."
+    "de": "Nelias Vater ist auf dem Holzplatz vor dem Schloss. Die letzte Zacke liegt im Schloss. Baue die kleine Wetteranlage und lass den Thronsee zufrieren. Forsche selbst oder bezahle unter „Angebote“ die Gelehrten aus Beaucroix.",
+    "en": "Nelia’s father is in the wood yard outside the castle. The last shard is inside. Build a small weather plant and freeze Throne Lake. Do your own research or pay the scholars from Beaucroix under Offers."
   },
   "victoryText": {
     "de": "Malvor ist besiegt. Nelia hat ihren Vater wieder und alle fünf Zacken der Krone.",
     "en": "Malvor is defeated. Nelia has found her father and all five shards of the crown."
   },
   "debrief": {
-    "de": "Nelia setzt die fünf Zacken zusammen. Bei der Krönung fragt der Herold, wessen Tochter er dem Volk vorstellen darf. „Meine“, sagt der Holzfäller. Orrin sitzt in der ersten Reihe, in drei Decken gehüllt. „Meine Prinzessin“, flüstert er. Noch in derselben Nacht stirbt er. Am nächsten Morgen hebt Königin Nelia die Leibeigenschaft auf. Das Wetterwerk soll künftig Regen bringen, wenn die Felder zu trocken sind.",
-    "en": "Nelia fits the five shards together. At the coronation, the herald asks whose daughter he is to present to the people. “Mine,” says the woodcutter. Orrin sits in the front row, wrapped in three blankets. “My princess,” he whispers. He dies that night. The next morning Queen Nelia abolishes serfdom. From now on, the weather plant will bring rain when the fields run dry."
+    "de": "Orrin hat den Einbruch ins Eis überlebt. Mit seiner Hilfe hat Nelia ihren Vater gefunden. Als Königin muss sie nun dafür sorgen, dass das Korn bis zur nächsten Ernte reicht.",
+    "en": "Orrin survived the fall through the ice. With his help, Nelia found her father. As queen, she must now make sure the grain lasts until the next harvest."
   },
   "defeatText": {
     "de": "Malvor hat gesiegt.",
@@ -129,8 +129,8 @@
   ],
   "debriefs": {
     "orrinLost": {
-      "de": "Nelia setzt die fünf Zacken zusammen. Bei der Krönung fragt der Herold, wessen Tochter er dem Volk vorstellen darf. „Meine“, sagt der Holzfäller. In der ersten Reihe bleibt ein Stuhl leer. Taran hat einen Knopf von Orrins Karren daraufgelegt. Am nächsten Morgen hebt Königin Nelia die Leibeigenschaft auf. Das Wetterwerk soll künftig Regen bringen, wenn die Felder zu trocken sind.",
-      "en": "Nelia fits the five shards together. At the coronation, the herald asks whose daughter he is to present to the people. “Mine,” says the woodcutter. A chair in the front row stands empty. Taran has placed a button from Orrin’s cart on it. The next morning Queen Nelia abolishes serfdom. From now on, the weather plant will bring rain when the fields run dry."
+      "de": "Orrin ist im Thronsee ertrunken. Mit seiner Hilfe hat Nelia ihren Vater gefunden. Als Königin muss sie nun dafür sorgen, dass das Korn bis zur nächsten Ernte reicht.",
+      "en": "Orrin drowned in Throne Lake. With his help, Nelia found her father. As queen, she must now make sure the grain lasts until the next harvest."
     }
   }
 }

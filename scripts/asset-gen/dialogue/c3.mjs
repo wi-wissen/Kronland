@@ -1,57 +1,59 @@
-// Direction for dialogue.mjs. New take IDs keep previous recordings separate.
+// Dialogue revision 3. Use a fresh take for each scene, including the alternative paths.
 export default {
   mission: 'c3',
   scenes: [
-    { id: 'v3-arrival', lines: [
-      ['narrator', 'Fünf Jahre lang hieß es in Kronland, mit König Edrian sei auch der Sommer gestorben. Doch der Winter kam aus dem Tal hinter Hagenfurt. Dort hatte Malvor Hrimgars altes Wetterwerk wieder in Gang gesetzt.', 'measured, telling an old tale'],
-      ['malvor', 'Wer hat das Feuer gelöscht?', 'cold fury'],
-      ['guard', 'Der Holzfäller aus Lindgrund, Herr. Hauptmann Taran hat ihn gleich mit zum Thronsee genommen.', 'nervous, reporting'],
-      ['malvor', 'Und worauf wartet ihr dann noch? Heizt den Ofen wieder an!', 'impatient, giving orders'],
-      ['orrin', 'Komm, Nelia. Vielleicht können wir sie noch einholen.', 'urgent, sotto voce'],
-      ['nelia', 'Und während wir ihnen hinterherlaufen, heizen die hier wieder an.', 'hesitating, quietly'],
-      ['orrin', 'Du willst hierbleiben? Wir sind doch wegen deines Vaters gekommen.', 'taken aback'],
-      ['nelia', 'Ich will ihn nach Hause holen, Orrin. Aber ich will auch, dass bei uns wieder was wächst.', 'quietly, with conviction'],
+    { id: 'rev3-gate-road', lines: [
+      ['malvor', 'Warum steht das Wetterwerk still?', 'controlled'],
+      ['guard', 'Der Holzfäller aus Lindgrund hat das Feuer gelöscht. Hauptmann Taran ist mit ihm eben zum Thronsee aufgebrochen.', 'alert'],
+      ['malvor', 'Heizt den Ofen wieder an! Ohne das Werk endet der Winter. Dann brauchen die Dörfer bald mein Korn nicht mehr.', 'controlled'],
+      ['orrin', 'Hast du das gehört? Der Winter kommt von diesem Werk!', 'conversational'],
+      ['nelia', 'Vater muss davon gewusst haben. Deshalb hat er das Feuer gelöscht.', 'direct'],
+      ['orrin', 'Vielleicht holen wir den Transport noch ein.', 'conversational'],
+      ['nelia', 'Dann läuft das Werk wieder, bevor wir zurück sind.', 'direct'],
+      ['orrin', 'Wenn wir jetzt bleiben, erreichen wir den Transport nicht mehr.', 'conversational'],
+      ['nelia', 'Ich weiß. Aber wenn wir jetzt gehen, war alles umsonst, was er getan hat.', 'direct'],
     ] },
-    { id: 'v2-gorge-seen', lines: [
-      ['orrin', 'Nur zwei Trupps am Ausgang der Schlucht. Für 350 Taler wechselt einer davon die Seiten – glaub mir.', 'low, sly'],
+    { id: 'rev3-gorge', lines: [
+      ['orrin', 'Zwei Trupps. Für dreihundertfünfzig Taler kämpft einer vielleicht auf unserer Seite.', 'conversational'],
     ] },
-    { id: 'v2-gate-seen', lines: [
-      ['nelia', 'Ein Turm und fünf Trupps am Tor. Da kommen wir nur mit schweren Verlusten durch.', 'direct, sincere'],
+    { id: 'rev3-gate', lines: [
+      ['nelia', 'Ein Turm und fünf Trupps. Frontal kommen wir da kaum durch.', 'quietly'],
     ] },
-    { id: 'v3-prison-seen', lines: [
-      ['nelia', 'Da drüben halten sie Leute gefangen. Vielleicht kennt einer von ihnen meinen Vater.', 'direct, sincere'],
+    { id: 'rev3-prison', lines: [
+      ['nelia', 'Dort halten sie Arbeiter fest. Vielleicht kennt jemand Vater.', 'direct'],
     ] },
-    { id: 'v3-freed', lines: [
-      ['villager', 'Du bist Nelia, stimmt’s? Dein Vater hat uns erzählt, wie du aus dem Kornlager entkommen bist.', 'relieved'],
-      ['nelia', 'Warst du dabei, als sie ihn abgeholt haben? Hat er noch was gesagt?', 'eager, anxious'],
-      ['villager', 'Ja. Wir sollen dir sagen, dass es ihm gut geht.', 'trying to reassure her'],
-      ['nelia', 'Und wie geht’s ihm wirklich?', 'anxious, quietly'],
-      ['villager', 'Auf dem Weg zum Tor mussten wir ihn stützen.', 'reluctant, gently'],
+    { id: 'rev3-freed', lines: [
+      ['nelia', 'Habt ihr hier einen Holzfäller aus Lindgrund gesehen?', 'direct'],
+      ['villager', 'Ja. Bist du Nelia? Er hat uns von dir erzählt.', 'plainly'],
+      ['nelia', 'Wie geht es ihm?', 'direct'],
+      ['villager', 'Er wollte, dass wir dir sagen, es geht ihm gut.', 'plainly'],
+      ['nelia', 'Und wirklich?', 'direct'],
+      ['villager', 'Wir mussten ihn auf dem Weg zum Tor stützen.', 'plainly'],
     ] },
-    { id: 'v3-valley-seen', lines: [
-      ['nelia', 'Hörst du das Brummen? Das kommt von der Insel.', 'direct, sincere'],
+    { id: 'rev3-valley', lines: [
+      ['nelia', 'Hörst du das Brummen? Von der Insel.', 'direct'],
     ] },
-    { id: 'v2-alarm', lines: [
-      ['guard', 'Alarm! Eindringlinge am Werk! Wache vom Tor, zum See!', 'shouting the alarm'],
+    { id: 'rev3-alarm', lines: [
+      ['guard', 'Eindringlinge am Werk! Wache vom Tor, zum See!', 'alarmed'],
     ] },
-    { id: 'v3-works-down', lines: [
-      ['nelia', 'Orrin, das Eis knackt!', 'startled, urgent'],
-      ['orrin', 'Runter vom See! In einer Minute ist das hier Wasser!', 'shouting, urgent'],
+    { id: 'rev3-works', lines: [
+      ['nelia', 'Das Eis knackt!', 'direct'],
+      ['orrin', 'Das Werk hält den See gefroren! Runter vom Eis!', 'conversational'],
     ] },
-    { id: 'v2-cut-off', lines: [
-      ['guard', 'Das Werk brennt! Fangt sie am Ufer ab, bevor sie entkommen!', 'shouting orders'],
+    { id: 'rev3-reinforcements', lines: [
+      ['guard', 'Das Werk brennt! Fangt sie am Ufer ab!', 'alert'],
     ] },
-    { id: 'v2-thaw-soon', lines: [
-      ['orrin', 'Das Eis bricht! Beeilt euch!', 'urgent, shouting'],
+    { id: 'rev3-warning', lines: [
+      ['orrin', 'Beeilt euch! Das Eis bricht!', 'urgent'],
     ] },
-    { id: 'v2-thaw', lines: [
-      ['nelia', 'Es tropft.', 'whispers, wondering'],
-      ['orrin', 'Was?', 'confused'],
-      ['nelia', 'Von den Bäumen. Hör mal. Es tropft.', 'soft, moved, smiling'],
+    { id: 'rev3-thaw', lines: [
+      ['nelia', 'Es tropft.', 'direct'],
+      ['orrin', 'Was?', 'conversational'],
+      ['nelia', 'Von den Bäumen. Hör mal.', 'direct'],
     ] },
-    { id: 'v2-plans', lines: [
-      ['orrin', 'Nelia, das sind Hrimgars Baupläne! Damit könnten wir selbst den Winter rufen.', 'easy, conversational'],
-      ['nelia', 'Dann kommen wir übers Eis bis zu Malvors Schloss.', 'direct, sincere'],
+    { id: 'rev3-plans', lines: [
+      ['orrin', 'Hrimgars Baupläne. Sieh mal, hier ist eine kleinere Anlage eingezeichnet. Nur für Seen und Flüsse.', 'conversational'],
+      ['nelia', 'Heb sie auf. Wenn Vater auf der Schlossinsel ist, brauchen wir vielleicht einen Weg übers Wasser.', 'direct'],
     ] },
   ],
 };

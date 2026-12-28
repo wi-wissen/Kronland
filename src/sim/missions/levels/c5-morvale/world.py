@@ -47,7 +47,7 @@ taran_foe = None
 if "taranCamp" in places():
     taran_foe = add_hero(BANDITS, "taran", (place("taranCamp").x, place("taranCamp").y + 2))
 
-# Orrin's cart (decoration) stands in our camp: both wheels are sound, as he admits here
+# Orrin's cart (decoration) stands in our camp after the journey from Lindgrund.
 cart_near = (home.x - 4, home.y + 6)
 cart_at = find_open(cart_near, max_r=6, clear=2) or find_open(cart_near, max_r=8, clear=1)
 if cart_at:
