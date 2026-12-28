@@ -1,6 +1,6 @@
 # Flow: break the siege of the mining town and open up iron and sulphur. Via Orrin either mercenaries (ready for
 # battle at once) or runaway serfs (strengthen the economy) – one of the two. Nelia meets Captain Taran at the front
-# camp; once he falls he withdraws – and lets slip that her father lives. After the siege the mine master hands
+# camp. Once defeated, he withdraws. After the siege the mine master hands
 # over the third shard. The way taken (serfs or mercenaries) is remembered for the finale.
 
 shard = False     # the mine master has handed over the shard
@@ -57,14 +57,12 @@ if "town" in places():
 
 @on_start
 def arrival():
-    say("narrator", de="Seit der Schnee schmilzt, können die Bauern wieder säen. In Eisenhain lässt Hauptmann Taran nicht ein Korn durch die Tore.",
-                    en="With the snow melting, farmers can sow again. In Eisenhain, Captain Taran won’t let a single grain through the gates.", look=place("town") if "town" in places() else None)
-    say("nelia", de="Was will er von den Bergleuten?",
-                 en="What does he want from the miners?")
-    say("orrin", de="Die dritte Zacke. Und wenn wir da reinwollen, brauchen wir Verstärkung.",
-                 en="The third shard. We’ll need help getting in.")
-    say("nelia", de="Die Söldner könnten sofort kämpfen. Nehmen wir die Flüchtlinge auf, müssen wir selbst Soldaten ausbilden.",
-                 en="The mercenaries could fight right away. If we take in the refugees, we’ll have to train soldiers ourselves.")
+    say("narrator", de="Seit der Schnee geschmolzen war, konnten die Bauern wieder säen. Doch in Eisenhain ließ Hauptmann Taran kein Korn durch die Tore, solange die Bergleute ihm die dritte Zacke verweigerten.",
+                    en="Now that the snow had melted, the farmers could sow again. But Captain Taran refused to let any grain into Eisenhain until the miners handed over the third shard.", look=place("town") if "town" in places() else None)
+    say("nelia", de="Taran ist hier? Wo hat er denn meinen Vater gelassen?",
+                 en="Taran’s here? Where did he leave my father?")
+    say("orrin", de="Das wird er uns wohl selbst sagen müssen.",
+                 en="We’ll have to ask him ourselves.")
 
 
 # ---------- Mercenaries or runaway serfs ----------
@@ -84,10 +82,10 @@ def refugees(id):
     remember("refugees")
     say("villager", de="Sind wir hier richtig bei der Prinzessin?",
                     en="Is this the right place for the princess?")
-    say("nelia", de="Kommt rein. Was habt ihr da alles mitgebracht?",
-                 en="Come in. What have you brought with you?")
-    say("villager", de="Baumaterial und Eisen. Wir helfen euch, die Stadt zu befreien.",
-                    en="Building supplies and iron. We’ll help you free the town.")
+    say("nelia", de="Ja, kommt rein. Könnt ihr uns beim Aufbau helfen?",
+                 en="Yes, come in. Can you help us build the camp?")
+    say("villager", de="Natürlich. Wir haben sogar Werkzeug und Eisen mitgebracht.",
+                    en="Of course. We even brought tools and iron.")
 
 
 @on_recruited
@@ -103,12 +101,11 @@ def army(id, status):
                  en="We’re sending three hundred iron through the old tunnel for your soldiers.")
 
 
-# The iron pit stands: Orrin introduces research (archers)
+# The optional objective explains how to unlock archers.
 @on_objective("iron", "done")
 def research(id, status):
     show_objective("bows")
-    say("orrin", de="Wenn die Hochschule das Stehende Heer erforscht hat, können wir am Schießplatz Bogenschützen ausbilden.",
-                 en="Once the university has researched Standing Army, we can train archers at the range.")
+
 
 
 # ---------- Captain Taran ----------
@@ -139,8 +136,12 @@ def taran_falls():
     wait_until(lambda: taran_foe is not None and not taran_foe.alive)
     remove(taran_foe)
     taran_gone = True
-    say("taran", de="Rückzug! Nelia, dein Vater lebt! Ich hab ihn selbst zum Schloss gebracht.",
-                 en="Fall back! Nelia, your father’s alive! I took him to the castle myself.")
+    say("taran", de="Rückzug!",
+                 en="Fall back!")
+    say("nelia", de="Taran! Der Holzfäller aus Lindgrund ist mein Vater. Lebt er noch?",
+                 en="Taran! The woodcutter from Lindgrund is my father. Is he still alive?")
+    say("taran", de="Ja. Ich hab ihn selbst zum Schloss gebracht.",
+                 en="Yes. I took him to the castle myself.")
 
 
 # Milestone: our first troop (hired or trained) – at the latest after 10 minutes. Two minutes later Taran strikes,

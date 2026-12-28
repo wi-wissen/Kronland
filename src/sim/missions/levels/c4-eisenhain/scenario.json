@@ -15,8 +15,8 @@
     "en": "Break the siege of the mining town and open up iron and sulphur."
   },
   "briefing": {
-    "de": "Nelia braucht Eisen für ein Wetterwerk, um ihren Vater auf dem Thronsee zu erreichen. Doch Malvors Hauptmann Taran belagert Eisenhain. Wähle unter „Angebote“, wer dir beim Aufbau hilft.",
-    "en": "Nelia needs iron for a weather plant to reach her father on Throne Lake. But Malvor’s captain Taran has laid siege to Eisenhain. Choose who will help you under Offers."
+    "de": "Nelia braucht Eisen für ein eigenes Wetterwerk, doch Malvors Männer belagern die Bergwerksstadt. Unter „Angebote“ kannst du kampfbereite Söldner anheuern oder Geflohene aufnehmen und selbst Truppen ausbilden.",
+    "en": "Nelia needs iron for a weather plant of her own, but Malvor’s men have besieged the mining town. Under Offers, hire mercenaries who can fight at once or take in refugees and train your own troops."
   },
   "victoryText": {
     "de": "Die Belagerung ist gebrochen. Eisenhain ist frei.",

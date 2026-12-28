@@ -9,7 +9,7 @@ milestone: true
 
 On the evening of 4 October Kronland gets a story. In that first version, Nelia finds a shard of the king’s crown. Orrin the merchant declares her the lost princess. For six missions nobody challenges his story.
 
-**Update on the current campaign** – Orrin now makes up the story when Malvor’s collectors come for three runaways. In Morvale, Nelia has to answer the village elder herself.
+**Update on the current campaign** – Orrin now makes up the story when Malvor’s collectors come for three runaways. When the men of Morvale come to swear allegiance to her, Nelia tells them herself who she is.
 
 For this the game needs new mechanics:
 

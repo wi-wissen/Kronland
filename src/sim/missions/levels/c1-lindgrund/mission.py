@@ -134,10 +134,10 @@ def beams(id, status):
                      en="We travelled together as far as Beaucroix. The woodcutters went on with the carters.")
     say("orrin", de="Ich kenne die Fuhrleute vom Markt in Beaucroix. Sobald das Dorf steht, gehen wir zusammen hin.",
                  en="I know the carters from Beaucroix market. Once the village is rebuilt, we’ll go together.")
-    say("villager", de="Wenn Malvors Eintreiber uns hier finden, müssen wir zurück in den Steinbruch.",
-                    en="If Malvor’s men find us here, it’s back to the quarry for us.")
-    say("nelia", de="Ich lass euch nicht im Stich. Das verspreche ich euch.",
-                 en="I won’t let them take you. You have my word.")
+    say("villager", de="Und wenn die Eintreiber kommen, während ihr weg seid? Die bringen uns zurück in den Steinbruch.",
+                    en="What if the collectors come while you’re away? They’ll take us back to the quarry.")
+    say("nelia", de="Wir gehen erst, wenn ihr hier sicher seid. Versprochen.",
+                 en="We won’t leave until you’re safe here. I promise.")
 
 
 @on_objective("center", "done")

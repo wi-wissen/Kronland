@@ -32,7 +32,7 @@ keine eigene Anzeige. Die Missionsziele und der jeweilige Abschluss halten den S
 |---|---|---|---|
 | Nelia | ihren Vater zurück | dass sie die Prinzessinnen-Lüge stehen lässt | kurz, konkret, fragt nach |
 | Orrin | es wiedergutmachen, ohne es sagen zu müssen | dass er vor drei Wintern Lindgrunds Korn an Malvor verkauft hat (drei Wagen); sein Rad war nie gebrochen | plaudert, rechnet, weicht aus |
-| Vater | dass Nelia in Ruhe gelassen wird | wo die Zacke lag; dass er Malvors Werk mit nassem Holz und langsamem Hacken bremst | wortkarg, Holz und Essen |
+| Vater | dass Nelia in Ruhe gelassen wird | wo die Zacke lag; dass er das Feuer im Wetterwerk gelöscht hat | wortkarg, Holz und Essen |
 | Taran | dass niemand mehr verhungert (seine Schwester war sieben) | dass er den Vater zum Thronsee gebracht hat | Meldungen, kaum ein Nebensatz |
 | Malvor | die Krone: einen Statthalter kann man absetzen, einen König nicht | dass seine Speicher leer sind (drei Säcke) | höflich, zählt alles |
 
@@ -44,12 +44,12 @@ keine eigene Anzeige. Die Missionsziele und der jeweilige Abschluss halten den S
    als Edrians Tochter aus. Nelia lässt die anderen im Glauben, damit ihre Familien sich ins Dorf trauen.
 2. **Beaucroix** – Die Fuhrleute sind die Spur zum Vater. Malvor bietet dessen Freilassung gegen die Zacke an.
    Nelia will zuerst ihren Vater sehen. Der Räuberhauptmann hat eine zweite Zacke und kennt den Weg zum Werk.
-3. **Wetterwerk** – Malvor nimmt Nelias Vater mit zum Thronsee. Nelia zerstört das Werk und birgt die Pläne.
-   Wer die Gefangenen befreit, erfährt, wie der Holzfäller das Feuer mit nassem Holz gebremst hat.
+3. **Wetterwerk** – Am Tor erfährt Nelia, dass ihr Vater das Feuer gelöscht und Taran ihn zum Thronsee mitgenommen hat.
+   Sie zerstört das Werk und birgt die Pläne. Die Gefangenen wissen, wie es ihrem Vater beim Abtransport ging.
 4. **Eisenhain** – Nelia braucht Eisen für ein eigenes Werk. Die Bergleute verweigern Malvor die dritte Zacke,
    weil sie den Mann, der sie aushungert, als König fürchten.
-5. **Morvale** – Nelia gesteht der Dorfältesten die Lüge. Orrin hat Malvor vor drei Wintern das letzte Korn von
-   Lindgrund verkauft. Taran verweigert den Brandbefehl. Die Dörfer vertrauen Nelia nach ihrer Hilfe die vierte Zacke an.
+5. **Morvale** – Vor dem Treueeid sagt Nelia der Ältesten und den Männern, wer sie ist. Der Herold verrät, dass Orrin Malvor vor drei Wintern das letzte Korn von
+   Lindgrund verkauft hat. Taran verweigert den Brandbefehl. Die Dörfer vertrauen Nelia nach ihrer Hilfe die vierte Zacke an.
 6. **Thronsee** – Orrin bricht ein. Seine Rettung entscheidet, ob er die Krönung erlebt. Der Holzfäller hat die
    Vorräte auf der Insel gezählt. Steht das Schloss noch, wenden sich die Soldaten gegen Malvor. Mit dem Fall des
    Schlosses erhält Nelia die letzte Zacke. Ihr Vater erklärt, wo er die erste gefunden hat.
@@ -116,7 +116,7 @@ nah am Original.
 | 2 | Beaucroix | Winter | Winter | 2 | Nelia, Orrin | 3 Höfe, Marktplatz, ein Tausch; danach Malvors Herold: Zacke freikaufen (1200 Taler, über den Markt verdient) **oder** Räuberlager stürmen; *Lehmschuld liefern → Rabatt* |
 | 3 | Das Wetterwerk | Winter | Winter → Sommer | – | Nelia, Orrin + Trupp | ohne Burg ins Tal: Tor (stark bewacht) **oder** zugefrorener Fluss durch die Schlucht (kleiner Posten, besiegen oder mit Orrin bestechen); Wetterwerk auf der Insel zerstören, danach in 60 s auf festen Talboden; Baupläne in den Ruinen; *Gefangene befreien* |
 | 4 | Eisenhain | Krieg | wechselnd | 3 | Nelia, Orrin | Belagerung brechen (Taran zieht sich geschlagen zurück), Eisen- und Schwefelgrube, Bergmeister; Söldner **oder** Leibeigene; *4 eigene Truppen* |
-| 5 | Morvale | Krieg | wechselnd | 4 | Nelia, Orrin, ab Mitte Taran | Herold enthüllt die Lüge, Dörfer neutral; Taran verweigert den Befehl, Nelia holt ihn vor dem Lager ab; Höfe schützen, Dörfer per Lieferung zurückgewinnen, Malvors Truppen vertreiben, Dorfälteste; *4 eigene Höfe* |
+| 5 | Morvale | Krieg | wechselnd | 4 | Nelia, Orrin, ab Mitte Taran | Nelia bekennt sich zu ihrem Vater, Dörfer neutral; Taran verweigert den Befehl, Nelia holt ihn vor dem Lager ab; Höfe schützen, Dörfer per Lieferung zurückgewinnen, Malvors Truppen vertreiben, Dorfälteste; *4 eigene Höfe* |
 | 6 | Der Thronsee | Wissen | Sommer, Winter per Wetterkraftwerk | 5 | Nelia, Orrin, Taran | Wetterkraftwerk (selbst forschen **oder** Wissen kaufen), See zufrieren lassen, Nelia zu ihrem Vater bringen, Inselschloss erobern; Malvors eigenes Kraftwerk taut den See, sobald wir auf dem Eis stehen; *Orrin aus dem Eis ziehen, sein Kraftwerk vom Ufer aus zerstören, Turm, 8 Truppen* |
 
 Jede Karte hat ein Ziel ohne Kampf (Aufbau, Handel, Versorgung, Forschung oder Gespräch).
@@ -142,9 +142,9 @@ Aufbau- und Echtzeitstrategiespielen.
 |---|---|---|---|
 | 1 | Lindgrund, unter dem alten Baum | Eintreiber verlangen die drei Geflohenen und erfahren von der Zacke | Fund, Eintreiber vertreiben |
 | 2 | Beaucroix, Räuber im Flusswald | Herold bietet 1000 Taler und bringt Malvors Brief; die Räuber verkaufen trotzdem lieber an Orrin (Malvor hängt Räuber, bevor er zahlt) und überfallen das Lager der „Prinzessin“ | freikaufen oder stürmen |
-| – | Wetterwerk | Malvor steht zu Beginn am Tor, eine Zacke an der Kette | – |
+| – | Wetterwerk | Malvor lässt den Ofen wieder anheizen | – |
 | 3 | Eisenhain, tiefster Stollen | Taran belagert die Stadt, damit die Bergleute sie herausgeben | Belagerung brechen, Bergmeister |
-| 4 | Morvale, Dorfälteste | Herold verlangt sie nach der Enthüllung der Lüge | Dörfer halten und zurückgewinnen |
+| 4 | Morvale, Dorfälteste | Der Herold bietet Saatkorn für die Zacke. Beim Aufbruch erfährt Nelia von Malvors Kette. | Dörfer halten und zurückgewinnen |
 | 5 | Thronsee, an Malvors Hals | Malvor verlangt alle vier Zacken im Tausch gegen den Vater | Inselschloss erobern |
 
 ### Druck nach Meilensteinen
@@ -155,7 +155,7 @@ Aufbau- und Echtzeitstrategiespielen.
 | 2 | Höfe, Markt, Tausch | erster Tausch | Herold, Zacke käuflich, Kaserne frei; Überfälle ab 5 min danach, alle 5 min (3 ×), bis man die Zacke hat |
 | 3 | Weg wählen | Wetterwerk zerstört | 60 s bis zum Tauwetter |
 | 4 | Gruben, Truppen | erste eigene oder gekaufte Truppe (spätestens 10 min) | Tarans Ausfälle 2 min später, alle 5 min (3 ×) |
-| 5 | Herold (Erzählung) | erste Lieferung (spätestens 5 min nach dem Herold) | Befehl an Taran, sein Nein, drei Trupps nach Moorbrook; Fackeln nach 90 s; Verstärkung 5 min später |
+| 5 | Nelias Geständnis und Malvors Angebot | erste Lieferung (spätestens 5 min nach dem Herold) | Befehl an Taran, sein Nein, drei Trupps nach Moorbrook; Fackeln nach 90 s; Verstärkung 5 min später |
 | 6 | Forschung, Heer | Wettervorhersage erforscht oder gekauft (frühestens 4, spätestens 10 min) | Garde aus Hagenfurt alle 5 min, bis Nelia bei ihrem Vater ist |
 
 ### Freischalten je Mission
@@ -163,9 +163,9 @@ Aufbau- und Echtzeitstrategiespielen.
 | Mission | Gebäude | Forschung | Grubenplätze | Neu vorgestellt |
 |---|---|---|---|---|
 | 1 | Dorfzentrum, Wohnhaus, Bauernhof, Lehmgrube | – | Lehm | Grundlagen (Orrin, Zeiger auf jedes Gebäude) |
-| 2 | + Lager/Marktplatz, Steingrube; Kaserne ab dem Herold | – | Lehm, Stein | Markt und Tausch (Orrin), Kaserne (Nelia) |
+| 2 | + Lager/Marktplatz, Steingrube; Kaserne ab dem Herold | – | Lehm, Stein | Markt und Tausch (Hinweise), Kaserne (Ziel) |
 | 3 | keine Burg | – | – | Weitblick, Bestechen, Eis |
-| 4 | + Eisen-, Schwefelgrube, Hochschule, Schießplatz, Turm | Stehendes Heer | Lehm, Stein, Eisen, Schwefel | Hochschule und Forschung für Bogenschützen (Orrin, nach der Eisengrube) |
+| 4 | + Eisen-, Schwefelgrube, Hochschule, Schießplatz, Turm | Stehendes Heer | Lehm, Stein, Eisen, Schwefel | Hochschule und Forschung für Bogenschützen (optionales Ziel) |
 | 5 | wie 4 | Stehendes Heer | Lehm, Stein, Eisen | Lieferungen an Dörfer |
 | 6 | alles | alles | alle | Wetterforschung, Kraftwerk vom Ufer beschießen |
 
@@ -214,7 +214,7 @@ schließt das Gebirge. Zwei Wege führen hinein:
 Im Tal liegt der See mit dem **Wetterwerk** auf der Insel. Ist es zerstört, taut es nach **60 Sekunden**: Wer dann
 auf dem Eis steht, ertrinkt; stehen Nelia oder Orrin auf dem Eis oder auf der Insel, ist die Mission verloren
 (eigene Niederlagentexte). Hrimgars Baupläne liegen in den Ruinen am anderen Talrand, Gefangene in einem Lager
-am Rand gegenüber (optional: erscheint als Ziel, sobald man das Lager sieht; Nelia erklärt, dass die Befreiten mitkämpfen – zwei Speerträger-Trupps schließen sich an). Orrin warnt gleich zu Beginn vor dem Tauwetter.
+am Rand gegenüber. Sobald das Lager in Sicht kommt, erscheint ein optionales Ziel. Wer die Gefangenen befreit, gewinnt zwei Trupps Speerträger. Orrin warnt beim Fall des Werks vor dem Tauwetter.
 
 ## Mission 5: Tarans Seitenwechsel
 

@@ -83,10 +83,14 @@ def arrival():
                   en="Four shards, Nelia. Bring them to me and your father can go home.", look=isle)
     say("nelia", de="Ich hol ihn selbst. Und die fünfte Zacke gleich mit.",
                  en="I’ll come and get him myself. And the fifth shard too.")
-    say("orrin", de="Für unser Wetterkraftwerk brauchen wir noch die Forschung. Wir können auch die Gelehrten aus Beaucroix bezahlen.",
-                 en="We still need the research for our weather plant. We could pay the scholars from Beaucroix.")
-    say("taran", de="Malvors Kraftwerk steht auf der kleinen Insel. Damit kann er uns das Eis unter den Füßen wegtauen. Unsere Bogenschützen kommen vom Ufer aus ran.",
-                 en="Malvor’s plant is on the little island. He can melt the ice under our feet. Our archers can reach it from the shore.", look=place("worksIsle"))
+    say("orrin", de="Und wenn wir den See zufrieren lassen, Taran? Kann Malvor uns dann noch aufhalten?",
+                 en="What if we freeze the lake, Taran? Can Malvor still stop us?")
+    say("taran", de="Ja. Siehst du das Kraftwerk auf der kleinen Insel? Damit kann er uns das Eis unter den Füßen wegtauen.",
+                 en="Yes. See that plant on the little island? He can use it to melt the ice under our feet.", look=place("worksIsle"))
+    say("orrin", de="Kommen wir mit unseren Bögen so weit?",
+                 en="Can our bows reach that far?")
+    say("taran", de="Ja, wenn wir die Schützen direkt ans Ufer stellen.",
+                 en="Yes, if we put the archers right on the shore.")
 
 
 @on_event("tribute", id="scholars")
@@ -109,11 +113,11 @@ def army(id, status):
                  en="Eight squads. Enough to hold the wood yard.")
 
 
-# Our plant stands: Orrin says in one sentence how it is used (explain when it is needed)
+# Show the controls when the plant is ready.
 @on_objective("plant", "done")
 def plant_built(id, status):
-    say("orrin", de="Es steht! Jetzt laden es die Wettertechniker auf. Ist es voll, wähl es aus und ruf den Winter.",
-                 en="It’s up! Now the weather technicians charge it. Once it’s full, select it and call the winter.")
+    message(de="Sobald das Wetterkraftwerk aufgeladen ist, wähle es aus und rufe den Winter.",
+            en="Once the weather plant is charged, select it and call for winter.")
 
 
 # ---------- Who comes to help: the earlier missions ----------
@@ -299,8 +303,8 @@ def save_orrin():
     remove(orrin_ice)
     say("orrin", de="Wo ist Nelia?",
                  en="Where’s Nelia?")
-    say("taran", de="Sie hat Hilfe geholt. Wir müssen dich warm kriegen.",
-                 en="She called for help. We’ve got to get you warm.")
+    say("taran", de="Sie ist hier am See. Bleib wach, Orrin. Hörst du mich?",
+                 en="She’s here at the lake. Stay awake, Orrin. Can you hear me?")
 
 
 # ---------- The turning point: Nelia reaches her father ----------
@@ -316,15 +320,19 @@ def father_talk(visitor):
                  en="Dad.")
     say("father", de="Da bist du ja. Hast du gegessen?",
                   en="There you are. Have you eaten?")
+    say("nelia", de="Ja, Papa. Und du?",
+                 en="Yes, Dad. Have you?")
     if hq(ENEMY) is None:
+        say("father", de="Ja, mach dir keine Sorgen um mich.",
+                      en="Yes, don’t worry about me.")
         turn()
     else:
-        say("nelia", de="Ja, Papa. Komm, wir müssen weg, bevor die Wachen uns erwischen.",
-                     en="Yes, Father. Come on, we have to go before the guards catch us.")
-        say("father", de="Die sollen ruhig hören, was noch im Speicher liegt. Ich hab heute früh nachgezählt. Drei Säcke Korn.",
-                      en="Let them hear what’s left in the granary. I counted this morning. Three sacks of grain.")
+        say("father", de="Ein bisschen Brei. Ich war heute früh im Speicher. Da sind noch drei Säcke Korn, für die ganze Insel.",
+                      en="A little porridge. I was in the granary this morning. Three sacks of grain left for the whole island.")
         say("guard", de="Drei? Mir allein hat Malvor vier versprochen!",
                      en="Three? Malvor promised me four!")
+        say("father", de="Dann geh und schau nach. Der Speicher ist offen.",
+                      en="Go and see for yourself. The granary’s open.")
         turn()
         say("guard", de="Männer, wir lassen uns nicht länger hinhalten. Zum Schloss!",
                      en="Men, we’ve waited long enough. To the castle!")

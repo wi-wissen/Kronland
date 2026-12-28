@@ -26,8 +26,8 @@ objective("trade", lambda: traded,
           en="Trade goods at the market")
 # Pointer at the newly unlocked barracks for a while (the way with swords), ring at the camp
 objective("shard", lambda: shard, hidden=True,
-          de="Hol die zweite Zacke: über Orrin freikaufen oder das Räuberlager stürmen",
-          en="Get the second shard: buy it through Orrin or storm the robbers’ camp")
+          de="Kaufe die zweite Zacke unter „Angebote“ oder baue eine Kaserne und stürme das Räuberlager.",
+          en="Buy the second shard under Offers or build barracks and storm the bandit camp.")
 hint("shard", area="robbers", ui=["build-barracks", "quick-all"],
      ui_until=lambda: count("barracks", placed=True) >= 1 or time() >= offered_at + 90)
 objective("clay", lambda: clay_delivered, primary=False, hidden=True,
@@ -37,10 +37,10 @@ objective("clay", lambda: clay_delivered, primary=False, hidden=True,
 
 @on_start
 def arrival():
-    say("nelia", de="Orrin, wo sind denn deine Fuhrleute?",
-                 en="Orrin, where are those carters of yours?")
-    say("orrin", de="Die kommen zum Abladen. Sobald wir ein Lager haben, können wir hier selbst Markt halten.",
-                 en="They’ll come to unload. Once we have a storehouse we can open a market of our own.")
+    say("nelia", de="Siehst du einen von den Fuhrleuten, die du kennst?",
+                 en="Can you see any of those carters you know?")
+    say("orrin", de="Noch nicht. Aber wenn wir hier Holz und Lehm anbieten, kommen sie von selbst.",
+                 en="Not yet. But put timber and clay up for sale here and they’ll come to us.")
 
 
 # The storehouse stands: the market is its upgrade – said once, when it is needed
@@ -53,16 +53,16 @@ def storehouse_built(building):
     if storehouse_said or count("storehouse", level=1) >= 1:
         return
     storehouse_said = True
-    say("orrin", de="Das Lager steht. Wähl es aus und bau es zum Marktplatz aus – der Ausbau läuft von selbst.",
-                 en="The storehouse stands. Select it and upgrade it to a market – the upgrade runs on its own.")
+    message(de="Das Lager steht. Wähle es aus und baue es zum Marktplatz aus.",
+            en="Your storehouse is ready. Select it and upgrade it to a marketplace.")
 
 
-# The market stands: Orrin says in one sentence how trading works (explain when it is needed)
+# Show trading controls once the player can use them.
 @on_objective("market", "done")
 def market_built(id, status):
     if not traded:
-        say("orrin", de="Der Marktplatz steht! Wähl ihn aus und tausch, was wir übrig haben – Lehm und Stein gegen Taler.",
-                     en="The market stands! Select it and trade what we have to spare – clay and stone for thalers.")
+        message(de="Wähle den Marktplatz und tausche Waren, zum Beispiel Lehm gegen Taler.",
+                en="Select the marketplace and trade goods, such as clay for thalers.")
 
 
 # ---------- Milestone: the first trade. Only now does Malvor's herald come – and with him the robbers' shard ----------
@@ -95,17 +95,19 @@ def first_trade(give, take, amount):
     say("nelia", de="Sagt Malvor, er soll meinen Vater mitbringen. Dann können wir darüber reden.",
                  en="Tell Malvor to bring my father. Then we can talk.")
     if not shard:
-        say("orrin", de="Die Fuhrleute sagen, der Räuberhauptmann im Flusswald hat die zweite Zacke. Er will sie verkaufen.",
-                     en="The carters say the bandit captain in the river woods has the second shard. He wants to sell it.")
-        say("nelia", de="Wir müssen Malvor zuvorkommen. Was verlangt der Hauptmann?",
-                     en="We have to get there before Malvor. How much does the captain want?")
-        say("orrin", de="Zwölfhundert Taler. Ich kann sie ihnen abkaufen. Für einen Angriff brauchen wir eine Kaserne.",
-                     en="Twelve hundred thalers. I can buy it from them. If we attack, we’ll need barracks.")
+        say("nelia", de="Orrin, hast du bei den Fuhrleuten etwas über Vater erfahren?",
+                     en="Orrin, did the carters know anything about Father?")
+        say("orrin", de="Sie mussten die Holzfäller am Flusswald absetzen. Wer sie von dort abgeholt hat, weiß nur der Räuberhauptmann.",
+                     en="They had to drop the woodcutters off at the river woods. Only the bandit captain knows who picked them up.")
+        say("nelia", de="Wie kriegen wir ihn zum Reden?",
+                     en="How do we get him to talk?")
+        say("orrin", de="Er hat eine Zacke zu verkaufen. Wenn wir ihm zwölfhundert Taler bieten, erzählt er uns bestimmt, was er weiß.",
+                     en="He’s got a shard for sale. Offer him twelve hundred thalers and I bet he’ll tell us what he knows.")
     # The optional clay delivery can lower the price until the shard changes hands.
     if merchant is not None and not shard:
         reveal(place("townArea"), seconds=40)
-        say("orrin", de="Da drüben steht der Kaufmann, dem ich noch Lehm schulde. Der kennt den Räuberhauptmann.",
-                     en="Over there’s the merchant I owe a shipment of clay. He knows the bandit captain.", look=place("townArea"))
+        say("orrin", de="Vielleicht geht’s auch günstiger. Der Kaufmann da drüben kennt ihn gut.",
+                     en="We might get a better price. That merchant over there knows him well.", look=place("townArea"))
 
 
 # ---------- The merchant: Orrin sold him clay he never had ----------
@@ -185,13 +187,13 @@ def stormed():
     got_shard()
     say("bandit", de="Hört auf! Ihr könnt die Zacke haben!",
                   en="Stop! Take the shard!")
-    say("nelia", de="Warum habt ihr es nicht Malvor verkauft?",
+    say("nelia", de="Warum habt ihr sie nicht längst Malvor verkauft?",
                  en="Why didn’t you sell it to Malvor?")
     say("bandit", de="Der hängt erst und zahlt dann.",
                   en="He hangs you first and pays you later.")
 
 
-# Armed with Malvor's money the gang raids the camp as long as it has the shard – first five minutes after the herald
+# The gang raids the camp five minutes after the herald if the shard is still for sale.
 @on_start
 def raids():
     wait_until(lambda: offered_at is not None)
@@ -203,18 +205,3 @@ def raids():
         attack(wave, base)
         say("bandit", de="Holt euch, was die Prinzessin hortet!",
                       en="Grab what the princess is hoarding!")
-
-
-# ---------- Small talk when nobody has spoken for a while ----------
-
-@on_start
-def small_talk():
-    wait_until(lambda: quiet() >= 200)
-    if shard:
-        return
-    say("nelia", de="Der Fischhändler sagt, jede Woche fahren Schlitten nach Norden. Voll mit Holz.",
-                 en="The fishmonger says sledges go north every week. Loaded with wood.")
-    say("orrin", de="In den Norden? Da steht doch nur Holz.",
-                 en="Up north? There’s nothing but wood up there.")
-    say("nelia", de="Eben.",
-                 en="Exactly.")

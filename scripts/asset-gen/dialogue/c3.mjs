@@ -2,14 +2,15 @@
 export default {
   mission: 'c3',
   scenes: [
-    { id: 'v2-arrival', lines: [
-      ['malvor', 'Wie viel Holz liegt noch am Werk?', 'calm, businesslike'],
-      ['guard', 'Für drei Tage, Herr. Der eine aus Lindgrund hackt neuerdings so langsam.', 'dutiful, uneasy'],
-      ['malvor', 'Dann nehme ich ihn mit an den Thronsee. Da kann ich ihm zusehen.', 'calm, faintly amused'],
-      ['nelia', 'Das ist er. Orrin, die reden von meinem Vater.', 'whispers, shaken'],
-      ['orrin', 'Siehst du die goldene Kette? Malvor hat selbst schon eine Zacke.', 'easy, conversational'],
-      ['nelia', 'Fünf Jahre lang haben wir geglaubt, mit dem König sei der Sommer gestorben. Dabei reicht es, wenn wir diese Maschine abstellen.', 'quiet disbelief'],
-      ['orrin', 'Dann lass uns einen Weg ins Tal suchen. Mit deinem Weitblick kannst du bis in die Schlucht sehen.', 'easy, conversational'],
+    { id: 'v3-arrival', lines: [
+      ['narrator', 'Fünf Jahre lang hieß es in Kronland, mit König Edrian sei auch der Sommer gestorben. Doch der Winter kam aus dem Tal hinter Hagenfurt. Dort hatte Malvor Hrimgars altes Wetterwerk wieder in Gang gesetzt.', 'measured, telling an old tale'],
+      ['malvor', 'Wer hat das Feuer gelöscht?', 'cold fury'],
+      ['guard', 'Der Holzfäller aus Lindgrund, Herr. Hauptmann Taran hat ihn gleich mit zum Thronsee genommen.', 'nervous, reporting'],
+      ['malvor', 'Und worauf wartet ihr dann noch? Heizt den Ofen wieder an!', 'impatient, giving orders'],
+      ['orrin', 'Komm, Nelia. Vielleicht können wir sie noch einholen.', 'urgent, sotto voce'],
+      ['nelia', 'Und während wir ihnen hinterherlaufen, heizen die hier wieder an.', 'hesitating, quietly'],
+      ['orrin', 'Du willst hierbleiben? Wir sind doch wegen deines Vaters gekommen.', 'taken aback'],
+      ['nelia', 'Ich will ihn nach Hause holen, Orrin. Aber ich will auch, dass bei uns wieder was wächst.', 'quietly, with conviction'],
     ] },
     { id: 'v2-gorge-seen', lines: [
       ['orrin', 'Nur zwei Trupps am Ausgang der Schlucht. Für 350 Taler wechselt einer davon die Seiten – glaub mir.', 'low, sly'],
@@ -17,23 +18,24 @@ export default {
     { id: 'v2-gate-seen', lines: [
       ['nelia', 'Ein Turm und fünf Trupps am Tor. Da kommen wir nur mit schweren Verlusten durch.', 'direct, sincere'],
     ] },
-    { id: 'v2-prison-seen', lines: [
-      ['nelia', 'Da sitzen Leute hinter einem Zaun. Wenn wir die Wachen verjagen, kommen die bestimmt mit.', 'low, urgent'],
+    { id: 'v3-prison-seen', lines: [
+      ['nelia', 'Da drüben halten sie Leute gefangen. Vielleicht kennt einer von ihnen meinen Vater.', 'direct, sincere'],
     ] },
-    { id: 'v2-freed', lines: [
-      ['villager', 'Du musst Nelia sein. Dein Vater hat uns erzählt, dass du entkommen bist.', 'relieved'],
-      ['nelia', 'Hat er die ganze Zeit für Malvor Holz gehackt?', 'direct, sincere'],
-      ['villager', 'Ja. Aber er hat uns gezeigt, wie wir nasses Holz unter das trockene mischen. Manchmal ging das Feuer sogar aus.', 'relieved'],
-      ['orrin', 'Zwei Trupps Speerträger mehr. Die können wir am Wetterwerk gut gebrauchen.', 'pleased, practical'],
+    { id: 'v3-freed', lines: [
+      ['villager', 'Du bist Nelia, stimmt’s? Dein Vater hat uns erzählt, wie du aus dem Kornlager entkommen bist.', 'relieved'],
+      ['nelia', 'Warst du dabei, als sie ihn abgeholt haben? Hat er noch was gesagt?', 'eager, anxious'],
+      ['villager', 'Ja. Wir sollen dir sagen, dass es ihm gut geht.', 'trying to reassure her'],
+      ['nelia', 'Und wie geht’s ihm wirklich?', 'anxious, quietly'],
+      ['villager', 'Auf dem Weg zum Tor mussten wir ihn stützen.', 'reluctant, gently'],
     ] },
-    { id: 'v2-valley-seen', lines: [
-      ['nelia', 'Da, mitten im See. Hörst du, wie das brummt? Und das Eis geht bis hin.', 'awed, hushed'],
+    { id: 'v3-valley-seen', lines: [
+      ['nelia', 'Hörst du das Brummen? Das kommt von der Insel.', 'direct, sincere'],
     ] },
     { id: 'v2-alarm', lines: [
       ['guard', 'Alarm! Eindringlinge am Werk! Wache vom Tor, zum See!', 'shouting the alarm'],
     ] },
-    { id: 'v2-works-down', lines: [
-      ['nelia', 'Es ist still. Hörst du? Das Brummen ist weg … und das Eis knackt.', 'hushed, amazed'],
+    { id: 'v3-works-down', lines: [
+      ['nelia', 'Orrin, das Eis knackt!', 'startled, urgent'],
       ['orrin', 'Runter vom See! In einer Minute ist das hier Wasser!', 'shouting, urgent'],
     ] },
     { id: 'v2-cut-off', lines: [

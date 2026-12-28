@@ -2,20 +2,19 @@
 export default {
   mission: 'c6',
   scenes: [
-    { id: 'v2-arrival', lines: [
+    { id: 'v3-arrival', lines: [
       ['malvor', 'Vier Zacken, Nelia. Bring sie mir, und dein Vater kann heim.', 'calm, assured'],
       ['nelia', 'Ich hol ihn selbst. Und die fünfte Zacke gleich mit.', 'direct, sincere'],
-      ['orrin', 'Für unser Wetterkraftwerk brauchen wir noch die Forschung. Wir können auch die Gelehrten aus Beaucroix bezahlen.', 'easy, conversational'],
-      ['taran', 'Malvors Kraftwerk steht auf der kleinen Insel. Damit kann er uns das Eis unter den Füßen wegtauen. Unsere Bogenschützen kommen vom Ufer aus ran.', 'restrained, military'],
+      ['orrin', 'Und wenn wir den See zufrieren lassen, Taran? Kann Malvor uns dann noch aufhalten?', 'considering a plan'],
+      ['taran', 'Ja. Siehst du das Kraftwerk auf der kleinen Insel? Damit kann er uns das Eis unter den Füßen wegtauen.', 'restrained, military'],
+      ['orrin', 'Kommen wir mit unseren Bögen so weit?', 'checking the distance'],
+      ['taran', 'Ja, wenn wir die Schützen direkt ans Ufer stellen.', 'restrained, military'],
     ] },
     { id: 'v2-scholars', lines: [
       ['scholar', 'Wir haben Hrimgars Pläne ergänzt. Ihr könnt mit dem Bau beginnen.', 'assured'],
     ] },
     { id: 'v2-army', lines: [
       ['taran', 'Acht Trupps. Das reicht, um den Holzplatz zu halten.', 'restrained, military'],
-    ] },
-    { id: 'v2-plant-built', lines: [
-      ['orrin', 'Es steht! Jetzt laden es die Wettertechniker auf. Ist es voll, wähl es aus und ruf den Winter.', 'triumphant, then practical'],
     ] },
     { id: 'v2-from-lindgrund', lines: [
       ['elder', 'Nelia, aus dem Nachbardorf von Lindgrund kommen drei Helfer mit Holz für euch.', 'warm, dignified'],
@@ -70,20 +69,28 @@ export default {
       ['taran', 'Er ist weg.', 'low, shaken'],
       ['nelia', 'Orrin? Hörst du mich noch?', 'calling out, in shock'],
     ] },
-    { id: 'v2-save-orrin', lines: [
-      ['orrin', 'Wo ist Nelia?', 'easy, conversational'],
-      ['taran', 'Sie hat Hilfe geholt. Wir müssen dich warm kriegen.', 'restrained, military'],
+    { id: 'v3-save-orrin', lines: [
+      ['orrin', 'Wo ist Nelia?', 'weak, shivering'],
+      ['taran', 'Sie ist hier am See. Bleib wach, Orrin. Hörst du mich?', 'firmly, keeping him conscious'],
     ] },
-    { id: 'v2-father-talk-1', lines: [
+    { id: 'v3-father-talk-1', lines: [
       ['father', 'Dich kenn ich nicht. Wo ist Nelia?', 'confused, gruff'],
     ] },
-    { id: 'v2-father-talk-2', lines: [
+    { id: 'v3-father-talk-2', lines: [
       ['nelia', 'Papa.', 'whispers, choked up'],
       ['father', 'Da bist du ja. Hast du gegessen?', 'warm, casual, as if nothing happened'],
-      ['nelia', 'Ja, Papa. Komm, wir müssen weg, bevor die Wachen uns erwischen.', 'direct, sincere'],
-      ['father', 'Die sollen ruhig hören, was noch im Speicher liegt. Ich hab heute früh nachgezählt. Drei Säcke Korn.', 'weary, warm'],
+      ['nelia', 'Ja, Papa. Und du?', 'direct, sincere'],
+    ] },
+    { id: 'v3-father-talk-3', lines: [
+      ['father', 'Ja, mach dir keine Sorgen um mich.', 'weary, warm'],
+    ] },
+    { id: 'v3-father-talk-4', lines: [
+      ['father', 'Ein bisschen Brei. Ich war heute früh im Speicher. Da sind noch drei Säcke Korn, für die ganze Insel.', 'weary, warm'],
       ['guard', 'Drei? Mir allein hat Malvor vier versprochen!', 'shocked, angry'],
+      ['father', 'Dann geh und schau nach. Der Speicher ist offen.', 'weary, warm'],
       ['guard', 'Männer, wir lassen uns nicht länger hinhalten. Zum Schloss!', 'shouting an order'],
+    ] },
+    { id: 'v3-father-talk-5', lines: [
       ['father', 'Hast du das Gold unter der Linde gefunden?', 'weary, warm'],
       ['nelia', 'Ja. Papa, wusstest du, dass es ein Stück von der Königskrone war?', 'direct, sincere'],
       ['father', 'Von der Krone? Ich hab’s nach dem Sturz im Schutt unter dem Turm gefunden. Ich dachte, du könntest dir ein Haus davon kaufen.', 'weary, warm'],
@@ -100,7 +107,7 @@ export default {
     ] },
     { id: 'v2-castle-hurt', lines: [
       ['malvor', 'Ich habe vierhundert Leute durch fünf Winter gebracht! Ich kenne jeden mit Namen!', 'shouting, desperate, proud'],
-      ['nelia', 'Du hast die Winter gemacht.', 'quiet, accusing'],
+      ['nelia', 'Du hast die Winter gemacht.', 'quietly, furious'],
     ] },
     { id: 'v2-castle-fallen', lines: [
       ['malvor', 'Hier hast du die fünfte Zacke. Und wie willst du jetzt all die Leute satt kriegen?', 'defeated'],

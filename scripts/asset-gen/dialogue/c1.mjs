@@ -34,12 +34,12 @@ export default {
       ['villager', 'Und, Nelia? Hast du ein Dach für uns gefunden?', 'hopeful'],
       ['nelia', 'Das müssen wir selber bauen. Helft ihr mir, die Balken aus den Trümmern zu holen?', 'direct, sincere'],
     ] },
-    { id: 'v2-beams', lines: [
+    { id: 'v3-beams', lines: [
       ['nelia', 'Mein Vater ist mit den anderen Holzfällern im Norden. Wisst ihr, wohin sie ihn gebracht haben?', 'direct, sincere'],
       ['villager', 'Bis Beaucroix waren wir zusammen. Von da sind die Holzfäller mit den Fuhrleuten weiter.', 'relieved'],
       ['orrin', 'Ich kenne die Fuhrleute vom Markt in Beaucroix. Sobald das Dorf steht, gehen wir zusammen hin.', 'easy, conversational'],
-      ['villager', 'Wenn Malvors Eintreiber uns hier finden, müssen wir zurück in den Steinbruch.', 'worried, quietly'],
-      ['nelia', 'Ich lass euch nicht im Stich. Das verspreche ich euch.', 'direct, sincere'],
+      ['villager', 'Und wenn die Eintreiber kommen, während ihr weg seid? Die bringen uns zurück in den Steinbruch.', 'quietly, worried'],
+      ['nelia', 'Wir gehen erst, wenn ihr hier sicher seid. Versprochen.', 'reassuring'],
     ] },
     { id: 'v2-collectors-come', lines: [
       ['collector', 'Wir suchen drei Ausreißer aus dem Steinbruch. Die arbeiten doch hier für dich, oder?', 'commanding'],

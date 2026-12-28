@@ -15,16 +15,16 @@
     "en": "Enter the valley beyond the ridge without a castle, destroy the weatherworks and escape the thaw."
   },
   "briefing": {
-    "de": "Hinter Hagenfurt hält Malvor mit Hrimgars Wetterwerk das ganze Land im Winter gefangen. Hier soll Nelias Vater Holz hacken. Durchs Tor oder über den gefrorenen Fluss kommst du ins Tal. Du hast 400 Taler und keinen Nachschub.",
-    "en": "Beyond Hagenfurt, Malvor uses Hrimgar’s weatherworks to keep the land frozen. This is where Nelia’s father was sent to cut wood. Enter the valley through the gate or along the frozen river. You have 400 thalers and no reinforcements."
+    "de": "Die Spur von Nelias Vater führt ins Tal hinter Hagenfurt. Erkunde mit Nelias Weitblick das bewachte Tor und die Schlucht am gefrorenen Fluss. Du hast 400 Taler und keinen Nachschub.",
+    "en": "The trail of Nelia’s father leads into the valley beyond Hagenfurt. Use Nelia’s Farsight to scout the guarded gate and the gorge along the frozen river. You have 400 thalers and no supplies coming."
   },
   "victoryText": {
     "de": "Das Wetterwerk steht still. Über den Bergen reißt der Himmel auf.",
     "en": "The weatherworks has stopped. Above the mountains the sky breaks open."
   },
   "debrief": {
-    "de": "Zum ersten Mal seit fünf Jahren taut der Schnee. Malvor ist mit Nelias Vater auf sein Inselschloss am Thronsee geflohen. Um den See wieder zu vereisen, brauchen Nelia und Orrin Eisen für ein eigenes Wetterwerk. Der Weg führt nach Eisenhain.",
-    "en": "For the first time in five years the snow melts. Malvor has taken Nelia’s father to his island castle on Throne Lake. To freeze the lake, Nelia and Orrin need iron for a weather plant of their own. They head for Eisenhain."
+    "de": "Zum ersten Mal seit fünf Jahren taut der Schnee. Malvor hat Nelias Vater auf sein Inselschloss am Thronsee bringen lassen. Um ihn übers Eis zu erreichen, brauchen Nelia und Orrin ein eigenes Wetterwerk. Das Eisen dafür gibt es in Eisenhain.",
+    "en": "For the first time in five years the snow melts. Malvor has had Nelia’s father taken to his island castle on Throne Lake. To reach him across the ice, Nelia and Orrin need a weather plant of their own. They can get the iron in Eisenhain."
   },
   "defeatText": {
     "de": "Die Gruppe ist gescheitert.",

@@ -2,25 +2,21 @@
 export default {
   mission: 'c4',
   scenes: [
-    { id: 'v2-arrival', lines: [
-      ['narrator', 'Seit der Schnee schmilzt, können die Bauern wieder säen. In Eisenhain lässt Hauptmann Taran nicht ein Korn durch die Tore.', 'warm, measured storyteller'],
-      ['nelia', 'Was will er von den Bergleuten?', 'direct, sincere'],
-      ['orrin', 'Die dritte Zacke. Und wenn wir da reinwollen, brauchen wir Verstärkung.', 'easy, conversational'],
-      ['nelia', 'Die Söldner könnten sofort kämpfen. Nehmen wir die Flüchtlinge auf, müssen wir selbst Soldaten ausbilden.', 'direct, sincere'],
+    { id: 'v3-arrival', lines: [
+      ['narrator', 'Seit der Schnee geschmolzen war, konnten die Bauern wieder säen. Doch in Eisenhain ließ Hauptmann Taran kein Korn durch die Tore, solange die Bergleute ihm die dritte Zacke verweigerten.', 'warm, measured storyteller'],
+      ['nelia', 'Taran ist hier? Wo hat er denn meinen Vater gelassen?', 'startled, worried'],
+      ['orrin', 'Das wird er uns wohl selbst sagen müssen.', 'quietly, determined'],
     ] },
     { id: 'v2-mercenaries', lines: [
       ['orrin', 'Vier Trupps stehen bereit. Zwei davon haben Bögen.', 'easy, conversational'],
     ] },
-    { id: 'v2-refugees', lines: [
+    { id: 'v3-refugees', lines: [
       ['villager', 'Sind wir hier richtig bei der Prinzessin?', 'shy, exhausted'],
-      ['nelia', 'Kommt rein. Was habt ihr da alles mitgebracht?', 'direct, sincere'],
-      ['villager', 'Baumaterial und Eisen. Wir helfen euch, die Stadt zu befreien.', 'relieved'],
+      ['nelia', 'Ja, kommt rein. Könnt ihr uns beim Aufbau helfen?', 'direct, sincere'],
+      ['villager', 'Natürlich. Wir haben sogar Werkzeug und Eisen mitgebracht.', 'relieved'],
     ] },
     { id: 'v2-army', lines: [
       ['miner', 'Für eure Soldaten schicken wir euch dreihundert Eisen durch den alten Stollen.', 'plainspoken'],
-    ] },
-    { id: 'v2-research', lines: [
-      ['orrin', 'Wenn die Hochschule das Stehende Heer erforscht hat, können wir am Schießplatz Bogenschützen ausbilden.', 'easy, conversational'],
     ] },
     { id: 'v2-meet-taran', lines: [
       ['taran', 'Halt! Im Namen des Statthalters ist die Straße gesperrt.', 'restrained, military'],
@@ -29,8 +25,10 @@ export default {
       ['nelia', 'Und wenn sie die gar nicht haben?', 'direct, sincere'],
       ['taran', 'Dann hoffe ich, dass du sie findest, bevor mir das Korn ausgeht.', 'restrained, military'],
     ] },
-    { id: 'v2-taran-falls', lines: [
-      ['taran', 'Rückzug! Nelia, dein Vater lebt! Ich hab ihn selbst zum Schloss gebracht.', 'restrained, military'],
+    { id: 'v3-taran-falls', lines: [
+      ['taran', 'Rückzug!', 'restrained, military'],
+      ['nelia', 'Taran! Der Holzfäller aus Lindgrund ist mein Vater. Lebt er noch?', 'calling after him, desperate'],
+      ['taran', 'Ja. Ich hab ihn selbst zum Schloss gebracht.', 'restrained, military'],
     ] },
     { id: 'v2-sorties', lines: [
       ['taran', 'Schlagt das Lager dieser Prinzessin, bevor es wächst!', 'commanding'],

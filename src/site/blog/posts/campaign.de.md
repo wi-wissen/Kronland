@@ -9,7 +9,7 @@ milestone: true
 
 Am Abend des 4. Oktober bekommt Kronland eine Geschichte. In dieser ersten Fassung findet Nelia eine Zacke der Königskrone. Der Händler Orrin erklärt sie zur verlorenen Prinzessin. Sechs Missionen lang bleibt die Geschichte unwidersprochen.
 
-**Nachtrag zur heutigen Kampagne** – Im Spiel erfindet Orrin die Geschichte erst, als Malvors Eintreiber drei Geflohene zurückholen wollen. In Morvale muss Nelia der Dorfältesten selbst Rede und Antwort stehen.
+**Nachtrag zur heutigen Kampagne** – Im Spiel erfindet Orrin die Geschichte erst, als Malvors Eintreiber drei Geflohene zurückholen wollen. Als die Männer von Morvale ihr die Treue schwören wollen, sagt Nelia ihnen selbst, wer sie ist.
 
 Dafür braucht das Spiel neue Mechaniken:
 
