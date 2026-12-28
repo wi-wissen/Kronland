@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "files": {
+  "nelia|de|Papa.": "de/nelia-552153ab.mp3",
+  "prisoner|de|Da bist du ja. Hast du gegessen?": "de/prisoner-72ec372a.mp3",
+  "nelia|de|Ja, Papa. Und du?": "de/nelia-292306d9.mp3"
+ },
+ "words": {
+  "de/nelia-552153ab.mp3": [
+   0.05
+  ],
+  "de/prisoner-72ec372a.mp3": [
+   0.05,
+   0.19,
+   0.46,
+   0.67,
+   1.22,
+   1.43,
+   1.56
+  ],
+  "de/nelia-292306d9.mp3": [
+   0.05,
+   0.31,
+   1.28,
+   1.67
+  ]
+ }
+}
