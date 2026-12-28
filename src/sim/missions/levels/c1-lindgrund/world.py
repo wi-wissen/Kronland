@@ -41,8 +41,9 @@ if seat:
     make_place("orrinSeat", seat.x, seat.y, 1)
 else:
     make_place("orrinSeat", square_x, square_y, 1)
-# His cart stands next to him (decoration)
-cart_at = find_open((place("orrinSeat").x + 2, place("orrinSeat").y - 1), max_r=4, clear=1)
+# His cart stands next to him (decoration), if possible with room around it so that no tree hides it
+cart_near = (place("orrinSeat").x + 2, place("orrinSeat").y - 1)
+cart_at = find_open(cart_near, max_r=4, clear=2) or find_open(cart_near, max_r=4, clear=1)
 if cart_at:
     make_place("orrinCart", cart_at.x, cart_at.y, 0)
 stranger = npc("stranger", look="hero.orrin", at=place("orrinSeat"), speaker="orrin")

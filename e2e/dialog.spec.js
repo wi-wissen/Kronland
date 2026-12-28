@@ -78,8 +78,8 @@ test('Dialogues: no talking over each other, camera close to the speaker, object
   if (!(await page.getByTestId('objective-go-meet').isVisible())) await page.getByTestId('objectives-toggle').click();
   await page.getByTestId('objective-go-meet').click();
   await expect.poll(() => page.evaluate(() => window.__kronland.renderer.hintMarker?.group.visible)).toBe(true);
-  // Next to it lie the foundations of the village centre (landmark)
-  expect(await page.evaluate(() => window.__kronland.renderer.landmarks.map((l) => l.mesh.visible))).toEqual([true]);
+  // Next to it lie the foundations of the village centre and stands Orrin's cart (landmarks)
+  expect(await page.evaluate(() => window.__kronland.renderer.landmarks.map((l) => l.mesh.visible))).toEqual([true, true]);
   const target = await page.evaluate(() => ({ ...window.__kronland.renderer.rig.target }));
   // On small screens the objective lies above the panel (offset view point), hence some leeway
   expect(Math.hypot(target.x - hint.x, target.z - hint.y)).toBeLessThan(8);
