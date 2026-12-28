@@ -149,10 +149,13 @@ def retreat():
     if taran_gone or taran_foe is None:
         return
     taran_gone = True
-    # say() waits until a talk with him at the roadblock is over: only then he leaves
+    # The fighter goes at once; a figure in his place finishes a talk at the roadblock and gives the order
+    spot = (taran_foe.x, taran_foe.y)
+    remove(taran_foe)
+    leaving = npc("taranLeaving", look="hero.taran", at=spot, speaker="taran")
     say("taran", de="Rückzug!",
                  en="Fall back!")
-    remove(taran_foe)
+    remove(leaving)
 
 
 # Milestone: our first troop (hired or trained) – at the latest after 10 minutes. Two minutes later Taran strikes,

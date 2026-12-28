@@ -592,6 +592,10 @@ describe('Campaign', () => {
     sim.run(2);
     expect(sim.entities.has(taran.id)).toBe(false);
     expect(st.npcs.miner).toBeUndefined();
+    // a figure in his place gives the order to retreat, then it is gone too
+    const leaving = st.npcs.taranLeaving.entity;
+    expect(sim.entities.has(leaving)).toBe(true);
+    expect(until(sim, () => !sim.entities.has(leaving), 1000)).toBe(true);
     takeOut(sim, refIds(sim, 'siege_guards'));
     sim.run(2);
     expect(st.npcs.miner?.state).toBe('open');
