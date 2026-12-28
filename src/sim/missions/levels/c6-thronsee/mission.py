@@ -126,7 +126,7 @@ def from_lindgrund():
     if remembered("c1", "neighbors"):
         spawn_serfs(HUMAN, 3)
         give(HUMAN, wood=500)
-        say("elder", de="Nelia, aus dem Nachbardorf von Lindgrund kommen drei Helfer mit Holz für euch.",
+        say("elderNeighbor", de="Nelia, aus dem Nachbardorf von Lindgrund kommen drei Helfer mit Holz für euch.",
                      en="Nelia, three of us have come from the village next to Lindgrund with timber for you.")
 
 
@@ -187,10 +187,10 @@ def hired(id):
 def from_morvale():
     if remembered("c5", "moorbrook"):
         spawn(HUMAN, "spear1", base, count=2, soldiers=4)
-        say("elder", de="Beide Höfe in Moorbrook stehen noch. Die Speerträger können euch am See helfen.",
+        say("elderErlenhof", de="Beide Höfe in Moorbrook stehen noch. Die Speerträger können euch am See helfen.",
                      en="Both farms in Moorbrook are safe. The spearmen can help you at the lake.")
     else:
-        say("elder", de="Von Moorbrook kommt keiner, Nelia. Die bauen noch auf.",
+        say("elderErlenhof", de="Von Moorbrook kommt keiner, Nelia. Die bauen noch auf.",
                      en="Nobody’s coming from Moorbrook, Nelia. They’re still rebuilding.")
 
 

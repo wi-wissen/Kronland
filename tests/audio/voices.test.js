@@ -4,7 +4,8 @@
 import fs from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { BARKS, BARK_RULES, BarkGate, barkRole, chooseBark } from '../../src/audio/barks.js';
-import { setVoiceIndex, voiceFile, voiceKey, speakerVoice } from '../../src/audio/voiceLines.js';
+import { wordTimes } from '../../scripts/asset-gen/word-times.mjs';
+import { setVoiceIndex, voiceFile, voiceKey, speakerVoice, splitWords, voiceWords } from '../../src/audio/voiceLines.js';
 import { pickVariant } from '../../src/render/variants.js';
 import { SPEAKERS } from '../../src/sim/missions/speakers.js';
 import { mulberry32 } from '../../src/audio/rng.js';
@@ -171,6 +172,34 @@ describe('Voiced lines', () => {
     if (!fs.existsSync(url)) return;
     const { files } = JSON.parse(fs.readFileSync(url, 'utf8'));
     for (const f of Object.values(files)) expect(fs.existsSync(new URL(`../../public/audio/voice/${f}`, import.meta.url)), f).toBe(true);
+  });
+});
+
+describe('Words of a recording', () => {
+  // „[calling] Hallo? Ist – hier?“ at 0.1 s per character; the direction takes no time in the line
+  const text = '[calling] Hallo? Ist – hier?', al = { characters: [...text], character_start_times_seconds: [...text].map((_, i) => i / 10), character_end_times_seconds: [...text].map((_, i) => (i + 1) / 10) };
+  const own = [{ character_start_index: 0, character_end_index: text.length }];
+  it('one start per word, without the direction, stretched onto the real line', () => {
+    expect(splitWords('Hallo? Ist – hier?')).toEqual(['Hallo?', 'Ist –', 'hier?']);
+    expect(wordTimes('Hallo? Ist – hier?', own, al, 1, 2.7, 1)).toEqual([0, 0.7, 1.3]);
+    expect(wordTimes('Hallo? Ist – hier?', own, al, 1, 4.4, 0.95)).toEqual([0.05, 1.45, 2.65]); // spoken at half the pace
+    expect(wordTimes('Hallo? Ist er hier?', own, al, 1, 2.7, 1)).toBeNull();
+    expect(wordTimes('Hallo?', own, undefined, 0, 1, 0)).toBeNull();
+  });
+  it('the game only takes times that fit the text', () => {
+    setVoiceIndex({ [voiceKey('nelia', 'de', 'Hier entlang!')]: 'de/a.mp3', [voiceKey('nelia', 'de', 'Los!')]: 'de/b.mp3' }, { 'de/a.mp3': [0.05, 0.4], 'de/b.mp3': [0, 1] });
+    expect(voiceWords('nelia', 'de', 'Hier entlang!')).toEqual([0.05, 0.4]);
+    expect(voiceWords('nelia', 'de', 'Los!')).toBeNull();
+    expect(voiceWords('nelia', 'en', 'This way!')).toBeNull();
+    setVoiceIndex(null);
+  });
+  it('the index holds rising times for as many words as the line has', () => {
+    const { files, words = {} } = JSON.parse(fs.readFileSync(new URL('../../public/audio/voice/index.json', import.meta.url), 'utf8'));
+    const textOf = Object.fromEntries(Object.entries(files).map(([k, f]) => [f, k.split('|').slice(2).join('|')]));
+    for (const [f, w] of Object.entries(words)) {
+      expect(w.length, f).toBe(splitWords(textOf[f]).length);
+      expect(w.every((t, i) => t >= 0 && (!i || t >= w[i - 1])), f).toBe(true);
+    }
   });
 });
 

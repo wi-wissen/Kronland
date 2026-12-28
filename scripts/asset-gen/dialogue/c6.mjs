@@ -17,7 +17,7 @@ export default {
       ['taran', 'Acht Trupps. Das reicht, um den Holzplatz zu halten.', 'restrained, military'],
     ] },
     { id: 'v2-from-lindgrund', lines: [
-      ['elder', 'Nelia, aus dem Nachbardorf von Lindgrund kommen drei Helfer mit Holz für euch.', 'warm, dignified'],
+      ['elderNeighbor', 'Nelia, aus dem Nachbardorf von Lindgrund kommen drei Helfer mit Holz für euch.', 'warm, dignified'],
     ] },
     { id: 'v2-from-the-market-1', lines: [
       ['merchant', 'Orrin, du hast Wort gehalten und den Lehm geliefert. Dafür hab ich euch bei den Gelehrten einen besseren Preis ausgehandelt.', 'businesslike'],
@@ -45,10 +45,10 @@ export default {
       ['miner', 'Aus Eisenhain kommt Schwefel für eure Kanonen.', 'plainspoken'],
     ] },
     { id: 'v2-from-morvale-1', lines: [
-      ['elder', 'Beide Höfe in Moorbrook stehen noch. Die Speerträger können euch am See helfen.', 'warm, dignified'],
+      ['elderErlenhof', 'Beide Höfe in Moorbrook stehen noch. Die Speerträger können euch am See helfen.', 'warm, dignified'],
     ] },
     { id: 'v2-from-morvale-2', lines: [
-      ['elder', 'Von Moorbrook kommt keiner, Nelia. Die bauen noch auf.', 'old woman, serious'],
+      ['elderErlenhof', 'Von Moorbrook kommt keiner, Nelia. Die bauen noch auf.', 'old woman, serious'],
     ] },
     { id: 'v2-lake-frozen-1', lines: [
       ['taran', 'Der See trägt. Aber sein Kraftwerk steht noch. Ist es voll, taut er, sobald wir auf dem Eis sind.', 'flat, focused'],

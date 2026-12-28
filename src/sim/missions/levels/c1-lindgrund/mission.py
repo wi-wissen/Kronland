@@ -103,7 +103,7 @@ def prong(id, status):
     global elder
     if "villageArea" in places():
         show_objective("neighbors")
-        elder = npc("elder", look="npc.elder", at=place("villageArea"), owner=player("neighbors"))
+        elder = npc("elder", look="npc.elder", at=place("villageArea"), owner=player("neighbors"), speaker="elderNeighbor")
         reveal(place("villageArea"), seconds=40)
     say("nelia", de="Was meint Ihr, reicht das für einen Neuanfang?",
                  en="What do you think? Is that enough to start over?")
@@ -221,17 +221,17 @@ def driven_off(id, status):
 def elder_talk(visitor):
     global helped
     if visitor.name != "orrin":
-        say("elder", de="Schick mir den Händler, Kind. Der redet für zwei.",
+        say("elderNeighbor", de="Schick mir den Händler, Kind. Der redet für zwei.",
                      en="Send me the merchant, child. He talks for two.")
         return
     elder.stop_talking()
     say("orrin", de="Nelia will Lindgrund wieder aufbauen. Könnt Ihr ihr helfen?",
                  en="Nelia is rebuilding Lindgrund. Could you spare her a hand?")
-    say("elder", de="Ihr Vater hat mir damals das Dach gemacht. Was braucht sie?",
+    say("elderNeighbor", de="Ihr Vater hat mir damals das Dach gemacht. Was braucht sie?",
                  en="Her father put a roof over my head. What does she need?")
     say("orrin", de="Holz und ein paar kräftige Leute.",
                  en="Timber and a few strong backs.")
-    say("elder", de="Dann schick ich euch drei Leute und die Balken aus der Scheune.",
+    say("elderNeighbor", de="Dann schick ich euch drei Leute und die Balken aus der Scheune.",
                  en="Then I’ll send three people and the beams from the barn.")
     set_diplomacy(HUMAN, player("neighbors"), "allied")
     spawn_serfs(HUMAN, 3)

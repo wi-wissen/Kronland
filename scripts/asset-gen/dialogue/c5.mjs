@@ -3,15 +3,15 @@ export default {
   mission: 'c5',
   scenes: [
     { id: 'v3-arrival', lines: [
-      ['elder', 'Hoheit, die Männer warten draußen. Sie wollen Euch die Treue schwören, wie damals Eurem Vater.', 'warm, formal'],
+      ['elderErlenhof', 'Hoheit, die Männer warten draußen. Sie wollen Euch die Treue schwören, wie damals Eurem Vater.', 'warm, formal'],
       ['nelia', 'Dann muss ich vorher etwas richtigstellen. Mein Vater ist Holzfäller in Lindgrund. Ich bin nicht die Tochter des Königs.', 'nervous but determined'],
-      ['elder', 'Nelia, ich bin von Haus zu Haus gegangen. Ich hab den Leuten mein Wort gegeben, dass du es bist.', 'hurt, struggling to take it in'],
+      ['elderErlenhof', 'Nelia, ich bin von Haus zu Haus gegangen. Ich hab den Leuten mein Wort gegeben, dass du es bist.', 'hurt, struggling to take it in'],
       ['nelia', 'Ich weiß.', 'quiet, ashamed'],
-      ['elder', 'Warum hast du mich denn nicht aufgehalten?', 'hurt, not angry'],
+      ['elderErlenhof', 'Warum hast du mich denn nicht aufgehalten?', 'hurt, not angry'],
       ['nelia', 'Weil Malvor meinen Vater gefangen hält. Und weil ich dachte, für eine Prinzessin ziehen sie los. Für meinen Vater nicht.', 'trying to explain'],
-      ['elder', 'Dann komm mit raus.', 'firm, encouraging'],
+      ['elderErlenhof', 'Dann komm mit raus.', 'firm, encouraging'],
       ['nelia', 'Was soll ich ihnen denn sagen?', 'anxious'],
-      ['elder', 'Genau das, was du mir gerade gesagt hast.', 'gently, insisting'],
+      ['elderErlenhof', 'Genau das, was du mir gerade gesagt hast.', 'gently, insisting'],
     ] },
     { id: 'v2-own-farms', lines: [
       ['villager', 'Ihr baut selbst was an? Und wir dachten, ihr wollt unseres. Hier, für den Anfang.', 'surprised, friendly'],
@@ -43,7 +43,7 @@ export default {
       ['villager', 'Der Deich hält wieder. Ihr könnt auf Schilfheim zählen.', 'relieved'],
     ] },
     { id: 'v2-alderfarm-supplied', lines: [
-      ['elder', 'Jetzt können wir alle Felder bestellen. Erlenhof steht euch bei, Nelia.', 'warm, dignified'],
+      ['elderErlenhof', 'Jetzt können wir alle Felder bestellen. Erlenhof steht euch bei, Nelia.', 'warm, dignified'],
     ] },
     { id: 'v2-the-order-1', lines: [
       ['herald', 'Hauptmann Taran! Die Dörfer nehmen Nelias Hilfe an. Malvor befiehlt, die Höfe von Moorbrook niederzubrennen.', 'projecting to the crowd'],
@@ -99,14 +99,14 @@ export default {
       ['nelia', 'Ich bin immer noch wütend auf dich, Orrin. Aber ich möchte, dass du mitkommst.', 'still hurt, softening'],
     ] },
     { id: 'v2-elder-ready', lines: [
-      ['elder', 'Nelia, komm bitte nach Erlenhof. Wir haben über die Zacke entschieden.', 'warm, dignified'],
+      ['elderErlenhof', 'Nelia, komm bitte nach Erlenhof. Wir haben über die Zacke entschieden.', 'warm, dignified'],
     ] },
     { id: 'v3-elder-talk', lines: [
-      ['elder', 'Ich bin noch mal von Haus zu Haus gegangen, Nelia.', 'warmly'],
+      ['elderErlenhof', 'Ich bin noch mal von Haus zu Haus gegangen, Nelia.', 'warmly'],
       ['nelia', 'Du hast doch hoffentlich nicht wieder für mich gebürgt?', 'worried'],
-      ['elder', 'Nein. Ich hab sie nur gefragt, wem wir die Zacke geben sollen.', 'quiet, resolute'],
+      ['elderErlenhof', 'Nein. Ich hab sie nur gefragt, wem wir die Zacke geben sollen.', 'quiet, resolute'],
       ['nelia', 'Und?', 'direct, sincere'],
-      ['elder', 'Der Tochter vom Holzfäller. Hier, nimm sie.', 'affectionate'],
+      ['elderErlenhof', 'Der Tochter vom Holzfäller. Hier, nimm sie.', 'affectionate'],
     ] },
   ],
 };

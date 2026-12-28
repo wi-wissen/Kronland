@@ -10,6 +10,8 @@ export const SPEAKERS = {
   malvor: { name: { de: 'Malvor, Statthalter von Hagenfurt', en: 'Malvor, Governor of Hagenfurt' }, color: '#7d5aa6', initial: 'M' },
   // Minor figures
   elder: { name: { de: 'Dorfälteste', en: 'Village Elder' }, color: '#6faa6a', initial: 'D' },
+  elderNeighbor: { name: { de: 'Älteste vom Nachbardorf', en: 'Elder of the Next Village' }, color: '#6faa6a', initial: 'Ä' },
+  elderErlenhof: { name: { de: 'Älteste von Erlenhof', en: 'Elder of Alderfarm' }, color: '#c08a4a', initial: 'E' },
   villager: { name: { de: 'Dorfbewohnerin', en: 'Villager' }, color: '#a8925a', initial: 'D' },
   collector: { name: { de: 'Eintreiber', en: 'Tax Collector' }, color: '#b8433f', initial: 'E' },
   guard: { name: { de: 'Wache', en: 'Guard' }, color: '#b8433f', initial: 'W' },

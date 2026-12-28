@@ -60,9 +60,9 @@ export default {
     ] },
     { id: 'v2-elder-talk', lines: [
       ['orrin', 'Nelia will Lindgrund wieder aufbauen. Könnt Ihr ihr helfen?', 'easy, conversational'],
-      ['elder', 'Ihr Vater hat mir damals das Dach gemacht. Was braucht sie?', 'warm, dignified'],
+      ['elderNeighbor', 'Ihr Vater hat mir damals das Dach gemacht. Was braucht sie?', 'warm, dignified'],
       ['orrin', 'Holz und ein paar kräftige Leute.', 'easy, conversational'],
-      ['elder', 'Dann schick ich euch drei Leute und die Balken aus der Scheune.', 'warm, dignified'],
+      ['elderNeighbor', 'Dann schick ich euch drei Leute und die Balken aus der Scheune.', 'warm, dignified'],
     ] },
   ],
 };

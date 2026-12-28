@@ -65,23 +65,23 @@ objective("farms", lambda: (count("farm"), 4), primary=False,
 
 @on_start
 def arrival():
-    say("elder", de="Hoheit, die Männer warten draußen. Sie wollen Euch die Treue schwören, wie damals Eurem Vater.",
+    say("elderErlenhof", de="Hoheit, die Männer warten draußen. Sie wollen Euch die Treue schwören, wie damals Eurem Vater.",
                  en="Your Highness, the men are waiting outside. They want to swear allegiance to you, just as they did to your father.")
     say("nelia", de="Dann muss ich vorher etwas richtigstellen. Mein Vater ist Holzfäller in Lindgrund. Ich bin nicht die Tochter des Königs.",
                  en="Then there’s something I need to tell you first. My father’s a woodcutter from Lindgrund. I’m not the king’s daughter.")
-    say("elder", de="Nelia, ich bin von Haus zu Haus gegangen. Ich hab den Leuten mein Wort gegeben, dass du es bist.",
+    say("elderErlenhof", de="Nelia, ich bin von Haus zu Haus gegangen. Ich hab den Leuten mein Wort gegeben, dass du es bist.",
                  en="Nelia, I went from door to door. I gave those people my word that you were.")
     say("nelia", de="Ich weiß.",
                  en="I know.")
-    say("elder", de="Warum hast du mich denn nicht aufgehalten?",
+    say("elderErlenhof", de="Warum hast du mich denn nicht aufgehalten?",
                  en="Why didn’t you stop me?")
     say("nelia", de="Weil Malvor meinen Vater gefangen hält. Und weil ich dachte, für eine Prinzessin ziehen sie los. Für meinen Vater nicht.",
                  en="Because Malvor has my father. And I thought they’d march for a princess. They wouldn’t march for him.")
-    say("elder", de="Dann komm mit raus.",
+    say("elderErlenhof", de="Dann komm mit raus.",
                  en="Come outside with me.")
     say("nelia", de="Was soll ich ihnen denn sagen?",
                  en="What do I tell them?")
-    say("elder", de="Genau das, was du mir gerade gesagt hast.",
+    say("elderErlenhof", de="Genau das, was du mir gerade gesagt hast.",
                  en="Exactly what you just told me.")
 
 
@@ -167,7 +167,7 @@ def alderfarm_supplied(id):
     global delivered
     delivered = True
     set_diplomacy(HUMAN, player("alderfarm"), "allied")
-    say("elder", de="Jetzt können wir alle Felder bestellen. Erlenhof steht euch bei, Nelia.",
+    say("elderErlenhof", de="Jetzt können wir alle Felder bestellen. Erlenhof steht euch bei, Nelia.",
                  en="Now we can sow every field. Alderfarm stands with you, Nelia.")
 
 
@@ -382,7 +382,7 @@ def elder_ready():
     if len(granaries) > 0 and alive(granaries) == len(granaries):
         remember("moorbrook")
     show_objective("shard")
-    elder = npc("elder", look="npc.elder", at=place("alderfarmArea"), speaker="elder", owner=player("alderfarm"))
+    elder = npc("elder", look="npc.elder", at=place("alderfarmArea"), speaker="elderErlenhof", owner=player("alderfarm"))
     # All three objectives can finish in any order. The elder is set before anyone
     # speaks, so two simultaneous completions cannot start the same exchange twice.
     lead = hero_of(HUMAN, "nelia")
@@ -397,7 +397,7 @@ def elder_ready():
                  en="No. I thought you wouldn’t want me along anymore.")
     say("nelia", de="Ich bin immer noch wütend auf dich, Orrin. Aber ich möchte, dass du mitkommst.",
                  en="I’m still angry with you, Orrin. But I want you to come with me.")
-    say("elder", de="Nelia, komm bitte nach Erlenhof. Wir haben über die Zacke entschieden.",
+    say("elderErlenhof", de="Nelia, komm bitte nach Erlenhof. Wir haben über die Zacke entschieden.",
                  en="Nelia, please come to Alderfarm. We’ve decided what to do with the shard.")
 
 
@@ -405,18 +405,18 @@ def elder_ready():
 def elder_talk(visitor):
     global shard
     if visitor.name != "nelia":
-        say("elder", de="Nelia soll selbst kommen.",
+        say("elderErlenhof", de="Nelia soll selbst kommen.",
                      en="Nelia should come herself.")
         return
     elder.stop_talking()
     shard = True
-    say("elder", de="Ich bin noch mal von Haus zu Haus gegangen, Nelia.",
+    say("elderErlenhof", de="Ich bin noch mal von Haus zu Haus gegangen, Nelia.",
                  en="I went from door to door again, Nelia.")
     say("nelia", de="Du hast doch hoffentlich nicht wieder für mich gebürgt?",
                  en="You didn’t vouch for me again, did you?")
-    say("elder", de="Nein. Ich hab sie nur gefragt, wem wir die Zacke geben sollen.",
+    say("elderErlenhof", de="Nein. Ich hab sie nur gefragt, wem wir die Zacke geben sollen.",
                  en="No. I just asked them who should have the shard.")
     say("nelia", de="Und?",
                  en="And?")
-    say("elder", de="Der Tochter vom Holzfäller. Hier, nimm sie.",
+    say("elderErlenhof", de="Der Tochter vom Holzfäller. Hier, nimm sie.",
                  en="The woodcutter’s daughter. Here, take it.")

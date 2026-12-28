@@ -6,7 +6,7 @@
       </span>
       <div class="dlg-body">
         <b class="dlg-name" data-testid="dialog-speaker">{{ $tr(speaker.name) }}</b>
-        <p data-testid="dialog-text">{{ $tr(current.text) }}</p>
+        <p data-testid="dialog-text" :class="{ spoken: word >= 0 }"><template v-if="words"><span v-for="(w, i) in words" :key="i" :class="{ said: i <= word, now: i === word }">{{ w }}{{ i < words.length - 1 ? ' ' : '' }}</span></template><template v-else>{{ $tr(current.text) }}</template></p>
         <button v-if="waiting > 0 || (scripted && current.dur)" class="dlg-skip" data-testid="dialog-skip-all" @click="skipAll">{{ waiting > 0 ? $t('mission.skipAll', { n: waiting }) : $t('mission.skipTalk') }}</button>
       </div>
       <button class="icon-btn ghost dlg-close" :aria-label="$t('mission.dismiss')" data-testid="dialog-close" @click="dismiss"><Icon name="close" /></button>
@@ -17,14 +17,16 @@
 <script>
 import { tr } from '../../i18n/index.js';
 import { SPEAKERS } from '../../sim/missions/speakers.js';
-import { speak, stopSpeech } from '../../audio/speech.js';
-import { loadVoiceIndex } from '../../audio/voiceLines.js';
+import { speak, stopSpeech, speechTime } from '../../audio/speech.js';
+import { loadVoiceIndex, voiceWords, speakerVoice, splitWords } from '../../audio/voiceLines.js';
 import { speakerPortrait } from '../icons/index.js';
 import { siteUrl } from '../../paths.js';
 import { levelAssetUrl } from '../../levels/assets.js';
 
 const SHOW_MS = 14000;
 /** With recording: visible at least this long; pause after the recording ends; longest recording */
+/** The word lights up a touch before it is heard (s) */
+const WORD_LEAD = 0.06;
 const VOICED_MIN_MS = 1200, GAP_MS = 200, MAX_VOICE_MS = 20000;
 
 export default {
@@ -40,7 +42,7 @@ export default {
     speakers: { type: Object, default: () => ({}) },
   },
   emits: ['skip', 'line'],
-  data() { return { seen: 0, brokenPortrait: null }; },
+  data() { return { seen: 0, brokenPortrait: null, words: null, word: -1 }; },
   computed: {
     /** Oldest message not yet read (order is preserved). */
     current() {
@@ -76,6 +78,7 @@ export default {
       handler(seq) {
         clearTimeout(this.timer);
         clearTimeout(this.gapTimer);
+        this.stopWords();
         this.$emit('line', this.current ?? null);
         if (!seq) return;
         // Only once the index of the recordings is there (otherwise the first sentence of the mission would stay mute)
@@ -83,7 +86,7 @@ export default {
       },
     },
   },
-  beforeUnmount() { clearTimeout(this.timer); clearTimeout(this.gapTimer); clearTimeout(this.capTimer); stopSpeech(); },
+  beforeUnmount() { clearTimeout(this.timer); clearTimeout(this.gapTimer); clearTimeout(this.capTimer); this.stopWords(); stopSpeech(); },
   methods: {
     /** Show and read aloud the message; display time by reading time or duration in the script. */
     present(seq) {
@@ -96,11 +99,27 @@ export default {
       this.voiceDone = true;
       const voiced = speak(this.current, this.lang, { onEnd: () => this.voiceEnded(seq) });
       this.voiceDone = !voiced;
+      if (voiced) this.followWords();
       const ms = this.current.dur ? (this.current.dur * 100) / Math.max(0.25, this.speed) + 600 : voiced ? Math.min(reading, VOICED_MIN_MS) : reading;
       this.timer = setTimeout(() => { this.timeUp = true; this.advance(seq); }, ms);
       // Safety net in case the end of the recording is never reported
       if (voiced) this.capTimer = setTimeout(() => this.voiceEnded(seq), Math.max(ms, MAX_VOICE_MS));
     },
+    /** Light up the words along with the recording (only recordings with word times). */
+    followWords() {
+      const text = tr(this.current.text, this.lang), own = this.current.voice;
+      const times = own ? null : voiceWords(speakerVoice(this.current.speaker), this.lang, text);
+      if (!times) return;
+      this.words = splitWords(text);
+      const step = () => {
+        const t = speechTime();
+        // before the start and after the end the whole sentence is bright
+        this.word = t === null ? -1 : Math.max(0, times.findLastIndex((x) => x <= t + WORD_LEAD));
+        this.frame = requestAnimationFrame(step);
+      };
+      step();
+    },
+    stopWords() { cancelAnimationFrame(this.frame); this.words = null; this.word = -1; },
     /** Recording of message seq has ended: short breather, then continue (if the time is also up). */
     voiceEnded(seq) {
       if (this.current?.seq !== seq || this.voiceDone) return;
@@ -146,6 +165,12 @@ export default {
 .dlg-body { flex: 1; min-width: 0; }
 .dlg-name { font-family: var(--display); font-size: var(--fs-md); display: block; margin-bottom: 0.125rem; color: var(--gold-200); }
 .dlg-body p { margin: 0; font-size: var(--fs-md); line-height: 1.45; }
+/* Reading along: what is still to come is dimmer, the word being spoken glows */
+.dlg-body p span { transition: opacity 0.12s, color 0.12s; }
+.dlg-body p.spoken span { opacity: 0.6; }
+.dlg-body p.spoken span.said { opacity: 1; }
+.dlg-body p.spoken span.now { color: var(--gold-200); }
+@media (prefers-reduced-motion: reduce) { .dlg-body p span { transition: none; } }
 .dlg-skip {
   margin-top: 0.375rem; padding: 0.25rem 0.625rem; min-height: 2rem; font-size: var(--fs-sm);
   background: rgba(255, 225, 170, 0.08); border: 1px solid rgba(255, 225, 170, 0.25); border-radius: 1rem; color: var(--gold-200);
