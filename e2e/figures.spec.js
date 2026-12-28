@@ -111,7 +111,13 @@ test('Serfs walk briskly to their work and strike at the pace of the work', asyn
     const r = window.__kronland.renderer.chars.records.get(id), n = r.variant.moveSpeed('stride');
     return r.clip !== 'stride' || (n && n * r.speed > 0.9);
   }, id, { timeout: 60_000 });
-  await page.evaluate(() => { for (let i = 0; i < 200; i++) window.__kronland.stepOnce(); });
+  // the way leads around the water (78 tiles, about a minute): step until the serf stands at the tree
+  const arrived = await page.evaluate((id) => {
+    const e = window.__kronland, serf = e.sim.entities.get(id);
+    for (let i = 0; i < 1500 && serf.path?.length; i++) e.stepOnce();
+    return !serf.path?.length;
+  }, id);
+  expect(arrived).toBe(true);
   await clipIs('chop');
   const beat = await page.evaluate((id) => window.__kronland.renderer.chars.beat(id), id);
   if (beat) expect(beat.period).toBeLessThan(1.4);
