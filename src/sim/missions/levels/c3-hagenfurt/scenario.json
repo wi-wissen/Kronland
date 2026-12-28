@@ -23,8 +23,8 @@
     "en": "The weatherworks has stopped. Above the mountains the sky breaks open."
   },
   "debrief": {
-    "de": "Zum ersten Mal seit fünf Jahren taut der Schnee. Malvor hat Nelias Vater auf sein Inselschloss am Thronsee bringen lassen. Um ihn übers Eis zu erreichen, brauchen Nelia und Orrin ein eigenes Wetterwerk. Das Eisen dafür gibt es in Eisenhain.",
-    "en": "For the first time in five years the snow melts. Malvor has had Nelia’s father taken to his island castle on Throne Lake. To reach him across the ice, Nelia and Orrin need a weather plant of their own. They can get the iron in Eisenhain."
+    "de": "Zum ersten Mal seit fünf Wintern taut der Schnee. Taran hat Nelias Vater zum Thronsee mitgenommen. Dort liegt Malvors Schloss auf einer Insel. Für die kleine Anlage auf Hrimgars Plänen brauchen Nelia und Orrin Eisen aus Eisenhain.",
+    "en": "For the first time in five winters, the snow is melting. Taran took Nelia’s father to Throne Lake, where Malvor’s castle stands on an island. To build the small plant in Hrimgar’s plans, Nelia and Orrin need iron from Eisenhain."
   },
   "defeatText": {
     "de": "Die Gruppe ist gescheitert.",
@@ -32,16 +32,16 @@
   },
   "defeatTexts": {
     "heroes": {
-      "de": "Nelia und Orrin sind gefallen. Der Winter bleibt.",
-      "en": "Nelia and Orrin have fallen. The winter stays."
+      "de": "Nelia und Orrin sind gefallen.",
+      "en": "Nelia and Orrin have fallen."
     },
     "ice": {
-      "de": "Das Eis ist gebrochen, mitten auf dem See.",
-      "en": "The ice broke, right in the middle of the lake."
+      "de": "Das Eis ist gebrochen. Nicht alle haben es ans Ufer geschafft.",
+      "en": "The ice gave way. Not everyone made it to shore."
     },
     "island": {
-      "de": "Das Eis ist geschmolzen. Auf der Insel sitzen Nelia und Orrin fest, bis Malvors Leute kommen.",
-      "en": "The ice has melted. Nelia and Orrin are stranded on the island until Malvor’s men arrive."
+      "de": "Das Eis ist geschmolzen. Wer noch auf der Insel ist, sitzt dort fest.",
+      "en": "The ice has melted. Anyone still on the island is stranded."
     }
   },
   "world": {

@@ -368,7 +368,11 @@ async function pauses(only) {
 function writeIndex(all) {
   const files = {};
   for (const l of all) if (fs.existsSync(path.join(GAME_DIR, l.file))) files[lineKey(l.voice, l.lang, l.text)] = l.file;
-  fs.writeFileSync(path.join(GAME_DIR, 'index.json'), JSON.stringify({ version: 1, files }, null, 1) + '\n');
+  // word times of scene recordings (dialogue.mjs) stay
+  const file = path.join(GAME_DIR, 'index.json'), kept = new Set(Object.values(files));
+  const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).words ?? {} : {};
+  const words = Object.fromEntries(Object.entries(old).filter(([f]) => kept.has(f)));
+  fs.writeFileSync(file, JSON.stringify({ version: 1, files, words }, null, 1) + '\n');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

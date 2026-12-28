@@ -11,9 +11,9 @@ export default {
     { id: 'right-hand', lines: [
       ['nelia', 'Ich versuch’s mal rechts herum und bleibe immer dicht an den Bäumen.', 'quiet, determined'],
     ] },
-    { id: 'village', lines: [
-      ['nelia', 'Hallo? Ist denn hier noch jemand?', 'calling out, unsure'],
-      ['stranger', 'Hier drüben! Auf dem Dorfplatz!', 'calling from a distance, cheerful'],
+    { id: 'rev3-village', lines: [
+      ['nelia', 'Hallo? Wer ist da?', 'calling out, unsure'],
+      ['stranger', 'Hier! Auf dem Dorfplatz!', 'calling from a distance, cheerful'],
     ] },
   ],
 };

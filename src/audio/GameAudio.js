@@ -147,7 +147,6 @@ export class GameAudio {
         case 'heroRevived': if (ev.owner === me) a.play('notify'); break;
         case 'objective': if (ev.status === 'done' || ev.status === 'failed') a.play(ev.status === 'done' ? 'research' : 'error'); break;
         case 'wave': a.play('notify'); break;
-        case 'dialog': a.play('open'); break;
         case 'shot': {
           const from = { x: ev.from.x / UNIT, z: ev.from.y / UNIT }, to = { x: ev.to.x / UNIT, z: ev.to.y / UNIT };
           this.heat(from, 1);

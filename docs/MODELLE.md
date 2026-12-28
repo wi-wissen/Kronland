@@ -25,7 +25,7 @@ Spielmodell bis zu doppelt so groß wie vorgesehen (Handy „hoch“, Zoom „na
 
 | Gruppe | Grenzen (Kacheln, Stufe „hoch“) | Stufen |
 |---|---|---|
-| Gebäude | 38 / 72 (niedrig: lod1 ab 21) | Original → lod1 (meist ~50–80 % mit der Textur des Originals; 9 stark reduzierte Modelle mit **eigener gebackener Textur**, [lodbake](#detailstufen-neu-aufbauen-lodbake)) → lod2 (~25–45 %, **eigene 256er-Textur**, eigenständig). Ist das Original noch nicht geladen, die lod2 aber schon, steht sie für das ganze Gebäude (`assetState` = 1). Ruinen, Brücke, Lagerfeuer und Kanone haben keine Stufen (`ownAsset` lädt keine) |
+| Gebäude | 38 / 72 (niedrig: lod1 ab 21) | Original → lod1 (meist ~50–80 % mit der Textur des Originals; 9 stark reduzierte Modelle mit **eigener gebackener Textur**, [lodbake](#detailstufen-neu-aufbauen-lodbake)) → lod2 (~25–45 %, **eigene 256er-Textur**, eigenständig). Ist das Original noch nicht geladen, die lod2 aber schon, steht sie für das ganze Gebäude (`assetState` = 1). Ruinen, Brücke, Lagerfeuer und Kanone haben keine Stufen (`ownAsset` lädt keine); der [Händlerkarren](#händlerkarren-sculptcart) zählt 1,6-mal so weit entfernt |
 | Bäume | Bildschirmhöhe 80 / 40 px, gerechnet mit einem Teil der Baumhöhe (`TREE_LOD_HEIGHT`: hoch 0,5, mittel 0,4, niedrig 0,6) – Modellbäume sind doppelt so hoch wie die früheren und wechseln so bei denselben Abständen (Desktop ~30 / 62 Kacheln), mittel früher; niedrig spart über die gröberen Stufen und den Stufenfaktor 0,8 (0,6 · 0,8 ≈ 0,5), sonst wären auf dem Handy hochkant in Spielhöhe alle Bäume Fernform | Modell (~1000–2100 Dreiecke) → `.lod2` (~550–1400) → **Impostor** (Bildtafel, 2 Dreiecke, ohne Schattenwurf; siehe [unten](#ferne-bäume-als-impostor); Rückfall `.lod3` mit eigener 128er-Textur). Auf „niedrig“ fehlt das Original: `.lod2`, dann Impostor. Prozeduraler Rückfall: detailliert → einfach → Fernform (≈20–40 Dreiecke) |
 | Busch (Modell) | 26 | `.lod2` (~950 Dreiecke, mit Schatten) → Impostor (2 Dreiecke, ohne Schattenwurf; Rückfall `.lod3`) |
 | Figuren | Bildschirmhöhe 80 / 28 / 12 gerenderte px (unter 3 px weg) | **Nahmodell**, flüssig → **Spielmodell** (lod1), 24 Bilder/s ohne Mischung → unter 12 px 12 Bilder/s. Wechsel Nah ↔ Spiel mit 0,35 s Dither-Überblendung |
@@ -685,6 +685,27 @@ node scripts/asset-gen/building.mjs build house     # → public/models/building
   Partikel. Alle werden bei Bedarf nachgeladen. Die Fahnen der Brücke wehen, die Mitte streckt sich auf 2 bis 9 Felder
   (Punkte dafür als Kommazahlen, `floatGeometry`; gepackte Werte rissen ab 8 Feldern). Ruinen und Lagerfeuer behalten ihren Boden bei y = 0,
   werden aber mit dem Platz skaliert. Zerstörte Gebäude rauchen, bis die Ruine verschwindet; Siedlungsplätze und Grundmauern in Missionen nicht.
+
+### Händlerkarren (`sculpt/cart/`)
+Orrins Karren, reine Zierde: Wegpunkt einer Mission in `landmarks`. Zwei Modelle mit je drei Stufen: `"model": "cartBroken"` (`cart_broken*.glb`, Kapitel 1)
+mit gebrochenem Rad auf der Seite von Fass und Säcken – Lücke in der Felge, zwei Speichen ab, eine angebrochen, der Reifen aufgesprungen, Bruchstücke am
+Boden, der Karren neigt sich um 3,5° –, und `"model": "cart"` (`cart*.glb`, Kapitel 5), repariert mit zwei heilen Rädern.
+Vollständig per Programm gebaut und bemalt, mit dem Baukasten der Gebäude (`buildings/new/_base/blib`):
+- `paints.py` Farben (Felgen, Reifen, Dauben, Plane mit Flicken und Knopf-Zeichen, Bänder, Knöpfe), `cart.py` Form, Stufen, gebackene Farbe,
+  Relief und Lichtmaske (nur die Laterne leuchtet), `pack.mjs` packt nach GLB (Meshopt, WebP). `build.sh` macht alles in unter einer Minute und
+  kopiert nach `public/models/buildings/`: `PY=<python> scripts/asset-gen/sculpt/cart/build.sh [broken]` (Python mit numpy, scipy, numba, pillow, xatlas, trimesh,
+  embreex). `cart.py draft` zeigt nur die Form, `quick` backt grob.
+- Maße in Kacheln, Mitte des Karrens im Ursprung, Boden y = 0, Deichsel nach +x. Ein Netz, ein Material (ein Zeichenaufruf).
+
+| Stufe | Dreiecke heil / gebrochen | Datei heil / gebrochen | Textur |
+|---|---|---|---|
+| Original | 8.168 / 8.874 | 298 / 315 KB | 1024 Farbe und Relief, 256 Maske |
+| lod1 (ab ~24 Kacheln, niedrig ~16) | 4.211 / 4.423 | 59 / 68 KB | die des Originals |
+| lod2 (ab ~45 Kacheln) | 1.905 / 2.009 | 45 / 48 KB | eigene 256er |
+
+Im Spiel (`src/render/cart.js`): jedes Modell nur geladen, wenn die Mission es hat; bis dahin steht ein einfacher Platzhalter aus dem Code da. Material, Schnee
+und Nebel wie bei den Häusern. Unter der Plane und auf der Theke liegt kein Schnee (`sheltered`, je zusammenhängendem Stück), ebenso auf dem gebrochenen Rad und seinen Teilen – im Weiß wären sie sonst nicht zu sehen. Ringsum bleiben
+Büsche und Gras weg (`clearCart`); der Karren folgt der Neigung des Bodens.
 
 ### Bergwerke in der Landschaft
 

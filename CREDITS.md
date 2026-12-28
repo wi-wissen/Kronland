@@ -14,7 +14,7 @@ nicht im Repository (siehe [docs/ROHDATEIEN.md](docs/ROHDATEIEN.md)).
 
 - **Direkt in 3D gebaute Gebäude** (Dorfzentrum, Hof, Kapelle, Lager, Hochschule, Bank, Ziegelei, Sägewerk, Steinmetz, Schmiede,
   Alchemist, Kaserne, Schießplatz, Stall, Gießerei, Bergwerke, Wohnhaus; je alle Stufen; dazu Burg, Kanonenturm, Uhr, Windrad, Brunnen, Denkmal, Wetterturm,
-  Wetterkraftwerk, Räuberlager, Lagerfeuer, Brücke, Ruinen, Trümmer, Baugerüst und Bauphasen): vollständig per Programm nach eigener Beschreibung modelliert und
+  Wetterkraftwerk, Räuberlager, Lagerfeuer, Händlerkarren, Brücke, Ruinen, Trümmer, Baugerüst und Bauphasen): vollständig per Programm nach eigener Beschreibung modelliert und
   bemalt, ohne Bild- oder 3D-Generator. Eigene Erzeugnisse des Projekts.
 
 - **Figuren** (alle 46, `public/models/characters/`): Körper, Skelett, Werkzeuge, Lasten und Bewegungen der heutigen Fassung mit eigenen
@@ -43,7 +43,7 @@ Beschreibung und Klonen mit ByteDance Seed Audio 1.0 (über OpenRouter), Hörpr�
 Vorlagen, Beschreibungen und unbearbeitete Aufnahmen unter `assets-src/voices/`, Ablauf in
 [docs/AUDIO.md](docs/AUDIO.md#stimmen). Eigene Erzeugnisse des Projekts, keine echten Sprecher.
 
-Dialoge der Kampagne und des Tutorials sowie Rufe der Helden: als ganze Szenen erzeugt mit ElevenLabs Eleven v4 (Text to Dialogue), Stimmen aus der
+Dialoge der Kampagne, des Tutorials und der Kursmissionen sowie Rufe der Helden: als ganze Szenen erzeugt mit ElevenLabs Eleven v4 (Text to Dialogue), Stimmen aus der
 Bibliothek von ElevenLabs; Regie in `scripts/asset-gen/dialogue/`, Ablauf in [docs/AUDIO.md](docs/AUDIO.md#dialoge-als-ganze-szenen).
 
 ## Bodentexturen

@@ -408,14 +408,14 @@ Kursmissionen mitnahm):
 
 #### Dialoge als ganze Szenen
 
-Die Szenen für Kampagne und Tutorial entstehen mit ElevenLabs Eleven v4 (Text to Dialogue). Die Aufnahmepläne
+Die Szenen für Kampagne, Tutorial, Kursmissionen und Beispielmission entstehen mit ElevenLabs Eleven v4 (Text to Dialogue). Die Aufnahmepläne
 für die überarbeitete Fassung haben neue Szenennamen (`v2-…`, `v3-…` und `v4-…`), damit alte Takes nicht unter neuen Texten landen.
 Für Orrins Zurufe ist der neue Take `orrin-v2`. Der Aufruf bleibt `barks orrin`. Die verbliebenen Rufe sind bereits vertont.
 
 Der Erzähler (Helmut Stieglbauer) und die Älteste von Erlenhof (Barbel) sind Stimmen aus der Stimmenbibliothek von ElevenLabs,
 die übrigen Standardstimmen; die Zuordnung steht in `VOICES` in `dialogue.mjs`. Der Trockenlauf braucht keinen API-Schlüssel.
-Die vier bisherigen Hinweise bei der Wahl des falschen Helden bleiben ohne Aufnahme und erscheinen als
-`Without direction`. Nach der Aufnahme den Index und die Dateien in `public/audio/voice/` zusammen prüfen
+Eine Meldung `CHECK` nach dem Schneiden heißt: Die Zeile ist anders lang als von ElevenLabs gemeldet, anhören und die Szene notfalls neu aufnehmen.
+Nach der Aufnahme den Index und die Dateien in `public/audio/voice/` zusammen prüfen
 (`npx vitest run tests/audio/voices.test.js`).
 
 ```bash
@@ -436,7 +436,8 @@ node scripts/asset-gen/dialogue.mjs c1 … --en     # Englisch statt Deutsch (gl
   angeglichen, ein Flüstern bleibt ein Flüstern.
 - Die ungeteilten Aufnahmen liegen in `assets-src/voices/scenes/` (oder `DIALOGUE_DIR`), nicht in Git.
 - Die Zeichenzahl pro Sprache liefert `--dry`. Die Aufnahme nutzt `ELEVENLABS_API_KEY` oder den Proxy der Cloud-Umgebung.
-- Im Spiel folgt die nächste Zeile 0,2 s nach dem Ende der Aufnahme (`GAP_MS` in `src/ui/mission/DialogBox.vue`).
+- Im Spiel folgt die nächste Zeile sofort nach dem Ende der Aufnahme (sie enthält 0,15 s Ausklang). Die nächsten drei
+  Aufnahmen werden vorab geladen (`preloadVoices`).
 
 Neue oder geänderte Texte: `lines` erzeugt nur, was fehlt (der Schlüssel hängt am Text). Fehlt eine Aufnahme,
 liest der Browser den Dialog vor (Einstellung „Dialoge vorlesen“), Sprüche bleiben dann still.

@@ -355,7 +355,7 @@ demolished later. Cliffs and peaks can never be built on.
 The **tutorial** explains serfs, building, workers, research and combat in small steps. It waits until you
 have done each step; “Next” and “Skip” help if you already know it.
 
-Winter has gripped Kronland since King Edrian fell five years ago. Whoever reunites the five shards of his crown will rule the land. **Crown of Ice** takes you from Lindgrund to Throne Lake in {{campaignCount}} chapters.
+Winter has gripped Kronland since King Edrian died five years ago. Whoever reunites the five shards of his crown can lay claim to the throne before the towns and villages. **Crown of Ice** takes you from Lindgrund to Throne Lake in {{campaignCount}} chapters.
 
 {{campaignList}}
 

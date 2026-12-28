@@ -344,6 +344,33 @@ describe('Conversations (say)', () => {
     expect(out(sim)).toEqual(['after True']);
   });
 
+  it('a line heard to the end: the script goes on at once, but only for that line and not before a duration of its own', () => {
+    const sim = level([
+      '@on_start',
+      'def talk():',
+      '    say("nelia", de="Eins " * 20, en="One")',
+      '    say("orrin", de="Zwei " * 20, en="Two")',
+      '    say("nelia", de="Drei", en="Three", seconds=5)',
+      '    say("orrin", de="Vier", en="Four")',
+    ].join('\n'));
+    run(sim, 3);
+    const msgs = sim.mission.state.messages, heard = (seq) => { sim.step([{ player: 0, type: 'script', action: 'endLine', seq }]); run(sim, 1); };
+    expect(msgs.length).toBe(1);
+    heard(msgs[0].seq + 5); // some other line
+    expect(msgs.length).toBe(1);
+    heard(msgs[0].seq);
+    expect(msgs.length).toBe(2);
+    heard(msgs[0].seq); // reported late: the running line is not cut
+    expect(msgs.length).toBe(2);
+    heard(msgs[1].seq);
+    expect(msgs.length).toBe(3);
+    heard(msgs[2].seq);
+    expect(msgs.length).toBe(3); // seconds=5 counts in full
+    run(sim, 55);
+    expect(msgs.length).toBe(4);
+    expect(msgs.some((m) => m.skipped)).toBe(false);
+  });
+
   it('a mission won by its objectives first lets the last conversation finish', () => {
     const sim = level([
       'done = False',

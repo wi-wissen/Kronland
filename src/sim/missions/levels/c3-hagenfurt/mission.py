@@ -1,7 +1,7 @@
 # Flow: without a castle into the valley – through the heavily guarded gate or over the frozen river in the gorge
 # (a small outpost: fight it or let Orrin bribe a squad). The weatherworks stands on the island in the lake. Once it
 # is destroyed, it thaws after 60 seconds – then Nelia and Orrin must stand on firm valley floor, not on the ice and
-# not on the island. Hrimgar's plan fragments lie in the ruins at the valley edge. At the gate Nelia learns why
+# not on the island. Hrimgar's plan fragments lie in the ruins at the valley edge. On the road to the gate Nelia learns why
 # her father was taken away and chooses to finish what he started.
 
 THAW_AFTER = 60       # seconds between the fall of the weatherworks and the thaw
@@ -61,27 +61,37 @@ if "prison" in places():
     hint("prisoners", area="prison")
 
 reveal(place("gate"), seconds=35)
-camera.jump_to(place("gate"))
 
 
 @on_start
 def arrival():
-    say("narrator", de="Fünf Jahre lang hieß es in Kronland, mit König Edrian sei auch der Sommer gestorben. Doch der Winter kam aus dem Tal hinter Hagenfurt. Dort hatte Malvor Hrimgars altes Wetterwerk wieder in Gang gesetzt.",
-                    en="For five years the people of Kronland believed that summer had died with King Edrian. But winter came from the valley beyond Hagenfurt. That was where Malvor had set Hrimgar’s ancient weatherworks running again.")
-    say("malvor", de="Wer hat das Feuer gelöscht?",
-                  en="Who put the fire out?")
-    say("guard", de="Der Holzfäller aus Lindgrund, Herr. Hauptmann Taran hat ihn gleich mit zum Thronsee genommen.",
-                 en="The woodcutter from Lindgrund, sir. Captain Taran took him along to Throne Lake.")
-    say("malvor", de="Und worauf wartet ihr dann noch? Heizt den Ofen wieder an!",
-                  en="Then what are you waiting for? Get that fire going again!")
-    say("orrin", de="Komm, Nelia. Vielleicht können wir sie noch einholen.",
-                 en="Come on, Nelia. We might still catch up with them.")
-    say("nelia", de="Und während wir ihnen hinterherlaufen, heizen die hier wieder an.",
-                 en="And while we’re chasing after them, the guards will get that furnace going again.")
-    say("orrin", de="Du willst hierbleiben? Wir sind doch wegen deines Vaters gekommen.",
-                 en="You want to stay here? We came all this way for your father.")
-    say("nelia", de="Ich will ihn nach Hause holen, Orrin. Aber ich will auch, dass bei uns wieder was wächst.",
-                 en="I want to take him home, Orrin. But I want things to grow there again, too.")
+    # On the near side of the pass: close enough to be overheard, too far off to stand among Nelia's own squads.
+    road = find_open(toward(nelia, place("gate"), 13), max_r=3, reachable_from=nelia) or start
+    reveal(road, radius=6, seconds=60)
+    governor = npc("governor", look="hero.malvor", at=road, speaker="malvor")
+    escort = npc("escort", look="soldier.sword.leader", at=toward(road, place("gate"), 2), speaker="guard")
+    camera.jump_to(road)
+    say("malvor", de="Warum steht das Wetterwerk still?",
+                  en="Why have the weatherworks stopped?", look=road)
+    say("guard", de="Der Holzfäller aus Lindgrund hat das Feuer gelöscht. Hauptmann Taran ist mit ihm eben zum Thronsee aufgebrochen.",
+                 en="The woodcutter from Lindgrund put out the fire. Captain Taran just left with him for Throne Lake.")
+    say("malvor", de="Heizt den Ofen wieder an! Ohne das Werk endet der Winter. Dann brauchen die Dörfer bald mein Korn nicht mehr.",
+                  en="Light the furnace again! Without the works, winter will end. Then the villages will soon have no need of my grain.")
+    remove(governor)
+    remove(escort)
+    camera.jump_to(nelia)
+    say("orrin", de="Hast du das gehört? Der Winter kommt von diesem Werk!",
+                 en="Did you hear that? These works are causing the winter!")
+    say("nelia", de="Vater muss davon gewusst haben. Deshalb hat er das Feuer gelöscht.",
+                 en="Father must have known. That’s why he put out the fire.")
+    say("orrin", de="Vielleicht holen wir den Transport noch ein.",
+                 en="Maybe we can still catch up with them.")
+    say("nelia", de="Dann läuft das Werk wieder, bevor wir zurück sind.",
+                 en="Then they’ll have the works running again before we get back.")
+    say("orrin", de="Wenn wir jetzt bleiben, erreichen wir den Transport nicht mehr.",
+                 en="If we stay now, we’ll never catch them.")
+    say("nelia", de="Ich weiß. Aber wenn wir jetzt gehen, war alles umsonst, was er getan hat.",
+                 en="I know. But if we leave now, everything he did will have been for nothing.")
 
 
 # ---------- On the way ----------
@@ -89,15 +99,15 @@ def arrival():
 @on_enter(place("gorge"), who="army")
 def gorge_seen(who):
     if first_time("gorge") and len(ford_guards) == 2 and gone(ford_guards) == 0 and stock("gold") >= 350:
-        say("orrin", de="Nur zwei Trupps am Ausgang der Schlucht. Für 350 Taler wechselt einer davon die Seiten – glaub mir.",
-                     en="Only two squads at the end of the gorge. For 350 thalers one of them will switch sides – trust me.")
+        say("orrin", de="Zwei Trupps. Für dreihundertfünfzig Taler kämpft einer vielleicht auf unserer Seite.",
+                     en="Two squads. For three hundred and fifty thalers, one might fight on our side.")
 
 
 @on_enter(place("gate"), who="army")
 def gate_seen(who):
     if first_time("gate") and gate_tower and gate_tower.alive and len(gate_guards) == 5 and gone(gate_guards) == 0:
-        say("nelia", de="Ein Turm und fünf Trupps am Tor. Da kommen wir nur mit schweren Verlusten durch.",
-                     en="A tower and five squads at the gate. We’d lose a lot of people getting through there.")
+        say("nelia", de="Ein Turm und fünf Trupps. Frontal kommen wir da kaum durch.",
+                     en="One tower and five squads. We’ll never get through head-on.")
 
 
 if "prisonSight" in places():
@@ -107,24 +117,25 @@ if "prisonSight" in places():
             return
         reveal(place("prison"), seconds=30)
         show_objective("prisoners")
-        say("nelia", de="Da drüben halten sie Leute gefangen. Vielleicht kennt einer von ihnen meinen Vater.",
-                     en="They’re holding people prisoner over there. Maybe one of them knows my father.",
-                     look=place("prison"))
+        say("nelia", de="Dort halten sie Arbeiter fest. Vielleicht kennt jemand Vater.",
+                     en="They’re holding workers there. Maybe someone knows Father.", look=place("prison"))
 
 
 @on_objective("prisoners", "done")
 def freed(id, status):
     spawn(HUMAN, "spear1", place("prison"), count=2, soldiers=3)
     remember("prisoners")
-    say("villager", de="Du bist Nelia, stimmt’s? Dein Vater hat uns erzählt, wie du aus dem Kornlager entkommen bist.",
-                    en="You’re Nelia, aren’t you? Your father told us how you got out of the granary.")
-    say("nelia", de="Warst du dabei, als sie ihn abgeholt haben? Hat er noch was gesagt?",
-                 en="Were you there when they took him away? Did he say anything?")
-    say("villager", de="Ja. Wir sollen dir sagen, dass es ihm gut geht.",
-                    en="Yes. He told us to tell you he’s all right.")
-    say("nelia", de="Und wie geht’s ihm wirklich?",
+    say("nelia", de="Habt ihr hier einen Holzfäller aus Lindgrund gesehen?",
+                 en="Have you seen a woodcutter from Lindgrund here?")
+    say("villager", de="Ja. Bist du Nelia? Er hat uns von dir erzählt.",
+                    en="Yes. Are you Nelia? He told us about you.")
+    say("nelia", de="Wie geht es ihm?",
+                 en="How is he?")
+    say("villager", de="Er wollte, dass wir dir sagen, es geht ihm gut.",
+                    en="He wanted us to tell you he’s well.")
+    say("nelia", de="Und wirklich?",
                  en="And how is he really?")
-    say("villager", de="Auf dem Weg zum Tor mussten wir ihn stützen.",
+    say("villager", de="Wir mussten ihn auf dem Weg zum Tor stützen.",
                     en="We had to help him walk to the gate.")
 
 
@@ -132,29 +143,28 @@ def freed(id, status):
 def valley_seen(who):
     if first_time("valley") and works and works.alive:
         reveal(place("isle"), seconds=30)
-        say("nelia", de="Hörst du das Brummen? Das kommt von der Insel.",
-                     en="Hear that humming? It’s coming from the island.",
-                     look=place("isle"))
+        say("nelia", de="Hörst du das Brummen? Von der Insel.",
+                     en="Hear that humming? From the island.", look=place("isle"))
 
 
 # At the works the gate guard is called to the lake
 @on_enter(place("isle"), who="army")
 def alarm(who):
-    if not first_time("isle"):
+    if not first_time("isle") or not works or not works.alive:
         return
     attack(spawn(BANDITS, [("sword1", 2, 4), ("bow1", 1, 3)], place("gateCamp")), place("isle"))
-    say("guard", de="Alarm! Eindringlinge am Werk! Wache vom Tor, zum See!",
-                 en="Alarm! Intruders at the works! Gate guard, to the lake!")
+    say("guard", de="Eindringlinge am Werk! Wache vom Tor, zum See!",
+                 en="Intruders at the works! Gate guards, to the lake!")
 
 
 # ---------- The weatherworks falls: the thaw ----------
 
 @on_objective("works", "done")
 def works_down(id, status):
-    say("nelia", de="Orrin, das Eis knackt!",
-                 en="Orrin, the ice is cracking!")
-    say("orrin", de="Runter vom See! In einer Minute ist das hier Wasser!",
-                 en="Off the lake! In a minute this will all be water!")
+    say("nelia", de="Das Eis knackt!",
+                 en="The ice is cracking!")
+    say("orrin", de="Das Werk hält den See gefroren! Runter vom Eis!",
+                 en="The works are keeping the lake frozen! Get off the ice!")
 
 
 @on_objective("works", "done")
@@ -165,8 +175,8 @@ def cut_off(id, status):
     inland = toward(place("landing"), place("ruinsArea"), 8)
     inland = find_open(inland, max_r=5) or place("ruinsArea")
     attack(spawn(BANDITS, "spear1", inland, count=2, soldiers=3), place("landing"))
-    say("guard", de="Das Werk brennt! Fangt sie am Ufer ab, bevor sie entkommen!",
-                 en="The works is burning! Catch them at the shore before they escape!")
+    say("guard", de="Das Werk brennt! Fangt sie am Ufer ab!",
+                 en="The works are on fire! Stop them at the shore!")
 
 
 @on_objective("works", "done")
@@ -174,8 +184,8 @@ def thaw_soon(id, status):
     wait(THAW_AFTER - 15)
     for hero in heroes:
         if footing(hero) != "firm":
-            say("orrin", de="Das Eis bricht! Beeilt euch!",
-                         en="The ice is breaking up! Hurry!")
+            say("orrin", de="Beeilt euch! Das Eis bricht!",
+                         en="Hurry! The ice is breaking up!")
             return
 
 
@@ -196,14 +206,21 @@ def thaw(id, status):
     say("nelia", de="Es tropft.",
                  en="It’s dripping.")
     say("orrin", de="Was?",
-                 en="What is?")
-    say("nelia", de="Von den Bäumen. Hör mal. Es tropft.",
-                 en="The trees. Listen. They’re dripping.")
+                 en="What?")
+    say("nelia", de="Von den Bäumen. Hör mal.",
+                 en="The trees. Listen.")
+
+
+# The scenario's winter cycle must not resume if the plans take longer to find.
+@every(1800)
+def keep_summer():
+    if thawed:
+        set_weather("summer", 3600)
 
 
 @on_objective("plans", "done")
 def plans(id, status):
-    say("orrin", de="Nelia, das sind Hrimgars Baupläne! Damit könnten wir selbst den Winter rufen.",
-                 en="Nelia, these are Hrimgar’s plans! We could bring on winter ourselves.")
-    say("nelia", de="Dann kommen wir übers Eis bis zu Malvors Schloss.",
-                 en="Then we can cross the ice to Malvor’s castle.")
+    say("orrin", de="Hrimgars Baupläne. Sieh mal, hier ist eine kleinere Anlage eingezeichnet. Nur für Seen und Flüsse.",
+                 en="Hrimgar’s plans. Look, there’s a smaller plant drawn here. Just for lakes and rivers.")
+    say("nelia", de="Heb sie auf. Wenn Vater auf der Schlossinsel ist, brauchen wir vielleicht einen Weg übers Wasser.",
+                 en="Keep them. If Father’s on the castle island, we might need a way across the water.")

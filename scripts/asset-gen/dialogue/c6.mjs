@@ -1,126 +1,143 @@
-// Direction for dialogue.mjs. New take IDs keep previous recordings separate.
+// Dialogue revision 3. Use a fresh take for each scene, including the alternative paths.
 export default {
   mission: 'c6',
   scenes: [
-    { id: 'v3-arrival', lines: [
-      ['malvor', 'Vier Zacken, Nelia. Bring sie mir, und dein Vater kann heim.', 'calm, assured'],
-      ['nelia', 'Ich hol ihn selbst. Und die fünfte Zacke gleich mit.', 'direct, sincere'],
-      ['orrin', 'Und wenn wir den See zufrieren lassen, Taran? Kann Malvor uns dann noch aufhalten?', 'considering a plan'],
-      ['taran', 'Ja. Siehst du das Kraftwerk auf der kleinen Insel? Damit kann er uns das Eis unter den Füßen wegtauen.', 'restrained, military'],
-      ['orrin', 'Kommen wir mit unseren Bögen so weit?', 'checking the distance'],
-      ['taran', 'Ja, wenn wir die Schützen direkt ans Ufer stellen.', 'restrained, military'],
+    { id: 'rev3-offer', lines: [
+      ['malvor', 'Vier Zacken, Nelia. Bring sie mir, und dein Vater darf heim.', 'controlled'],
+      ['nelia', 'Ich hole ihn selbst. Und die fünfte Zacke gleich mit.', 'direct'],
+      ['taran', 'Der Zugang zum Schloss ist befestigt. Über den See könnten wir die Wachen umgehen.', 'steady'],
+      ['orrin', 'Auf Hrimgars Plänen war eine kleinere Anlage eingezeichnet. Wenn wir Gelehrte finden, die sie bauen können, lässt sich der See gefrieren.', 'conversational'],
+      ['taran', 'Aber seht ihr die Anlage auf der kleinen Insel? Ich kenne sie aus dem Dienst am Schloss. Damit kann Malvor das Eis wieder auftauen.', 'steady'],
+      ['orrin', 'Reichen unsere Bögen bis dorthin?', 'conversational'],
+      ['taran', 'Wenn wir die Schützen direkt ans Ufer stellen.', 'steady'],
     ] },
-    { id: 'v2-scholars', lines: [
-      ['scholar', 'Wir haben Hrimgars Pläne ergänzt. Ihr könnt mit dem Bau beginnen.', 'assured'],
+    { id: 'rev3-scholars', lines: [
+      ['scholar', 'Wir haben Hrimgars Pläne ergänzt. Die kleine Anlage reicht für den See. Ihr könnt mit dem Bau beginnen.', 'matter-of-fact'],
     ] },
-    { id: 'v2-army', lines: [
-      ['taran', 'Acht Trupps. Das reicht, um den Holzplatz zu halten.', 'restrained, military'],
+    { id: 'rev3-army', lines: [
+      ['taran', 'Acht Trupps. Damit können wir den Holzplatz halten.', 'steady'],
     ] },
-    { id: 'v2-from-lindgrund', lines: [
-      ['elderNeighbor', 'Nelia, aus dem Nachbardorf von Lindgrund kommen drei Helfer mit Holz für euch.', 'warm, dignified'],
+    { id: 'rev3-lindgrund', lines: [
+      ['elderNeighbor', 'Drei Helfer aus unserem Dorf. Wir haben Holz für euch mitgebracht.', 'warm'],
     ] },
-    { id: 'v2-from-the-market-1', lines: [
-      ['merchant', 'Orrin, du hast Wort gehalten und den Lehm geliefert. Dafür hab ich euch bei den Gelehrten einen besseren Preis ausgehandelt.', 'businesslike'],
+    { id: 'rev3-clay-paid', lines: [
+      ['merchant', 'Orrin, du hast geliefert. Dafür habe ich euch bei den Gelehrten einen besseren Preis ausgehandelt.', 'brisk'],
     ] },
-    { id: 'v2-from-the-market-2', lines: [
-      ['merchant', 'Achthundert Lehm, Orrin. Ich warte noch. Bei den Gelehrten zahlst du voll.', 'gruff, impatient'],
+    { id: 'rev3-clay-due', lines: [
+      ['merchant', 'Achthundert Lehm, Orrin. Ich warte noch. Bei den Gelehrten zahlst du voll.', 'brisk'],
     ] },
-    { id: 'v2-from-the-river-woods-1', lines: [
-      ['bandit', 'Orrin, du hast uns damals einen guten Preis gezahlt. Heute kämpfen zwei meiner Trupps für dich.', 'gruff'],
+    { id: 'rev3-purchase', lines: [
+      ['bandit', 'Ihr habt damals ehrlich bezahlt. Heute kämpfen zwei meiner Trupps für euch.', 'gruff'],
     ] },
-    { id: 'v2-from-the-river-woods-2', lines: [
-      ['taran', 'Im Flusswald gibt es Räuber. Die könnten helfen.', 'flat'],
-      ['nelia', 'Wir haben ihr Lager gestürmt. Von denen kommt keiner mehr.', 'direct, sincere'],
+    { id: 'rev3-assault', lines: [
+      ['taran', 'Im Flusswald gibt es Räuber. Vielleicht könnten sie helfen.', 'steady'],
+      ['nelia', 'Wir haben ihr Lager gestürmt. Von denen kommt keiner.', 'direct'],
     ] },
-    { id: 'v2-from-the-valley', lines: [
-      ['villager', 'Ihr habt uns am Wetterwerk befreit. Jetzt helfen wir euch, den Holzfäller rauszuholen.', 'relieved'],
+    { id: 'rev3-prisoners', lines: [
+      ['villager', 'Ihr habt uns am Wetterwerk befreit. Jetzt helfen wir euch, den Holzfäller herauszuholen.', 'plainly'],
     ] },
-    { id: 'v2-from-eisenhain-1', lines: [
-      ['villager', 'Ihr habt uns in Eisenhain aufgenommen. Wir haben euch Eisen mitgebracht.', 'relieved'],
+    { id: 'rev3-refugees', lines: [
+      ['villager', 'Ihr habt uns in Eisenhain aufgenommen. Wir bringen euch Eisen.', 'plainly'],
     ] },
-    { id: 'v2-from-eisenhain-2', lines: [
-      ['taran', 'Die Söldner aus Eisenhain sind da. Sie wollen vierhundert Taler.', 'flat'],
+    { id: 'rev3-mercenaries', lines: [
+      ['taran', 'Die Söldner aus Eisenhain sind da. Sie wollen vierhundert Taler.', 'steady'],
     ] },
-    { id: 'v2-from-eisenhain-3', lines: [
-      ['miner', 'Aus Eisenhain kommt Schwefel für eure Kanonen.', 'plainspoken'],
+    { id: 'rev3-sulphur', lines: [
+      ['miner', 'Schwefel aus Eisenhain. Für eure Kanonen.', 'resolute'],
     ] },
-    { id: 'v2-from-morvale-1', lines: [
-      ['elderErlenhof', 'Beide Höfe in Moorbrook stehen noch. Die Speerträger können euch am See helfen.', 'warm, dignified'],
+    { id: 'rev3-moorbrook', lines: [
+      ['elderErlenhof', 'Beide Höfe stehen noch. Die Speerträger aus Moorbrook kommen euch zu Hilfe.', 'measured'],
     ] },
-    { id: 'v2-from-morvale-2', lines: [
-      ['elderErlenhof', 'Von Moorbrook kommt keiner, Nelia. Die bauen noch auf.', 'old woman, serious'],
+    { id: 'rev3-rebuild', lines: [
+      ['elderErlenhof', 'Aus Moorbrook kommt niemand. Sie bauen ihre Höfe wieder auf.', 'measured'],
     ] },
-    { id: 'v2-lake-frozen-1', lines: [
-      ['taran', 'Der See trägt. Aber sein Kraftwerk steht noch. Ist es voll, taut er, sobald wir auf dem Eis sind.', 'flat, focused'],
-      ['nelia', 'Dann nehmen wir das Kraftwerk vom Ufer aus unter Beschuss.', 'direct, sincere'],
+    { id: 'rev3-chopping', lines: [
+      ['nelia', 'Hörst du das? Am Schloss hackt jemand Holz.', 'listening closely'],
+      ['taran', 'Dort habe ich deinen Vater hingebracht.', 'listening closely'],
     ] },
-    { id: 'v2-lake-frozen-2', lines: [
-      ['taran', 'Der See trägt. Sein Kraftwerk ist Schutt. Los.', 'flat, resolute'],
+    { id: 'rev3-ice-danger', lines: [
+      ['taran', 'Der See trägt. Aber Malvors Anlage steht noch. Sobald sie geladen ist, kann er das Eis auftauen.', 'steady'],
+      ['nelia', 'Dann nehmen wir sie vom Ufer aus unter Beschuss.', 'direct'],
     ] },
-    { id: 'v2-landing', lines: [
-      ['malvor', 'Die Reserve. Alle. Zum Holzplatz.', 'cold, clipped orders'],
+    { id: 'rev3-ice-safe', lines: [
+      ['taran', 'Der See trägt. Seine Anlage ist zerstört. Los! Bleibt auf der dicken Eisfläche.', 'steady'],
     ] },
-    { id: 'v2-orrin-falls', lines: [
-      ['orrin', 'Nelia! Das Eis gibt nach!', 'suddenly frightened'],
-      ['taran', 'Der Händler ist eingebrochen! Da hinten!', 'shouting, alarmed'],
-      ['nelia', 'Helft ihm! Er kann sich nicht mehr halten!', 'desperate, shouting'],
+    { id: 'rev3-landing', lines: [
+      ['malvor', 'Die Reserve! Alle zum Holzplatz!', 'commanding'],
     ] },
-    { id: 'v2-orrin-in-the-water', lines: [
-      ['taran', 'Er ist weg.', 'low, shaken'],
-      ['nelia', 'Orrin? Hörst du mich noch?', 'calling out, in shock'],
+    { id: 'rev3-crossing', lines: [
+      ['orrin', 'Geht schon vor! Ich zeige den Nachzüglern den Weg. Hier am Rand ist das Eis dünner.', 'calling out'],
     ] },
-    { id: 'v3-save-orrin', lines: [
-      ['orrin', 'Wo ist Nelia?', 'weak, shivering'],
-      ['taran', 'Sie ist hier am See. Bleib wach, Orrin. Hörst du mich?', 'firmly, keeping him conscious'],
+    { id: 'rev3-break', lines: [
+      ['orrin', 'Nelia! Das Eis gibt nach!', 'alarmed'],
+      ['taran', 'Orrin ist eingebrochen! Da hinten!', 'alarmed'],
+      ['nelia', 'Helft ihm! Er kann sich nicht halten!', 'alarmed'],
     ] },
-    { id: 'v4-father-taran', lines: [
-      ['father', 'Wohin bringt Ihr mich diesmal, Hauptmann?', 'weary, wary of the captain'],
-      ['taran', 'Nach Hause. Ich bin mit Eurer Tochter hier.', 'gently, reassuring'],
-      ['father', 'Mit Nelia? Wo ist sie denn?', 'surprised, suddenly hopeful'],
+    { id: 'rev3-loss', lines: [
+      ['taran', 'Er ist weg.', 'in shock'],
+      ['nelia', 'Orrin? Orrin!', 'in shock'],
     ] },
-    { id: 'v4-father-talk-1', lines: [
-      ['father', 'Ist Nelia bei Euch? Könnt Ihr sie zu mir bringen?', 'eager, hopeful'],
+    { id: 'rev3-rescue', lines: [
+      ['orrin', 'Wo ist Nelia?', 'conversational'],
+      ['taran', 'Hier am See. Bleib wach, Orrin!', 'steady'],
     ] },
-    { id: 'v3-father-talk-2', lines: [
-      ['nelia', 'Papa.', 'whispers, choked up'],
-      ['father', 'Da bist du ja. Hast du gegessen?', 'warm, casual, as if nothing happened'],
-      ['nelia', 'Ja, Papa. Und du?', 'direct, sincere'],
+    { id: 'rev3-taran', lines: [
+      ['father', 'Wohin bringt Ihr mich diesmal, Hauptmann?', 'gently'],
+      ['taran', 'Nach Hause. Eure Tochter ist hier.', 'steady'],
+      ['father', 'Nelia? Wo ist sie?', 'gently'],
     ] },
-    { id: 'v3-father-talk-3', lines: [
-      ['father', 'Ja, mach dir keine Sorgen um mich.', 'weary, warm'],
+    { id: 'rev3-visitor', lines: [
+      ['father', 'Ist Nelia bei Euch? Bringt mich bitte zu ihr.', 'gently'],
     ] },
-    { id: 'v3-father-talk-4', lines: [
-      ['father', 'Ein bisschen Brei. Ich war heute früh im Speicher. Da sind noch drei Säcke Korn, für die ganze Insel.', 'weary, warm'],
-      ['guard', 'Drei? Mir allein hat Malvor vier versprochen!', 'shocked, angry'],
-      ['father', 'Dann geh und schau nach. Der Speicher ist offen.', 'weary, warm'],
-      ['guard', 'Männer, wir lassen uns nicht länger hinhalten. Zum Schloss!', 'shouting an order'],
+    { id: 'rev3-reunion', lines: [
+      ['nelia', 'Papa.', 'tenderly'],
+      ['father', 'Da bist du ja. Hast du gegessen?', 'tenderly'],
+      ['nelia', 'Ja, Papa. Und du?', 'tenderly'],
     ] },
-    { id: 'v3-father-talk-5', lines: [
-      ['father', 'Hast du das Gold unter der Linde gefunden?', 'weary, warm'],
-      ['nelia', 'Ja. Papa, wusstest du, dass es ein Stück von der Königskrone war?', 'direct, sincere'],
-      ['father', 'Von der Krone? Ich hab’s nach dem Sturz im Schutt unter dem Turm gefunden. Ich dachte, du könntest dir ein Haus davon kaufen.', 'weary, warm'],
+    { id: 'rev3-fallen', lines: [
+      ['father', 'Ja. Mach dir keine Sorgen um mich.', 'gently'],
     ] },
-    { id: 'v2-malvor-thaws', lines: [
-      ['malvor', 'Tauwetter!', 'commanding, triumphant'],
-      ['taran', 'Jetzt muss Malvor wieder laden. Friert den See ein, sobald unser Kraftwerk bereit ist!', 'restrained, military'],
+    { id: 'rev3-granary', lines: [
+      ['father', 'Ein bisschen Brei. Heute früh waren nur noch drei Säcke im Speicher. Für die ganze Insel.', 'gently'],
+      ['guard', 'Drei Säcke? Uns hat Malvor Vorräte für Wochen versprochen!', 'alert'],
+      ['father', 'Geh und sieh selbst. Der Speicher ist offen.', 'gently'],
+      ['guard', 'Männer! Prüft den Speicher! Wir müssen wissen, ob das stimmt.', 'alert'],
     ] },
-    { id: 'v2-plant-destroyed', lines: [
-      ['taran', 'Das Kraftwerk ist zerstört! Jetzt kann Malvor den See nicht mehr auftauen.', 'restrained, military'],
+    { id: 'rev3-gold', lines: [
+      ['father', 'Hast du das Gold gefunden?', 'gently'],
+      ['nelia', 'Ja. Wusstest du, dass es ein Stück von Edrians Krone war?', 'gently'],
+      ['father', 'Nein. Ich fand es damals in den Trümmern der königlichen Kutsche. Ich dachte, du könntest dir davon ein Haus kaufen.', 'gently'],
     ] },
-    { id: 'v2-raids', lines: [
-      ['malvor', 'Schickt die Garde über Land. Noch sind das da unten wenige.', 'cold, commanding'],
+    { id: 'rev3-thaw', lines: [
+      ['malvor', 'Tauwetter!', 'controlled'],
+      ['taran', 'Seine Anlage muss wieder laden. Friert den See ein, sobald unsere bereit ist!', 'steady'],
     ] },
-    { id: 'v2-castle-hurt', lines: [
-      ['malvor', 'Ich habe vierhundert Leute durch fünf Winter gebracht! Ich kenne jeden mit Namen!', 'shouting, desperate, proud'],
-      ['nelia', 'Du hast die Winter gemacht.', 'quietly, furious'],
+    { id: 'rev3-plant', lines: [
+      ['taran', 'Die Anlage ist zerstört! Er kann den See nicht mehr auftauen.', 'steady'],
     ] },
-    { id: 'v2-castle-fallen', lines: [
-      ['malvor', 'Hier hast du die fünfte Zacke. Und wie willst du jetzt all die Leute satt kriegen?', 'defeated'],
-      ['nelia', 'Die Bauern haben schon gesät, Malvor. Diesmal lassen wir den Sommer kommen.', 'quiet confidence'],
+    { id: 'rev3-guard', lines: [
+      ['malvor', 'Schickt die Garde über den Landweg! Haltet sie vom Schloss fern!', 'controlled'],
     ] },
-    { id: 'v4-chopping', lines: [
-      ['nelia', 'Hörst du das? Da drüben am Schloss hackt jemand Holz.', 'direct, sincere'],
-      ['taran', 'Das könnte dein Vater sein. Genau da hab ich ihn hingebracht.', 'quietly, looking across the lake'],
+    { id: 'rev3-confession', lines: [
+      ['malvor', 'Fünf Winter lang habe ich dieses Land zusammengehalten!', 'controlled'],
+      ['nelia', 'Du hast den Winter gemacht.', 'direct'],
+      ['malvor', 'Edrian ließ die Menschen hungern. Die reichen Städte behielten ihr Korn. Er hätte nie etwas geändert.', 'controlled'],
+      ['nelia', 'Deshalb hast du das Wetterwerk in Gang gesetzt?', 'direct'],
+      ['malvor', 'Seine Kutsche sollte den Pass nie erreichen. Danach hätte das Land mir folgen müssen. Ein Winter hätte genügt, wenn sie nicht alle so stur gewesen wären.', 'controlled'],
+      ['nelia', 'Fünf Jahre, Malvor. Und du gibst immer noch den anderen die Schuld.', 'direct'],
+    ] },
+    { id: 'rev3-shard', lines: [
+      ['nelia', 'Deine Verteidigung ist durchbrochen. Gib mir die Zacke.', 'direct'],
+      ['malvor', 'Hier. Nimm sie. Glaubst du, die Krone macht die Speicher voll?', 'controlled'],
+      ['nelia', 'Nein. Was noch da ist, müssen wir gemeinsam verteilen. Und aus dem Süden brauchen wir Korn, bis die Felder wieder tragen.', 'direct'],
+      ['malvor', 'Sie werden sich wieder streiten. Genau wie damals.', 'controlled'],
+      ['nelia', 'Dann müssen wir miteinander reden. Nicht den nächsten Winter herbeirufen.', 'direct'],
+    ] },
+    { id: 'rev3-epilogue', lines: [
+      ['elderErlenhof', 'Die Krone ist wieder ganz. Die Dörfer und Städte haben dich anerkannt, Nelia.', 'quiet confidence'],
+      ['nelia', 'Dann sorgen wir dafür, dass alle bis zur Ernte genug zu essen haben.', 'quiet confidence'],
+      ['father', 'Und danach?', 'quiet confidence'],
+      ['nelia', 'Danach lassen wir den Sommer kommen.', 'quiet confidence'],
     ] },
   ],
 };

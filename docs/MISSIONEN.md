@@ -64,7 +64,7 @@ und greifen an, sobald Feinde näher als `r` + 3 Kacheln kommen, danach kehren s
 Gebäude bekommen sie mit `place_building("moorbrook", …)`, Freundschaft mit `set_diplomacy()`.
 
 Weitere Felder: `available` (schrittweise Freischaltung, unten), `shafts` (Grubenplätze nur für diese Rohstoffe),
-`landmarks` (Wahrzeichen, nur Darstellung: Grundmauern eines Gebäudes an einem Ort), `weatherCycle` (Wetterfolge in
+`landmarks` (Wahrzeichen, nur Darstellung: Grundmauern eines Gebäudes oder Orrins Karren, `model: "cartBroken"` mit gebrochenem Rad (Kapitel 1) oder `"cart"` heil (Kapitel 5), an einem Ort), `weatherCycle` (Wetterfolge in
 Takten), `world.fog`/`world.vision`, `noDefeat` (Tutorial), Texte `briefing`, `victoryText`, `debrief`,
 `defeatTexts` und `debriefs` je Grund. Alle sichtbaren Texte sind zweisprachig `{ de, en }`, im Code `de=`/`en=`.
 
@@ -209,17 +209,20 @@ kein Nebel, `noDefeat`, kein Sieg. Zweck: Darstellung und Simulation unter Last 
 Komponenten in `src/ui/mission/`: `CampaignMenu`, `MissionHud` (Coach, Ziele, Angebote, Dialog, Zeiger),
 `MissionResult`.
 
-**Dialoge** (`DialogBox.vue`): eine Mitteilung nach der anderen. Weiter geht es erst, wenn die Anzeigezeit um ist
-(Skript: so lange, wie die Simulation wartet; sonst Lesezeit, mit Aufnahme mindestens 2,5 s) **und** die Aufnahme
-zu Ende gesprochen ist (plus 0,45 s Pause) – so fällt kein Sprecher dem anderen ins Wort. ✕ beendet den Satz,
-„Gespräch überspringen“ alle wartenden Sätze. Vor dem ersten Satz
+**Dialoge** (`DialogBox.vue`): ein Fenster für das ganze Gespräch, nur Bild, Name und Text wechseln – ohne Einblendung und
+ohne Geräusch. Eine Zeile dauert genau so lange wie ihre Aufnahme; dann meldet das Fenster sie als gehört (`endLine`),
+und das Skript macht sofort weiter. Ohne Stimme gilt die Zeit des Skripts bzw. die Lesezeit. Tippen auf das Fenster
+springt zur nächsten Zeile, ✕ beendet das Gespräch. Folgt nichts mehr, schließt es nach 0,9 s. Vor dem ersten Satz
 wartet der Dialog auf den Index der Aufnahmen. Solange eine Stimme spricht, sinken Musik (auf 22 %) und Umgebung
 (55 %) und kommen danach weich zurück (`AudioEngine.duck`). Die Aufnahmen gehören zum Text (Index
 `sprecher|sprache|text`), darum bleiben Dialogzeilen beim Umbau wortgleich; ein Test prüft, dass jede `say()`-Zeile
 aller Kapitel vertont ist (außer den Hinweisen für den falschen Helden).
 **Dialogkamera** (`Engine.dialogFocus`, Einstellung „Kamera bei Dialogen“): Spricht eine sichtbare Figur (Held
 oder Gesprächsfigur), fährt die Kamera in 1,1 s auf Abstand 8 an sie heran (Nahansicht mit flachem Blick); nach
-dem letzten Satz fährt sie zurück. Bewegt der Spieler die Kamera selbst, bleibt sie dort.
+dem letzten Satz fährt sie zurück. Bewegt der Spieler die Kamera selbst, bleibt sie dort. Auch andere Figuren zählen als
+Hindernis; möglichst sind Sprecher und Gesprächspartner frei zu sehen. Wird der Sprecher später verdeckt, schaut die
+Kamera neu (alle 0,7 s geprüft). Gibt es rundum keine freie Sicht, etwa mitten im Wald, nimmt sie die am wenigsten
+verdeckte Richtung, und die Bäume vor dem Sprecher werden durchscheinend (`peek.js`).
 
 **Wald in Programmier-Missionen** (`Renderer.puzzleMap`, `src/render/peek.js`): Auf den kleinen Lernkarten (unter 48
 Kacheln) werden Bäume halb so groß und Büsche gar nicht gezeichnet, damit jeder Baum nur seine Kachel verdeckt und die Wege

@@ -1,59 +1,62 @@
-// Direction for dialogue.mjs. New take IDs keep previous recordings separate.
+// Dialogue revision 3. Use a fresh take for each scene, including the alternative paths.
 export default {
   mission: 'c4',
   scenes: [
-    { id: 'v3-arrival', lines: [
-      ['narrator', 'Seit der Schnee geschmolzen war, konnten die Bauern wieder säen. Doch in Eisenhain ließ Hauptmann Taran kein Korn durch die Tore, solange die Bergleute ihm die dritte Zacke verweigerten.', 'warm, measured storyteller'],
-      ['nelia', 'Taran ist hier? Wo hat er denn meinen Vater gelassen?', 'startled, worried'],
-      ['orrin', 'Das wird er uns wohl selbst sagen müssen.', 'quietly, determined'],
+    { id: 'rev3-town', lines: [
+      ['orrin', 'Die Kornhändler vor der Stadt haben mir erzählt, was los ist. Taran hält ihre Wagen auf. Er verlangt eine Kronenzacke von den Bergleuten.', 'conversational'],
+      ['nelia', 'Taran? Der Hauptmann, der Vater mitgenommen hat?', 'direct'],
+      ['orrin', 'Genau der.', 'conversational'],
+      ['nelia', 'Wenn er hier ist, hat er Vater vielleicht schon zum Schloss gebracht. Und die Leute in Eisenhain können wir nicht hungern lassen.', 'direct'],
     ] },
-    { id: 'v2-mercenaries', lines: [
-      ['orrin', 'Vier Trupps stehen bereit. Zwei davon haben Bögen.', 'easy, conversational'],
+    { id: 'rev3-mercenaries', lines: [
+      ['orrin', 'Vier Trupps stehen bereit. Zwei davon haben Bögen.', 'conversational'],
     ] },
-    { id: 'v3-refugees', lines: [
-      ['villager', 'Sind wir hier richtig bei der Prinzessin?', 'shy, exhausted'],
-      ['nelia', 'Ja, kommt rein. Könnt ihr uns beim Aufbau helfen?', 'direct, sincere'],
-      ['villager', 'Natürlich. Wir haben sogar Werkzeug und Eisen mitgebracht.', 'relieved'],
+    { id: 'rev3-refugees', lines: [
+      ['villager', 'Sind wir hier richtig bei der Prinzessin?', 'plainly'],
+      ['nelia', 'Kommt rein. Könnt ihr beim Aufbau helfen?', 'direct'],
+      ['villager', 'Ja. Werkzeug und Eisen haben wir mitgebracht.', 'plainly'],
     ] },
-    { id: 'v2-army', lines: [
-      ['miner', 'Für eure Soldaten schicken wir euch dreihundert Eisen durch den alten Stollen.', 'plainspoken'],
+    { id: 'rev3-iron', lines: [
+      ['miner', 'Wir schicken euch dreihundert Eisen durch den alten Stollen.', 'resolute'],
     ] },
-    { id: 'v4-meet-taran', lines: [
-      ['nelia', 'Hauptmann Taran! Lebt der Holzfäller aus Lindgrund noch?', 'calling out, anxious'],
-      ['taran', 'Ja. Ich hab ihn selbst zum Schloss gebracht.', 'matter-of-fact'],
-      ['taran', 'Und jetzt kehr um. Die Straße ist gesperrt.', 'firm, dismissing her'],
-      ['nelia', 'Dann lasst wenigstens die Wagen mit dem Korn durch. Die Leute da drin hungern!', 'direct, sincere'],
-      ['taran', 'Sobald sie mir die Zacke geben. So lautet mein Befehl.', 'restrained, military'],
-      ['nelia', 'Und wenn sie die gar nicht haben?', 'direct, sincere'],
-      ['taran', 'Dann hilf ihnen suchen. Ohne die Zacke darf ich keinen Wagen durchlassen.', 'impatient, bound by orders'],
+    { id: 'rev3-roadblock', lines: [
+      ['nelia', 'Seid Ihr Hauptmann Taran? Ihr habt meinen Vater vom Wetterwerk weggebracht. Den Holzfäller aus Lindgrund. Lebt er noch?', 'direct'],
+      ['taran', 'Als ich ihn zum Schloss brachte, lebte er.', 'steady'],
+      ['nelia', 'Wie komme ich zum Schloss? Und warum haltet Ihr die Kornwagen auf?', 'direct'],
+      ['taran', 'An meiner Sperre kommt niemand vorbei, bis die Bergleute die Zacke herausgeben.', 'steady'],
+      ['nelia', 'Und wenn sie sich weigern?', 'direct'],
+      ['taran', 'Dann bleiben die Wagen hier.', 'steady'],
+      ['nelia', 'Wie lange wollt Ihr die Menschen noch hungern lassen?', 'direct'],
+      ['taran', 'Wenn das Land endlich geeint ist, soll damit Schluss sein. Kehrt um.', 'steady'],
     ] },
-    { id: 'v4-taran-falls', lines: [
-      ['taran', 'Rückzug!', 'restrained, military'],
+    { id: 'rev3-retreat', lines: [
+      ['taran', 'Rückzug!', 'shouting'],
     ] },
-    { id: 'v2-sorties', lines: [
-      ['taran', 'Schlagt das Lager dieser Prinzessin, bevor es wächst!', 'commanding'],
-      ['taran', 'Noch mal. Und diesmal zusammenbleiben.', 'gruff, weary'],
-      ['guard', 'Haltet die Straße, auch ohne den Hauptmann!', 'shouting an order'],
-      ['guard', 'Ein letzter Versuch! Auf ihr Lager!', 'shouting an order'],
+    { id: 'rev3-orders', lines: [
+      ['taran', 'Schlagt ihr Lager, bevor es wächst!', 'commanding'],
+      ['taran', 'Noch einmal. Bleibt zusammen!', 'commanding'],
+      ['guard', 'Haltet die Straße, auch ohne den Hauptmann!', 'commanding'],
+      ['guard', 'Ein letzter Versuch! Auf ihr Lager!', 'commanding'],
     ] },
-    { id: 'v4-news-after-siege', lines: [
-      ['narrator', 'Nach der Schlacht erfuhr Nelia von einem der Soldaten, dass ihr Vater lebend auf der Schlossinsel angekommen war.', 'quiet relief'],
+    { id: 'rev3-escort', lines: [
+      ['nelia', 'Wo ist der Holzfäller, den Taran vom Wetterwerk weggebracht hat?', 'direct'],
+      ['guard', 'Der aus Lindgrund? Der lebt. Der Hauptmann hat ihn zum Schloss gebracht.', 'alert'],
     ] },
-    { id: 'v2-siege-broken', lines: [
-      ['miner', 'Die Straße ist frei! Prinzessin, kommt zu mir in die Stadt, bitte!', 'plainspoken'],
+    { id: 'rev3-siege', lines: [
+      ['miner', 'Die Straße ist frei! Prinzessin, kommt bitte in die Stadt!', 'resolute'],
     ] },
-    { id: 'v2-miner-talk', lines: [
-      ['miner', 'Hier, die dritte Zacke. Die haben wir tief unten im Stollen versteckt.', 'plainspoken'],
-      ['nelia', 'Ihr hättet sie gegen Korn tauschen können. Warum habt Ihr das nicht getan?', 'direct, sincere'],
-      ['miner', 'Wer die Krone zusammensetzt, wird König. Soll das der Mann sein, der unsere Kinder hungern lässt?', 'plainspoken'],
+    { id: 'rev3-shard', lines: [
+      ['miner', 'Hier. Wir hatten sie tief im Stollen versteckt.', 'resolute'],
+      ['nelia', 'Ihr hättet sie gegen Korn tauschen können.', 'direct'],
+      ['miner', 'Damit Malvor König wird? Der Mann lässt unsere Kinder hungern. Nein. Bei Euch ist sie besser aufgehoben.', 'resolute'],
     ] },
-    { id: 'v2-weeds', lines: [
-      ['nelia', 'Auf dem Feld da vorn kommt was hoch.', 'surprised'],
-      ['orrin', 'Unkraut.', 'dismissive'],
-      ['nelia', 'Grünes Unkraut, Orrin.', 'quiet, full of hope'],
+    { id: 'rev3-spring', lines: [
+      ['nelia', 'Schau, da wächst etwas.', 'direct'],
+      ['orrin', 'Unkraut.', 'conversational'],
+      ['nelia', 'Grünes Unkraut, Orrin.', 'direct'],
     ] },
-    { id: 'v5-wrong-hero', lines: [
-      ['miner', 'Die Prinzessin soll selbst kommen.', 'plainspoken, wary'],
+    { id: 'rev3-visitor', lines: [
+      ['miner', 'Die Prinzessin soll selbst kommen.', 'resolute'],
     ] },
   ],
 };
