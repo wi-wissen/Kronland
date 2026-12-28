@@ -669,6 +669,9 @@ export class MissionRuntime {
     if (!prim.length) return;
     const ok = prim.every((o) => o.status === 'done' || (o.status === 'active' && this.objectiveDef(o.id).hold));
     if (!ok || !prim.some((o) => o.status === 'done')) return;
+    // An optional objective may decide the epilogue. Either outcome permits victory.
+    const pending = this.def.scenario?.victoryAfter;
+    if (pending && st.objectives.some((o) => o.id === pending && o.status === 'active')) return;
     // A conversation of the script still running (e.g. the lines after the last objective) is heard to its end
     // first – at most END_WAIT ticks
     if (this.script?.talking()) {

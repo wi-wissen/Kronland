@@ -4,6 +4,7 @@
   "id": "c6",
   "kind": "campaign",
   "end": "objectives",
+  "victoryAfter": "rescue",
   "order": 6,
   "next": null,
   "title": {

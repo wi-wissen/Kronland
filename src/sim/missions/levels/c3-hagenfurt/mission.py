@@ -66,8 +66,8 @@ camera.jump_to(place("gate"))
 
 @on_start
 def arrival():
-    say("narrator", de="Fünf Jahre lang hieß es in Kronland, mit König Edrian sei auch der Sommer gestorben. Doch der Winter kam aus dem Tal hinter Hagenfurt. Dort hatte Malvor Hrimgars altes Wetterwerk wieder in Gang gesetzt.",
-                    en="For five years the people of Kronland believed that summer had died with King Edrian. But winter came from the valley beyond Hagenfurt. That was where Malvor had set Hrimgar’s ancient weatherworks running again.")
+    say("narrator", de="In Kronland hieß es, mit König Edrian sei auch der Sommer gestorben. Dabei hatte Malvor Hrimgars altes Wetterwerk wieder in Gang gesetzt. Am Tor von Hagenfurt belauschten Nelia und Orrin den Statthalter.",
+                    en="They said summer had died with King Edrian. In fact, Malvor had set Hrimgar’s ancient weatherworks running again. At the gate of Hagenfurt, Nelia and Orrin overheard the governor.", look=place("gate"))
     say("malvor", de="Wer hat das Feuer gelöscht?",
                   en="Who put the fire out?")
     say("guard", de="Der Holzfäller aus Lindgrund, Herr. Hauptmann Taran hat ihn gleich mit zum Thronsee genommen.",
@@ -140,7 +140,7 @@ def valley_seen(who):
 # At the works the gate guard is called to the lake
 @on_enter(place("isle"), who="army")
 def alarm(who):
-    if not first_time("isle"):
+    if not first_time("isle") or not works or not works.alive:
         return
     attack(spawn(BANDITS, [("sword1", 2, 4), ("bow1", 1, 3)], place("gateCamp")), place("isle"))
     say("guard", de="Alarm! Eindringlinge am Werk! Wache vom Tor, zum See!",
@@ -199,6 +199,13 @@ def thaw(id, status):
                  en="What is?")
     say("nelia", de="Von den Bäumen. Hör mal. Es tropft.",
                  en="The trees. Listen. They’re dripping.")
+
+
+# The scenario's winter cycle must not resume if the plans take longer to find.
+@every(1800)
+def keep_summer():
+    if thawed:
+        set_weather("summer", 3600)
 
 
 @on_objective("plans", "done")

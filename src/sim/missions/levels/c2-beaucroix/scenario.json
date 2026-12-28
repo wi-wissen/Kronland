@@ -36,12 +36,6 @@
     "de": "Euer Lager ist gefallen.",
     "en": "Your camp has fallen."
   },
-  "defeatTexts": {
-    "hq": {
-      "de": "Euer Lager ist gefallen. Beaucroix bleibt in Malvors Hand.",
-      "en": "Your camp has fallen. Beaucroix stays in Malvor’s hands."
-    }
-  },
   "world": {
     "base": "generate",
     "seed": 2202,

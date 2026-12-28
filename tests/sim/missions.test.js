@@ -398,11 +398,15 @@ describe('Campaign', () => {
     const nb = sim.mission.playerOf('neighbors');
     expect(sim.relation(0, nb)).toBe('neutral');
     meetOrrin(sim);
-    // root reached → conversation figure stands
+    // Orrin can ask for hands and wood once Nelia has asked for help with the beams.
     const r = ref(sim, 'oldRoot');
     const nelia = heroOf(sim, 'nelia');
     nelia.px = r.x * 1000 + 500; nelia.py = r.y * 1000 + 500;
-    until(sim, () => st.npcs.elder, 50);
+    expect(until(sim, () => objective(sim, 'root').status === 'done', 50)).toBe(true);
+    expect(st.npcs.elder).toBeUndefined();
+    expect(objective(sim, 'neighbors').status).toBe('hidden');
+    expect(until(sim, () => st.npcs.elder, 1500)).toBe(true);
+    expect(objective(sim, 'wood').status).toBe('active');
     const elder = sim.entities.get(st.npcs.elder.entity);
     expect(elder.talk).toBe(true);
     expect(elder.owner).toBe(nb);
@@ -414,7 +418,7 @@ describe('Campaign', () => {
     // Nelia: wrong hero, only a hint of the elder
     nelia.px = elder.px; nelia.py = elder.py + 800; nelia.path = [];
     talkTo(sim, [nelia.id], 'elder');
-    until(sim, () => st.messages.some((m) => m.speaker === 'elder'), 3000); // after the find conversation
+    expect(until(sim, () => st.messages.some((m) => m.speaker === 'elderNeighbor'), 3000)).toBe(true);
     expect(st.messages.at(-1).text.de).toMatch(/Schick mir den Händler/);
     expect(st.npcs.elder.state).toBe('open');
     expect(sim.relation(0, nb)).toBe('neutral');
@@ -450,10 +454,28 @@ describe('Campaign', () => {
     expect(st.messages.at(-1).text.de).toMatch(/Ich warte auf Orrin/);
     expect(st.tributes.clay).toBeUndefined();
     talkTo(sim, [orrin.id], 'merchant');
-    until(sim, () => st.tributes.clay === 'open', 300);
+    until(sim, () => st.tributes.clay === 'open', 1000);
     expect(st.tributes.clay).toBe('open');
+    expect(st.messages.some((m) => m.text.de.startsWith('Abgemacht.'))).toBe(true);
     sim.players[0].stock.clay = 1000;
-    act(sim, { type: 'mission', action: 'tribute', id: 'clay' });
+    sim.players[0].stock.gold = 2000;
+    // Both buttons can be pressed on the same tick. The first choice excludes the other immediately.
+    const buy = { player: 0, type: 'mission', action: 'tribute', id: 'buyShard' };
+    const deliver = { ...buy, id: 'clay' };
+    const checkpoint = JSON.stringify(saveGame(sim));
+    const storm = loadGame(JSON.parse(checkpoint));
+    takeOut(storm, refIds(storm, 'robber_guards'));
+    storm.step([deliver]);
+    expect(storm.players[0].stock.clay).toBe(1000);
+    expect(storm.mission.state.deeds).not.toContain('clay');
+    expect(objective(storm, 'clay').status).toBe('failed');
+    const full = loadGame(JSON.parse(checkpoint));
+    full.step([buy, deliver]);
+    expect(full.mission.state.tributes).toMatchObject({ clay: 'closed', buyShard: 'paid' });
+    expect(full.players[0].stock.clay).toBe(1000);
+    expect(objective(full, 'clay').status).toBe('failed');
+    sim.step([deliver, buy]);
+    expect(sim.players[0].stock.gold).toBe(2000);
     expect(st.tributes).toMatchObject({ clay: 'paid', buyShard: 'closed', buyShardCheap: 'open' });
     sim.players[0].stock.gold = 2000; sim.players[0].stock.wood = 2000;
     act(sim, { type: 'mission', action: 'tribute', id: 'buyShardCheap' });

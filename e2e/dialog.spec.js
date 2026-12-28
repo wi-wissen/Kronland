@@ -48,18 +48,15 @@ test('Dialogues: no talking over each other, camera close to the speaker, object
   await page.waitForFunction(() => window.__voiceLog.length > 0 && window.__kronlandAudio.ctx?.state === 'running', null, { timeout: 60_000 });
   await expect.poll(() => page.evaluate(() => window.__kronlandAudio.ducked), { timeout: 5000 }).toBe(true);
 
-  // The opening narration, Nelia and Orrin run one after another, each to the end
-  await page.waitForFunction(() => window.__voiceLog.filter((x) => x.ev === 'play').length >= 5, null, { timeout: 60_000 });
+  // Nelia’s call and Orrin’s reply run one after another, each to the end
+  await page.waitForFunction(() => window.__voiceLog.filter((x) => x.ev === 'play').length >= 2, null, { timeout: 60_000 });
   const log = await page.evaluate(() => window.__voiceLog);
   const plays = log.filter((x) => x.ev === 'play');
   expect(log.filter((x) => x.ev === 'pause')).toEqual([]);
-  for (let i = 1; i < 5; i++) {
-    const end = log.find((x) => x.ev === 'ended' && x.src === plays[i - 1].src);
-    expect(end, `Line ${i} finished`).toBeTruthy();
-    expect(plays[i].t).toBeGreaterThanOrEqual(end.t);
-    // the answer follows at once, not after the time the script estimated for the text
-    if (i !== 3) expect(plays[i].t - end.t, `Pause before line ${i + 1}`).toBeLessThan(1500);
-  }
+  const end = log.find((x) => x.ev === 'ended' && x.src === plays[0].src);
+  expect(end, 'Nelia finished').toBeTruthy();
+  expect(plays[1].t).toBeGreaterThanOrEqual(end.t);
+  expect(plays[1].t - end.t, 'Pause before Orrin answers').toBeLessThan(1500);
   // no sound of its own per line; one quiet button without a count
   expect(await page.evaluate(() => window.__kronlandAudio.played.open ?? 0)).toBe(0);
   await expect(page.getByTestId('dialog').getByRole('button')).toHaveCount(1);
@@ -172,7 +169,7 @@ test('Mission 1 by direct link: every line up to the first objectives is shown a
   await page.goto(playUrl('?mission=c1&no-models'));
   await page.waitForFunction(() => window.__kronland?.sim.mission?.state.id === 'c1');
   // The first line is shown at once, its recording is held back by the browser
-  await expect(page.locator('[data-testid=dialog] [data-testid=dialog-text]')).toContainText('Als vor fünf Jahren', { timeout: 60_000 });
+  await expect(page.locator('[data-testid=dialog] [data-testid=dialog-text]')).toContainText('Hallo? Ist denn hier noch jemand?', { timeout: 60_000 });
   await page.waitForFunction(() => window.__voiceLog.some((x) => x.ev === 'blocked'), null, { timeout: 30_000 });
   const blocked = await page.evaluate(() => window.__voiceLog.find((x) => x.ev === 'blocked').src);
   expect(await page.evaluate(() => window.__voiceLog.some((x) => x.ev === 'play'))).toBe(false);
@@ -189,14 +186,15 @@ test('Mission 1 by direct link: every line up to the first objectives is shown a
     k.issue({ type: 'order', units: [nelia.id], order: 'talk', target: n.id });
   });
   // Up to the next objective (the old tree): every line of the mission gets its recording, in order
-  const lines = 12;
+  const speakers = ['nelia', 'orrin', 'orrin', 'nelia', 'orrin', 'nelia', 'orrin', 'nelia', 'orrin', 'nelia', 'orrin'];
+  const lines = speakers.length;
   await page.waitForFunction((n) => window.__voiceLog.filter((x) => x.ev === 'play').length >= n, lines, { timeout: 200_000 });
   await expect.poll(() => page.evaluate(() => window.__kronland.sim.mission.state.objectives.find((o) => o.id === 'root').status), { timeout: 30_000 }).toBe('active');
   const messages = await page.evaluate(() => window.__kronland.sim.mission.state.messages.map((m) => ({ speaker: m.speaker, de: m.text.de })));
   const { files } = JSON.parse(readFileSync(new URL('../public/audio/voice/index.json', import.meta.url), 'utf8'));
-  expect(messages.slice(0, lines).map((m) => m.speaker)).toEqual(['narrator', 'narrator', 'narrator', 'nelia', 'orrin', 'orrin', 'nelia', 'orrin', 'nelia', 'orrin', 'nelia', 'orrin']);
+  expect(messages.map((m) => m.speaker)).toEqual(speakers);
   const plays = await page.evaluate(() => window.__voiceLog.filter((x) => x.ev === 'play').map((x) => x.src));
-  messages.slice(0, lines).forEach((m, i) => {
+  messages.forEach((m, i) => {
     const file = files[`${m.speaker}|de|${m.de}`];
     expect(file, m.de).toBeTruthy();
     // the built game may add a content hash to the file name
@@ -211,9 +209,9 @@ test('Mission 1 by direct link: every line up to the first objectives is shown a
 test('Reading along: the words of a line light up with its recording', async ({ page }, info) => {
   test.setTimeout(180_000);
   const { files } = JSON.parse(readFileSync(new URL('../public/audio/voice/index.json', import.meta.url), 'utf8'));
-  const first = 'Als vor fünf Jahren mitten im Juli plötzlich der Winter hereinbrach, stürzte König Edrian vom höchsten Turm seines Schlosses in den Tod. Seine Krone zerbrach in fünf Teile, die seither verschollen sind.';
+  const first = 'Hallo? Ist denn hier noch jemand?';
   const file = 'de/reading-along.mp3', n = first.split(' ').length;
-  await page.route(/audio\/voice\/index[^/]*\.json/, (r) => r.fulfill({ json: { version: 1, files: { ...files, [`narrator|de|${first}`]: file }, words: { [file]: Array.from({ length: n }, (_, i) => i) } } }));
+  await page.route(/audio\/voice\/index[^/]*\.json/, (r) => r.fulfill({ json: { version: 1, files: { ...files, [`nelia|de|${first}`]: file }, words: { [file]: Array.from({ length: n }, (_, i) => i) } } }));
   // The test sets the position of the recording itself; it never ends
   await page.addInitScript(() => {
     window.Audio = class extends EventTarget {
@@ -227,9 +225,9 @@ test('Reading along: the words of a line light up with its recording', async ({ 
   const text = page.getByTestId('dialog-text');
   await expect(text).toHaveText(first, { timeout: 60_000 });
   await expect(text).not.toHaveClass(/spoken/); // nothing heard yet: all bright
-  await page.evaluate(() => { window.__at = 7.5; });
-  await expect(text.locator('.now')).toHaveText(first.split(' ')[7]);
-  await expect(text.locator('.said')).toHaveCount(8);
+  await page.evaluate(() => { window.__at = 3.5; });
+  await expect(text.locator('.now')).toHaveText(first.split(' ')[3]);
+  await expect(text.locator('.said')).toHaveCount(4);
   await page.waitForTimeout(400);
   await page.getByTestId('dialog').screenshot({ path: info.outputPath('reading-along.png') });
   await page.evaluate(() => { window.__at = 0; });

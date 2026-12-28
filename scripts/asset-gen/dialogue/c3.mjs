@@ -2,8 +2,10 @@
 export default {
   mission: 'c3',
   scenes: [
-    { id: 'v3-arrival', lines: [
-      ['narrator', 'Fünf Jahre lang hieß es in Kronland, mit König Edrian sei auch der Sommer gestorben. Doch der Winter kam aus dem Tal hinter Hagenfurt. Dort hatte Malvor Hrimgars altes Wetterwerk wieder in Gang gesetzt.', 'measured, telling an old tale'],
+    { id: 'v6-gate', lines: [
+      ['narrator', 'In Kronland hieß es, mit König Edrian sei auch der Sommer gestorben. Dabei hatte Malvor Hrimgars altes Wetterwerk wieder in Gang gesetzt. Am Tor von Hagenfurt belauschten Nelia und Orrin den Statthalter.', 'measured, then hushed'],
+    ] },
+    { id: 'at-the-gate', lines: [
       ['malvor', 'Wer hat das Feuer gelöscht?', 'cold fury'],
       ['guard', 'Der Holzfäller aus Lindgrund, Herr. Hauptmann Taran hat ihn gleich mit zum Thronsee genommen.', 'nervous, reporting'],
       ['malvor', 'Und worauf wartet ihr dann noch? Heizt den Ofen wieder an!', 'impatient, giving orders'],

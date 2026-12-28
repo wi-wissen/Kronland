@@ -60,6 +60,9 @@ export default {
     { id: 'v2-landing', lines: [
       ['malvor', 'Die Reserve. Alle. Zum Holzplatz.', 'cold, clipped orders'],
     ] },
+    { id: 'v6-crossing', lines: [
+      ['narrator', 'Als die Ersten die Insel erreichten, suchte Orrin für die Nachzügler einen sicheren Weg übers Eis.', 'quietly, with growing concern'],
+    ] },
     { id: 'v2-orrin-falls', lines: [
       ['orrin', 'Nelia! Das Eis gibt nach!', 'suddenly frightened'],
       ['taran', 'Der Händler ist eingebrochen! Da hinten!', 'shouting, alarmed'],

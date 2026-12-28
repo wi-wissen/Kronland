@@ -3,7 +3,7 @@
 # charge he thaws the lake as soon as our people stand on the ice – afterwards he has to recharge and wait. From the
 # bank archers and cannons hit it.
 # The turning point is played on the island: when the first of our people set foot on it, Malvor sends his reserve to
-# the wood yard, and Orrin, who ran after them, falls through the ice (whoever gets to him in time saves him). When
+# the wood yard, and Orrin, guiding the stragglers, falls through the ice (whoever gets to him in time saves him). When
 # Nelia reaches her father, Malvor's soldiers hear that his granaries are empty – and turn round.
 # What the player did in earlier missions counts here (remembered): who comes to help, and what the scholars charge.
 
@@ -143,7 +143,7 @@ def from_the_market():
 
 
 def from_the_river_woods():
-    if remembered("c2", "bought"):
+    if remembered("c2", "bought") and not remembered("c2", "stormedAfterPurchase", False):
         spawn(HUMAN, "sword1", base, count=2, soldiers=4)
         say("bandit", de="Orrin, du hast uns damals einen guten Preis gezahlt. Heute kämpfen zwei meiner Trupps für dich.",
                       en="Orrin, you paid us fairly back then. Today two of my squads will fight for you.")
@@ -212,6 +212,10 @@ def lake_frozen():
     global frozen
     wait_until(lambda: weather() == "winter")
     frozen = True
+    # Do not queue a crossing order behind a conversation if the crossing is already over by then.
+    wait_until(lambda: quiet() >= 10 or landed or weather() != "winter")
+    if landed or weather() != "winter":
+        return
     # Taran only warns of Malvor's plant while it still stands
     if plant_up():
         say("taran", de="Der See trägt. Aber sein Kraftwerk steht noch. Ist es voll, taut er, sobald wir auf dem Eis sind.",
@@ -258,20 +262,27 @@ def orrin_falls():
         if best is None or near > best:
             best = near
             make_place("crack", spot.x, spot.y, 2)
-    orrin_ice = npc("orrinIce", look="hero.orrin", at=place("crack"), speaker="orrin", in_water=True)
-    orrin_state = "ice"
-    reveal(place("crack"), radius=6, seconds=RESCUE)
-    camera.jump_to(place("crack"))
-    say("orrin", de="Nelia! Das Eis gibt nach!",
-                 en="Nelia! The ice is giving way!")
+    say("narrator", de="Als die Ersten die Insel erreichten, suchte Orrin für die Nachzügler einen sicheren Weg übers Eis.",
+                    en="As the first of them reached the island, Orrin went looking for a safe way across the ice for those still behind.", look=place("crack"))
+    # The crossing may have ended while another conversation was still playing.
+    if weather() == "winter":
+        orrin_ice = npc("orrinIce", look="hero.orrin", at=place("crack"), speaker="orrin", in_water=True)
+        orrin_state = "ice"
+        reveal(place("crack"), radius=6, seconds=RESCUE)
+        camera.jump_to(place("crack"))
+        say("orrin", de="Nelia! Das Eis gibt nach!",
+                     en="Nelia! The ice is giving way!")
     say("taran", de="Der Händler ist eingebrochen! Da hinten!",
                  en="The merchant’s gone through! Over there!")
+    if orrin_ice is None or weather() != "winter":
+        lose_orrin()
+        return
     # The clock starts when the player knows what has happened
     fell_at = time()
     show_objective("rescue")
+    called = True
     say("nelia", de="Helft ihm! Er kann sich nicht mehr halten!",
                  en="Help him! He can’t hold on!")
-    called = True
 
 
 # Tapping on him sends a hero there; whoever of ours stands next to him pulls him out (orrin_in_the_water)
@@ -282,20 +293,28 @@ def pull_out(visitor):
 
 @every(0.5)
 def orrin_in_the_water():
-    global orrin_state, orrin_ice
     if orrin_state != "ice" or not called:
         return
-    if len(figures_near(place("crack"), radius=3, side="own")) > 0:
+    if weather() != "winter":
+        lose_orrin()
+    elif len(figures_near(place("crack"), radius=3, side="own")) > 0:
         save_orrin()
-    elif time() >= fell_at + RESCUE or weather() != "winter":    # nobody came, or the ice has gone
-        orrin_state = "lost"
+    elif time() >= fell_at + RESCUE:
+        lose_orrin()
+
+
+def lose_orrin():
+    global orrin_state
+    orrin_state = "lost"
+    if orrin_ice is not None:
         remove(orrin_ice)
+    if objective_status("rescue") == "active":
         fail("rescue")
-        ending("orrinLost")
-        say("taran", de="Er ist weg.",
-                     en="He’s gone.")
-        say("nelia", de="Orrin? Hörst du mich noch?",
-                     en="Orrin? Can you hear me?")
+    ending("orrinLost")
+    say("taran", de="Er ist weg.",
+                 en="He’s gone.")
+    say("nelia", de="Orrin? Hörst du mich noch?",
+                 en="Orrin? Can you hear me?")
 
 
 def save_orrin():

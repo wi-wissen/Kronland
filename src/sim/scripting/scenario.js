@@ -39,6 +39,7 @@ export function validateScenario(s) {
   if (s.format !== SCENARIO_FORMAT) out.push(`format must be "${SCENARIO_FORMAT}"`);
   if (s.version !== SCENARIO_VERSION) out.push(`version ${s.version} is not supported`);
   if (s.end !== undefined && !END_RULES.includes(s.end)) out.push(`end must be ${END_RULES.join(' or ')}`);
+  if (s.victoryAfter !== undefined && (typeof s.victoryAfter !== 'string' || !KEY_RE.test(s.victoryAfter))) out.push('victoryAfter must be an objective id');
   if (s.reset !== undefined && typeof s.reset !== 'boolean') out.push('reset must be true or false');
   if (typeof s.id !== 'string' || !/^[\w-]+$/.test(s.id)) out.push('id missing or contains invalid characters');
   if (!Array.isArray(s.players) || !s.players.length) out.push('players missing');

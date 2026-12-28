@@ -92,9 +92,9 @@ test('Open the campaign, start mission 1, see objectives and dialogue', async ({
   await expect(page.getByTestId('objective-homes')).toHaveCount(0);
   // The dialogue fades out after a few seconds; under load it may already be gone.
   // Hence check the mission state (speaker of the first message) and, if still visible, the display.
-  await expect.poll(() => page.evaluate(() => window.__kronland.sim.mission.state.messages[0]?.speaker), SLOW).toBe('narrator');
+  await expect.poll(() => page.evaluate(() => window.__kronland.sim.mission.state.messages[0]?.speaker), SLOW).toBe('nelia');
   const speaker = page.getByTestId('dialog-speaker');
-  if (await speaker.isVisible()) await expect(speaker).toContainText(/Erzähler|Nelia/);
+  if (await speaker.isVisible()) await expect(speaker).toContainText(/Nelia|Orrin/);
   await expect(page.getByTestId('res-gold')).toHaveText('400');
   expect(errors).toEqual([]);
 });
