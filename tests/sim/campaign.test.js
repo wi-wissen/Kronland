@@ -133,6 +133,8 @@ describe('Campaign: setup and texts', () => {
     expect(until(sim, () => sim.mission.state.messages.at(-1)?.speaker === 'collector', 2000)).toBe(true);
     const messages = sim.mission.state.messages;
     expect(messages.at(-2).text.de).toContain('verteidigen könnt');
+    // their leader stands in front of Nelia for the talk
+    expect(sim.entities.has(sim.mission.state.npcs.collector.entity)).toBe(true);
     expect(objective(sim, 'farms').status).toBe('hidden');
   });
 

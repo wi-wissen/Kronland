@@ -15,6 +15,16 @@ def hauling():
     return False
 
 
+def spokesman():
+    """The newcomer who speaks for the three: whoever of the serfs is nearest to Nelia (the view shows this one)."""
+    lead = hero_of(HUMAN, "nelia")
+    best = None
+    for serf in serfs():
+        if best is None or (lead is not None and distance(serf, lead) < distance(best, lead)):
+            best = serf
+    return best or home
+
+
 # ---------- Objectives (in the order of the objectives panel) ----------
 
 objective("meet", lambda: met,
@@ -152,23 +162,23 @@ def beams(id, status):
     global promised
     show_objective("center")
     say("villager", de="Unsere Familien warten im Wald. Können wir sie holen, wenn die Häuser stehen?",
-                    en="Our families are waiting in the woods. Can we go and get them once the houses are up?")
+                    en="Our families are waiting in the woods. Can we go and get them once the houses are up?", look=spokesman())
     say("nelia", de="Natürlich. Wo kommt ihr her?",
                  en="Of course. Where have you come from?")
     say("villager", de="Wir haben in Malvors Steinbruch gearbeitet. Seit Wochen warten wir auf unseren Lohn. Die Eintreiber wollten uns nicht gehen lassen. Wir sind trotzdem gegangen.",
-                    en="We worked in Malvor’s quarry. We’ve been waiting weeks for our wages. The collectors wouldn’t let us leave. We left anyway.")
+                    en="We worked in Malvor’s quarry. We’ve been waiting weeks for our wages. The collectors wouldn’t let us leave. We left anyway.", look=spokesman())
     say("nelia", de="Mein Vater arbeitet auch für Malvor. Ein Holzfäller aus Lindgrund. Ist euch so jemand begegnet?",
                  en="My father works for Malvor too. A woodcutter from Lindgrund. Have you met anyone like that?")
     say("villager", de="Ja! Er hat von seiner Tochter Nelia erzählt. Wir waren mit den Holzfällern unterwegs nach Beaucroix.",
-                    en="Yes! He told us about his daughter Nelia. We travelled with the woodcutters to Beaucroix.")
+                    en="Yes! He told us about his daughter Nelia. We travelled with the woodcutters to Beaucroix.", look=spokesman())
     say("nelia", de="Habt ihr ihn dort zuletzt gesehen?",
                  en="Was that where you last saw him?")
     say("villager", de="Ja. Fuhrleute haben die Holzfäller übernommen. Wohin sie wollten, weiß ich nicht.",
-                    en="Yes. Some carters took the woodcutters on from there. I don’t know where they were headed.")
+                    en="Yes. Some carters took the woodcutters on from there. I don’t know where they were headed.", look=spokesman())
     say("orrin", de="Dann fragen wir auf dem Markt in Beaucroix nach ihnen.",
                  en="Then let’s ask around for them at the market in Beaucroix.")
     say("villager", de="Und wenn die Eintreiber kommen, während ihr fort seid?",
-                    en="What if the collectors come while you’re away?")
+                    en="What if the collectors come while you’re away?", look=spokesman())
     say("nelia", de="Wir lassen euch erst allein, wenn ihr euch hier verteidigen könnt.",
                  en="We’ll stay until you can defend yourselves.")
     promised = True
@@ -204,6 +214,9 @@ def payday(income, wages):
 def collectors_come():
     global collectors
     wait_until(lambda: promised and (time() >= 1500 or objective_status("farms") == "done"))
+    # Their leader comes up to Nelia; his men wait at the edge of the village and attack after the talk
+    lead = hero_of(HUMAN, "nelia") or home
+    leader = npc("collector", look="soldier.spear.leader", at=find_open(lead, min_r=2, max_r=5) or home, speaker="collector")
     say("collector", de="Drei Arbeiter aus dem Steinbruch. Sie sollen hier sein.",
                      en="Three workers from the quarry. We hear they’re here.")
     say("nelia", de="Sind sie. Sie wollen hierbleiben.",
@@ -220,6 +233,7 @@ def collectors_come():
                  en="Look at the shard of the crown she has. Do you really want to risk attacking the king’s daughter?")
     say("collector", de="Ob Prinzessin oder nicht, die Zacke nehme ich mit. Vorwärts!",
                      en="Princess or not, I’m taking that shard. Forward!")
+    remove(leader)
     collectors = spawn(BANDITS, "spear1", place("collectorFrom"), count=2, soldiers=2)
     attack(collectors, (home.x, home.y))
     show_objective("collectors")
@@ -231,13 +245,13 @@ def collectors_come():
 @on_objective("collectors", "done")
 def driven_off(id, status):
     say("villager", de="Prinzessin? Ihr habt doch selbst nach Eurem Vater gefragt.",
-                    en="Princess? But you asked us about your father yourself.")
+                    en="Princess? But you asked us about your father yourself.", look=spokesman())
     say("orrin", de="Ich dachte, die Eintreiber würden vor einer Königstochter zurückschrecken.",
                  en="I thought the collectors might think twice about taking on the king’s daughter.")
     say("nelia", de="Hat ja wunderbar funktioniert, Orrin.",
                  en="Well, that worked beautifully, Orrin.")
     say("villager", de="Die Geschichte von der Prinzessin wird sich herumsprechen. Was soll ich meinen Leuten erzählen?",
-                    en="Word about the princess will get around. What do I tell my people?")
+                    en="Word about the princess will get around. What do I tell my people?", look=spokesman())
     say("nelia", de="Dass sie nach Hause kommen können.",
                  en="That they can come home.")
     say("orrin", de="Und die Sache mit der Prinzessin?",

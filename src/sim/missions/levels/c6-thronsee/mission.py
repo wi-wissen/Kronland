@@ -19,6 +19,8 @@ orrin_state = "well"  # "well", "ice", "saved", "lost"
 called = False        # the rescue objective is open
 crossing_over = False # the last words of the rescue or loss have been heard
 reunited = False      # the father has explained the gold
+reuniting = False      # the conversation with her father has begun
+beaten = None          # Malvor as a talk figure once his castle has fallen
 last_shard = False    # Malvor has handed it over
 crowned = False       # the towns and villages have recognised Nelia
 fell_at = 0           # when he broke through (seconds)
@@ -270,13 +272,16 @@ def orrin_falls():
         if best is None or near > best:
             best = near
             make_place("crack", spot.x, spot.y, 2)
+    # He is still on his feet: the figure stands there while he waves the others past
+    reveal(place("crack"), radius=6, seconds=RESCUE)
+    guide = npc("orrinEdge", look="hero.orrin", at=place("crack"), speaker="orrin", on_ice=True)
     say("orrin", de="Geht schon vor! Ich zeige den Nachzüglern den Weg. Hier am Rand ist das Eis dünner.",
                  en="Go on ahead! I’ll show the stragglers the way. The ice is thinner here at the edge.", look=place("crack"))
+    remove(guide)
     # The crossing may have ended while another conversation was still playing.
     if weather() == "winter":
         orrin_ice = npc("orrinIce", look="hero.orrin", at=place("crack"), speaker="orrin", in_water=True)
         orrin_state = "ice"
-        reveal(place("crack"), radius=6, seconds=RESCUE)
         camera.jump_to(place("crack"))
         say("orrin", de="Nelia! Das Eis gibt nach!",
                      en="Nelia! The ice is giving way!")
@@ -329,11 +334,15 @@ def lose_orrin():
 def save_orrin():
     global orrin_state, crossing_over
     orrin_state = "saved"
+    # Pulled out, he sits on firm ice next to whoever helped him; afterwards he is carried to safety
+    helpers_near = figures_near(place("crack"), radius=3, side="own")
     remove(orrin_ice)
+    dry = npc("orrinDry", look="hero.orrin", at=helpers_near[0] if helpers_near else place("crack"), speaker="orrin", on_ice=True)
     say("orrin", de="Wo ist Nelia?",
                  en="Where’s Nelia?")
     say("taran", de="Hier am See. Bleib wach, Orrin!",
                  en="Here at the lake. Stay awake, Orrin!")
+    remove(dry)
     crossing_over = True
 
 
@@ -341,9 +350,12 @@ def save_orrin():
 
 @on_talk("father")
 def father_talk(visitor):
-    global reunited
+    global reunited, reuniting
     # A visitor can reach the yard while Orrin is still calling for help.
     wait_until(lambda: crossing_over)
+    # Several taps while he waited: the conversation takes place once
+    if reuniting:
+        return
     if visitor.name == "taran":
         say("father", de="Wohin bringt Ihr mich diesmal, Hauptmann?",
                       en="Where are you taking me this time, Captain?")
@@ -356,7 +368,9 @@ def father_talk(visitor):
         say("father", de="Ist Nelia bei Euch? Bringt mich bitte zu ihr.",
                       en="Is Nelia with you? Please take me to her.")
         return
+    reuniting = True
     father.stop_talking()
+    guard = npc("yardGuard", look="soldier.sword.leader", at=find_open(father, min_r=2, max_r=4) or father, speaker="guard") if hq(ENEMY) is not None else None
     say("nelia", de="Papa.",
                  en="Dad.")
     say("father", de="Da bist du ja. Hast du gegessen?",
@@ -375,6 +389,9 @@ def father_talk(visitor):
                       en="Go and see for yourself. The granary’s open.")
         say("guard", de="Männer! Prüft den Speicher! Wir müssen wissen, ob das stimmt.",
                      en="Men! Check the granary! We need to know if it’s true.")
+        if guard is not None:
+            remove(guard)
+            guard = None
     say("father", de="Hast du das Gold gefunden?",
                   en="Did you find the gold?")
     say("nelia", de="Ja. Wusstest du, dass es ein Stück von Edrians Krone war?",
@@ -382,6 +399,8 @@ def father_talk(visitor):
     say("father", de="Nein. Ich fand es damals in den Trümmern der königlichen Kutsche. Ich dachte, du könntest dir davon ein Haus kaufen.",
                   en="No. I found it in the wreckage of the royal carriage back then. I thought it might buy you a house.")
     # Give the guards time to check the granary while Nelia and her father talk.
+    if guard is not None:
+        remove(guard)
     turn()
     reunited = True
 
@@ -470,6 +489,15 @@ def chopping():
                  en="That’s where I took your father.", look=place("woodYard"))
 
 
+# With his castle Malvor's hero is gone: a figure is brought before Nelia, wherever she is, for the end of the conversation
+@every(0.5)
+def malvor_before_nelia():
+    global beaten
+    if beaten is None and crossing_over and not last_shard and hq(ENEMY) is None and hero_of(ENEMY, "malvor") is None:
+        lead = hero_of(HUMAN, "nelia") or place("woodYard")
+        beaten = npc("malvorBeaten", look="hero.malvor", at=find_open(lead, min_r=2, max_r=5) or place("woodYard"), speaker="malvor")
+
+
 # The castle can fall in one hit. Keep the confession and handover in one conversation in either case.
 @on_start
 def last_stand():
@@ -488,7 +516,7 @@ def last_stand():
     say("nelia", de="Fünf Jahre, Malvor. Und du gibst immer noch den anderen die Schuld.",
                  en="Five years, Malvor. And you’re still blaming everyone else.")
     wait_until(lambda: hq(ENEMY) is None)
-    say("nelia", de="Eure Verteidigung ist durchbrochen. Gebt mir die Zacke.",
+    say("nelia", de="Deine Verteidigung ist durchbrochen. Gib mir die Zacke.",
                  en="We’ve broken through your defences. Give me the shard.")
     say("malvor", de="Hier. Nimm sie. Glaubst du, die Krone macht die Speicher voll?",
                   en="Here. Take it. Do you think the crown will fill the granaries?")

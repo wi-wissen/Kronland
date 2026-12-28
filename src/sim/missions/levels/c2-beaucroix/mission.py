@@ -135,7 +135,7 @@ def first_trade(give, take, amount):
         say("nelia", de="Ihr seid den Soldaten am Flusswald gefolgt. Wohin haben sie die Holzfäller gebracht?",
                      en="You followed the soldiers at the river woods. Where did they take the woodcutters?")
         say("bandit", de="Nach Hagenfurt. Hinter der Schlucht steht ein altes Werk. Dorthin bringen sie Wagen voller Brennholz.",
-                      en="To Hagenfurt. There’s an old works beyond the gorge. They take cartloads of firewood there.", look=place("robbers"))
+                      en="To Hagenfurt. There’s an old works beyond the gorge. They take cartloads of firewood there.")
         say("nelia", de="Dann müssen wir nach Hagenfurt.",
                      en="Then we have to go to Hagenfurt.")
         remove(captain)
@@ -195,9 +195,11 @@ def clay_paid(id):
 # ---------- The second shard: bought or stormed ----------
 
 def got_shard():
-    """The shard is ours: the open offers for it go."""
+    """The shard is ours: the open offers for it go. After a sale the captain comes to Nelia, after a fight he is at his camp."""
     global shard, captain
-    captain = npc("captain", look="soldier.sword.leader", at=place("robbers"), speaker="bandit")
+    lead = hero_of(HUMAN, "nelia") or home
+    spot = place("robbers") if camp_taken else find_open(lead, min_r=2, max_r=5) or home
+    captain = npc("captain", look="soldier.sword.leader", at=spot, speaker="bandit")
     shard = True
     if not clay_delivered and objective_status("clay") == "active":
         fail("clay")

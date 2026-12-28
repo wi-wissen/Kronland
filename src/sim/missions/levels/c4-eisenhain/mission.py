@@ -148,10 +148,11 @@ def retreat():
     global taran_gone
     if taran_gone or taran_foe is None:
         return
-    remove(taran_foe)
     taran_gone = True
+    # say() waits until a talk with him at the roadblock is over: only then he leaves
     say("taran", de="Rückzug!",
                  en="Fall back!")
+    remove(taran_foe)
 
 
 # Milestone: our first troop (hired or trained) – at the latest after 10 minutes. Two minutes later Taran strikes,

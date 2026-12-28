@@ -65,8 +65,9 @@ reveal(place("gate"), seconds=35)
 
 @on_start
 def arrival():
-    # Keep both speakers within earshot of the heroes, on the near side of the pass.
-    road = find_open(toward(nelia, place("gate"), 5), max_r=3, reachable_from=nelia) or start
+    # On the near side of the pass: close enough to be overheard, too far off to stand among Nelia's own squads.
+    road = find_open(toward(nelia, place("gate"), 13), max_r=3, reachable_from=nelia) or start
+    reveal(road, radius=6, seconds=60)
     governor = npc("governor", look="hero.malvor", at=road, speaker="malvor")
     escort = npc("escort", look="soldier.sword.leader", at=toward(road, place("gate"), 2), speaker="guard")
     camera.jump_to(road)

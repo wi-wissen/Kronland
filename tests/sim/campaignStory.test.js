@@ -164,6 +164,23 @@ describe('Mission 5: Taran changes sides', () => {
     expect(objective(sim, 'taran').status).toBe('done');
   });
 
+  it('whoever speaks to Nelia at the camp stands in front of her and leaves after the conversation', () => {
+    const sim = createMissionSim('c5', { ai: false }), st = sim.mission.state;
+    const here = (id) => !!st.npcs[id] && sim.entities.has(st.npcs[id].entity);
+    sim.run(20);
+    expect(here('host')).toBe(true);
+    expect(until(sim, () => said(sim, 'Der Statthalter weiß') >= 0, 3000)).toBe(true);
+    expect(here('host')).toBe(false);
+    expect(here('envoy')).toBe(true);
+    expect(until(sim, () => said(sim, 'Hauptmann Taran!') >= 0, 5000)).toBe(true);
+    expect(here('envoy')).toBe(false);
+    expect(here('envoy2')).toBe(true);
+    expect(until(sim, () => said(sim, 'Nelia? Taran steht') >= 0, 1500)).toBe(true);
+    expect(here('envoy2')).toBe(false);
+    expect(st.npcs.deserter).toBeTruthy();
+    expect(sim.mission.script.state.errors).toEqual([]);
+  });
+
   it('the villages withdraw their oath, the herald offers seed, and Orrin recalls the bluff', () => {
     const { sim, lines } = toTheGate();
     const leave = lines.findIndex((l) => l.startsWith('elderErlenhof: Sie gehen heim'));
@@ -340,11 +357,29 @@ describe('Mission 6: the turning point on the island', () => {
     expect(said(sim, 'Papa.')).toBeGreaterThan(outcome);
     expect(said(sim, 'Fünf Winter lang')).toBeGreaterThan(outcome);
     expect(said(sim, 'Seine Kutsche')).toBeGreaterThan(outcome);
-    expect(said(sim, 'Eure Verteidigung')).toBeGreaterThan(said(sim, 'Seine Kutsche'));
-    expect(said(sim, 'Die Krone ist wieder ganz')).toBeGreaterThan(said(sim, 'Eure Verteidigung'));
+    expect(said(sim, 'Deine Verteidigung')).toBeGreaterThan(said(sim, 'Seine Kutsche'));
+    expect(said(sim, 'Die Krone ist wieder ganz')).toBeGreaterThan(said(sim, 'Deine Verteidigung'));
     expect(said(sim, 'Die Krone ist wieder ganz')).toBeGreaterThan(said(sim, 'Nein. Ich fand es'));
     expect(st.messages.filter((m) => m.text.de.includes('Seine Kutsche'))).toHaveLength(1);
     expect(st.messages.at(-1).text.de).toBe('Danach lassen wir den Sommer kommen.');
+    expect(sim.mission.script.state.errors).toEqual([]);
+  });
+
+  it('tapping the father several times while Orrin is in the water plays the conversation once, and Malvor hands over the shard in person', () => {
+    const sim = land(), st = sim.mission.state;
+    takeOut(sim, ref(sim, 'castle'));
+    // in play his hero goes with the castle (defeat of the player)
+    takeOut(sim, [...sim.entities.values()].filter((e) => e.kind === 'hero' && e.hero === 'malvor').map((e) => e.id));
+    expect(until(sim, () => objective(sim, 'rescue').status === 'active', 1600)).toBe(true);
+    const nelia = heroOf(sim, 'nelia');
+    put(nelia, tileOf(sim.entities.get(st.npcs.father.entity)), 900);
+    for (let i = 0; i < 3; i++) { talkTo(sim, [nelia.id], 'father'); sim.run(20); }
+    expect(until(sim, () => said(sim, 'Hier. Nimm sie.') >= 0, 3500)).toBe(true);
+    const malvor = sim.entities.get(st.npcs.malvorBeaten.entity);
+    expect(Math.hypot(malvor.px - nelia.px, malvor.py - nelia.py)).toBeLessThan(8000);
+    expect(until(sim, () => said(sim, 'Nein. Ich fand es') >= 0, 2000)).toBe(true);
+    sim.run(600);
+    expect(st.messages.filter((m) => m.text.de === 'Papa.')).toHaveLength(1);
     expect(sim.mission.script.state.errors).toEqual([]);
   });
 

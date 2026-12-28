@@ -63,6 +63,14 @@ objective("farms", lambda: (count("farm"), 4), primary=False,
           en="Optional: Build 4 farms of your own")
 
 
+def visitor_at(name, look, speaker, near):
+    """A figure that stands face to face with ours for the length of a conversation."""
+    return npc(name, look=look, at=find_open(near, min_r=2, max_r=5) or near, speaker=speaker)
+
+
+host = visitor_at("host", "npc.elder", "elderErlenhof", hero_of(HUMAN, "nelia") or home)
+
+
 @on_start
 def arrival():
     say("elderErlenhof", de="Hoheit, die Männer warten draußen. Sie wollen Euch die Treue schwören, wie einst Eurem Vater.",
@@ -96,6 +104,7 @@ def herald():
                  en="Our camp’s still here. We can stay and help.")
     say("nelia", de="Dann tun wir das. Auch wenn sie uns nichts versprechen.",
                  en="Then that’s what we’ll do. Even if they promise us nothing.")
+    remove(host)
     herald_at = time()
     for name in VILLAGES:
         set_diplomacy(HUMAN, player(name), "neutral")
@@ -110,10 +119,12 @@ def herald():
     offer("supplyAlderfarm", {"gold": 300, "clay": 500},
           de="Erlenhof: Taler für Saatgut und Lehm für die Scheune schicken",
           en="Alderfarm: send thalers for seed and clay for the barn")
+    envoy = visitor_at("envoy", "worker", "herald", hero_of(HUMAN, "nelia") or home)
     say("herald", de="Der Statthalter weiß von eurer Zacke. Gebt sie ihm, und ihr bekommt Saatkorn. Diese Frau kann euch nichts versprechen.",
                   en="The governor knows you have a shard. Give it to him and you’ll get seed grain. This woman can promise you nothing.")
     say("nelia", de="Was braucht ihr, damit ihr selbst wieder säen könnt?",
                  en="What do you need to start sowing again yourselves?")
+    remove(envoy)
 
 
 # ---------- Deliveries win the villages back ----------
@@ -163,10 +174,12 @@ def short_of_money():
 @on_start
 def the_order():
     global refused
+    envoy = None
     wait_until(lambda: delivered or (herald_at is not None and time() >= herald_at + 300))
     if "taranCamp" in places():
         reveal(place("taranCamp"), seconds=60)
         camera.jump_to(place("taranCamp"))
+        envoy = visitor_at("envoy2", "worker", "herald", taran_foe if taran_foe is not None and taran_foe.alive else place("taranCamp"))
     # Why now: the villages take gifts from Nelia – or, if nothing was delivered, they still keep the shard
     if delivered:
         say("herald", de="Hauptmann Taran! Die Dörfer nehmen Nelias Hilfe an. Malvor befiehlt, die Höfe von Moorbrook niederzubrennen.",
@@ -188,6 +201,8 @@ def the_order():
     march_off()
     say("guard", de="Dann machen wir es ohne Euch. Holt die Fackeln!",
                  en="Then we’ll do it without you. Get the torches!")
+    if envoy is not None:
+        remove(envoy)
     # Taran turns up at our camp half a minute after his no
     at_the_gate()
     # Five and a half minutes later Malvor sends reinforcements

@@ -127,7 +127,7 @@ export default {
       ['nelia', 'Fünf Jahre, Malvor. Und du gibst immer noch den anderen die Schuld.', 'direct'],
     ] },
     { id: 'rev3-shard', lines: [
-      ['nelia', 'Eure Verteidigung ist durchbrochen. Gebt mir die Zacke.', 'direct'],
+      ['nelia', 'Deine Verteidigung ist durchbrochen. Gib mir die Zacke.', 'direct'],
       ['malvor', 'Hier. Nimm sie. Glaubst du, die Krone macht die Speicher voll?', 'controlled'],
       ['nelia', 'Nein. Was noch da ist, müssen wir gemeinsam verteilen. Und aus dem Süden brauchen wir Korn, bis die Felder wieder tragen.', 'direct'],
       ['malvor', 'Sie werden sich wieder streiten. Genau wie damals.', 'controlled'],
