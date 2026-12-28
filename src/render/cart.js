@@ -1,7 +1,7 @@
-// Orrin's merchant cart (landmark `cart` of a mission): two sound wheels, a bowed canvas cover, ribbons, a tray of
-// buttons and his goods. The model is public/models/buildings/cart.glb (built by scripts/asset-gen/sculpt/cart), loaded only
-// where a mission has a cart; until then a simple stand-in of the same size, one mesh with vertex colours. Decoration only.
-// Story: in chapter 1 Orrin claims a wheel is broken; it never was (chapter 5). Both wheels must look sound.
+// Orrin's merchant cart: a bowed canvas cover, ribbons, a tray of buttons and his goods. Two landmarks of a mission:
+// `cartBroken` with a broken wheel (chapter 1) and `cart`, repaired, with two sound wheels (chapter 5). The models are
+// public/models/buildings/cart_broken.glb and cart.glb (built by scripts/asset-gen/sculpt/cart), each loaded only where a
+// mission has it; until then a simple stand-in of the same size, one mesh with vertex colours. Decoration only.
 
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -10,20 +10,22 @@ import { assetLods, fittedModel, ownAsset } from './assets.js';
 import { teamMaterial } from './models.js';
 import { measureFoot } from './snow.js';
 
-/** File of the model below public/models/buildings */
-export const CART_ASSET = 'cart';
+/** Landmark name -> file of the model below public/models/buildings */
+export const CART_ASSETS = { cart: 'cart', cartBroken: 'cart_broken' };
 /** The cart is much smaller than a house: its LOD levels count as this many times farther away (levels from ~24 and ~45 tiles) */
 export const CART_LOD_SCALE = 1.6;
 /** Top of the floor boards (tiles); how far below the ground sheltered places pretend to be for the snow */
 const BED_TOP = 0.38, DEEP = 3;
+/** The broken cart leans towards +z around the foot of its sound wheel (LEAN and WZ in cart.py) */
+const LEAN = (3.5 * Math.PI) / 180, FOOT_Y = -0.008, FOOT_Z = -0.432;
 
 const WOOD = 0x8a5f3a, WOOD_DARK = 0x5c3d25, IRON = 0x4a4744, CANVAS = 0xd9c7a0, SACK = 0xb89a68, RUST = 0xb0512c, GOLD = 0xd9a441;
 const RIBBONS = [0xb83a36, 0x2f6f8f, 0xd9a441, 0x5b7d3a];
 /** Radius of the wheels, half width and half length of the bed, height of the bed (tiles) */
 const R = 0.3, HW = 0.33, HL = 0.6, BED = 0.36;
 
-/** @returns {THREE.BufferGeometry} length along x, shafts towards +x, standing on y = 0 */
-export function cartGeometry(seed = 7) {
+/** @param {boolean} [broken] @returns {THREE.BufferGeometry} length along x, shafts towards +x, standing on y = 0 */
+export function cartGeometry(broken = false, seed = 7) {
   const r = rng(seed), parts = [], c = new THREE.Color();
   /** Add a part in one colour, a little lighter or darker per part and darker towards the ground. */
   const add = (g, color, { at = [0, 0, 0], rot = [0, 0, 0], vary = 0.12, own = null } = {}) => {
@@ -54,12 +56,12 @@ export function cartGeometry(seed = 7) {
   box(0.22, 0.025, HW * 2 - 0.04, WOOD, -HL - 0.11, BED + 0.02, 0, [0, 0, 0.08]);
   box(0.03, 0.4, 0.03, WOOD_DARK, -HL - 0.17, BED - 0.18, 0); // prop
 
-  // wheels: rim, iron tyre, eight spokes, hub – both sound
+  // wheels: rim, iron tyre, eight spokes, hub; the broken one has a gap at the bottom and lacks spokes
   for (const s of [-1, 1]) {
-    const z = s * (HW + 0.085);
-    add(new THREE.TorusGeometry(R - 0.035, 0.032, 6, 28), WOOD, { at: [-0.04, R, z] });
-    add(new THREE.CylinderGeometry(R, R, 0.045, 28, 1, true), IRON, { at: [-0.04, R, z], rot: [Math.PI / 2, 0, 0], vary: 0 });
-    for (let i = 0; i < 4; i++) add(new THREE.BoxGeometry(0.032, (R - 0.03) * 2, 0.028), WOOD, { at: [-0.04, R, z], rot: [0, 0, (i * Math.PI) / 4 + 0.2] });
+    const z = s * (HW + 0.085), gone = broken && s > 0, arc = gone ? Math.PI * 1.42 : Math.PI * 2;
+    add(new THREE.TorusGeometry(R - 0.035, 0.032, 6, 28, arc), WOOD, { at: [-0.04, R, z], rot: [0, 0, gone ? -0.93 : 0] });
+    if (!gone) add(new THREE.CylinderGeometry(R, R, 0.045, 28, 1, true), IRON, { at: [-0.04, R, z], rot: [Math.PI / 2, 0, 0], vary: 0 });
+    for (let i = 0; i < (gone ? 2 : 4); i++) add(new THREE.BoxGeometry(0.032, (R - 0.03) * 2, 0.028), WOOD, { at: [-0.04, R, z], rot: [0, 0, (i * Math.PI) / 4 + 0.2] });
     add(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 10), WOOD_DARK, { at: [-0.04, R, z + s * 0.01], rot: [Math.PI / 2, 0, 0] });
   }
   add(new THREE.CylinderGeometry(0.028, 0.028, HW * 2 + 0.2, 8), IRON, { at: [-0.04, R, 0], rot: [Math.PI / 2, 0, 0], vary: 0 });
@@ -100,7 +102,13 @@ export function cartGeometry(seed = 7) {
 }
 
 /** Is a place (tiles, model coordinates) under the cover or on the counter? No snow lies on ribbons, buttons and load. */
-export function sheltered(x, y, z) {
+export function sheltered(x, y, z, broken = false) {
+  if (broken) {
+    // the wheel has only just broken: no snow on it nor on the pieces beside it, otherwise they would vanish in the white
+    if (z > 0.37 && y < 0.62 && x > -0.8 && x < 0.32) return true;
+    const dy = y - FOOT_Y, dz = z - FOOT_Z, c = Math.cos(LEAN), s = Math.sin(LEAN);
+    y = dy * c + dz * s + FOOT_Y; z = dz * c - dy * s + FOOT_Z;
+  }
   if (y < BED_TOP || x > 0.6 || x < -0.92) return false;
   if (x < -0.61 && y < 0.6) return true; // counter: swept
   if (x < -0.68) return false;
@@ -123,7 +131,7 @@ export function dryPieces(index, count, dry) {
 }
 
 /** Tells the snow shader (attribute aFoot of snow.js: height above the ground) that sheltered pieces lie deep down, where hardly any snow falls. */
-function keepDry(root) {
+function keepDry(root, broken) {
   root.updateWorldMatrix(true, true);
   measureFoot(root);
   const p = new THREE.Vector3();
@@ -132,7 +140,7 @@ function keepDry(root) {
     if (!o.isMesh || !g.index || g.userData.dry) return;
     const pos = g.attributes.position, foot = g.attributes.aFoot ?? new THREE.BufferAttribute(new Float32Array(pos.count), 1);
     const deep = DEEP / o.matrixWorld.getMaxScaleOnAxis();
-    dryPieces(g.index.array, pos.count, (i) => { p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); return sheltered(p.x, p.y, p.z); })
+    dryPieces(g.index.array, pos.count, (i) => { p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); return sheltered(p.x, p.y, p.z, broken); })
       .forEach((d, i) => { if (d) foot.setX(i, foot.getX(i) - deep); });
     g.setAttribute('aFoot', foot);
     g.userData.dry = true;
@@ -141,23 +149,24 @@ function keepDry(root) {
 
 /**
  * The cart with its LOD levels (userData.lods, like buildingModel), or the stand-in while it loads (the renderer then builds it again).
- * @returns {THREE.Object3D}
+ * @param {keyof typeof CART_ASSETS} [landmark] @returns {THREE.Object3D}
  */
-export function cartModel() {
-  if (ownAsset(CART_ASSET, true)) {
-    const g = new THREE.Group(), name = `buildings/${CART_ASSET}`;
+export function cartModel(landmark = 'cart') {
+  const file = CART_ASSETS[landmark], broken = landmark === 'cartBroken';
+  if (ownAsset(file, true)) {
+    const g = new THREE.Group(), name = `buildings/${file}`;
     g.userData.lods = assetLods(name).map((n, i) => {
       const m = fittedModel(n, 1, 1, 1, name, true);
       // same material as the houses: one shader for both, and "low" does without the mask
       m.traverse((o) => { if (o.isMesh) o.material = teamMaterial(o.material, -1); });
-      keepDry(m);
+      keepDry(m, broken);
       m.visible = i === 0;
       g.add(m);
       return m;
     });
     return g;
   }
-  const m = new THREE.Mesh(cartGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(cartGeometry(broken), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }));
   m.castShadow = m.receiveShadow = true;
   return m;
 }

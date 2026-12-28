@@ -1,11 +1,11 @@
-// node pack.mjs: out/cart{,.lod1,.lod2}.* -> out/*.glb (weld, meshopt, WebP). lod1 takes the material of the original in the game.
+// node pack.mjs [cart|cart_broken]: out/<model>{,.lod1,.lod2}.* -> out/*.glb (weld, meshopt, WebP). lod1 takes the material of the original in the game.
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const R = createRequire((process.env.REPO || process.cwd()) + '/x.js'), imp = (m) => import(R.resolve(m)), D = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out');
 const { Document, NodeIO } = await imp('@gltf-transform/core'), { ALL_EXTENSIONS, EXTTextureWebP } = await imp('@gltf-transform/extensions'), { weld, meshopt } = await imp('@gltf-transform/functions'), { MeshoptEncoder } = await imp('meshoptimizer'), sharp = (await imp('sharp')).default;
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
 /** picture -> [WebP quality, edge length] */
-const PICTURES = { cart: { color: [82, 1024], normal: [70, 1024], mask: [70, 256] }, 'cart.lod1': {}, 'cart.lod2': { color: [84, 256] } };
+const MODEL = process.argv[2] ?? 'cart', PICTURES = { [MODEL]: { color: [82, 1024], normal: [70, 1024], mask: [70, 256] }, [`${MODEL}.lod1`]: {}, [`${MODEL}.lod2`]: { color: [84, 256] } };
 for (const [name, pics] of Object.entries(PICTURES)) {
   const m = JSON.parse(fs.readFileSync(`${D}/${name}.json`)), b = fs.readFileSync(`${D}/${name}.bin`), f = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), n = m.n;
   const d = new Document(), bf = d.createBuffer(), A = (t, a) => d.createAccessor().setType(t).setArray(a).setBuffer(bf), mat = d.createMaterial('cart').setDoubleSided(true).setMetallicFactor(0).setRoughnessFactor(0.86);
