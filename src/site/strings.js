@@ -98,7 +98,7 @@ export default {
 
     'footer.credits': 'Danksagung und Lizenzen',
     'footer.models': '3D-Modelle: eigene (im Code gebaut, Bild-KI und Meshy)',
-    'footer.sound': 'Musik: eigene Stücke (Lyria 3); Klänge im Spiel erzeugt und CC0 (Kenney, Freesound)',
+    'footer.sound': 'Eigene Musik mit Lyria 3 und Geräusche mit OpenAI Sound und Web Audio',
     'footer.ui': 'Symbole, Oberfläche, Texte: eigene Arbeit',
     'footer.inspired': 'Spielmechanik nach dem Vorbild von „Die Siedler – Das Erbe der Könige“ (Blue Byte, 2004). Namen, Texte, Helden und Grafiken sind eigene; kein offizielles Produkt.',
     'footer.fonts': 'Schriften: Alegreya SC und Alegreya Sans (SIL Open Font License)',
@@ -249,7 +249,7 @@ export default {
 
     'footer.credits': 'Credits and licences',
     'footer.models': '3D models: original (built in code, image AI and Meshy)',
-    'footer.sound': 'Music: original tracks (Lyria 3); sounds generated in the game and CC0 (Kenney, Freesound)',
+    'footer.sound': 'Original music with Lyria 3 and effects with OpenAI Sound and Web Audio',
     'footer.ui': 'Icons, interface, texts: original work',
     'footer.inspired': 'Game mechanics modelled on “The Settlers – Heritage of Kings” (Blue Byte, 2004). Names, texts, heroes and graphics are original; not an official product.',
     'footer.fonts': 'Fonts: Alegreya SC and Alegreya Sans (SIL Open Font License)',

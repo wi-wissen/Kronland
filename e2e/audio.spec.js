@@ -53,6 +53,12 @@ test('In game: build music, ambience, spatial sounds, events', async ({ page }) 
   });
   expect(st).toEqual({ theme: 'build', listener: true, near: true, far: false, ui: true });
 
+  // The actual browser decoder must accept each environmental loop.
+  await page.waitForFunction(() => {
+    const layers = window.__kronlandAudio.ambient.layers;
+    return Object.keys(layers).length === 6 && Object.values(layers).every(layer => layer.file);
+  });
+
   // Calm: work beat from the rendering, wind only quiet and with a reason, birds rare
   const calm = await page.evaluate(() => {
     const e = window.__kronland, a = window.__kronlandAudio;
@@ -124,7 +130,7 @@ test('Files from the manifest replace synthetic sounds and music', async ({ page
   expect(errors).toEqual([]);
 });
 
-test('Bundled effect recordings (Kenney, CC0) are loaded and decoded', async ({ page }) => {
+test('Bundled effect recordings are loaded and decoded', async ({ page }) => {
   test.setTimeout(90_000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));

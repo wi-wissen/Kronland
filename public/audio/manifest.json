@@ -45,13 +45,42 @@
     }
   },
   "sfx": {
+    "anvil": {
+      "files": [
+        "sfx/anvil-1.mp3",
+        "sfx/anvil-2.mp3",
+        "sfx/anvil-3.mp3",
+        "sfx/anvil-4.mp3",
+        "sfx/anvil-5.mp3",
+        "sfx/anvil-6.mp3"
+      ],
+      "gain": 0.74
+    },
     "chop": {
       "files": [
         "sfx/chop-1.mp3",
         "sfx/chop-2.mp3",
-        "sfx/chop-3.mp3"
+        "sfx/chop-3.mp3",
+        "sfx/chop-4.mp3"
       ],
-      "gain": 1.15
+      "gain": 1.14
+    },
+    "saw": {
+      "files": [
+        "sfx/saw-1.mp3",
+        "sfx/saw-2.mp3",
+        "sfx/saw-3.mp3"
+      ],
+      "gain": 0.79
+    },
+    "hammer": {
+      "files": [
+        "sfx/hammer-1.mp3",
+        "sfx/hammer-2.mp3",
+        "sfx/hammer-3.mp3",
+        "sfx/hammer-4.mp3"
+      ],
+      "gain": 1.12
     },
     "pickaxe": {
       "files": [
@@ -60,50 +89,350 @@
         "sfx/pickaxe-3.mp3",
         "sfx/pickaxe-4.mp3"
       ],
-      "gain": 0.95
+      "gain": 0.86
     },
-    "hammer": {
+    "chisel": {
       "files": [
-        "sfx/hammer-1.mp3",
-        "sfx/hammer-2.mp3",
-        "sfx/hammer-3.mp3"
+        "sfx/chisel-1.mp3",
+        "sfx/chisel-2.mp3",
+        "sfx/chisel-3.mp3",
+        "sfx/chisel-4.mp3"
       ],
-      "gain": 1.4
+      "gain": 0.66
     },
-    "anvil": {
+    "bubble": {
       "files": [
-        "sfx/anvil-1.mp3",
-        "sfx/anvil-2.mp3",
-        "sfx/anvil-3.mp3",
-        "sfx/anvil-4.mp3",
-        "sfx/anvil-5.mp3"
+        "sfx/bubble-1.mp3",
+        "sfx/bubble-2.mp3",
+        "sfx/bubble-3.mp3"
       ],
-      "gain": 0.5
+      "gain": 0.58
+    },
+    "hen": {
+      "files": [
+        "sfx/hen-1.mp3",
+        "sfx/hen-2.mp3"
+      ],
+      "gain": 0.41
+    },
+    "cart": {
+      "files": [
+        "sfx/cart-1.mp3",
+        "sfx/cart-2.mp3",
+        "sfx/cart-3.mp3"
+      ],
+      "gain": 0.6
+    },
+    "ledger": {
+      "files": [
+        "sfx/ledger-1.mp3",
+        "sfx/ledger-2.mp3",
+        "sfx/ledger-3.mp3"
+      ],
+      "gain": 0.43
+    },
+    "gear": {
+      "files": [
+        "sfx/gear-1.mp3",
+        "sfx/gear-2.mp3"
+      ],
+      "gain": 0.48
+    },
+    "count": {
+      "files": [
+        "sfx/count-1.mp3",
+        "sfx/count-2.mp3"
+      ],
+      "gain": 0.35
+    },
+    "kiln": {
+      "files": [
+        "sfx/kiln-1.mp3",
+        "sfx/kiln-2.mp3"
+      ],
+      "gain": 0.51
+    },
+    "bird": {
+      "files": [
+        "sfx/bird-1.mp3",
+        "sfx/bird-2.mp3",
+        "sfx/bird-3.mp3"
+      ],
+      "gain": 0.42
     },
     "clash": {
       "files": [
         "sfx/clash-1.mp3",
         "sfx/clash-2.mp3",
         "sfx/clash-3.mp3",
-        "sfx/clash-4.mp3"
+        "sfx/clash-4.mp3",
+        "sfx/clash-5.mp3"
       ],
-      "gain": 0.6
+      "gain": 0.68
+    },
+    "death": {
+      "files": [
+        "sfx/death-1.mp3",
+        "sfx/death-2.mp3",
+        "sfx/death-3.mp3"
+      ],
+      "gain": 0.33
+    },
+    "arrowShot": {
+      "files": [
+        "sfx/arrowShot-1.mp3",
+        "sfx/arrowShot-2.mp3",
+        "sfx/arrowShot-3.mp3"
+      ],
+      "gain": 0.69
     },
     "arrowHit": {
       "files": [
         "sfx/arrowHit-1.mp3",
         "sfx/arrowHit-2.mp3",
-        "sfx/arrowHit-3.mp3"
+        "sfx/arrowHit-3.mp3",
+        "sfx/arrowHit-4.mp3"
       ],
-      "gain": 1
+      "gain": 0.54
+    },
+    "ballista": {
+      "files": [
+        "sfx/ballista-1.mp3",
+        "sfx/ballista-2.mp3"
+      ],
+      "gain": 0.85
+    },
+    "cannon": {
+      "files": [
+        "sfx/cannon-1.mp3",
+        "sfx/cannon-2.mp3"
+      ],
+      "gain": 1.06
+    },
+    "cannonHit": {
+      "files": [
+        "sfx/cannonHit-1.mp3",
+        "sfx/cannonHit-2.mp3"
+      ],
+      "gain": 0.68
+    },
+    "explosion": {
+      "files": [
+        "sfx/explosion-1.mp3",
+        "sfx/explosion-2.mp3"
+      ],
+      "gain": 1.03
+    },
+    "buildingCrash": {
+      "files": [
+        "sfx/buildingCrash-1.mp3"
+      ],
+      "gain": 0.98
+    },
+    "thunder": {
+      "files": [
+        "sfx/thunder-1.mp3"
+      ],
+      "gain": 0.62
+    },
+    "whirl": {
+      "files": [
+        "sfx/whirl-1.mp3"
+      ],
+      "gain": 0.85
+    },
+    "trap": {
+      "files": [
+        "sfx/trap-1.mp3"
+      ],
+      "gain": 0.73
+    },
+    "fuse": {
+      "files": [
+        "sfx/fuse-1.mp3"
+      ],
+      "gain": 0.57
+    },
+    "turret": {
+      "files": [
+        "sfx/turret-1.mp3"
+      ],
+      "gain": 0.81
+    },
+    "heal": {
+      "files": [
+        "sfx/heal-1.mp3"
+      ],
+      "gain": 0.72
+    },
+    "might": {
+      "files": [
+        "sfx/might-1.mp3"
+      ],
+      "gain": 0.67
+    },
+    "rout": {
+      "files": [
+        "sfx/rout-1.mp3"
+      ],
+      "gain": 0.69
+    },
+    "scout": {
+      "files": [
+        "sfx/scout-1.mp3"
+      ],
+      "gain": 0.62
+    },
+    "bribe": {
+      "files": [
+        "sfx/bribe-1.mp3"
+      ],
+      "gain": 0.68
     },
     "coin": {
       "files": [
         "sfx/coin-1.mp3",
         "sfx/coin-2.mp3"
       ],
-      "gain": 0.5
+      "gain": 0.51
+    },
+    "click": {
+      "files": [
+        "sfx/click-1.mp3",
+        "sfx/click-2.mp3",
+        "sfx/click-3.mp3"
+      ],
+      "gain": 0.56
+    },
+    "hover": {
+      "files": [
+        "sfx/hover-1.mp3",
+        "sfx/hover-2.mp3"
+      ],
+      "gain": 0.115
+    },
+    "confirm": {
+      "files": [
+        "sfx/confirm-1.mp3"
+      ],
+      "gain": 0.59
+    },
+    "error": {
+      "files": [
+        "sfx/error-1.mp3"
+      ],
+      "gain": 0.52
+    },
+    "open": {
+      "files": [
+        "sfx/open-1.mp3",
+        "sfx/open-2.mp3"
+      ],
+      "gain": 0.42
+    },
+    "place": {
+      "files": [
+        "sfx/place-1.mp3"
+      ],
+      "gain": 0.69
+    },
+    "buildingDone": {
+      "files": [
+        "sfx/buildingDone-1.mp3"
+      ],
+      "gain": 0.65
+    },
+    "serfBought": {
+      "files": [
+        "sfx/serfBought-1.mp3"
+      ],
+      "gain": 0.54
+    },
+    "research": {
+      "files": [
+        "sfx/research-1.mp3"
+      ],
+      "gain": 0.65
+    },
+    "workerArrived": {
+      "files": [
+        "sfx/workerArrived-1.mp3"
+      ],
+      "gain": 0.45
+    },
+    "upgrade": {
+      "files": [
+        "sfx/upgrade-1.mp3"
+      ],
+      "gain": 0.56
+    },
+    "blessing": {
+      "files": [
+        "sfx/blessing-1.mp3"
+      ],
+      "gain": 0.48
+    },
+    "recruited": {
+      "files": [
+        "sfx/recruited-1.mp3"
+      ],
+      "gain": 0.67
+    },
+    "heroDown": {
+      "files": [
+        "sfx/heroDown-1.mp3"
+      ],
+      "gain": 0.54
+    },
+    "notify": {
+      "files": [
+        "sfx/notify-1.mp3"
+      ],
+      "gain": 0.54
+    },
+    "alarm": {
+      "files": [
+        "sfx/alarm-1.mp3"
+      ],
+      "gain": 0.7
     }
   },
-  "ambient": {}
+  "ambient": {
+    "summer": {
+      "files": [
+        "ambient/summer-1.mp3"
+      ],
+      "gain": 0.1
+    },
+    "wind": {
+      "files": [
+        "ambient/wind-1.mp3"
+      ],
+      "gain": 0.091
+    },
+    "water": {
+      "files": [
+        "ambient/water-1.mp3"
+      ],
+      "gain": 0.022
+    },
+    "rain": {
+      "files": [
+        "ambient/rain-1.mp3"
+      ],
+      "gain": 0.17
+    },
+    "winter": {
+      "files": [
+        "ambient/winter-1.mp3"
+      ],
+      "gain": 0.087
+    },
+    "battle": {
+      "files": [
+        "ambient/battle-1.mp3"
+      ],
+      "gain": 0.064
+    }
+  }
 }

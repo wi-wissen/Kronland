@@ -241,14 +241,27 @@ export class AudioEngine {
       if (type.includes('html')) return;
       this.manifest = parseManifest(await res.json(), siteUrl('audio/'));
     } catch { return; }
-    // Preload effect files so they are ready immediately when played
-    for (const [name, e] of Object.entries(this.manifest.sfx)) {
-      for (const f of e.files) this.loadBuffer(f).then((b) => { if (b) this.sfxFiles.set(f, b); });
-      void name;
-    }
+    void this.preloadEffects();
     // If music or ambience is already running, switch to files
     if (this.music.want && Object.keys(this.manifest.music).length) { const w = this.music.want; this.music.track?.stop(); this.music.track = null; this.music.setTheme(w); }
     if (this.ambient.active && Object.keys(this.manifest.ambient).length) { this.ambient.stop(); setTimeout(() => this.wantAmbient && this.ambient.start(), 100); }
+  }
+
+  /** Load one of each kind first. Bound concurrent fetches and audio decoding on phones. */
+  async preloadEffects() {
+    const groups = Object.values(this.manifest.sfx).map(e => e.files);
+    const queue = [];
+    for (let i = 0; groups.some(files => i < files.length); i++) {
+      for (const files of groups) if (files[i]) queue.push(files[i]);
+    }
+    const worker = async () => {
+      while (queue.length) {
+        const url = queue.shift();
+        const buffer = await this.loadBuffer(url);
+        if (buffer) this.sfxFiles.set(url, buffer);
+      }
+    };
+    await Promise.all(Array.from({ length: this.lite ? 3 : 6 }, worker));
   }
 
   /** Load and decode a file (cached); null on error or missing file. */
@@ -310,24 +323,25 @@ export class AudioEngine {
     if (gain < 0.02) return false;
     const now = ctx.currentTime;
     const t = Math.max(now, o.at ?? now) + (o.delay ?? 0) + 0.01;
-    if (!this.voices.acquire(name, t, def.dur, { max: this.lite ? Math.min(def.max ?? 4, 2) : def.max, cooldown: def.cooldown, priority: def.priority })) return false;
+    const entry = lookup(this.manifest, 'sfx', name);
+    const files = entry?.files.filter(f => this.sfxFiles.has(f));
+    const file = files?.length ? pickFile({ ...entry, files }, this.rnd, this.lastFile.get(name)) : null;
+    const buf = file ? this.sfxFiles.get(file) : null;
+    const rate = buf ? 1 + (this.rnd() - 0.5) * 0.08 : 1;
+    const dur = buf ? buf.duration / rate : def.dur;
+    if (!this.voices.acquire(name, t, dur, { max: this.lite ? Math.min(def.max ?? 4, 2) : def.max, cooldown: def.cooldown, priority: def.priority })) return false;
     const bus = this.buses[def.bus ?? 'sfx'];
     const g = ctx.createGain();
     g.gain.value = gain;
     g.connect(this.panNode(bus, pan));
-    const entry = lookup(this.manifest, 'sfx', name);
-    const file = entry ? pickFile(entry, this.rnd, this.lastFile.get(name)) : null;
-    const buf = file ? this.sfxFiles.get(file) : null;
-    let dur = def.dur;
     if (buf) {
       this.lastFile.set(name, file);
       const s = ctx.createBufferSource();
       s.buffer = buf;
-      s.playbackRate.value = 1 + (this.rnd() - 0.5) * 0.08;
+      s.playbackRate.value = rate;
       g.gain.value = gain * entry.gain;
       s.connect(g);
       s.start(t);
-      dur = buf.duration;
     } else {
       def.play(ctx, g, t, this.rnd);
     }
