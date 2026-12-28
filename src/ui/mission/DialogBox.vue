@@ -1,33 +1,35 @@
+<!-- One box for the whole conversation: only its content changes. Tap: next line, ✕: end the conversation -->
 <template>
-  <transition name="dlg">
-    <div v-if="current" :key="current.seq" class="dialogbox frame" role="status" aria-live="polite" data-testid="dialog">
-      <span class="dlg-seal" :class="{ pic: portrait }" :style="{ '--sp': speaker.color }" aria-hidden="true">
-        <img v-if="portrait" :src="portrait" alt="" draggable="false" @error="brokenPortrait = portrait"><template v-else>{{ speaker.initial }}</template>
-      </span>
-      <div class="dlg-body">
-        <b class="dlg-name" data-testid="dialog-speaker">{{ $tr(speaker.name) }}</b>
-        <p data-testid="dialog-text" :class="{ spoken: word >= 0 }"><template v-if="words"><span v-for="(w, i) in words" :key="i" :class="{ said: i <= word, now: i === word }">{{ w }}{{ i < words.length - 1 ? ' ' : '' }}</span></template><template v-else>{{ $tr(current.text) }}</template></p>
-        <button v-if="waiting > 0 || (scripted && current.dur)" class="dlg-skip" data-testid="dialog-skip-all" @click="skipAll">{{ waiting > 0 ? $t('mission.skipAll', { n: waiting }) : $t('mission.skipTalk') }}</button>
-      </div>
-      <button class="icon-btn ghost dlg-close" :aria-label="$t('mission.dismiss')" data-testid="dialog-close" @click="dismiss"><Icon name="close" /></button>
+  <div v-if="current" class="dialogbox frame" role="status" aria-live="polite" data-testid="dialog" @click="next">
+    <span class="dlg-seal" :class="{ pic: portrait }" :style="{ '--sp': speaker.color }" aria-hidden="true">
+      <img v-if="portrait" :src="portrait" alt="" draggable="false" @error="brokenPortrait = portrait"><template v-else>{{ speaker.initial }}</template>
+    </span>
+    <div class="dlg-body">
+      <b class="dlg-name" data-testid="dialog-speaker">{{ $tr(speaker.name) }}</b>
+      <p data-testid="dialog-text" :class="{ spoken: reading }"><template v-if="words"><span v-for="(w, i) in words" :key="i" :class="{ said: i <= word, now: i === word }">{{ w }}{{ i < words.length - 1 ? ' ' : '' }}</span></template><template v-else>{{ $tr(current.text) }}</template></p>
     </div>
-  </transition>
+    <button class="icon-btn ghost dlg-close" :aria-label="$t('mission.skipTalk')" data-testid="dialog-skip-all" data-no-sound @click.stop="skipAll"><Icon name="close" /></button>
+  </div>
 </template>
 
 <script>
 import { tr } from '../../i18n/index.js';
 import { SPEAKERS } from '../../sim/missions/speakers.js';
-import { speak, stopSpeech, speechTime } from '../../audio/speech.js';
+import { speak, stopSpeech, speechTime, speechLeft } from '../../audio/speech.js';
 import { loadVoiceIndex, voiceWords, speakerVoice, splitWords } from '../../audio/voiceLines.js';
 import { speakerPortrait } from '../icons/index.js';
 import { siteUrl } from '../../paths.js';
 import { levelAssetUrl } from '../../levels/assets.js';
 
 const SHOW_MS = 14000;
-/** With recording: visible at least this long; pause after the recording ends; longest recording */
 /** The word lights up a touch before it is heard (s) */
 const WORD_LEAD = 0.06;
-const VOICED_MIN_MS = 1200, GAP_MS = 200, MAX_VOICE_MS = 20000;
+/** The script may fetch the next line this long before the end of the recording (s), so the answer comes without a gap */
+const NEXT_LEAD = 0.3;
+/** Longest recording; the box stays this long after a line that no other follows */
+const MAX_VOICE_MS = 20000, LINGER_MS = 900;
+/** A recording that has not started by then waits for the first tap: the line is bright until it does */
+const START_MS = 500;
 
 export default {
   name: 'DialogBox',
@@ -41,8 +43,9 @@ export default {
     /** Own speakers of the level: id → { name, color?, portrait? } */
     speakers: { type: Object, default: () => ({}) },
   },
-  emits: ['skip', 'line'],
-  data() { return { seen: 0, brokenPortrait: null, words: null, word: -1 }; },
+  /** line: another line is shown; heard: line (seq) spoken to the end; skip: go on, with true leave out the conversation */
+  emits: ['skip', 'line', 'heard'],
+  data() { return { seen: 0, finished: 0, brokenPortrait: null, words: null, word: -1, reading: false }; },
   computed: {
     /** Oldest message not yet read (order is preserved). */
     current() {
@@ -61,7 +64,7 @@ export default {
       // A portrait that does not load: the seal with the initial letter instead
       return p && p !== this.brokenPortrait ? p : null;
     },
-    /** Further waiting sentences after the current one (for "Skip all"). */
+    /** Further waiting sentences after the current one (the next line takes over at once). */
     waiting() { return this.current ? this.messages.filter((x) => x.seq > this.current.seq).length : 0; },
     speaker() {
       const id = this.current?.speaker;
@@ -76,8 +79,7 @@ export default {
     'current.seq': {
       immediate: true,
       handler(seq) {
-        clearTimeout(this.timer);
-        clearTimeout(this.gapTimer);
+        this.clearTimers();
         this.stopWords();
         this.$emit('line', this.current ?? null);
         if (!seq) return;
@@ -85,25 +87,47 @@ export default {
         loadVoiceIndex().then(() => { if (this.current?.seq === seq) this.present(seq); });
       },
     },
+    /** The next line has arrived while the finished one was still standing there. */
+    waiting(n) { if (n && this.finished === this.current?.seq) this.seen = this.finished; },
   },
-  beforeUnmount() { clearTimeout(this.timer); clearTimeout(this.gapTimer); clearTimeout(this.capTimer); this.stopWords(); stopSpeech(); },
+  beforeUnmount() { this.clearTimers(); this.stopWords(); stopSpeech(); },
   methods: {
-    /** Show and read aloud the message; display time by reading time or duration in the script. */
+    clearTimers() { clearTimeout(this.timer); clearTimeout(this.linger); },
+    /** Show and read aloud the line. With a voice it lasts exactly as long as the voice, otherwise the reading time. */
     present(seq) {
-      // It only continues when the time is up AND the recording has finished speaking (otherwise the
-      // next speaker interrupts). Script dialogues: as long as the simulation waits; otherwise reading time by
-      // text length – shorter with a recording, since you listen along.
       const len = tr(this.current.text, this.lang).length;
-      const reading = Math.min(SHOW_MS, 6000 + len * 45);
-      this.timeUp = false;
-      this.voiceDone = true;
-      const voiced = speak(this.current, this.lang, { onEnd: () => this.voiceEnded(seq) });
-      this.voiceDone = !voiced;
+      // Script lines without a voice: as long as the simulation waits
+      const silent = this.current.dur ? (this.current.dur * 100) / Math.max(0.25, this.speed) : Math.min(SHOW_MS, 6000 + len * 45);
+      const t0 = performance.now();
+      const voiced = speak(this.current, this.lang, {
+        onEnd: (spoken) => {
+          if (this.current?.seq !== seq || spoken) { this.finish(seq); return; }
+          // the file is missing and the browser does not speak either: time to read
+          this.stopWords();
+          clearTimeout(this.timer);
+          this.timerFor = seq;
+          this.timer = setTimeout(() => this.finish(seq), silent - (performance.now() - t0));
+        },
+      });
       if (voiced) this.followWords();
-      const ms = this.current.dur ? (this.current.dur * 100) / Math.max(0.25, this.speed) + 600 : voiced ? Math.min(reading, VOICED_MIN_MS) : reading;
-      this.timer = setTimeout(() => { this.timeUp = true; this.advance(seq); }, ms);
-      // Safety net in case the end of the recording is never reported
-      if (voiced) this.capTimer = setTimeout(() => this.voiceEnded(seq), Math.max(ms, MAX_VOICE_MS));
+      // With a voice only a safety net, in case its end is never reported
+      if (!voiced || this.timerFor !== seq) this.timer = setTimeout(() => this.finish(seq), voiced ? MAX_VOICE_MS : silent);
+    },
+    /** Tell the script once that the current line is (almost) heard. */
+    heard() {
+      const cur = this.current;
+      if (!cur || this.told === cur.seq) return;
+      this.told = cur.seq;
+      if (this.scripted && cur.dur) this.$emit('heard', cur.seq);
+    },
+    /** The line is over: straight on to the next one; the box only closes if none follows. */
+    finish(seq) {
+      if (this.current?.seq !== seq || this.finished === seq) return;
+      this.clearTimers();
+      this.finished = seq;
+      this.heard();
+      if (this.waiting) this.seen = seq;
+      else this.linger = setTimeout(() => { this.seen = Math.max(this.seen, seq); }, LINGER_MS);
     },
     /** Light up the words along with the recording (only recordings with word times). */
     followWords() {
@@ -111,24 +135,18 @@ export default {
       const times = own ? null : voiceWords(speakerVoice(this.current.speaker), this.lang, text);
       if (!times) return;
       this.words = splitWords(text);
+      const t0 = performance.now();
       const step = () => {
         const t = speechTime();
-        // before the start and after the end the whole sentence is bright
-        this.word = t === null ? -1 : Math.max(0, times.findLastIndex((x) => x <= t + WORD_LEAD));
+        if (t !== null) this.word = Math.max(0, times.findLastIndex((x) => x <= t + WORD_LEAD));
+        // dim from the start, so the line does not flash; bright while it waits for the first tap and after its end
+        this.reading = t !== null || (this.word < 0 && performance.now() - t0 < START_MS);
+        if (speechLeft() < NEXT_LEAD && t !== null) this.heard();
         this.frame = requestAnimationFrame(step);
       };
       step();
     },
-    stopWords() { cancelAnimationFrame(this.frame); this.words = null; this.word = -1; },
-    /** Recording of message seq has ended: short breather, then continue (if the time is also up). */
-    voiceEnded(seq) {
-      if (this.current?.seq !== seq || this.voiceDone) return;
-      clearTimeout(this.capTimer);
-      this.gapTimer = setTimeout(() => { this.voiceDone = true; this.advance(seq); }, GAP_MS);
-    },
-    advance(seq) {
-      if (this.current?.seq === seq && this.timeUp && this.voiceDone) this.dismiss(true);
-    },
+    stopWords() { cancelAnimationFrame(this.frame); this.words = null; this.word = -1; this.reading = false; },
     /** Skip the whole conversation: all waiting sentences count as read. */
     skipAll() {
       const cur = this.current;
@@ -136,24 +154,22 @@ export default {
       this.seen = this.messages[this.messages.length - 1].seq;
       stopSpeech();
       // The script goes on at once and leaves out the rest of this conversation
-      if (this.scripted && cur.dur) this.$emit('skip', cur.seq, true);
+      if (this.scripted && cur.dur) this.$emit('skip', true);
     },
-    /** @param {boolean} [auto] expired by itself (not clicked away) */
-    dismiss(auto = false) {
-      if (!this.current) return;
+    /** Tap on the box: on to the next line. */
+    next() {
       const cur = this.current;
+      if (!cur) return;
       this.seen = cur.seq;
-      if (auto) return;
       stopSpeech();
-      // If the script is still waiting for this dialog, it continues immediately
-      if (this.scripted && cur.dur) this.$emit('skip', cur.seq);
+      if (this.scripted && cur.dur) this.$emit('skip', false);
     },
   },
 };
 </script>
 
 <style>
-.dialogbox { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.75rem 0.5rem 0.75rem 0.75rem; flex: none; }
+.dialogbox { cursor: pointer; display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.75rem 0.5rem 0.75rem 0.75rem; flex: none; }
 .dlg-seal {
   flex: none; width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center;
   font-family: var(--display); font-size: 1.375rem; font-weight: 700; color: #fff8e6; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
@@ -171,15 +187,7 @@ export default {
 .dlg-body p.spoken span.said { opacity: 1; }
 .dlg-body p.spoken span.now { color: var(--gold-200); }
 @media (prefers-reduced-motion: reduce) { .dlg-body p span { transition: none; } }
-.dlg-skip {
-  margin-top: 0.375rem; padding: 0.25rem 0.625rem; min-height: 2rem; font-size: var(--fs-sm);
-  background: rgba(255, 225, 170, 0.08); border: 1px solid rgba(255, 225, 170, 0.25); border-radius: 1rem; color: var(--gold-200);
-}
 .dlg-close { flex: none; width: 2.25rem !important; min-width: 2.25rem !important; min-height: 2.25rem; }
-/* A fading-out sentence is no longer operable (otherwise briefly two "Skip" buttons when the sentence changes) */
-.dlg-leave-active { pointer-events: none; }
-.dlg-enter-active { transition: opacity 0.25s, transform 0.25s; }
-.dlg-enter-from { opacity: 0; transform: translateX(-12px); }
 @media (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
   .dlg-seal { width: 2.25rem; height: 2.25rem; font-size: 1.0625rem; }
   .dlg-body p { font-size: var(--fs-sm); }

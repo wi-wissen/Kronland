@@ -45,6 +45,23 @@ export function voiceWords(voice, lang, text) {
   return w && w.length === splitWords(text).length ? w : null;
 }
 
+/** Recordings already asked for ahead of time */
+const ahead = new Set();
+/**
+ * Load the recordings of the lines after `msg` into the browser's cache, so the next speaker answers without a delay.
+ * @param {{ speaker: string, text: any }[]} lines lines of the mission in the order of its code
+ */
+export function preloadVoices(lines, msg, lang, count = 3) {
+  const at = lines.findIndex((l) => l.speaker === msg.speaker && l.text?.de === msg.text?.de);
+  if (at < 0 || typeof fetch === 'undefined') return;
+  for (const l of lines.slice(at + 1, at + 1 + count)) {
+    const url = voiceFile(speakerVoice(l.speaker), lang, l.text?.[lang]);
+    if (!url || ahead.has(url)) continue;
+    ahead.add(url);
+    fetch(url).then((r) => r.blob()).catch(() => ahead.delete(url));
+  }
+}
+
 /** URL of the recording or null. */
 export function voiceFile(voice, lang, text) {
   const f = voice && text ? index?.[voiceKey(voice, lang, text)] : null;

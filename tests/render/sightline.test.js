@@ -20,9 +20,15 @@ describe('segmentHits', () => {
 });
 
 describe('blockedCount', () => {
-  it('ignores a blocker that stands on the target itself', () => {
+  it('ignores the house a target is in and the target figure itself, but not a crown above it', () => {
     const cam = { x: 0, y: 5, z: 0 }, p = { x: 10, y: 0.5, z: 0 };
-    expect(blockedCount(cam, [p], [{ type: 'cyl', x: 10, z: 0, r: 1, y0: 0, y1: 4 }], flat)).toBe(0);
+    expect(blockedCount(cam, [p], [{ type: 'box', x0: 9, z0: -1, x1: 11, z1: 1, y0: 0, y1: 4 }], flat)).toBe(0);
+    const self = { type: 'cyl', x: 10, z: 0, r: 0.3, y0: 0, y1: 1 };
+    expect(blockedCount(cam, [{ ...p, own: self }], [self], flat)).toBe(0);
+    // under a crown: hidden from above, visible from low down
+    const crown = { type: 'cyl', x: 10, z: 0, r: 1.5, y0: 1, y1: 4 };
+    expect(blockedCount({ x: 0, y: 12, z: 0 }, [p], [crown], flat)).toBe(1);
+    expect(blockedCount({ x: 0, y: 1, z: 0 }, [p], [crown], flat)).toBe(0);
   });
   it('counts terrain in between', () => {
     const cam = { x: 0, y: 2, z: 0 }, p = { x: 10, y: 0.5, z: 0 };
@@ -38,6 +44,18 @@ describe('clearView', () => {
   it('keeps the view when nothing is in the way', () => {
     const v = clearView(camAt, 0.7, 0.6, targets, [], flat);
     expect(v).toMatchObject({ yaw: 0.7, pitch: 0.6, blocked: 0, before: 0 });
+  });
+
+  it('in the thick of a forest takes the thinnest direction instead of staying', () => {
+    // a ring of trees all around, more rows on every side but one (-z)
+    const ring = [];
+    for (let i = 0; i < 12; i++) {
+      const w = (i * Math.PI) / 6;
+      for (const d of Math.cos(w) < -0.8 ? [2.5] : [2.5, 4, 5.5]) ring.push({ type: 'cyl', x: Math.sin(w) * d, z: Math.cos(w) * d, r: 1.3, y0: 0, y1: 9 });
+    }
+    const v = clearView(camAt, 0, 0.6, targets, ring, flat);
+    expect(v.blocked).toBe(v.before); // hidden everywhere
+    expect(Math.cos(v.yaw)).toBeLessThan(-0.7);
   });
 
   it('turns away from a tree in front of the figure, as little as needed', () => {

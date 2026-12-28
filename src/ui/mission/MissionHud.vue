@@ -6,7 +6,7 @@
     <ObjectivePanel v-if="mission.objectives.length" :objectives="mission.objectives" :lang="lang" :compact="compact" @focus="$emit('focus', $event)" />
     <TributePanel v-if="mission.tributes?.length" :tributes="mission.tributes" :lang="lang" @pay="$emit('tribute', $event)" />
     <UiPointer :ids="mission.pointer ?? []" />
-    <DialogBox :messages="mission.messages" :lang="lang" :speed="speed" :scripted="!!mission.script" :speakers="mission.speakers ?? {}" @skip="(seq, all) => $emit('skipDialog', !!all)" @line="$emit('line', $event)" />
+    <DialogBox :messages="mission.messages" :lang="lang" :speed="speed" :scripted="!!mission.script" :speakers="mission.speakers ?? {}" @skip="$emit('skipDialog', $event)" @heard="$emit('lineHeard', $event)" @line="$emit('line', $event)" />
   </div>
 </template>
 
@@ -28,7 +28,7 @@ export default {
     /** Phone/narrow: goals as a button with full-screen view */
     compact: Boolean,
   },
-  emits: ['next', 'skip', 'skipDialog', 'tribute', 'line', 'focus'],
+  emits: ['next', 'skip', 'skipDialog', 'lineHeard', 'tribute', 'line', 'focus'],
 };
 </script>
 

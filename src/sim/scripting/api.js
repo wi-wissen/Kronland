@@ -807,7 +807,7 @@ export function makeApi(host, level) {
     if (!truthy(wait)) { host.say(who, words, 0, path, false, false, at); return null; }
     if (!ctx.task || !host.mayTalk(ctx.task)) return new Suspend({ k: 'say', speaker: who, text: words, ticks, voice: path, ...(at ? { look: at } : {}) });
     const dur = host.sayLine(ctx.task, who, words, ticks, path, at);
-    return dur ? new Suspend({ k: 'dialog', until: sim().tick + dur }) : null;
+    return dur ? new Suspend(host.lineWait(dur, ticks)) : null;
   }, true);
   /** quiet(): whole seconds since the last line of dialogue (since the start of the map if nobody has spoken yet). */
   def('quiet', (ctx, a, kw) => {

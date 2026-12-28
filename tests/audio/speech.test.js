@@ -46,6 +46,19 @@ describe('Speech output as a stand-in', () => {
     expect(ended).toBe(1);
   });
 
+  it('tells a heard line from one that nothing could speak (the dialogue box then leaves time to read)', () => {
+    const heard = [], onEnd = (x) => heard.push(x), line = (seq) => ({ seq, speaker: null, text: 'Ein Satz ohne Stimme', voice: 'audio/x.mp3' });
+    speak(line(1), 'de', { onEnd });
+    FakeAudio.last.emit('ended');
+    speak(line(2), 'de', { onEnd });
+    FakeAudio.last.emit('error');
+    spoken[0].onend(); // at once: no voice installed
+    delete globalThis.speechSynthesis;
+    speak(line(3), 'de', { onEnd });
+    FakeAudio.last.emit('error');
+    expect(heard).toEqual([true, false, false]);
+  });
+
   it('a recording the level does not have: speech output right away', () => {
     FakeAudio.last = null;
     expect(speak({ seq: 2, speaker: 'alchemist', text: 'Nur deutsch', voice: 'assets/missing.mp3' }, 'en')).toBe(true);
