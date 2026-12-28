@@ -202,3 +202,31 @@ test('Mission 1 by direct link: every line up to the first objectives is shown a
   await page.screenshot({ path: info.outputPath('c1-voiced.png') });
   expect(errors).toEqual([]);
 });
+
+test('Reading along: the words of a line light up with its recording', async ({ page }, info) => {
+  test.setTimeout(180_000);
+  const { files } = JSON.parse(readFileSync(new URL('../public/audio/voice/index.json', import.meta.url), 'utf8'));
+  const first = 'Als vor fünf Jahren mitten im Juli plötzlich der Winter hereinbrach, stürzte König Edrian vom höchsten Turm seines Schlosses in den Tod. Seine Krone zerbrach in fünf Teile, die seither verschollen sind.';
+  const file = 'de/reading-along.mp3', n = first.split(' ').length;
+  await page.route(/audio\/voice\/index[^/]*\.json/, (r) => r.fulfill({ json: { version: 1, files: { ...files, [`narrator|de|${first}`]: file }, words: { [file]: Array.from({ length: n }, (_, i) => i) } } }));
+  // The test sets the position of the recording itself; it never ends
+  await page.addInitScript(() => {
+    window.Audio = class extends EventTarget {
+      constructor() { super(); this.paused = true; this.volume = 1; this.ended = false; }
+      get currentTime() { return window.__at ?? 0; }
+      play() { this.paused = false; return Promise.resolve(); }
+      pause() { this.paused = true; }
+    };
+  });
+  await page.goto(playUrl('?mission=c1&no-models'));
+  const text = page.getByTestId('dialog-text');
+  await expect(text).toHaveText(first, { timeout: 60_000 });
+  await expect(text).not.toHaveClass(/spoken/); // nothing heard yet: all bright
+  await page.evaluate(() => { window.__at = 7.5; });
+  await expect(text.locator('.now')).toHaveText(first.split(' ')[7]);
+  await expect(text.locator('.said')).toHaveCount(8);
+  await page.waitForTimeout(400);
+  await page.getByTestId('dialog').screenshot({ path: info.outputPath('reading-along.png') });
+  await page.evaluate(() => { window.__at = 0; });
+  await expect(text).not.toHaveClass(/spoken/);
+});

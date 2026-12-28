@@ -423,7 +423,7 @@ describe('Campaign', () => {
     until(sim, () => objective(sim, 'neighbors').status === 'done', 3000);
     expect(st.npcs.elder.state).toBe('closed');
     expect(sim.relation(0, nb)).toBe('allied');
-    expect(st.messages.some((m) => m.speaker === 'elder' && m.text.de.startsWith('Dann schick ich euch drei'))).toBe(true);
+    expect(st.messages.some((m) => m.speaker === 'elderNeighbor' && m.text.de.startsWith('Dann schick ich euch drei'))).toBe(true);
   });
 
   it('mission 2: buy or fight for Zacke – clay delivery swaps the offer for a cheaper one', () => {

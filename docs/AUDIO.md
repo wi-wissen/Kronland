@@ -428,6 +428,10 @@ node scripts/asset-gen/dialogue.mjs c1 … --en     # Englisch statt Deutsch (gl
 - Regie je Mission in `scripts/asset-gen/dialogue/<mission>.mjs`: Sprecher, Text wie im Skript, kurze englische Anweisung
   (`dry`, `whispers, amused`). Anweisungen zum Tempo („fast, no pauses“) klangen gehetzt und bleiben weg.
 - Nach einer Textänderung die Zeile in der Regiedatei anpassen (`--dry` nennt fehlende) und nur ihre Szene mit `--again` neu aufnehmen.
+- **Mitlesen:** Eleven v4 liefert zu jedem Zeichen der Szene die Zeit. `word-times.mjs` macht daraus den Beginn jedes Worts in der
+  geschnittenen Datei (`words` in `public/audio/voice/index.json`). Das Dialogfenster zeigt kommende Wörter dunkler, das gesprochene
+  in Gold; ohne Aufnahme oder ohne Wortzeiten bleibt der ganze Satz hell.
+- `--plain` nimmt eine Szene ohne Regieanweisungen als eigenen Take auf, zum Vergleichen.
 - Geschnitten wird nur in der Atempause zwischen zwei Sprechern, nie innerhalb einer Zeile. Die Lautheit wird je Szene
   angeglichen, ein Flüstern bleibt ein Flüstern.
 - Die ungeteilten Aufnahmen liegen in `assets-src/voices/scenes/` (oder `DIALOGUE_DIR`), nicht in Git.
