@@ -219,7 +219,10 @@ wartet der Dialog auf den Index der Aufnahmen. Solange eine Stimme spricht, sink
 aller Kapitel vertont ist (außer den Hinweisen für den falschen Helden).
 **Dialogkamera** (`Engine.dialogFocus`, Einstellung „Kamera bei Dialogen“): Spricht eine sichtbare Figur (Held
 oder Gesprächsfigur), fährt die Kamera in 1,1 s auf Abstand 8 an sie heran (Nahansicht mit flachem Blick); nach
-dem letzten Satz fährt sie zurück. Bewegt der Spieler die Kamera selbst, bleibt sie dort.
+dem letzten Satz fährt sie zurück. Bewegt der Spieler die Kamera selbst, bleibt sie dort. Auch andere Figuren zählen als
+Hindernis; möglichst sind Sprecher und Gesprächspartner frei zu sehen. Wird der Sprecher später verdeckt, schaut die
+Kamera neu (alle 0,7 s geprüft). Gibt es rundum keine freie Sicht, etwa mitten im Wald, nimmt sie die am wenigsten
+verdeckte Richtung, und die Bäume vor dem Sprecher werden durchscheinend (`peek.js`).
 
 **Wald in Programmier-Missionen** (`Renderer.puzzleMap`, `src/render/peek.js`): Auf den kleinen Lernkarten (unter 48
 Kacheln) werden Bäume halb so groß und Büsche gar nicht gezeichnet, damit jeder Baum nur seine Kachel verdeckt und die Wege

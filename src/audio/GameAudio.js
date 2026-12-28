@@ -44,9 +44,6 @@ export const ABILITY_SOUND = { shieldBash: 'whirl', courage: 'might', salve: 'he
 /** Voice per bark role while the figure manifest is missing */
 const DEFAULT_VOICE = { sword: 'sword', spear: 'sword', bow: 'soldierF', cavalry: 'sword', cannon: 'cannon' };
 
-/** Music stays down this long after a voice (s), so it does not swell between two lines */
-const TALK_HOLD = 1.2;
-
 /** Unit kinds that make a sound when they fall. */
 const MORTAL = new Set(['soldier', 'leader', 'unit', 'worker', 'hero']);
 
@@ -335,9 +332,7 @@ export class GameAudio {
     this.audio.listener = l;
     this.workFrame();
     // while a dialogue speaks, music and ambience step back
-    // … and stay down in the short breath between two lines
-    if (speaking()) this.talkUntil = this.now() + TALK_HOLD;
-    const talk = this.now() < (this.talkUntil ?? 0);
+    const talk = speaking();
     if (talk !== !!this.audio.ducked) this.audio.duck(talk);
     const now = this.now();
     this.battle.decay(dt, now);
