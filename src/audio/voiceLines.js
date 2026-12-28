@@ -8,7 +8,7 @@ import { siteUrl } from '../paths.js';
  * Speakers of the missions without their own voice: they borrow the voice of a fitting role (the maids of the course
  * missions speak as the serf woman, the stranger at the forest edge is Orrin). Same table in scripts/asset-gen/voice.mjs.
  */
-export const SPEAKER_VOICE = { kunz: 'bandit', guard: 'collector', father: 'prisoner', maid: 'serfF', hedda: 'serfF', ilse: 'villager', runaways: 'serf', woodcutter: 'miner', stranger: 'orrin' };
+export const SPEAKER_VOICE = { elderNeighbor: 'elder', kunz: 'bandit', guard: 'collector', father: 'prisoner', maid: 'serfF', hedda: 'serfF', ilse: 'villager', runaways: 'serf', woodcutter: 'miner', stranger: 'orrin' };
 
 /** Voice of a mission speaker. */
 export const speakerVoice = (speaker) => SPEAKER_VOICE[speaker] ?? speaker;
@@ -18,6 +18,8 @@ export const voiceKey = (voice, lang, text) => `${voice}|${lang}|${text}`;
 
 /** @type {Record<string, string>|null} */
 let index = null;
+/** Start of every word of a recording (s), by file. @type {Record<string, number[]>} */
+let times = {};
 /** @type {Promise<void>|null} */
 let loading = null;
 
@@ -26,13 +28,22 @@ export function loadVoiceIndex() {
   if (index || loading || typeof fetch === 'undefined') return loading ?? Promise.resolve();
   loading = fetch(siteUrl('audio/voice/index.json'))
     .then((r) => (r.ok ? r.json() : null))
-    .then((d) => { index = d?.files ?? {}; })
+    .then((d) => { index = d?.files ?? {}; times = d?.words ?? {}; })
     .catch(() => { index = {}; });
   return loading;
 }
 
-/** Set the index directly (tests). @param {Record<string, string>|null} files */
-export function setVoiceIndex(files) { index = files; loading = null; }
+/** Set the index directly (tests). @param {Record<string, string>|null} files @param {Record<string, number[]>} [words] */
+export function setVoiceIndex(files, words = {}) { index = files; times = words; loading = null; }
+
+/** Words of a sentence as the dialogue box shows them (whitespace separates; a lone dash belongs to the word before). */
+export const splitWords = (text) => text.trim().split(/\s+(?![–—…-]+(?:\s|$))/u).filter(Boolean);
+
+/** Start of every word (s) in the recording of a sentence, or null (none, or it does not fit the text). */
+export function voiceWords(voice, lang, text) {
+  const w = voice && text ? times[index?.[voiceKey(voice, lang, text)] ?? ''] : null;
+  return w && w.length === splitWords(text).length ? w : null;
+}
 
 /** URL of the recording or null. */
 export function voiceFile(voice, lang, text) {

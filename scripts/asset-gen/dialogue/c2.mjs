@@ -1,53 +1,55 @@
-// Direction for the spoken dialogue of mission 2, see dialogue.mjs.
+// Direction for dialogue.mjs. New take IDs keep previous recordings separate.
 export default {
   mission: 'c2',
   scenes: [
-    { id: 'arrival', lines: [
-      ['orrin', 'Beaucroix! Hier riecht sogar der Schnee nach Geld. Wir brauchen einen eigenen Markt, Nelia.', 'delighted, sniffing the air'],
-      ['nelia', 'Riecht eher nach Fisch. Wen frag ich hier nach einem Holzfäller?', 'dry'],
-      ['orrin', 'Keinen. Du stellst einen Stand hin und wartest, bis sie reden. Erst ein Lager, das bauen wir dann zum Marktplatz aus.', 'amused, confiding'],
-      ['nelia', 'Und drei Höfe. Hungrig hör ich schlecht.', 'matter-of-fact'],
+    { id: 'v3-arrival', lines: [
+      ['nelia', 'Siehst du einen von den Fuhrleuten, die du kennst?', 'direct, sincere'],
+      ['orrin', 'Noch nicht. Aber wenn wir hier Holz und Lehm anbieten, kommen sie von selbst.', 'easy, conversational'],
     ] },
-    { id: 'market', lines: [
-      ['orrin', 'Das Lager steht. Wähl es aus und bau es zum Marktplatz aus – der Ausbau läuft von selbst.', 'satisfied, helpful'],
-      ['orrin', 'Der Marktplatz steht! Wähl ihn aus und tausch, was wir übrig haben – Lehm und Stein gegen Taler.', 'proud, helpful'],
-      ['orrin', 'Taler! Hör dir das an. Da kommt kein Vogel mit.', 'blissful, listening to coins'],
-      ['herald', 'Hört, Leute von Beaucroix! Statthalter Malvor zahlt tausend Taler für jedes Stück der alten Krone! Und dann hab ich hier noch einen Brief. An eine … Prinzessin?', 'loud town crier, then lowers the voice, puzzled'],
-      ['nelia', 'Das bin … Gib her.', 'startled, then snappy'],
-      ['malvor', 'An Nelia aus Lindgrund. Dein Vater isst zweimal am Tag und hackt vier Klafter in der Woche. Bring mir, was er unter dem Baum hatte, dann hackt er wieder zu Hause. Hochachtungsvoll, Malvor, Statthalter.', 'reading a letter aloud, polite, cold'],
-      ['nelia', 'Vier Klafter? Bei uns hat er zwei geschafft und dann drei Tage vom Rücken geredet.', 'wry, but worried'],
-      ['orrin', 'Die Räuber im Flusswald haben auch so eine Zacke. Ich kann sie freikaufen, das kostet. Oder du baust eine Kaserne und holst sie mit Schwertern.', 'thoughtful, low'],
-      ['orrin', 'Und der Kaufmann da drüben winkt. Nicht hinsehen! … Zu spät. Ich geh besser mal rüber, ich schulde ihm eine Kleinigkeit.', 'whispering, nervous'],
+    { id: 'v3-first-trade-1', lines: [
+      ['herald', 'Statthalter Malvor bietet tausend Taler für jede Zacke der Königskrone! Wer von euch ist Nelia aus Lindgrund?', 'projecting to the crowd'],
+      ['nelia', 'Das bin ich.', 'direct, sincere'],
+      ['herald', 'Dann ist dieser Brief für Euch.', 'projecting to the crowd'],
+      ['malvor', 'Nelia, dein Vater fällt für mich die Bäume im Norden. Gib meinem Boten die Zacke und ich lasse ihn frei.', 'reading a letter, smooth threat'],
+      ['nelia', 'Sagt Malvor, er soll meinen Vater mitbringen. Dann können wir darüber reden.', 'firm'],
     ] },
-    { id: 'merchant', lines: [
-      ['merchant', 'Ich warte auf Orrin. Er schuldet mir etwas.', 'gruff'],
+    { id: 'v4-first-trade-2', lines: [
+      ['nelia', 'Orrin, hast du bei den Fuhrleuten etwas über Vater erfahren?', 'direct, sincere'],
+      ['orrin', 'Ja. Am Flusswald haben Malvors Soldaten ihn abgeholt. Der Räuberhauptmann ist ihnen gefolgt.', 'quiet, sharing a lead'],
+      ['nelia', 'Wie kriegen wir ihn zum Reden?', 'direct, sincere'],
+      ['orrin', 'Er hat eine Zacke zu verkaufen. Wenn wir ihm zwölfhundert Taler bieten, erzählt er uns bestimmt, was er weiß.', 'easy, conversational'],
+    ] },
+    { id: 'v3-first-trade-3', lines: [
+      ['orrin', 'Vielleicht geht’s auch günstiger. Der Kaufmann da drüben kennt ihn gut.', 'easy, conversational'],
+    ] },
+    { id: 'v2-merchant-talk-1', lines: [
       ['merchant', 'Orrin! Achthundert Lehm, bezahlt vor einem Monat. Ich stehe hier und sehe keinen.', 'stern, accusing'],
       ['orrin', 'Der ist unterwegs!', 'much too quick'],
-      ['merchant', 'Komisch. Mit dem Korn warst du damals auf den Tag pünktlich.', 'thoughtful, suspicious'],
-      ['nelia', 'Mit was für Korn?', 'sharp, puzzled'],
-      ['orrin', 'Achthundert Lehm, Nelia! Wir liefern, er redet mit den Räubern, und die Zacke wird billiger. Schönes Geschäft, oder?', 'hastily changing the subject, overly cheerful'],
-      ['merchant', 'Achthundert. Und trocken! Das merk ich mir. Gut, ich rede mit den Räubern.', 'pleasantly surprised, gruff'],
-      ['orrin', 'Ehrlichkeit ist mein zweiter Vorname. Gleich nach Gewinn.', 'smug'],
     ] },
-    { id: 'bandits', lines: [
-      ['orrin', 'Ich bin Händler.', 'offended'],
-      ['bandit', 'Sag ich doch.', 'amused'],
-      ['bandit', 'Nach Hagenfurt verkaufen? Die hängen erst und zahlen dann. Hier, Kollege, nimm das Blech.', 'amused, rough'],
-      ['bandit', 'Der Kaufmann legt ein gutes Wort für dich ein? Bei dem hab ich Schulden. Hier, Kollege, nimm das Blech.', 'grudging, rough'],
-      ['bandit', 'Schon gut, schon gut! Nehmt das Ding! Mir sind daran zwei Finger abgefroren.', 'frightened, surrendering'],
-      ['nelia', 'Warum habt ihr es nicht Malvor verkauft?', 'curious'],
+    { id: 'v2-merchant-talk-2', lines: [
+      ['merchant', 'Orrin, vor einem Monat hab ich dich bezahlt. Wo bleibt mein Lehm?', 'businesslike'],
+      ['orrin', 'Wenn ich dir heute die achthundert liefere, handelst du uns dann den Preis für die Zacke runter?', 'easy, conversational'],
+      ['merchant', 'Abgemacht. Und diesmal sei so pünktlich wie damals mit dem Korn für Malvor.', 'businesslike'],
+    ] },
+    { id: 'v2-clay-paid', lines: [
+      ['merchant', 'Da ist ja mein Lehm! Der Hauptmann gibt euch die Zacke für achthundert Taler.', 'businesslike'],
+    ] },
+    { id: 'v2-bought', lines: [
+      ['bandit', 'Zwölfhundert, wie vereinbart. Hier ist die Zacke.', 'gruff'],
+    ] },
+    { id: 'v2-bought-cheap', lines: [
+      ['bandit', 'Dem Kaufmann schuld ich noch einen Gefallen. Für achthundert gehört die Zacke euch.', 'gruff'],
+    ] },
+    { id: 'v3-stormed', lines: [
+      ['bandit', 'Hört auf! Ihr könnt die Zacke haben!', 'gruff'],
+      ['nelia', 'Warum habt ihr sie nicht längst Malvor verkauft?', 'direct, sincere'],
       ['bandit', 'Der hängt erst und zahlt dann.', 'bitter'],
+    ] },
+    { id: 'v2-raids', lines: [
       ['bandit', 'Holt euch, was die Prinzessin hortet!', 'roaring, attacking'],
     ] },
-    { id: 'smalltalk', lines: [
-      ['nelia', 'Der Fischhändler sagt, jede Woche fahren Schlitten nach Norden. Voll mit Holz.', 'thoughtful'],
-      ['orrin', 'In den Norden? Da steht doch nur Holz.', 'dismissive'],
-      ['nelia', 'Eben.', 'quiet, meaningful'],
-      ['orrin', 'Der Fischhändler hat gefragt, ob du wirklich die Prinzessin bist.', 'casual'],
-      ['nelia', 'Und was hast du gesagt?', 'curious'],
-      ['orrin', 'Zehn Prozent Rabatt.', 'deadpan'],
-      ['nelia', 'Warum gibst du eigentlich keinem hier die rechte Hand?', 'curious'],
-      ['orrin', 'Weil da noch ein Ring dran ist.', 'quiet, a little ashamed'],
+    { id: 'v5-wrong-hero', lines: [
+      ['merchant', 'Ich warte auf Orrin. Er schuldet mir etwas.', 'gruff, impatient'],
     ] },
   ],
 };

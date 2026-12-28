@@ -11,12 +11,12 @@
     "en": "Masterpiece of row I: without a ready-made program through the forest – first a winding path, then forks and dead ends with the right hand. Three forests, one program."
   },
   "briefing": {
-    "de": "Hedda und Ilse bleiben bei den Geflohenen in der Hütte. Nelia zieht es weiter, nach Hause: nach Lindgrund. Dazwischen liegt dichtes Unterholz. Diesmal gibt es kein fertiges Programm: Du schreibst das Programm selbst, mit allem aus Reihe I – und es wächst von Etappe zu Etappe. Erst führt ein gewundener Pfad zur Lichtung, dahinter gabelt sich das Dickicht, mit Sackgassen, bis zum Ausgang. nelia.can_step() ist True, wenn vorn frei ist, nelia.right() verrät, was rechts von ihr ist, ohne dass sie sich dreht. Den Wald gibt es in drei Welten, jede ist anders gewachsen – ein gutes Programm findet in jedem hinaus. Erst wenn „Prüfen“ den Ausgang in allen drei Wäldern bestanden hat, geht es weiter.",
-    "en": "Hedda and Ilse stay with the runaways in the hut. Nelia is drawn on, home: to Lindgrund. Dense undergrowth lies in between. This time there is no ready-made program: you write the program yourself, with everything from row I – and it grows from stage to stage. First a winding path leads to the clearing, beyond it the thicket forks, with dead ends, up to the exit. nelia.can_step() is True when the way ahead is free, nelia.right() tells what is to her right without turning her. The forest comes in three worlds, each grown differently – a good program finds its way out of every one. Only once “Check” has passed the exit in all three forests do you go on."
+    "de": "Hedda und Ilse bleiben in der Hütte. Nelia will nach Lindgrund. Schreib selbst ein Programm, das sie erst zur Lichtung und dann aus dem Wald führt. nelia.can_step() prüft den Weg vor ihr, nelia.right() die Kachel rechts. Teste mit „Prüfen“ alle drei Wälder.",
+    "en": "Hedda and Ilse stay at the hut. Nelia wants to go home to Lindgrund. Write your own program to guide her to the clearing and out of the woods. nelia.can_step() checks the way ahead, nelia.right() the tile to her right. Use Check to test all three forests."
   },
   "victoryText": {
-    "de": "Nelia ist zu Hause. Lindgrund liegt leer und still – nur auf dem Dorfplatz steht ein Fremder und winkt.",
-    "en": "Nelia is home. Lindgrund lies empty and silent – only a stranger stands on the village square and waves."
+    "de": "Nelia ist wieder in Lindgrund. Auf dem Dorfplatz wartet ein Fremder.",
+    "en": "Nelia is back in Lindgrund. A stranger is waiting in the village square."
   },
   "learn": {
     "de": ["while und if/elif/else", "Sensoren", "Rechte-Hand-Regel", "ein Programm für jede Welt"],

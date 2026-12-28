@@ -11,7 +11,7 @@ import { assetUrl, assetPathOk } from '../paths.js';
 import { levelAssetUrl } from '../levels/assets.js';
 
 /** Female speakers get a slightly higher voice if the browser has only one voice. */
-const HIGH = new Set(['nelia', 'elder', 'villager', 'scholar']);
+const HIGH = new Set(['nelia', 'elder', 'elderNeighbor', 'elderErlenhof', 'villager', 'scholar']);
 
 let audio = null;
 let lastSeq = 0;
@@ -71,6 +71,9 @@ if (typeof document !== 'undefined') {
 
 // Load the recording index early so even the first dialogues of a mission find their recording
 if (typeof window !== 'undefined') loadVoiceIndex();
+
+/** Position in the current recording (s); null without one, before it starts and after it ends. */
+export const speechTime = () => (audio && !audio.ended && audio.currentTime > 0 ? audio.currentTime : null);
 
 /** Is something playing right now? */
 export const speaking = () => (audio && !audio.paused) || (globalThis.speechSynthesis?.speaking ?? false);

@@ -8,7 +8,7 @@ Rechner mit Maus und Tastatur, auf Tablet und Handy mit Touch.
 2. Wähle im **Startmenü** das **Tutorial**, wenn du neu bist. Der Händler Orrin führt dich Schritt für Schritt durch die Grundlagen.
 3. Danach wartet die **Kampagne** „Krone aus Eis“ oder ein **Freies Spiel** gegen Computergegner auf einer zufälligen Karte.
 
-Zu Beginn hast du eine **Burg**, {{startSerfs}} **Leibeigene**, einen Helden und einen kleinen Vorrat:
+Im **Freien Spiel** beginnst du mit einer **Burg**, {{startSerfs}} **Leibeigenen**, einem Helden und einem kleinen Vorrat.
 
 | Taler | Lehm | Holz | Stein | Eisen | Schwefel |
 |---:|---:|---:|---:|---:|---:|
@@ -303,7 +303,7 @@ zusammen, bis zur Obergrenze von {{hardMaxMotivation}} %.
 
 ## Wetter {#weather}
 
-Auf jeder Karte wechseln sich **Sommer**, **Regen** und **Winter** ab.
+Im freien Spiel wechseln sich **Sommer**, **Regen** und **Winter** ab. In den ersten drei Kapiteln der Kampagne bleibt es Winter, bis du das Wetterwerk zerstörst.
 
 - **Regen:** Fernkämpfer treffen schlechter, alle sehen weniger weit.
 - **Winter:** Flüsse und Seen **frieren zu** und werden begehbar – auch für den Feind! Truppen sind langsamer.
@@ -358,13 +358,13 @@ dauerhaft, auch wenn das Gebäude später abgerissen wird. Klippen und Gipfel si
 Das **Tutorial** erklärt in kleinen Schritten Leibeigene, Bauen, Arbeiter, Forschung und Kampf. Es
 wartet jeweils, bis du den Schritt ausgeführt hast; „Weiter“ und „Überspringen“ helfen, wenn du es schon kennst.
 
-Die **Kampagne** „Krone aus Eis“ erzählt in {{campaignCount}} Kapiteln:
+Seit König Edrians Sturz vor fünf Jahren herrscht Winter. Wer die fünf Zacken seiner Krone wieder zusammenfügt, soll über Kronland regieren. Die Kampagne **Krone aus Eis** führt dich in {{campaignCount}} Kapiteln von Lindgrund bis zum Thronsee.
 
 {{campaignList}}
 
-Jedes Kapitel beginnt mit einem **Briefing** und hat **Hauptziele** (müssen erfüllt werden) und
-**Nebenziele** (Belohnung, Ehre). Ziele siehst du jederzeit oben links. Gewonnene Kapitel schalten das nächste frei;
-Fortschritt und Bestzeiten merkt sich der Browser.
+**In Lindgrund starten** – Wähle Nelia und schick sie zum Fremden auf dem Dorfplatz. Wenn du ihn nicht siehst, spring über das erste Ziel zu ihm. Die Leibeigenen kommen erst nach dem Fund an der Linde ins Dorf.
+
+**Wieder einsteigen** – Im Briefing erfährst du, was Nelia gerade vorhat. Öffne im Spiel die Ziele und wähle den nächsten Auftrag mit Ortsmarkierung. Für den Sieg brauchst du alle Hauptziele. Nebenziele können dir später Verbündete bringen. Dein Browser speichert freigeschaltete Kapitel und Bestzeiten.
 
 In vielen Kapiteln führst du **mehrere Helden** (Nelia, Orrin, später Taran). Figuren mit einem **Ausrufezeichen**
 wollen reden – schick den richtigen Helden hin. Unter **Angebote** stehen Tribute: Wer bezahlt, kauft zum Beispiel
@@ -438,20 +438,17 @@ sind sie weg – exportiere wichtige Stände.
 
 ## Programmier-Abenteuer {#coding}
 
-In den **Programmier-Abenteuern** steuerst du deinen Helden nicht mit der Maus, sondern mit einem Programm in
-**Python**. Gedacht ist das für alle, die programmieren lernen wollen – auch im Unterricht. Vorwissen brauchst du
-keins: Jede Mission erklärt, was neu ist.
+Öffne im Startmenü **Programmier-Abenteuer** und wähle **I.2 – Taler für die Mägde**. Hilf Nelia, ihren Freundinnen eine Spur durch den Schnee zu legen. Schau dir zuerst das kurze Python-Programm an. Wie viele Taler wird Nelia ablegen? Klicke auf **Ausführen** und zähle mit.
 
-Öffne im Startmenü **Programmier-Abenteuer**. Die Missionen gehören zu den Reihen des Programmierkurses und erzählen
-Nelias Geschichte weiter – I.2 ist Reihe I, Mission 2, M das Meisterstück am Ende einer Reihe:
+I.2 steht für die zweite Mission der ersten Reihe. Ein M markiert das Meisterstück einer Reihe.
 
 {{adventureList}}
 
 ![Programmier-Abenteuer im Startmenü: die Kursmissionen nach Reihen geordnet, rechts der Auftrag der gewählten Mission](site/course.webp)
 
-Jede Kursmission besteht aus Etappen auf derselben Karte: erst ein fertiges Programm ausführen und beobachten, was es tut, dann es
-ändern, dann selbst schreiben. **Ausführen** beginnt die aktuelle Etappe von vorn – du kannst also beliebig oft
-probieren.
+Auf Nelias Reise startet **Ausführen** die aktuelle Etappe neu. Bei **III.M – Lindgrund steht wieder** bleibt dein Dorf dagegen bestehen. Du kannst dein Programm erweitern und weiterbauen.
+
+Wenn ein Ziel **Prüfen** verlangt, muss dein Programm in allen drei Welten funktionieren. An einer Abzweigung kann der Weg in einer Welt nach links führen und in der nächsten nach rechts. Lass Nelia nachsehen, bevor sie abbiegt.
 
 Dazu kommt die Skript-Mission {{scriptMissions}}, ein ganz normales Spiel, dessen Ablauf komplett in Python
 geschrieben ist.

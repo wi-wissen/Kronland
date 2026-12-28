@@ -1,95 +1,115 @@
-// Direction for the spoken dialogue of mission 5, see dialogue.mjs.
+// Direction for dialogue.mjs. New take IDs keep previous recordings separate.
 export default {
   mission: 'c5',
   scenes: [
-    { id: 'arrival', lines: [
-      ['elder', 'Prinzessin! Ich hab dir unsere Speerträger vors Lager gestellt. Sie essen viel, aber sie meinen es gut.', 'warm, old woman'],
-      ['orrin', 'Königsblut! Das öffnet jede Tür. Und jeden Speicher.', 'rubbing his hands, gleeful'],
-      ['nelia', 'Orrin, ich sag es ihnen heute.', 'low, serious'],
-      ['orrin', 'Heute ist schlecht. Morgen.', 'evasive'],
+    { id: 'v3-arrival', lines: [
+      ['elderErlenhof', 'Hoheit, die Männer warten draußen. Sie wollen Euch die Treue schwören, wie damals Eurem Vater.', 'warm, formal'],
+      ['nelia', 'Dann muss ich vorher etwas richtigstellen. Mein Vater ist Holzfäller in Lindgrund. Ich bin nicht die Tochter des Königs.', 'nervous but determined'],
+      ['elderErlenhof', 'Nelia, ich bin von Haus zu Haus gegangen. Ich hab den Leuten mein Wort gegeben, dass du es bist.', 'hurt, struggling to take it in'],
+      ['nelia', 'Ich weiß.', 'quiet, ashamed'],
+      ['elderErlenhof', 'Warum hast du mich denn nicht aufgehalten?', 'hurt, not angry'],
+      ['nelia', 'Weil Malvor meinen Vater gefangen hält. Und weil ich dachte, für eine Prinzessin ziehen sie los. Für meinen Vater nicht.', 'trying to explain'],
+      ['elderErlenhof', 'Dann komm mit raus.', 'firm, encouraging'],
+      ['nelia', 'Was soll ich ihnen denn sagen?', 'anxious'],
+      ['elderErlenhof', 'Genau das, was du mir gerade gesagt hast.', 'gently, insisting'],
+    ] },
+    { id: 'v2-own-farms', lines: [
       ['villager', 'Ihr baut selbst was an? Und wir dachten, ihr wollt unseres. Hier, für den Anfang.', 'surprised, friendly'],
     ] },
-    { id: 'exposed', lines: [
-      ['herald', 'Hört, Leute von Morvale! Erstens: Die Prinzessin ist keine. Sie ist die Tochter eines Holzfällers. Hier ist der Stempel.', 'loud town crier, official'],
-      ['herald', 'Zweitens: Die Zacke in Erlenhof gehört dem Statthalter. Drittens: Erfunden hat das alles der Händler Orrin. Derselbe, der Malvor vor drei Wintern das Korn von Lindgrund verkauft hat.', 'loud town crier, official, relishing it'],
-      ['nelia', 'Orrin?', 'quiet, stunned'],
-      ['orrin', 'Es waren nur zwei Wagen. … Drei.', 'small voice, evasive, then ashamed'],
-      ['nelia', 'Das war alles, was wir hatten.', 'hurt, quiet'],
-      ['orrin', 'Das Rad war nie gebrochen, Nelia. Ich wollte nachsehen, ob noch einer da ist.', 'quiet, ashamed, sincere'],
-      ['elder', 'Kind. Ist das wahr, mit der Prinzessin?', 'old woman, serious, gentle'],
-      ['nelia', 'Ja. Mein Vater ist Holzfäller.', 'quiet, honest'],
-      ['elder', 'Dann gehen unsere Leute jetzt heim.', 'old woman, disappointed, calm'],
-      ['nelia', 'Moorbrook braucht Dächer, Schilfheim einen Deich und Erlenhof Saatgut. Das können wir liefern. Dafür muss ich keine Prinzessin sein.', 'pulling herself together, firm'],
+    { id: 'v3-herald-1', lines: [
+      ['narrator', 'Nelia erzählte den Männern, wie sie in Lindgrund zur Prinzessin geworden war. An diesem Tag schwor ihr keiner von ihnen die Treue. Einer nach dem anderen ging nach Hause.', 'warm, measured storyteller'],
     ] },
-    { id: 'villages', lines: [
-      ['villager', 'Holz und Lehm! Und was wollt ihr dafür?', 'suspicious'],
-      ['nelia', 'Nichts.', 'simple, plain'],
-      ['villager', 'So fängt es immer an. … Na gut. Danke.', 'suspicious, then softening'],
-      ['villager', 'Der Deich hält! Mein Mann steht seit heute früh drauf und hüpft.', 'joyful'],
-      ['elder', 'Saatgut! Der König hat uns damals ein Bild von sich geschickt.', 'old woman, dry'],
-      ['orrin', 'Für Erlenhof fehlen uns Taler. Bau ein Lager, mach einen Marktplatz draus und tausch Stein gegen Taler. Ich rechne auch richtig ab. Diesmal.', 'sheepish, then earnest'],
+    { id: 'v3-herald-2', lines: [
+      ['herald', 'Leute von Erlenhof! Gebt dem Statthalter die Zacke und er liefert euch Saatkorn. Orrin hier kennt sich mit solchen Geschäften aus.', 'projecting to the crowd'],
+      ['nelia', 'Was hat Orrin damit zu tun?', 'direct, sincere'],
+      ['herald', 'Er hat uns vor drei Wintern das letzte Korn von Lindgrund verkauft.', 'projecting to the crowd'],
+      ['nelia', 'Orrin, stimmt das?', 'in disbelief'],
+      ['orrin', 'Ja. Alle drei Wagen.', 'reluctant, subdued'],
+      ['nelia', 'Wir hatten nichts mehr zu essen. Vater und ich mussten ins Kornlager.', 'quietly, hurt'],
+      ['orrin', 'Ich weiß. Ich bin nach Lindgrund zurückgefahren, um euch zu suchen.', 'quiet, ashamed'],
+      ['nelia', 'Deshalb warst du in Lindgrund? Und das kaputte Rad?', 'putting it together'],
+      ['orrin', 'Mit dem Rad war alles in Ordnung. Ich hab mich geschämt, Nelia.', 'quiet, ashamed'],
     ] },
-    { id: 'order', lines: [
-      ['herald', 'Hauptmann Taran! Die Dörfer lassen sich von der Holzfällertochter beschenken. Befehl: Die Höfe von Moorbrook sind anzuzünden.', 'official, commanding'],
-      ['herald', 'Hauptmann Taran! Die Dörfer rücken die Zacke nicht heraus. Befehl: Die Höfe von Moorbrook sind anzuzünden.', 'official, commanding'],
+    { id: 'v4-after-the-herald', lines: [
+      ['nelia', 'Wenn der Herold heute nicht gekommen wär, hättest du’s mir je erzählt?', 'hurt, asking quietly'],
+      ['orrin', 'Ich hab’s mir jeden Morgen vorgenommen.', 'ashamed, after a pause'],
+      ['nelia', 'Lass mich bitte eine Weile allein, Orrin.', 'hurt, holding back tears'],
+    ] },
+    { id: 'v2-moorbrook-supplied', lines: [
+      ['villager', 'Holz und Lehm! Was schulden wir euch dafür?', 'relieved'],
+      ['nelia', 'Nichts. Seht zu, dass ihr die Dächer vor dem nächsten Regen dicht bekommt.', 'direct, sincere'],
+    ] },
+    { id: 'v2-reedham-supplied', lines: [
+      ['villager', 'Der Deich hält wieder. Ihr könnt auf Schilfheim zählen.', 'relieved'],
+    ] },
+    { id: 'v2-alderfarm-supplied', lines: [
+      ['elderErlenhof', 'Jetzt können wir alle Felder bestellen. Erlenhof steht euch bei, Nelia.', 'warm, dignified'],
+    ] },
+    { id: 'v2-the-order-1', lines: [
+      ['herald', 'Hauptmann Taran! Die Dörfer nehmen Nelias Hilfe an. Malvor befiehlt, die Höfe von Moorbrook niederzubrennen.', 'projecting to the crowd'],
+    ] },
+    { id: 'v2-the-order-2', lines: [
+      ['herald', 'Hauptmann Taran! Die Dörfer geben die Zacke nicht heraus. Malvor befiehlt, die Höfe von Moorbrook niederzubrennen.', 'projecting to the crowd'],
+    ] },
+    { id: 'v2-the-order-3', lines: [
+      ['taran', 'Wovon sollen die Leute dann leben?', 'restrained, military'],
+      ['herald', 'Von Malvors Korn. Sobald sie ihm die Zacke bringen.', 'projecting to the crowd'],
       ['taran', 'Als bei uns der Speicher leer war, war meine Schwester sieben. Sie ist nicht acht geworden.', 'low, restrained grief'],
-      ['herald', 'Ach so. Für den Fall hat er mir einen Zettel mitgegeben.', 'awkward, rustling paper'],
-      ['malvor', 'Taran. Bei mir bist du satt geworden, du und vierhundert andere. Zünde die Höfe an, dann reicht es für die vierhundert auch dieses Jahr.', 'calm, soft, menacing'],
+      ['herald', 'Führt Ihr den Befehl aus, Hauptmann?', 'projecting to the crowd'],
       ['taran', 'Nein.', 'flat, final'],
-      ['herald', 'Dafür … hab ich keinen Zettel.', 'helpless, small voice'],
-      ['guard', 'Will er nicht? Dann machen wir’s ohne ihn. Fackeln!', 'rough, rousing'],
+      ['guard', 'Dann machen wir’s ohne ihn. Holt die Fackeln!', 'shouting an order'],
     ] },
-    { id: 'gate', lines: [
-      ['orrin', 'Nelia? Vor dem Lager steht Taran. Er hat angeklopft. Wir haben gar keine Tür.', 'nervous, whispering loudly'],
+    { id: 'v2-at-the-gate', lines: [
+      ['orrin', 'Nelia? Vor dem Lager steht Taran. Er will mit dir reden.', 'easy, conversational'],
+    ] },
+    { id: 'v2-gate-talk-1', lines: [
       ['orrin', 'Nelia liegt verletzt da draußen!', 'alarmed'],
       ['taran', 'Wo?', 'sharp'],
+    ] },
+    { id: 'v2-gate-talk-2', lines: [
       ['taran', 'Ich warte auf Nelia.', 'flat'],
+    ] },
+    { id: 'v2-gate-talk-3', lines: [
       ['taran', 'Ihr wart schneller als ich. Gut. Zwei Trupps sind mit mir gekommen.', 'flat, slightly impressed'],
+    ] },
+    { id: 'v2-gate-talk-4', lines: [
       ['taran', 'Drei Trupps sind nach Moorbrook unterwegs. Mit Fackeln. Zwei sind mit mir gekommen.', 'flat, urgent'],
     ] },
-    { id: 'trust', lines: [
-      ['nelia', 'Wo ist mein Vater?', 'urgent'],
-      ['taran', 'Am Thronsee. Er hackt Holz für Malvor. Ich habe ihn hingebracht.', 'flat, guilty'],
-      ['nelia', 'Und jetzt soll ich dir glauben?', 'bitter'],
-      ['taran', 'Musst du nicht. Stell mich dahin, wo du mich sehen kannst.', 'calm, plain'],
-      ['nelia', 'Du weißt, dass ich keine Prinzessin bin?', 'testing him'],
-      ['taran', 'Zu einer Prinzessin wäre ich nicht gekommen.', 'calm, plain'],
-      ['orrin', 'Das kränkt mich jetzt ein bisschen.', 'mock offended'],
-      ['villager', 'Nelia! Die zünden unsere Scheune an! Wir haben nur die eine!', 'screaming for help'],
+    { id: 'v4-gate-talk-late', lines: [
+      ['taran', 'Ich hab zwei Trupps mitgebracht. Wir müssen die Höfe von Moorbrook schützen.', 'urgent, ready to help'],
     ] },
-    { id: 'after', lines: [
-      ['herald', 'Neuer Zettel: Verstärkung! Und diesmal ohne Rückfragen!', 'loud town crier, annoyed'],
-      ['taran', 'Die sind weg. Zwei haben mich gegrüßt.', 'quiet, a little moved'],
-      ['nelia', 'Was hat er unterwegs gesagt? Mein Vater?', 'eager, soft'],
-      ['taran', 'Dass mein Sattel schief ist.', 'deadpan'],
-      ['nelia', 'Und?', 'waiting'],
-      ['taran', 'Er war schief.', 'deadpan'],
+    { id: 'v2-gate-talk-5', lines: [
+      ['nelia', 'In Eisenhain hast du die Leute noch hungern lassen. Warum hilfst du uns jetzt?', 'direct, sincere'],
+      ['taran', 'Ich dachte, wenn ich ihm die Zacke bringe, hat der Hunger ein Ende. Jetzt soll ich die nächste Ernte anzünden.', 'restrained, military'],
     ] },
-    { id: 'elder', lines: [
-      ['elder', 'Nelia! Komm mal nach Erlenhof. Der Herold wollte was von uns, und ihm geb ich’s nicht.', 'old woman, calling'],
-      ['elder', 'Nelia soll selbst kommen.', 'old woman, stubborn'],
-      ['elder', 'Als ich dich gefragt hab, hättest du lügen können. Hast du nicht.', 'old woman, thoughtful, approving'],
-      ['nelia', 'Ich hatte es vor.', 'honest, embarrassed'],
-      ['elder', 'Hier, die Zacke. Lag im Saatgut, da sucht keiner. Und der Händler, bleibt der bei dir?', 'old woman, dry, then curious'],
-      ['nelia', 'Ja. Er schuldet mir drei Wagen Korn.', 'dry, forgiving'],
+    { id: 'v2-first-fire', lines: [
+      ['villager', 'Nelia! Sie stecken unsere Höfe in Brand!', 'terrified, shouting for help'],
     ] },
-    { id: 'smalltalk', lines: [
-      ['orrin', 'Du redest nicht mehr mit mir.', 'small, unhappy'],
-      ['nelia', 'Doch. Gib mal den Hammer.', 'curt, not unkind'],
-      ['orrin', 'Kann der auch lachen?', 'low, curious'],
-      ['taran', 'Ja.', 'flat'],
-      ['orrin', 'Und wann?', 'curious'],
-      ['taran', 'Dienstags.', 'deadpan'],
+    { id: 'v2-reinforce', lines: [
+      ['herald', 'Verstärkung für Moorbrook! Zu den Höfen!', 'projecting to the crowd'],
     ] },
-    { id: 'smalltalk2', lines: [
-      ['nelia', 'Was hast du für das Korn bekommen? Damals?', 'quiet'],
-      ['orrin', 'Knöpfe.', 'ashamed, very quiet'],
-      ['taran', 'Die Suppe ist gut.', 'content, flat'],
-      ['nelia', 'Das ist Waschwasser, Taran.', 'hesitant, amused'],
-      ['taran', 'Ich hatte schlechtere.', 'deadpan'],
-      ['orrin', 'Der Herold wollte hundert Taler von mir. Fürs Vorlesen.', 'indignant'],
-      ['nelia', 'Und du hast bezahlt?', 'incredulous'],
-      ['orrin', 'Achtzig. Verhandeln kann ich noch.', 'proud, small'],
+    { id: 'v4-ride-talk', lines: [
+      ['nelia', 'Taran, der Holzfäller aus Lindgrund ist mein Vater. Wo genau finde ich ihn?', 'quietly, asking for directions'],
+      ['taran', 'Auf dem Holzplatz vor dem Schloss. Ich zeig dir den Weg.', 'restrained, military'],
+    ] },
+    { id: 'v4-leaving-morvale', lines: [
+      ['orrin', 'Nelia? Wenn ihr zum Thronsee aufbrecht, bleib ich wohl besser hier.', 'tentative, expecting rejection'],
+      ['nelia', 'Willst du meinem Vater aus dem Weg gehen?', 'wary'],
+      ['orrin', 'Nein. Ich dachte, du willst mich nicht mehr dabeihaben.', 'quietly, vulnerable'],
+      ['nelia', 'Ich bin immer noch wütend auf dich, Orrin. Aber ich möchte, dass du mitkommst.', 'still hurt, softening'],
+    ] },
+    { id: 'v2-elder-ready', lines: [
+      ['elderErlenhof', 'Nelia, komm bitte nach Erlenhof. Wir haben über die Zacke entschieden.', 'warm, dignified'],
+    ] },
+    { id: 'v3-elder-talk', lines: [
+      ['elderErlenhof', 'Ich bin noch mal von Haus zu Haus gegangen, Nelia.', 'warmly'],
+      ['nelia', 'Du hast doch hoffentlich nicht wieder für mich gebürgt?', 'worried'],
+      ['elderErlenhof', 'Nein. Ich hab sie nur gefragt, wem wir die Zacke geben sollen.', 'quiet, resolute'],
+      ['nelia', 'Und?', 'direct, sincere'],
+      ['elderErlenhof', 'Der Tochter vom Holzfäller. Hier, nimm sie.', 'affectionate'],
+    ] },
+    { id: 'v5-wrong-hero', lines: [
+      ['elderErlenhof', 'Nelia soll selbst kommen.', 'dignified, firm'],
     ] },
   ],
 };

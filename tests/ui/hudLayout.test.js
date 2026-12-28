@@ -63,7 +63,7 @@ describe('Selection', () => {
     expect(speakerPortrait('herald')).toBe('portraits/sp-herald.webp');
     expect(speakerPortrait('narrator')).toBeNull();
     // every speaking figure has a painted portrait
-    for (const id of Object.keys(SPEAKERS)) expect(speakerPortrait(id), id).not.toBeNull();
+    for (const id of Object.keys(SPEAKERS)) if (id !== 'narrator') expect(speakerPortrait(id), id).not.toBeNull();
     expect(speakerPortrait(null)).toBeNull();
     for (const p of [...Object.values(PORTRAITS), ...Object.values(IMAGE_ICONS), 'portraits/sp-elder.webp', 'portraits/sp-herald.webp']) expect(existsSync(`public/${p}`), p).toBe(true);
   });

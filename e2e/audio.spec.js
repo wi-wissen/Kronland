@@ -210,7 +210,7 @@ test('Voices: mission dialogue with recording, serf bark on selecting', async ({
   await page.mouse.click(5, 5);
   await page.waitForFunction(() => window.__kronlandAudio.ctx?.state === 'running');
   // A mission dialogue is running (Orrin or Nelia): its recording is loaded
-  await expect.poll(() => voice.some((v) => v === 'orrin' || v === 'nelia'), { timeout: 30_000 }).toBe(true);
+  await expect.poll(() => voice.some((v) => v === 'narrator' || v === 'orrin' || v === 'nelia'), { timeout: 30_000 }).toBe(true);
   // Mission 1 starts without serfs: add three for the test (as after the find at the old tree)
   await page.evaluate(() => { for (let i = 0; i < 3; i++) window.__kronland.sim.spawnSerf(0); });
   // Barks to "Often" (default "Rarely" mostly stays silent)

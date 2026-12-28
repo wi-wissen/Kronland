@@ -26,8 +26,8 @@ objective("trade", lambda: traded,
           en="Trade goods at the market")
 # Pointer at the newly unlocked barracks for a while (the way with swords), ring at the camp
 objective("shard", lambda: shard, hidden=True,
-          de="Hol die zweite Zacke: über Orrin freikaufen oder das Räuberlager stürmen",
-          en="Get the second shard: buy it through Orrin or storm the robbers’ camp")
+          de="Kaufe die zweite Zacke unter „Angebote“ oder baue eine Kaserne und stürme das Räuberlager.",
+          en="Buy the second shard under Offers or build barracks and storm the bandit camp.")
 hint("shard", area="robbers", ui=["build-barracks", "quick-all"],
      ui_until=lambda: count("barracks", placed=True) >= 1 or time() >= offered_at + 90)
 objective("clay", lambda: clay_delivered, primary=False, hidden=True,
@@ -37,14 +37,10 @@ objective("clay", lambda: clay_delivered, primary=False, hidden=True,
 
 @on_start
 def arrival():
-    say("orrin", de="Beaucroix! Hier riecht sogar der Schnee nach Geld. Wir brauchen einen eigenen Markt, Nelia.",
-                 en="Beaucroix! Even the snow smells of money here. We need a market of our own, Nelia.")
-    say("nelia", de="Riecht eher nach Fisch. Wen frag ich hier nach einem Holzfäller?",
-                 en="Smells more like fish. Who do I ask about a woodcutter?")
-    say("orrin", de="Keinen. Du stellst einen Stand hin und wartest, bis sie reden. Erst ein Lager, das bauen wir dann zum Marktplatz aus.",
-                 en="Nobody. You put up a stall and wait until they talk. A storehouse first, then we upgrade it to a marketplace.")
-    say("nelia", de="Und drei Höfe. Hungrig hör ich schlecht.",
-                 en="And three farms. I don’t listen well when I’m hungry.")
+    say("nelia", de="Siehst du einen von den Fuhrleuten, die du kennst?",
+                 en="Can you see any of those carters you know?")
+    say("orrin", de="Noch nicht. Aber wenn wir hier Holz und Lehm anbieten, kommen sie von selbst.",
+                 en="Not yet. But put timber and clay up for sale here and they’ll come to us.")
 
 
 # The storehouse stands: the market is its upgrade – said once, when it is needed
@@ -57,16 +53,16 @@ def storehouse_built(building):
     if storehouse_said or count("storehouse", level=1) >= 1:
         return
     storehouse_said = True
-    say("orrin", de="Das Lager steht. Wähl es aus und bau es zum Marktplatz aus – der Ausbau läuft von selbst.",
-                 en="The storehouse stands. Select it and upgrade it to a market – the upgrade runs on its own.")
+    message(de="Das Lager steht. Wähle es aus und baue es zum Marktplatz aus.",
+            en="Your storehouse is ready. Select it and upgrade it to a marketplace.")
 
 
-# The market stands: Orrin says in one sentence how trading works (explain when it is needed)
+# Show trading controls once the player can use them.
 @on_objective("market", "done")
 def market_built(id, status):
     if not traded:
-        say("orrin", de="Der Marktplatz steht! Wähl ihn aus und tausch, was wir übrig haben – Lehm und Stein gegen Taler.",
-                     en="The market stands! Select it and trade what we have to spare – clay and stone for thalers.")
+        message(de="Wähle den Marktplatz und tausche Waren, zum Beispiel Lehm gegen Taler.",
+                en="Select the marketplace and trade goods, such as clay for thalers.")
 
 
 # ---------- Milestone: the first trade. Only now does Malvor's herald come – and with him the robbers' shard ----------
@@ -88,26 +84,30 @@ def first_trade(give, take, amount):
     reveal(place("robbers"), seconds=30)
     if "townArea" in places():
         merchant = npc("merchant", look="worker", at=place("townArea"), speaker="merchant", owner=player("beaucroix"))
-    say("orrin", de="Taler! Hör dir das an. Da kommt kein Vogel mit.",
-                 en="Thalers! Listen to that. No bird comes close.")
-    say("herald", de="Hört, Leute von Beaucroix! Statthalter Malvor zahlt tausend Taler für jedes Stück der alten Krone! Und dann hab ich hier noch einen Brief. An eine … Prinzessin?",
-                  en="Hear, people of Beaucroix! Governor Malvor pays a thousand thalers for every piece of the old crown! And then I’ve got a letter here. For a … princess?")
-    say("nelia", de="Das bin … Gib her.",
-                 en="That’s … Give it here.")
-    # The letter: Malvor's own voice, long before he is seen
-    say("malvor", de="An Nelia aus Lindgrund. Dein Vater isst zweimal am Tag und hackt vier Klafter in der Woche. Bring mir, was er unter dem Baum hatte, dann hackt er wieder zu Hause. Hochachtungsvoll, Malvor, Statthalter.",
-                  en="To Nelia of Lindgrund. Your father eats twice a day and cuts four cords a week. Bring me what he kept under the tree, and he may go back to cutting at home. Yours faithfully, Malvor, Governor.")
-    say("nelia", de="Vier Klafter? Bei uns hat er zwei geschafft und dann drei Tage vom Rücken geredet.",
-                 en="Four cords? At home he managed two and then talked about his back for three days.")
+    say("herald", de="Statthalter Malvor bietet tausend Taler für jede Zacke der Königskrone! Wer von euch ist Nelia aus Lindgrund?",
+                  en="Governor Malvor offers a thousand thalers for each shard of the royal crown! Which of you is Nelia of Lindgrund?")
+    say("nelia", de="Das bin ich.",
+                 en="I am.")
+    say("herald", de="Dann ist dieser Brief für Euch.",
+                  en="Then this letter is for you.")
+    say("malvor", de="Nelia, dein Vater fällt für mich die Bäume im Norden. Gib meinem Boten die Zacke und ich lasse ihn frei.",
+                  en="Nelia, your father is cutting timber for me in the north. Give my messenger the shard and I’ll set him free.")
+    say("nelia", de="Sagt Malvor, er soll meinen Vater mitbringen. Dann können wir darüber reden.",
+                 en="Tell Malvor to bring my father. Then we can talk.")
     if not shard:
-        say("orrin", de="Die Räuber im Flusswald haben auch so eine Zacke. Ich kann sie freikaufen, das kostet. Oder du baust eine Kaserne und holst sie mit Schwertern.",
-                     en="The robbers in the river woods have a shard too. I can buy it, that’ll cost us. Or you build a barracks and fetch it with swords.")
-    # The merchant now stands at the market of Beaucroix: the player learns why he waves
-    if merchant is not None:
+        say("nelia", de="Orrin, hast du bei den Fuhrleuten etwas über Vater erfahren?",
+                     en="Orrin, did the carters know anything about Father?")
+        say("orrin", de="Ja. Am Flusswald haben Malvors Soldaten ihn abgeholt. Der Räuberhauptmann ist ihnen gefolgt.",
+                     en="Yes. Malvor’s soldiers took him from the river woods. The bandit captain followed them.")
+        say("nelia", de="Wie kriegen wir ihn zum Reden?",
+                     en="How do we get him to talk?")
+        say("orrin", de="Er hat eine Zacke zu verkaufen. Wenn wir ihm zwölfhundert Taler bieten, erzählt er uns bestimmt, was er weiß.",
+                     en="He’s got a shard for sale. Offer him twelve hundred thalers and I bet he’ll tell us what he knows.")
+    # The optional clay delivery can lower the price until the shard changes hands.
+    if merchant is not None and not shard:
         reveal(place("townArea"), seconds=40)
-        say("orrin", de="Und der Kaufmann da drüben winkt. Nicht hinsehen! … Zu spät. Ich geh besser mal rüber, ich schulde ihm eine Kleinigkeit.",
-                     en="And that merchant over there is waving. Don’t look! … Too late. I’d better go over, I owe him a trifle.",
-                     look=place("townArea"))
+        say("orrin", de="Vielleicht geht’s auch günstiger. Der Kaufmann da drüben kennt ihn gut.",
+                     en="We might get a better price. That merchant over there knows him well.", look=place("townArea"))
 
 
 # ---------- The merchant: Orrin sold him clay he never had ----------
@@ -130,16 +130,12 @@ def merchant_talk(visitor):
     offer("clay", {"clay": 800},
           de="Den versprochenen Lehm an den Kaufmann liefern",
           en="Deliver the promised clay to the merchant")
-    say("merchant", de="Orrin! Achthundert Lehm, bezahlt vor einem Monat. Ich stehe hier und sehe keinen.",
-                    en="Orrin! Eight hundred clay, paid a month ago. I’m standing here and I don’t see any.")
-    say("orrin", de="Der ist unterwegs!",
-                 en="It’s on its way!")
-    say("merchant", de="Komisch. Mit dem Korn warst du damals auf den Tag pünktlich.",
-                    en="Funny. With the grain you were on time to the day.")
-    say("nelia", de="Mit was für Korn?",
-                 en="What grain?")
-    say("orrin", de="Achthundert Lehm, Nelia! Wir liefern, er redet mit den Räubern, und die Zacke wird billiger. Schönes Geschäft, oder?",
-                 en="Eight hundred clay, Nelia! We deliver, he talks to the robbers, and the shard gets cheaper. Lovely deal, isn’t it?")
+    say("merchant", de="Orrin, vor einem Monat hab ich dich bezahlt. Wo bleibt mein Lehm?",
+                    en="Orrin, I paid you a month ago. Where’s my clay?")
+    say("orrin", de="Wenn ich dir heute die achthundert liefere, handelst du uns dann den Preis für die Zacke runter?",
+                 en="If I bring you all eight hundred today, will you talk the captain down on the shard?")
+    say("merchant", de="Abgemacht. Und diesmal sei so pünktlich wie damals mit dem Korn für Malvor.",
+                    en="Done. And be as prompt as you were with that grain for Malvor.")
 
 
 @on_event("tribute", id="clay")
@@ -151,10 +147,8 @@ def clay_paid(id):
     offer("buyShardCheap", {"gold": 800}, group="shard",
           de="Zacke freikaufen – mit Rabatt des Kaufmanns",
           en="Buy the shard free – with the merchant’s discount")
-    say("merchant", de="Achthundert. Und trocken! Das merk ich mir. Gut, ich rede mit den Räubern.",
-                    en="Eight hundred. And dry! I’ll remember that. All right, I’ll talk to the robbers.")
-    say("orrin", de="Ehrlichkeit ist mein zweiter Vorname. Gleich nach Gewinn.",
-                 en="Honesty is my middle name. Right after profit.")
+    say("merchant", de="Da ist ja mein Lehm! Der Hauptmann gibt euch die Zacke für achthundert Taler.",
+                    en="There’s my clay! The captain will let you have the shard for eight hundred thalers.")
 
 
 # ---------- The second shard: bought or stormed ----------
@@ -167,29 +161,20 @@ def got_shard():
         withdraw(offer_id)
 
 
-def colleagues():
-    say("orrin", de="Ich bin Händler.",
-                 en="I’m a merchant.")
-    say("bandit", de="Sag ich doch.",
-                  en="That’s what I said.")
-
-
 @on_event("tribute", id="buyShard")
 def bought(id):
     got_shard()
     remember("bought")
-    say("bandit", de="Nach Hagenfurt verkaufen? Die hängen erst und zahlen dann. Hier, Kollege, nimm das Blech.",
-                  en="Sell it to Hagenfurt? They hang you first and pay you later. Here, colleague, take the tin.")
-    colleagues()
+    say("bandit", de="Zwölfhundert, wie vereinbart. Hier ist die Zacke.",
+                  en="Twelve hundred, as agreed. Here’s the shard.")
 
 
 @on_event("tribute", id="buyShardCheap")
 def bought_cheap(id):
     got_shard()
     remember("bought")
-    say("bandit", de="Der Kaufmann legt ein gutes Wort für dich ein? Bei dem hab ich Schulden. Hier, Kollege, nimm das Blech.",
-                  en="The merchant put in a word for you? I owe that man money. Here, colleague, take the tin.")
-    colleagues()
+    say("bandit", de="Dem Kaufmann schuld ich noch einen Gefallen. Für achthundert gehört die Zacke euch.",
+                  en="I owe the merchant a favour. Eight hundred and the shard’s yours.")
 
 
 @on_start
@@ -200,15 +185,15 @@ def stormed():
         return
     ending("stormed")
     got_shard()
-    say("bandit", de="Schon gut, schon gut! Nehmt das Ding! Mir sind daran zwei Finger abgefroren.",
-                  en="All right, all right! Take the thing! It froze two of my fingers off.")
-    say("nelia", de="Warum habt ihr es nicht Malvor verkauft?",
+    say("bandit", de="Hört auf! Ihr könnt die Zacke haben!",
+                  en="Stop! Take the shard!")
+    say("nelia", de="Warum habt ihr sie nicht längst Malvor verkauft?",
                  en="Why didn’t you sell it to Malvor?")
     say("bandit", de="Der hängt erst und zahlt dann.",
                   en="He hangs you first and pays you later.")
 
 
-# Armed with Malvor's money the gang raids the camp as long as it has the shard – first five minutes after the herald
+# The gang raids the camp five minutes after the herald if the shard is still for sale.
 @on_start
 def raids():
     wait_until(lambda: offered_at is not None)
@@ -220,28 +205,3 @@ def raids():
         attack(wave, base)
         say("bandit", de="Holt euch, was die Prinzessin hortet!",
                       en="Grab what the princess is hoarding!")
-
-
-# ---------- Small talk when nobody has spoken for a while ----------
-
-@on_start
-def small_talk():
-    wait_until(lambda: quiet() >= 200)
-    say("nelia", de="Der Fischhändler sagt, jede Woche fahren Schlitten nach Norden. Voll mit Holz.",
-                 en="The fishmonger says sledges go north every week. Loaded with wood.")
-    say("orrin", de="In den Norden? Da steht doch nur Holz.",
-                 en="Up north? There’s nothing but wood up there.")
-    say("nelia", de="Eben.",
-                 en="Exactly.")
-    wait_until(lambda: quiet() >= 200)
-    say("orrin", de="Der Fischhändler hat gefragt, ob du wirklich die Prinzessin bist.",
-                 en="The fishmonger asked if you’re really the princess.")
-    say("nelia", de="Und was hast du gesagt?",
-                 en="And what did you say?")
-    say("orrin", de="Zehn Prozent Rabatt.",
-                 en="Ten per cent off.")
-    wait_until(lambda: quiet() >= 200)
-    say("nelia", de="Warum gibst du eigentlich keinem hier die rechte Hand?",
-                 en="Why won’t you shake hands with anyone here?")
-    say("orrin", de="Weil da noch ein Ring dran ist.",
-                 en="There’s still a ring on mine.")

@@ -1,6 +1,6 @@
-# Flow: the villages follow Nelia as the lost princess – until Malvor's herald reveals both lies (after 2.5 minutes): the
-# princess, and that Orrin sold Lindgrund's grain to Malvor. The villages turn neutral, their spearmen go home;
-# deliveries (offers) win them back. With the first delivery (five minutes after the herald at the latest) the herald
+# Nelia tells the elder first and then speaks to the men herself. At 2.5 minutes
+# the spearmen leave. Malvor’s herald exploits their departure to discredit Orrin.
+# The villages turn neutral. Deliveries (offers) win them back. With the first delivery (five minutes after the herald at the latest) the herald
 # brings Taran the order to burn Moorbrook's farms. Taran says no – and only then he leaves. His men march on Moorbrook
 # without him, he himself stands before our camp: Nelia has to go and talk to him, then he and two squads are ours.
 # Nothing here solves itself: whoever does nothing loses the farms of Moorbrook. Once the villages are won back,
@@ -50,8 +50,8 @@ objective("taran", lambda: taran_joined, hidden=True,
           de="Taran steht vor eurem Lager: Schick Nelia zu ihm",
           en="Taran is standing outside your camp: send Nelia to him")
 objective("regain", lambda: (allies(), len(VILLAGES)), hidden=True,
-          de="Gewinne die Dörfer durch Lieferungen zurück",
-          en="Win back the villages with deliveries")
+          de="Hilf den drei Dörfern. Wähle die Lieferungen unter „Angebote“.",
+          en="Help the three villages. Choose deliveries under Offers.")
 objective("drive", lambda: (gone(loyalists), len(loyalists)), hidden=True,
           de="Vertreibe Malvors Truppen aus Moorbrook",
           en="Drive Malvor’s troops out of Moorbrook")
@@ -65,14 +65,24 @@ objective("farms", lambda: (count("farm"), 4), primary=False,
 
 @on_start
 def arrival():
-    say("elder", de="Prinzessin! Ich hab dir unsere Speerträger vors Lager gestellt. Sie essen viel, aber sie meinen es gut.",
-                 en="Princess! I’ve put our spearmen outside your camp. They eat a lot, but they mean well.")
-    say("orrin", de="Königsblut! Das öffnet jede Tür. Und jeden Speicher.",
-                 en="Royal blood! Opens every door. And every larder.")
-    say("nelia", de="Orrin, ich sag es ihnen heute.",
-                 en="Orrin, I’m telling them today.")
-    say("orrin", de="Heute ist schlecht. Morgen.",
-                 en="Today’s no good. Tomorrow.")
+    say("elderErlenhof", de="Hoheit, die Männer warten draußen. Sie wollen Euch die Treue schwören, wie damals Eurem Vater.",
+                 en="Your Highness, the men are waiting outside. They want to swear allegiance to you, just as they did to your father.")
+    say("nelia", de="Dann muss ich vorher etwas richtigstellen. Mein Vater ist Holzfäller in Lindgrund. Ich bin nicht die Tochter des Königs.",
+                 en="Then there’s something I need to tell you first. My father’s a woodcutter from Lindgrund. I’m not the king’s daughter.")
+    say("elderErlenhof", de="Nelia, ich bin von Haus zu Haus gegangen. Ich hab den Leuten mein Wort gegeben, dass du es bist.",
+                 en="Nelia, I went from door to door. I gave those people my word that you were.")
+    say("nelia", de="Ich weiß.",
+                 en="I know.")
+    say("elderErlenhof", de="Warum hast du mich denn nicht aufgehalten?",
+                 en="Why didn’t you stop me?")
+    say("nelia", de="Weil Malvor meinen Vater gefangen hält. Und weil ich dachte, für eine Prinzessin ziehen sie los. Für meinen Vater nicht.",
+                 en="Because Malvor has my father. And I thought they’d march for a princess. They wouldn’t march for him.")
+    say("elderErlenhof", de="Dann komm mit raus.",
+                 en="Come outside with me.")
+    say("nelia", de="Was soll ich ihnen denn sagen?",
+                 en="What do I tell them?")
+    say("elderErlenhof", de="Genau das, was du mir gerade gesagt hast.",
+                 en="Exactly what you just told me.")
 
 
 @on_objective("farms", "done")
@@ -82,12 +92,14 @@ def own_farms(id, status):
                     en="You’re growing your own? And there we were thinking you wanted ours. Here, to get you started.")
 
 
-# ---------- The herald: the princess is a lie ----------
+# ---------- The men go home. The herald knows who sold the grain. ----------
 
 @on_start
 def herald():
     global herald_at
     wait_until(lambda: time() >= 150)
+    say("narrator", de="Nelia erzählte den Männern, wie sie in Lindgrund zur Prinzessin geworden war. An diesem Tag schwor ihr keiner von ihnen die Treue. Einer nach dem anderen ging nach Hause.",
+                    en="Nelia told the men how she’d come to be called a princess in Lindgrund. Not one of them swore allegiance to her that day. One by one, they went home.")
     herald_at = time()
     for name in VILLAGES:
         set_diplomacy(HUMAN, player(name), "neutral")
@@ -102,26 +114,30 @@ def herald():
     offer("supplyAlderfarm", {"gold": 300, "clay": 500},
           de="Erlenhof: Taler für Saatgut und Lehm für die Scheune schicken",
           en="Alderfarm: send thalers for seed and clay for the barn")
-    say("herald", de="Hört, Leute von Morvale! Erstens: Die Prinzessin ist keine. Sie ist die Tochter eines Holzfällers. Hier ist der Stempel.",
-                  en="Hear, people of Morvale! Firstly: the princess is no such thing. She is a woodcutter’s daughter. Here’s the stamp.")
-    say("herald", de="Zweitens: Die Zacke in Erlenhof gehört dem Statthalter. Drittens: Erfunden hat das alles der Händler Orrin. Derselbe, der Malvor vor drei Wintern das Korn von Lindgrund verkauft hat.",
-                  en="Secondly: the shard in Alderfarm belongs to the governor. Thirdly: all this was invented by the merchant Orrin. The same who sold Malvor Lindgrund’s grain three winters ago.")
-    say("nelia", de="Orrin?",
-                 en="Orrin?")
-    say("orrin", de="Es waren nur zwei Wagen. … Drei.",
-                 en="It was only two carts. … Three.")
-    say("nelia", de="Das war alles, was wir hatten.",
-                 en="That was all we had.")
-    say("orrin", de="Das Rad war nie gebrochen, Nelia. Ich wollte nachsehen, ob noch einer da ist.",
-                 en="The wheel was never broken, Nelia. I came to see if there was anyone left.")
-    say("elder", de="Kind. Ist das wahr, mit der Prinzessin?",
-                 en="Child. Is it true, about the princess?")
-    say("nelia", de="Ja. Mein Vater ist Holzfäller.",
-                 en="Yes. My father’s a woodcutter.")
-    say("elder", de="Dann gehen unsere Leute jetzt heim.",
-                 en="Then our people are going home now.")
-    say("nelia", de="Moorbrook braucht Dächer, Schilfheim einen Deich und Erlenhof Saatgut. Das können wir liefern. Dafür muss ich keine Prinzessin sein.",
-                 en="Moorbrook needs roofs, Reedham a dyke, Alderfarm seed. We can deliver that. I don’t have to be a princess for it.")
+    say("herald", de="Leute von Erlenhof! Gebt dem Statthalter die Zacke und er liefert euch Saatkorn. Orrin hier kennt sich mit solchen Geschäften aus.",
+                  en="People of Alderfarm! Give the governor the shard and he’ll send you seed grain. Orrin here knows all about such deals.")
+    say("nelia", de="Was hat Orrin damit zu tun?",
+                 en="What’s Orrin got to do with it?")
+    say("herald", de="Er hat uns vor drei Wintern das letzte Korn von Lindgrund verkauft.",
+                  en="Three winters ago he sold us the last of Lindgrund’s grain.")
+    say("nelia", de="Orrin, stimmt das?",
+                 en="Orrin, is that true?")
+    say("orrin", de="Ja. Alle drei Wagen.",
+                 en="Yes. All three cartloads.")
+    say("nelia", de="Wir hatten nichts mehr zu essen. Vater und ich mussten ins Kornlager.",
+                 en="We had nothing left to eat. Father and I had to go to the granary.")
+    say("orrin", de="Ich weiß. Ich bin nach Lindgrund zurückgefahren, um euch zu suchen.",
+                 en="I know. I went back to Lindgrund to look for you.")
+    say("nelia", de="Deshalb warst du in Lindgrund? Und das kaputte Rad?",
+                 en="That’s why you were in Lindgrund? What about the broken wheel?")
+    say("orrin", de="Mit dem Rad war alles in Ordnung. Ich hab mich geschämt, Nelia.",
+                 en="There was nothing wrong with the wheel. I was ashamed, Nelia.")
+    say("nelia", de="Wenn der Herold heute nicht gekommen wär, hättest du’s mir je erzählt?",
+                 en="If the herald hadn’t come today, would you ever have told me?")
+    say("orrin", de="Ich hab’s mir jeden Morgen vorgenommen.",
+                 en="Every morning I told myself I would.")
+    say("nelia", de="Lass mich bitte eine Weile allein, Orrin.",
+                 en="I’d like to be alone for a while, Orrin.")
 
 
 # ---------- Deliveries win the villages back ----------
@@ -131,12 +147,10 @@ def moorbrook_supplied(id):
     global delivered
     delivered = True
     set_diplomacy(HUMAN, player("moorbrook"), "allied")
-    say("villager", de="Holz und Lehm! Und was wollt ihr dafür?",
-                    en="Wood and clay! And what do you want for it?")
-    say("nelia", de="Nichts.",
-                 en="Nothing.")
-    say("villager", de="So fängt es immer an. … Na gut. Danke.",
-                    en="That’s how it always starts. … Oh, all right. Thank you.")
+    say("villager", de="Holz und Lehm! Was schulden wir euch dafür?",
+                    en="Wood and clay! What do we owe you?")
+    say("nelia", de="Nichts. Seht zu, dass ihr die Dächer vor dem nächsten Regen dicht bekommt.",
+                 en="Nothing. Get those roofs patched before the next rain.")
 
 
 @on_event("tribute", id="supplyReedham")
@@ -144,8 +158,8 @@ def reedham_supplied(id):
     global delivered
     delivered = True
     set_diplomacy(HUMAN, player("reedham"), "allied")
-    say("villager", de="Der Deich hält! Mein Mann steht seit heute früh drauf und hüpft.",
-                    en="The dyke holds! My husband’s been up there jumping on it since this morning.")
+    say("villager", de="Der Deich hält wieder. Ihr könnt auf Schilfheim zählen.",
+                    en="The dyke’s holding again. You can count on Reedham.")
 
 
 @on_event("tribute", id="supplyAlderfarm")
@@ -153,20 +167,19 @@ def alderfarm_supplied(id):
     global delivered
     delivered = True
     set_diplomacy(HUMAN, player("alderfarm"), "allied")
-    say("elder", de="Saatgut! Der König hat uns damals ein Bild von sich geschickt.",
-                 en="Seed! The king once sent us a picture of himself.")
+    say("elderErlenhof", de="Jetzt können wir alle Felder bestellen. Erlenhof steht euch bei, Nelia.",
+                 en="Now we can sow every field. Alderfarm stands with you, Nelia.")
 
 
-# Thalers for the deliveries: taxes alone are slow. If the purse is still too light for Alderfarm four minutes after the
-# herald, Orrin names the way out once (a market: stone for thalers) – otherwise a player may wait twenty minutes.
+# Keep the market hint available without interrupting the fallout from the grain sale.
 @on_start
 def short_of_money():
     wait_until(lambda: herald_at is not None and time() >= herald_at + 240)
     wait_until(lambda: diplomacy(HUMAN, player("alderfarm")) == "allied" or stock("gold") < 300)
     if diplomacy(HUMAN, player("alderfarm")) == "allied":
         return
-    say("orrin", de="Für Erlenhof fehlen uns Taler. Bau ein Lager, mach einen Marktplatz draus und tausch Stein gegen Taler. Ich rechne auch richtig ab. Diesmal.",
-                 en="We’re short of thalers for Alderfarm. Build a storehouse, turn it into a market and trade stone for thalers. I’ll do honest sums. This time.")
+    message(de="Für das Saatgut fehlen Taler. Verkaufe Stein am Markt. Wenn du noch keinen Markt hast, baue ein Lager aus.",
+            en="You need more thalers for seed. Sell stone at the market. If you don’t have a market yet, upgrade a storehouse.")
 
 
 # ---------- Malvor's order: Taran says no – and only then changes sides ----------
@@ -180,25 +193,25 @@ def the_order():
         camera.jump_to(place("taranCamp"))
     # Why now: the villages take gifts from Nelia – or, if nothing was delivered, they still keep the shard
     if delivered:
-        say("herald", de="Hauptmann Taran! Die Dörfer lassen sich von der Holzfällertochter beschenken. Befehl: Die Höfe von Moorbrook sind anzuzünden.",
-                      en="Captain Taran! The villages are taking gifts from the woodcutter’s girl. Orders: the farms of Moorbrook are to be set on fire.")
+        say("herald", de="Hauptmann Taran! Die Dörfer nehmen Nelias Hilfe an. Malvor befiehlt, die Höfe von Moorbrook niederzubrennen.",
+                      en="Captain Taran! The villages are taking Nelia’s aid. Malvor orders you to burn the farms of Moorbrook.")
     else:
-        say("herald", de="Hauptmann Taran! Die Dörfer rücken die Zacke nicht heraus. Befehl: Die Höfe von Moorbrook sind anzuzünden.",
-                      en="Captain Taran! The villages won’t hand over the shard. Orders: the farms of Moorbrook are to be set on fire.")
+        say("herald", de="Hauptmann Taran! Die Dörfer geben die Zacke nicht heraus. Malvor befiehlt, die Höfe von Moorbrook niederzubrennen.",
+                      en="Captain Taran! The villages refuse to hand over the shard. Malvor orders you to burn the farms of Moorbrook.")
+    say("taran", de="Wovon sollen die Leute dann leben?",
+                 en="How will the people survive?")
+    say("herald", de="Von Malvors Korn. Sobald sie ihm die Zacke bringen.",
+                  en="On Malvor’s grain. Once they bring him the shard.")
     say("taran", de="Als bei uns der Speicher leer war, war meine Schwester sieben. Sie ist nicht acht geworden.",
-                 en="When our granary was empty, my sister was seven. She never got to eight.")
-    say("herald", de="Ach so. Für den Fall hat er mir einen Zettel mitgegeben.",
-                  en="Ah. He gave me a note in case you said that.")
-    say("malvor", de="Taran. Bei mir bist du satt geworden, du und vierhundert andere. Zünde die Höfe an, dann reicht es für die vierhundert auch dieses Jahr.",
-                  en="Taran. With me you ate your fill, you and four hundred others. Burn the farms, and there will be enough for the four hundred this year too.")
+                 en="When our granary ran dry, my sister was seven. She never turned eight.")
+    say("herald", de="Führt Ihr den Befehl aus, Hauptmann?",
+                  en="Will you carry out your orders, Captain?")
     say("taran", de="Nein.",
                  en="No.")
     refused = True
     march_off()
-    say("herald", de="Dafür … hab ich keinen Zettel.",
-                  en="I … don’t have a note for that.")
-    say("guard", de="Will er nicht? Dann machen wir’s ohne ihn. Fackeln!",
-                 en="He won’t? Then we’ll do it without him. Torches!")
+    say("guard", de="Dann machen wir’s ohne ihn. Holt die Fackeln!",
+                 en="Then we’ll do it without him. Get the torches!")
     # Taran turns up at our camp half a minute after his no
     at_the_gate()
     # Five and a half minutes later Malvor sends reinforcements
@@ -262,9 +275,8 @@ def at_the_gate():
     show_objective("taran")
     hint("taran", entity=deserter)
     reveal(place("campGate"), seconds=30)
-    say("orrin", de="Nelia? Vor dem Lager steht Taran. Er hat angeklopft. Wir haben gar keine Tür.",
-                 en="Nelia? Taran’s outside the camp. He knocked. We don’t even have a door.",
-                 look=place("campGate"))
+    say("orrin", de="Nelia? Vor dem Lager steht Taran. Er will mit dir reden.",
+                 en="Nelia? Taran’s outside the camp. He wants to speak to you.", look=place("campGate"))
 
 
 @on_talk("deserter")
@@ -287,24 +299,17 @@ def gate_talk(visitor):
     if driven:
         say("taran", de="Ihr wart schneller als ich. Gut. Zwei Trupps sind mit mir gekommen.",
                      en="You were quicker than me. Good. Two squads came with me.")
-    else:
+    elif time() < fire_at and len(loyalists) - gone(loyalists) == LOYAL:
         say("taran", de="Drei Trupps sind nach Moorbrook unterwegs. Mit Fackeln. Zwei sind mit mir gekommen.",
                      en="Three squads are on their way to Moorbrook. With torches. Two came with me.")
-    say("nelia", de="Wo ist mein Vater?",
-                 en="Where’s my father?")
-    say("taran", de="Am Thronsee. Er hackt Holz für Malvor. Ich habe ihn hingebracht.",
-                 en="At the Throne Lake. Chopping wood for Malvor. I took him there.")
-    say("nelia", de="Und jetzt soll ich dir glauben?",
-                 en="And now I’m supposed to believe you?")
-    say("taran", de="Musst du nicht. Stell mich dahin, wo du mich sehen kannst.",
-                 en="You don’t have to. Put me where you can see me.")
+    else:
+        say("taran", de="Ich hab zwei Trupps mitgebracht. Wir müssen die Höfe von Moorbrook schützen.",
+                     en="I brought two squads with me. We have to protect the farms at Moorbrook.")
+    say("nelia", de="In Eisenhain hast du die Leute noch hungern lassen. Warum hilfst du uns jetzt?",
+                 en="You let people starve in Eisenhain. Why help us now?")
+    say("taran", de="Ich dachte, wenn ich ihm die Zacke bringe, hat der Hunger ein Ende. Jetzt soll ich die nächste Ernte anzünden.",
+                 en="I thought if I brought him the shard, the hunger would end. Now I’m to set fire to the next harvest.")
     taran_joins()
-    say("nelia", de="Du weißt, dass ich keine Prinzessin bin?",
-                 en="You know I’m not a princess?")
-    say("taran", de="Zu einer Prinzessin wäre ich nicht gekommen.",
-                 en="I wouldn’t have come to a princess.")
-    say("orrin", de="Das kränkt mich jetzt ein bisschen.",
-                 en="Now that hurts a little.")
 
 
 def taran_joins():
@@ -324,8 +329,8 @@ def first_fire():
     if driven or "moorbrookArea" not in places():
         return
     reveal(place("moorbrookArea"), seconds=40)
-    say("villager", de="Nelia! Die zünden unsere Scheune an! Wir haben nur die eine!",
-                    en="Nelia! They’re setting fire to our barn! It’s the only one we’ve got!",
+    say("villager", de="Nelia! Sie stecken unsere Höfe in Brand!",
+                    en="Nelia! They’re setting our farms on fire!",
                     look=place("moorbrookArea"))
 
 
@@ -338,8 +343,8 @@ def reinforce():
     loyalists = loyalists + wave
     if "moorbrookArea" in places():
         attack(wave, place("moorbrookArea"))
-    say("herald", de="Neuer Zettel: Verstärkung! Und diesmal ohne Rückfragen!",
-                  en="New note: reinforcements! And no questions this time!")
+        say("herald", de="Verstärkung für Moorbrook! Zu den Höfen!",
+                      en="Reinforcements for Moorbrook! To the farms!")
 
 
 # ---------- The fourth shard ----------
@@ -355,29 +360,19 @@ def villages_back(id, status):
 def troops_gone(id, status):
     global driven
     driven = True
-    if taran_joined:
-        ride_talk()
     elder_ready()
 
 
 @on_objective("taran", "done")
 def taran_in(id, status):
-    if driven:
-        ride_talk()
     elder_ready()
 
 
 def ride_talk():
-    say("taran", de="Die sind weg. Zwei haben mich gegrüßt.",
-                 en="They’re gone. Two of them saluted.")
-    say("nelia", de="Was hat er unterwegs gesagt? Mein Vater?",
-                 en="What did he say on the way? My father?")
-    say("taran", de="Dass mein Sattel schief ist.",
-                 en="That my saddle was crooked.")
-    say("nelia", de="Und?",
-                 en="And?")
-    say("taran", de="Er war schief.",
-                 en="It was crooked.")
+    say("nelia", de="Taran, der Holzfäller aus Lindgrund ist mein Vater. Wo genau finde ich ihn?",
+                 en="Taran, the woodcutter from Lindgrund is my father. Where exactly can I find him?")
+    say("taran", de="Auf dem Holzplatz vor dem Schloss. Ich zeig dir den Weg.",
+                 en="In the wood yard outside the castle. I’ll show you the way.")
 
 
 def elder_ready():
@@ -387,82 +382,41 @@ def elder_ready():
     if len(granaries) > 0 and alive(granaries) == len(granaries):
         remember("moorbrook")
     show_objective("shard")
-    elder = npc("elder", look="npc.elder", at=place("alderfarmArea"), speaker="elder", owner=player("alderfarm"))
-    say("elder", de="Nelia! Komm mal nach Erlenhof. Der Herold wollte was von uns, und ihm geb ich’s nicht.",
-                 en="Nelia! Come over to Alderfarm. The herald wanted something from us, and he’s not getting it.")
+    elder = npc("elder", look="npc.elder", at=place("alderfarmArea"), speaker="elderErlenhof", owner=player("alderfarm"))
+    # All three objectives can finish in any order. The elder is set before anyone
+    # speaks, so two simultaneous completions cannot start the same exchange twice.
+    lead = hero_of(HUMAN, "nelia")
+    if lead is not None and lead.down:
+        wait_until(lambda: not lead.down)
+    ride_talk()
+    say("orrin", de="Nelia? Wenn ihr zum Thronsee aufbrecht, bleib ich wohl besser hier.",
+                 en="Nelia? When you leave for Throne Lake, I’d better stay here.")
+    say("nelia", de="Willst du meinem Vater aus dem Weg gehen?",
+                 en="Are you trying to avoid my father?")
+    say("orrin", de="Nein. Ich dachte, du willst mich nicht mehr dabeihaben.",
+                 en="No. I thought you wouldn’t want me along anymore.")
+    say("nelia", de="Ich bin immer noch wütend auf dich, Orrin. Aber ich möchte, dass du mitkommst.",
+                 en="I’m still angry with you, Orrin. But I want you to come with me.")
+    say("elderErlenhof", de="Nelia, komm bitte nach Erlenhof. Wir haben über die Zacke entschieden.",
+                 en="Nelia, please come to Alderfarm. We’ve decided what to do with the shard.")
 
 
 @on_talk("elder")
 def elder_talk(visitor):
     global shard
     if visitor.name != "nelia":
-        say("elder", de="Nelia soll selbst kommen.",
+        say("elderErlenhof", de="Nelia soll selbst kommen.",
                      en="Nelia should come herself.")
         return
     elder.stop_talking()
     shard = True
-    say("elder", de="Als ich dich gefragt hab, hättest du lügen können. Hast du nicht.",
-                 en="When I asked you, you could have lied. You didn’t.")
-    say("nelia", de="Ich hatte es vor.",
-                 en="I was going to.")
-    say("elder", de="Hier, die Zacke. Lag im Saatgut, da sucht keiner. Und der Händler, bleibt der bei dir?",
-                 en="Here, the shard. It was in with the seed, nobody looks there. And that merchant, is he staying with you?")
-    say("nelia", de="Ja. Er schuldet mir drei Wagen Korn.",
-                 en="Yes. He owes me three carts of grain.")
-
-
-# ---------- Small talk when nobody has spoken for a while ----------
-
-def hammer():
-    say("orrin", de="Du redest nicht mehr mit mir.",
-                 en="You’re not talking to me any more.")
-    say("nelia", de="Doch. Gib mal den Hammer.",
-                 en="I am. Pass the hammer.")
-
-
-def tuesdays():
-    if not taran_joined:
-        return
-    say("orrin", de="Kann der auch lachen?",
-                 en="Can he laugh, that one?")
-    say("taran", de="Ja.",
-                 en="Yes.")
-    say("orrin", de="Und wann?",
-                 en="And when?")
-    say("taran", de="Dienstags.",
-                 en="Tuesdays.")
-
-
-def grain():
-    say("nelia", de="Was hast du für das Korn bekommen? Damals?",
-                 en="What did you get for the grain? Back then?")
-    say("orrin", de="Knöpfe.",
-                 en="Buttons.")
-
-
-def stew():
-    if not taran_joined:
-        return
-    say("taran", de="Die Suppe ist gut.",
-                 en="Good soup.")
-    say("nelia", de="Das ist Waschwasser, Taran.",
-                 en="That’s the washing water, Taran.")
-    say("taran", de="Ich hatte schlechtere.",
-                 en="I’ve had worse.")
-
-
-def reading_fee():
-    say("orrin", de="Der Herold wollte hundert Taler von mir. Fürs Vorlesen.",
-                 en="The herald wanted a hundred thalers off me. For the reading.")
-    say("nelia", de="Und du hast bezahlt?",
-                 en="And you paid?")
-    say("orrin", de="Achtzig. Verhandeln kann ich noch.",
-                 en="Eighty. I can still haggle.")
-
-
-@on_start
-def small_talk():
-    wait_until(lambda: herald_at is not None)
-    for scene in [hammer, tuesdays, grain, stew, reading_fee]:
-        wait_until(lambda: quiet() >= 200)
-        scene()
+    say("elderErlenhof", de="Ich bin noch mal von Haus zu Haus gegangen, Nelia.",
+                 en="I went from door to door again, Nelia.")
+    say("nelia", de="Du hast doch hoffentlich nicht wieder für mich gebürgt?",
+                 en="You didn’t vouch for me again, did you?")
+    say("elderErlenhof", de="Nein. Ich hab sie nur gefragt, wem wir die Zacke geben sollen.",
+                 en="No. I just asked them who should have the shard.")
+    say("nelia", de="Und?",
+                 en="And?")
+    say("elderErlenhof", de="Der Tochter vom Holzfäller. Hier, nimm sie.",
+                 en="The woodcutter’s daughter. Here, take it.")

@@ -540,12 +540,12 @@ export const IMAGE_ICONS = {
   'mode-special': 'icons/mode-special.webp', 'mode-adventure': 'icons/mode-adventure.webp',
   heroes: 'icons/heroes.webp', // Nelia's portrait without its ground (scripts/icons/hero-icon.py)
 };
-const SPEAKER_PORTRAITS = new Set(['elder', 'villager', 'collector', 'merchant', 'bandit', 'miner', 'scholar', 'prisoner', 'herald']);
+const SPEAKER_PORTRAITS = new Set(['elder', 'elderErlenhof', 'villager', 'collector', 'merchant', 'bandit', 'miner', 'scholar', 'prisoner', 'herald']);
 /** Portrait of a figure speaking in missions (SPEAKERS key), or null (narrator, unknown). */
 export function speakerPortrait(id) {
   if (!id) return null;
   if (PORTRAITS[`hero-${id}`]) return PORTRAITS[`hero-${id}`];
-  const sp = { kunz: 'bandit', guard: 'collector', father: 'prisoner' }[id] ?? id;
+  const sp = { kunz: 'bandit', guard: 'collector', father: 'prisoner', elderNeighbor: 'elder' }[id] ?? id;
   return SPEAKER_PORTRAITS.has(sp) ? `portraits/sp-${sp}.webp` : null;
 }
 

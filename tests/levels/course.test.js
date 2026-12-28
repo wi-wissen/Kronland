@@ -366,9 +366,11 @@ describe('III.M "Lindgrund steht wieder"', () => {
     runAs(state, refExample('village', lang));
     until(sim, () => !!sim.mission.state.result, 20000);
     expect(sim.mission.state.result).toMatchObject({ won: true });
-    // The closing lines lead on to the campaign: Orrin's "princess", and Nelia who does not want to hear it
+    // The closing lines lead on to the campaign: the market at Beaucroix and the search for Nelia’s father
     expect(sim.mission.state.messages.some((m) => m.speaker === 'orrin')).toBe(true);
     expect(sim.mission.state.messages.at(-1).speaker).toBe('nelia');
+    expect(sim.mission.state.messages.at(-1).text.de).toContain('mein Vater');
+    expect(sim.mission.state.messages.some((m) => m.text.de.includes('Prinzessin'))).toBe(false);
     expect(playerErrors(sim)).toEqual([]);
   });
 });

@@ -1,141 +1,126 @@
-// Direction for the spoken dialogue of mission 6, see dialogue.mjs.
+// Direction for dialogue.mjs. New take IDs keep previous recordings separate.
 export default {
   mission: 'c6',
   scenes: [
-    { id: 'arrival', lines: [
-      ['malvor', 'Nelia aus Lindgrund. Vier Zacken, ein Händler, ein Hauptmann. Ich habe mitgezählt. Komm gern herüber, der See ist tief.', 'calling across the lake, polite, cold'],
-      ['nelia', 'Ich hol meinen Vater ab.', 'calling back, firm'],
-      ['malvor', 'Der hat zu tun.', 'calling, dry'],
-      ['orrin', 'Hrimgars Pläne! Wir bauen auch so ein Wetterkraftwerk und frieren ihm den See zu. Selbst forschen dauert, kaufen kostet. Ich kenne Gelehrte in Beaucroix.', 'excited, then practical'],
-      ['taran', 'Seins steht auf der kleinen Insel davor. Ist es geladen, taut er, sobald wir aufs Eis gehen. Bogenschützen und Kanonen treffen es vom Ufer aus.', 'flat, explaining'],
+    { id: 'v3-arrival', lines: [
+      ['malvor', 'Vier Zacken, Nelia. Bring sie mir, und dein Vater kann heim.', 'calm, assured'],
+      ['nelia', 'Ich hol ihn selbst. Und die fünfte Zacke gleich mit.', 'direct, sincere'],
+      ['orrin', 'Und wenn wir den See zufrieren lassen, Taran? Kann Malvor uns dann noch aufhalten?', 'considering a plan'],
+      ['taran', 'Ja. Siehst du das Kraftwerk auf der kleinen Insel? Damit kann er uns das Eis unter den Füßen wegtauen.', 'restrained, military'],
+      ['orrin', 'Kommen wir mit unseren Bögen so weit?', 'checking the distance'],
+      ['taran', 'Ja, wenn wir die Schützen direkt ans Ufer stellen.', 'restrained, military'],
     ] },
-    { id: 'army', lines: [
-      ['scholar', 'Streng genommen fehlt hier eine Seite. Weniger streng genommen könnt Ihr sofort bauen.', 'pedantic, polite'],
-      ['orrin', 'So viel Geld, und dann fehlt eine Seite.', 'grumbling'],
-      ['taran', 'Acht Trupps. Stillstehen können sie noch nicht. Der Rest ist gut.', 'dry, approving'],
-      ['orrin', 'Es steht! Jetzt laden es die Wettertechniker auf. Ist es voll, wähl es aus und ruf den Winter.', 'triumphant, then practical'],
-      ['nelia', 'Dass ich mal Winter bestelle.', 'wondering, dry'],
+    { id: 'v2-scholars', lines: [
+      ['scholar', 'Wir haben Hrimgars Pläne ergänzt. Ihr könnt mit dem Bau beginnen.', 'assured'],
     ] },
-    { id: 'friends', lines: [
-      ['elder', 'Ich bin’s, von nebenan. Drei Leute, Balken, und der Händler kriegt Socken.', 'old woman, casual'],
-      ['orrin', 'Aus deinem Nachbardorf kommt keiner.', 'disappointed'],
-      ['nelia', 'Wir haben sie auch nie gefragt.', 'thoughtful'],
-      ['merchant', 'Orrin! Dein Lehm war trocken, so was vergess ich nicht. Ich hab den Gelehrten den Preis gedrückt.', 'gruff, friendly'],
+    { id: 'v2-army', lines: [
+      ['taran', 'Acht Trupps. Das reicht, um den Holzplatz zu halten.', 'restrained, military'],
+    ] },
+    { id: 'v2-from-lindgrund', lines: [
+      ['elderNeighbor', 'Nelia, aus dem Nachbardorf von Lindgrund kommen drei Helfer mit Holz für euch.', 'warm, dignified'],
+    ] },
+    { id: 'v2-from-the-market-1', lines: [
+      ['merchant', 'Orrin, du hast Wort gehalten und den Lehm geliefert. Dafür hab ich euch bei den Gelehrten einen besseren Preis ausgehandelt.', 'businesslike'],
+    ] },
+    { id: 'v2-from-the-market-2', lines: [
       ['merchant', 'Achthundert Lehm, Orrin. Ich warte noch. Bei den Gelehrten zahlst du voll.', 'gruff, impatient'],
-      ['bandit', 'Kollege! Wir haben gehört, hier wird ein Schloss ausgeräumt!', 'delighted, rough'],
-      ['orrin', 'Ich bin immer noch Händler.', 'with dignity, offended'],
-      ['bandit', 'Wir doch auch.', 'innocent, rough'],
+    ] },
+    { id: 'v2-from-the-river-woods-1', lines: [
+      ['bandit', 'Orrin, du hast uns damals einen guten Preis gezahlt. Heute kämpfen zwei meiner Trupps für dich.', 'gruff'],
+    ] },
+    { id: 'v2-from-the-river-woods-2', lines: [
       ['taran', 'Im Flusswald gibt es Räuber. Die könnten helfen.', 'flat'],
-      ['nelia', 'Die haben wir verhauen.', 'sheepish'],
-      ['taran', 'Schade.', 'deadpan'],
+      ['nelia', 'Wir haben ihr Lager gestürmt. Von denen kommt keiner mehr.', 'direct, sincere'],
     ] },
-    { id: 'friends2', lines: [
-      ['villager', 'Wir sind die vom Zaun am Wetterwerk! Wo ist der Holzfäller? Wir schulden ihm eine Suppe.', 'cheerful, calling'],
-      ['taran', 'Am Wetterwerk saßen Gefangene. Habt ihr die rausgeholt?', 'flat'],
-      ['nelia', 'Nein.', 'quiet, guilty'],
-      ['taran', 'Hm.', 'flat, disapproving'],
-      ['villager', 'Wir sind’s, die von Eisenhain! Diesmal bringen wir die Suppe mit!', 'cheerful, calling'],
+    { id: 'v2-from-the-valley', lines: [
+      ['villager', 'Ihr habt uns am Wetterwerk befreit. Jetzt helfen wir euch, den Holzfäller rauszuholen.', 'relieved'],
+    ] },
+    { id: 'v2-from-eisenhain-1', lines: [
+      ['villager', 'Ihr habt uns in Eisenhain aufgenommen. Wir haben euch Eisen mitgebracht.', 'relieved'],
+    ] },
+    { id: 'v2-from-eisenhain-2', lines: [
       ['taran', 'Die Söldner aus Eisenhain sind da. Sie wollen vierhundert Taler.', 'flat'],
-      ['orrin', 'Für vierhundert dürfen sie aber fragen, gegen wen.', 'dry'],
-      ['miner', 'Wir schicken euch Schwefel! Den trinkt hier keiner mehr!', 'shouting, cheerful, hard of hearing'],
-      ['elder', 'Moorbrook hat beide Höfe noch. Dafür leihen sie dir die Speerträger. Sie essen viel, du weißt ja.', 'old woman, warm, dry'],
-      ['elder', 'Von Moorbrook kommt keiner, Nelia. Die bauen noch auf.', 'old woman, serious'],
     ] },
-    { id: 'ice', lines: [
+    { id: 'v2-from-eisenhain-3', lines: [
+      ['miner', 'Aus Eisenhain kommt Schwefel für eure Kanonen.', 'plainspoken'],
+    ] },
+    { id: 'v2-from-morvale-1', lines: [
+      ['elderErlenhof', 'Beide Höfe in Moorbrook stehen noch. Die Speerträger können euch am See helfen.', 'warm, dignified'],
+    ] },
+    { id: 'v2-from-morvale-2', lines: [
+      ['elderErlenhof', 'Von Moorbrook kommt keiner, Nelia. Die bauen noch auf.', 'old woman, serious'],
+    ] },
+    { id: 'v2-lake-frozen-1', lines: [
       ['taran', 'Der See trägt. Aber sein Kraftwerk steht noch. Ist es voll, taut er, sobald wir auf dem Eis sind.', 'flat, focused'],
-      ['nelia', 'Dann schießen wir es vom Ufer aus kaputt. Oder einer läuft vor und ärgert ihn.', 'determined, then playful'],
+      ['nelia', 'Dann nehmen wir das Kraftwerk vom Ufer aus unter Beschuss.', 'direct, sincere'],
+    ] },
+    { id: 'v2-lake-frozen-2', lines: [
       ['taran', 'Der See trägt. Sein Kraftwerk ist Schutt. Los.', 'flat, resolute'],
+    ] },
+    { id: 'v2-landing', lines: [
       ['malvor', 'Die Reserve. Alle. Zum Holzplatz.', 'cold, clipped orders'],
     ] },
-    { id: 'fall', lines: [
-      ['orrin', 'Wartet! Ihr habt die Salbe verg–', 'running, calling, breaks off mid-word', { de: 'Wartet! Ihr habt die Salbe verg—', en: 'Wait! You forgot the salv—' }],
+    { id: 'v2-orrin-falls', lines: [
+      ['orrin', 'Nelia! Das Eis gibt nach!', 'suddenly frightened'],
       ['taran', 'Der Händler ist eingebrochen! Da hinten!', 'shouting, alarmed'],
-      ['orrin', 'Kalt! Kalt, kalt, kalt …', 'shivering, gasping'],
-      ['nelia', 'Holt ihn raus! Irgendwer!', 'screaming, desperate'],
-      ['taran', 'Er ist weg.', 'low, shaken'],
-      ['nelia', 'Er schuldet mir noch drei Wagen Korn.', 'fighting back tears'],
-      ['orrin', 'Die Salbe … ist auch nass.', 'weak, teeth chattering'],
-      ['taran', 'Er lebt. Viel mehr nicht.', 'low, relieved'],
+      ['nelia', 'Helft ihm! Er kann sich nicht mehr halten!', 'desperate, shouting'],
     ] },
-    { id: 'father', lines: [
-      ['father', 'Dich kenn ich nicht. Wo ist Nelia?', 'confused, gruff'],
+    { id: 'v2-orrin-in-the-water', lines: [
+      ['taran', 'Er ist weg.', 'low, shaken'],
+      ['nelia', 'Orrin? Hörst du mich noch?', 'calling out, in shock'],
+    ] },
+    { id: 'v3-save-orrin', lines: [
+      ['orrin', 'Wo ist Nelia?', 'weak, shivering'],
+      ['taran', 'Sie ist hier am See. Bleib wach, Orrin. Hörst du mich?', 'firmly, keeping him conscious'],
+    ] },
+    { id: 'v4-father-taran', lines: [
+      ['father', 'Wohin bringt Ihr mich diesmal, Hauptmann?', 'weary, wary of the captain'],
+      ['taran', 'Nach Hause. Ich bin mit Eurer Tochter hier.', 'gently, reassuring'],
+      ['father', 'Mit Nelia? Wo ist sie denn?', 'surprised, suddenly hopeful'],
+    ] },
+    { id: 'v4-father-talk-1', lines: [
+      ['father', 'Ist Nelia bei Euch? Könnt Ihr sie zu mir bringen?', 'eager, hopeful'],
+    ] },
+    { id: 'v3-father-talk-2', lines: [
       ['nelia', 'Papa.', 'whispers, choked up'],
       ['father', 'Da bist du ja. Hast du gegessen?', 'warm, casual, as if nothing happened'],
-      ['nelia', 'Papa, hinter dir ist Krieg.', 'urgent, half laughing'],
-      ['father', 'Seh ich. Die Jungs kämpfen für Korn, das es nicht gibt. Ich hab ihm in Hagenfurt den Speicher gefegt. Drei Säcke. In einem wohnen Mäuse.', 'calm, dry'],
-      ['guard', 'Drei? Mir schuldet er allein vier!', 'outraged'],
-      ['guard', 'Umdrehen, Männer! Den Sold holen wir uns selbst!', 'shouting, rousing'],
-      ['malvor', 'Stehen bleiben! … Ich hätte es euch noch gesagt.', 'shouting, losing his composure, then small'],
-      ['father', 'Das Ding unterm Baum. Hast du’s gefunden?', 'casual, curious'],
-      ['nelia', 'Ja.', 'soft'],
-      ['father', 'Hab ich als Keil probiert. Taugt nichts.', 'dry'],
+      ['nelia', 'Ja, Papa. Und du?', 'direct, sincere'],
     ] },
-    { id: 'castle', lines: [
-      ['father', 'Das Tor ist unten morsch. Hab ich nie gemeldet.', 'casual, dry'],
-      ['nelia', 'Papa!', 'exasperated, loving'],
-      ['father', 'Hat ja keiner gefragt.', 'innocent'],
-      ['guard', 'Kriegen wir bei euch Suppe?', 'shy, hungry'],
-      ['nelia', 'Erst das Schloss.', 'firm, amused'],
-      ['guard', 'Eine kleine vorweg?', 'hopeful'],
-      ['taran', 'Kein Eis, kein Nachschub. Kraftwerk laden, einfrieren, rüber.', 'flat, clipped'],
-      ['nelia', 'War er schlimm zu dir?', 'soft, worried'],
-      ['father', 'Er hat gezählt, wie oft ich kaue.', 'dry'],
-      ['malvor', 'Nelia? Ist da unten noch jemand von meinen Leuten?', 'calling, uncertain'],
-      ['nelia', 'Die essen gerade.', 'calling back, dry'],
+    { id: 'v3-father-talk-3', lines: [
+      ['father', 'Ja, mach dir keine Sorgen um mich.', 'weary, warm'],
     ] },
-    { id: 'thaw', lines: [
+    { id: 'v3-father-talk-4', lines: [
+      ['father', 'Ein bisschen Brei. Ich war heute früh im Speicher. Da sind noch drei Säcke Korn, für die ganze Insel.', 'weary, warm'],
+      ['guard', 'Drei? Mir allein hat Malvor vier versprochen!', 'shocked, angry'],
+      ['father', 'Dann geh und schau nach. Der Speicher ist offen.', 'weary, warm'],
+      ['guard', 'Männer, wir lassen uns nicht länger hinhalten. Zum Schloss!', 'shouting an order'],
+    ] },
+    { id: 'v3-father-talk-5', lines: [
+      ['father', 'Hast du das Gold unter der Linde gefunden?', 'weary, warm'],
+      ['nelia', 'Ja. Papa, wusstest du, dass es ein Stück von der Königskrone war?', 'direct, sincere'],
+      ['father', 'Von der Krone? Ich hab’s nach dem Sturz im Schutt unter dem Turm gefunden. Ich dachte, du könntest dir ein Haus davon kaufen.', 'weary, warm'],
+    ] },
+    { id: 'v2-malvor-thaws', lines: [
       ['malvor', 'Tauwetter!', 'commanding, triumphant'],
-      ['taran', 'Jetzt ist sein Kraftwerk leer. Er muss laden und warten, wie wir. Sobald unseres voll ist, wieder einfrieren. Dann kann er nichts machen.', 'flat, explaining'],
-      ['malvor', 'Mein Kraftwerk. Wisst ihr, wie viele Säcke mich das gekostet hat?', 'stunned, bitter'],
-      ['nelia', 'Taran? Da war mein Vater nicht drin, oder?', 'alarmed'],
-      ['taran', 'Nein. Holzplatz. Vor dem Schloss.', 'flat, reassuring'],
+      ['taran', 'Jetzt muss Malvor wieder laden. Friert den See ein, sobald unser Kraftwerk bereit ist!', 'restrained, military'],
+    ] },
+    { id: 'v2-plant-destroyed', lines: [
+      ['taran', 'Das Kraftwerk ist zerstört! Jetzt kann Malvor den See nicht mehr auftauen.', 'restrained, military'],
+    ] },
+    { id: 'v2-raids', lines: [
       ['malvor', 'Schickt die Garde über Land. Noch sind das da unten wenige.', 'cold, commanding'],
     ] },
-    { id: 'end', lines: [
+    { id: 'v2-castle-hurt', lines: [
       ['malvor', 'Ich habe vierhundert Leute durch fünf Winter gebracht! Ich kenne jeden mit Namen!', 'shouting, desperate, proud'],
-      ['nelia', 'Du hast die Winter gemacht.', 'quiet, accusing'],
-      ['malvor', 'Nimm sie. Siebenhundert Esser und drei Säcke. Rechne du das mal aus.', 'broken, tired'],
-      ['nelia', 'Im Herbst rechnen wir noch mal.', 'calm, resolute'],
-      ['nelia', 'Hörst du das? Vom Schloss her. Tock. … … Tock.', 'hushed, listening'],
-      ['taran', 'Er hackt.', 'low, certain'],
-      ['nelia', 'So langsam hat er noch nie gehackt.', 'hushed, relieved, smiling'],
+      ['nelia', 'Du hast die Winter gemacht.', 'quietly, furious'],
     ] },
-    { id: 'smalltalk', lines: [
-      ['orrin', 'Ich hab nachgerechnet. Drei Wagen Korn, mit Zinsen.', 'serious, calculating'],
-      ['nelia', 'Und?', 'expectant'],
-      ['orrin', 'Ich müsste hundertvier werden.', 'sheepish'],
-      ['malvor', 'Nelia. Wie viele Leute fütterst du da eigentlich? Ich frage aus Interesse.', 'calling, curious'],
-      ['nelia', 'Alle, die da sind.', 'calling, plain'],
-      ['malvor', 'So habe ich auch angefangen.', 'quiet, weary'],
-      ['taran', 'In Hagenfurt durfte seit dem Herbst keiner mehr in den Speicher.', 'flat'],
-      ['orrin', 'Weil er so voll war?', 'naive'],
-      ['taran', 'Das haben wir auch gesagt.', 'dry'],
-      ['orrin', 'Die Wettertechniker streiten, ob die Wolke da oben von uns ist.', 'amused'],
-      ['nelia', 'Und?', 'curious'],
-      ['orrin', 'Sie sagen ja. Malvors Leute sagen das auch.', 'dry'],
+    { id: 'v2-castle-fallen', lines: [
+      ['malvor', 'Hier hast du die fünfte Zacke. Und wie willst du jetzt all die Leute satt kriegen?', 'defeated'],
+      ['nelia', 'Die Bauern haben schon gesät, Malvor. Diesmal lassen wir den Sommer kommen.', 'quiet confidence'],
     ] },
-    { id: 'smalltalk2', lines: [
-      ['malvor', 'Nelia. Dein Vater fragt, ob du den Handschuh noch hast.', 'calling, a little awkward'],
-      ['nelia', 'Ja.', 'surprised, soft'],
-      ['malvor', 'Er sagt, er hätte noch den rechten.', 'dry'],
-      ['orrin', 'Wenn du Königin bist, brauchst du einen Hoflieferanten für Knöpfe.', 'eager, businesslike'],
-      ['nelia', 'Du hast einen Knopf, Orrin.', 'amused'],
-      ['orrin', 'Exklusiv.', 'dignified'],
-      ['taran', 'Wenn es schiefgeht: Links ist das Ufer flach.', 'flat'],
-      ['nelia', 'Und wenn es gut geht?', 'teasing'],
-      ['taran', 'Auch.', 'deadpan'],
-      ['taran', 'Die Garde kommt immer auf demselben Weg.', 'flat'],
-      ['nelia', 'Immer?', 'surprised'],
-      ['taran', 'Steht in der Dienstvorschrift. Die ist von mir.', 'deadpan'],
-    ] },
-    { id: 'smalltalk3', lines: [
-      ['orrin', 'In Lindgrund hängt die Glocke wieder.', 'warm, casual'],
-      ['nelia', 'Läutet sie immer noch zu früh?', 'smiling'],
-      ['orrin', 'Viel zu früh.', 'happy, soft'],
-      ['nelia', 'Was machst du danach, Taran?', 'curious, soft'],
-      ['taran', 'Schlafen.', 'deadpan'],
-      ['nelia', 'Und dann?', 'amused'],
-      ['taran', 'Aufstehen.', 'deadpan'],
+    { id: 'v4-chopping', lines: [
+      ['nelia', 'Hörst du das? Da drüben am Schloss hackt jemand Holz.', 'direct, sincere'],
+      ['taran', 'Das könnte dein Vater sein. Genau da hab ich ihn hingebracht.', 'quietly, looking across the lake'],
     ] },
   ],
 };

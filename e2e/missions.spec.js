@@ -92,9 +92,9 @@ test('Open the campaign, start mission 1, see objectives and dialogue', async ({
   await expect(page.getByTestId('objective-homes')).toHaveCount(0);
   // The dialogue fades out after a few seconds; under load it may already be gone.
   // Hence check the mission state (speaker of the first message) and, if still visible, the display.
-  await expect.poll(() => page.evaluate(() => window.__kronland.sim.mission.state.messages.map((m) => m.speaker).join(',')), SLOW).toMatch(/nelia/i);
+  await expect.poll(() => page.evaluate(() => window.__kronland.sim.mission.state.messages[0]?.speaker), SLOW).toBe('narrator');
   const speaker = page.getByTestId('dialog-speaker');
-  if (await speaker.isVisible()) await expect(speaker).toContainText('Nelia');
+  if (await speaker.isVisible()) await expect(speaker).toContainText(/Erzähler|Nelia/);
   await expect(page.getByTestId('res-gold')).toHaveText('400');
   expect(errors).toEqual([]);
 });
@@ -202,7 +202,7 @@ test('Conversation figure: Orrin talks to the village elder, the neighbouring vi
   await page.waitForFunction(() => window.__kronland.sim.mission.state.objectives.find((o) => o.id === 'neighbors').status === 'done', null, { timeout: 150_000 });
   clearInterval(skipping);
   // The conversation is in the notices (the display itself changes quickly depending on speed)
-  expect(await page.evaluate(() => window.__kronland.sim.mission.state.messages.some((m) => m.speaker === 'elder'))).toBe(true);
+  expect(await page.evaluate(() => window.__kronland.sim.mission.state.messages.some((m) => m.speaker === 'elderNeighbor'))).toBe(true);
   const rel = await page.evaluate(() => { const s = window.__kronland.sim; return s.relation(0, s.mission.playerOf('neighbors')); });
   expect(rel).toBe('allied');
   expect(errors).toEqual([]);

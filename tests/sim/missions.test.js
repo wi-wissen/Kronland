@@ -423,7 +423,7 @@ describe('Campaign', () => {
     until(sim, () => objective(sim, 'neighbors').status === 'done', 3000);
     expect(st.npcs.elder.state).toBe('closed');
     expect(sim.relation(0, nb)).toBe('allied');
-    expect(st.messages.some((m) => m.speaker === 'elder' && m.text.de.startsWith('Dann sag das doch'))).toBe(true);
+    expect(st.messages.some((m) => m.speaker === 'elderNeighbor' && m.text.de.startsWith('Dann schick ich euch drei'))).toBe(true);
   });
 
   it('mission 2: buy or fight for Zacke – clay delivery swaps the offer for a cheaper one', () => {
@@ -591,7 +591,7 @@ describe('Campaign', () => {
     expect(act(sim, { type: 'mission', action: 'tribute', id: 'mercs' }).some((e) => e.type === 'rejected')).toBe(true);
   });
 
-  it('mission 5: the herald makes the villages neutral, a delivery wins them back', () => {
+  it('mission 5: Nelia tells the truth before the herald speaks and the villages withdraw their support', () => {
     const sim = createMissionSim('c5');
     const st = sim.mission.state;
     const villages = ['moorbrook', 'reedham', 'alderfarm'].map((v) => sim.mission.playerOf(v));
@@ -599,6 +599,11 @@ describe('Campaign', () => {
     const helpers = refIds(sim, 'helpers');
     expect(helpers.length).toBe(2);
     until(sim, () => py(sim, 'herald_at') !== null, 2000);
+    const confession = st.messages.findIndex((m) => m.speaker === 'nelia' && m.text.de.includes('nicht die Tochter des Königs'));
+    const departure = st.messages.findIndex((m) => m.speaker === 'narrator' && m.text.de.includes('nach Hause'));
+    expect(confession).toBeGreaterThan(0);
+    expect(departure).toBeGreaterThan(confession);
+    expect(st.messages.slice(0, departure).some((m) => m.speaker === 'herald')).toBe(false);
     expect(villages.every((v) => sim.relation(0, v) === 'neutral')).toBe(true);
     expect(helpers.some((id) => sim.entities.has(id))).toBe(false);
     sim.players[0].stock.wood = 2000; sim.players[0].stock.clay = 2000;

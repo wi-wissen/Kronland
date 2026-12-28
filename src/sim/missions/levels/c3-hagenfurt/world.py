@@ -34,8 +34,8 @@ works = place_building(BANDITS, "weatherPlant", isle, radius=3, margin=0)
 if works:
     camp("worksCamp", isle, [("sword1", 2, 4), ("bow1", 1, 4)], anchor=works, r=8)
 # The gate: strong guard and a ballista tower behind the pass
-camp("gateCamp", toward(gate["far"], lake, 3), [("sword1", 2, 4), ("spear1", 2, 4), ("bow1", 1, 4)], r=8)
-place_building(BANDITS, "tower", gate["far"], min_r=2, radius=6, level=1)
+gate_guards = camp("gateCamp", toward(gate["far"], lake, 3), [("sword1", 2, 4), ("spear1", 2, 4), ("bow1", 1, 4)], r=8)
+gate_tower = place_building(BANDITS, "tower", gate["far"], min_r=2, radius=6, level=1)
 # The outpost at the gorge: small, but a fight costs people; it guards the frozen river itself (on the ice)
 along, side = world.axis_coords(start, far, gorge["far"])
 ford_guards = camp("ford", world.axis_point(start, far, along + 2, -22 + 5),

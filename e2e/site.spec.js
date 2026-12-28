@@ -79,7 +79,7 @@ test('Home page loads with title image, features, gallery and footer', async ({ 
   // For school: dev mode with image and link into the game with ?dev=1
   const school = page.getByTestId('home-school');
   await school.scrollIntoViewIfNeeded();
-  await expect(school.locator('h2')).toHaveText('Informatik zum Anfassen');
+  await expect(school.locator('h2')).toHaveText('Nelia mit Python steuern');
   await expect(page.getByTestId('home-dev-play')).toHaveAttribute('href', /play\/\?dev=1$/);
   await expect(page.getByTestId('home-code-play')).toHaveAttribute('href', /play\/\?mission=r1-2$/);
   const devImg = school.locator('.school-shot img');

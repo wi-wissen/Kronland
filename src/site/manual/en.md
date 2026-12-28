@@ -8,7 +8,7 @@ mouse and keyboard, on tablets and phones with touch.
 2. If you are new, choose the **Tutorial** in the **main menu**. The merchant Orrin walks you through the basics step by step.
 3. After that, try the **campaign** “Crown of Ice” or a **free game** against computer opponents on a random map.
 
-You begin with a **castle**, {{startSerfs}} **serfs**, a hero and a small stock:
+In a **free game** you begin with a **castle**, {{startSerfs}} **serfs**, a hero and a small stock:
 
 | Thalers | Clay | Wood | Stone | Iron | Sulfur |
 |---:|---:|---:|---:|---:|---:|
@@ -300,7 +300,7 @@ to the limit of {{hardMaxMotivation}} %.
 
 ## Weather {#weather}
 
-On every map, **summer**, **rain** and **winter** alternate.
+In a free game, **summer**, **rain** and **winter** alternate. In the first three campaign chapters winter lasts until you destroy the weatherworks.
 
 - **Rain:** ranged units hit less hard, everyone sees less far.
 - **Winter:** rivers and lakes **freeze** and can be crossed – by the enemy too! Troops move more slowly.
@@ -355,13 +355,14 @@ demolished later. Cliffs and peaks can never be built on.
 The **tutorial** explains serfs, building, workers, research and combat in small steps. It waits until you
 have done each step; “Next” and “Skip” help if you already know it.
 
-The **campaign** “Crown of Ice” tells its story in {{campaignCount}} chapters:
+Winter has gripped Kronland since King Edrian fell five years ago. Whoever reunites the five shards of his crown will rule the land. **Crown of Ice** takes you from Lindgrund to Throne Lake in {{campaignCount}} chapters.
 
 {{campaignList}}
 
-Every chapter begins with a **briefing** and has **main objectives** (must be met) and **side objectives**
-(reward, glory). Objectives are always shown at the top left. Winning a chapter unlocks the next; progress and
-best times are stored by your browser.
+**Starting in Lindgrund** – Select Nelia and send her to the stranger in the village square. If you can’t see him, jump to him from the first objective. The serfs arrive after you find the treasure by the lime tree.
+
+**Picking up again** – The briefing reminds you what Nelia is trying to do. Open the objectives and select the next task with a location marker. Complete all main objectives to win. Side objectives can earn you allies later on. Your browser saves unlocked chapters and best times.
+
 In many chapters you lead **several heroes** (Nelia, Orrin, later Taran). Figures with an **exclamation mark**
 want to talk – send the right hero over. **Offers** lists tributes: paying buys a shard free or hires mercenaries,
 for example. Two offers for the same thing are a choice – once you pay, the other one disappears. **Choices matter later:**
@@ -429,19 +430,17 @@ export the ones that matter.
 
 ## Coding adventures {#coding}
 
-In the **coding adventures** you don't steer your hero with the mouse but with a program written in **Python**.
-They are meant for anyone who wants to learn programming – in class, too. No prior knowledge needed: every
-mission explains what is new.
+Open **Coding Adventures** in the main menu and choose **I.2**. Help Nelia leave a trail through the snow for her friends. Read the short Python program first. How many coins will she put down? Select **Run** and count along.
 
-Open **Coding Adventures** in the start menu. The missions belong to the rows of the programming course and tell
-Nelia's story onwards – I.2 is row I, mission 2, M the masterpiece at the end of a row:
+I.2 means the second mission in the first row. M marks the final challenge in a row.
 
 {{adventureList}}
 
 ![Coding adventures in the start menu: the course missions grouped by rows, the selected mission's brief on the right](site/course.webp)
 
-Every course mission consists of stages on the same map: first run a finished program and watch what it does, then change it,
-then write your own. **Run** starts the current stage over – so you can try as often as you like.
+On Nelia’s journey, **Run** restarts the current stage. In **III.M – Lindgrund Stands Again**, your village stays in place. Extend your program and keep building.
+
+When an objective calls for **Check**, your program needs to work in all three worlds. A path might turn left in one world and right in another. Have Nelia look before she turns.
 
 There is also the script mission {{scriptMissions}}, a normal game whose story is written entirely in Python.
 

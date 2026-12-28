@@ -53,12 +53,11 @@ def coin():
               de="Ändere das Programm: Nelia soll beim Taler stehen bleiben (nelia.here() == \"coin\") und ihn mit nelia.take() aufheben – in allen Welten (Prüfen).",
               en="Change the program: Nelia should stop on the coin (nelia.here() == \"coin\") and pick it up with nelia.take() – in every world (Check).")
     nelia.turn_to("south")
-    say("nelia", de="Da glitzert etwas im Schnee: ein Taler! Hier war also jemand. Das Programm läuft aber einfach daran vorbei, immer weiter am Wald entlang …",
-                 en="Something is glittering in the snow: a coin! So somebody has been here. But the program just walks past it, on and on along the forest …")
+    say("nelia", de="Da vorne glitzert ein Taler im Schnee! Vielleicht hat ihn jemand aus der Hütte verloren.",
+                 en="There’s a coin shining in the snow! Maybe someone from the hut dropped it.")
     until_checked("coin", lambda: len(items("coin")) == 0,
                   "Der Taler liegt noch im Schnee. Lauf, solange unter mir kein Taler liegt: while nelia.here() != \"coin\":",
                   "The coin is still lying in the snow. Walk as long as there is no coin under me: while nelia.here() != \"coin\":")
-    say("nelia", de="Hab ihn! Und gleich daneben: Fußspuren.", en="Got it! And right next to it: footprints.", wait=False)
     # Hat „Prüfen“ die Etappe gelöst, ohne dass Nelia ihn hier aufhob: track() lässt sie zu Fuß hingehen
     return len(items("coin")) > 0
 
@@ -73,8 +72,8 @@ def track(walk_to_coin):
         nelia.move_to(place("coin"))
         nelia.take()
     nelia.turn_to("south")
-    say("nelia", de="So viele Füße – das müssen die Geflohenen sein. Die Spur biegt mal links ab, mal rechts.",
-                 en="So many feet – that must be the runaways. The track turns left, then right.")
+    say("nelia", de="Gleich neben dem Taler sind Fußspuren. Die führen bestimmt zur Hütte.",
+                 en="There are footprints right by the coin. I bet they lead to the hut.")
     until_checked("hut", lambda: nelia.is_at(place("hut")),
                   "Hier endet mein Weg, aber nicht die Spur. Schau vorn, links und rechts nach \"track\".",
                   "My way ends here, but the track does not. Look ahead, left and right for \"track\".")
@@ -95,8 +94,8 @@ def story():
     camera.jump_to(place("view"))
     if first == 0:
         if world.stage is None:
-            say("maid", de="Ilse kann nicht mehr, ich bleibe bei ihr. Hinter dem Wald soll eine Hütte sein, in der sich Geflohene verstecken – such sie, Nelia! Mein Programm bringt dich bis zum Waldrand. Aber wie weit ist das?",
-                        en="Ilse cannot go on, I will stay with her. Beyond the forest there is said to be a hut where runaways are hiding – find it, Nelia! My program takes you to the forest edge. But how far is that?")
+            say("maid", de="Ich bleibe bei Ilse. Hinter dem Wald haben sich Leute in einer Hütte versteckt. Findest du sie, Nelia?",
+                        en="I’ll stay with Ilse. Some people are hiding in a hut beyond the woods. Can you find it, Nelia?")
         program.load(PROGRAM)
         predict()
     late = False

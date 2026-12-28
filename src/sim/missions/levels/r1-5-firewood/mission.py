@@ -117,8 +117,8 @@ def brook():
     objective("brook", solved, all_worlds=True,
               de="Ändere das Programm: Nelia biegt nach Süden ab und geht bis ans Eis des Bachs (vorn ist \"ice\"), zählt die Schritte in steps, dreht um und geht genauso viele Schritte zurück zur Kreuzung – in allen Welten (Prüfen).",
               en="Change the program: Nelia turns south and walks up to the ice of the brook (ahead is \"ice\"), counts the steps in steps, turns around and walks just as many steps back to the crossing – in every world (Check).")
-    say("woodcutter", de="Am Baum geht es nicht weiter nach Osten. Hier biegt der Pfad nach Süden zum Bach ab – Wasser braucht ihr in der Hütte auch, es fließt unter dem Eis. Wie weit ist es bis dorthin? Zähl die Schritte und komm genauso weit zurück.",
-                      en="At the tree the way east ends. Here the path turns south to the brook – you need water in the hut too, it runs under the ice. How far is it? Count the steps and come back just as far.", wait=False)
+    say("woodcutter", de="Unter dem Eis am Bach findet ihr Trinkwasser. Zähl mal die Schritte von der Kreuzung bis zum Bach und komm dann zurück.",
+                      en="There’s drinking water under the ice on the brook. Count the steps from the crossing to the brook and come back.", wait=False)
     until_checked("brook", solved, hint)
     if BROOK == 0:
         say("nelia", de="Der Bach liegt gleich neben dem Weg: kein Schritt hin, keiner zurück.",
@@ -145,13 +145,13 @@ def six():
     objective("six", solved, all_worlds=True,
               de="Nelia hebt genau 6 Taler auf: Sie geht weiter, solange count kleiner als 6 ist – in allen Welten (Prüfen).",
               en="Nelia picks up exactly 6 coins: she goes on as long as count is less than 6 – in every world (Check).")
-    say("woodcutter", de="Jetzt dein Lohn. Der Händler zahlt sechs Taler Finderlohn, und sechs Scheite reichen für die Nacht. Nach Norden liegt noch eine Reihe von seinen Talern – nimm dir sechs, keinen mehr. Die anderen gehören ihm.",
-                      en="Now your pay. The merchant gives six coins as a finder's reward, and six logs are enough for the night. More of his coins lie in a row to the north – take six, not one more. The others are his.", wait=False)
+    say("woodcutter", de="Der Händler hat dir sechs Taler versprochen. Nimm sie dir von den Münzen auf dem Weg nach Norden.",
+                      en="The merchant promised you six coins. Take them from the ones on the path north.", wait=False)
     until_checked("six", solved, hint)
     say("woodcutter", de="Sechs Taler, sechs Scheite. Heute Nacht friert in der Hütte niemand.",
                       en="Six coins, six logs. Nobody will freeze in the hut tonight.")
-    say("nelia", de="Und die übrigen Taler hebe ich dem Händler auf, bis ich ihn treffe.",
-                 en="And the other coins I will keep for the merchant until I meet him.")
+    say("nelia", de="Danke! Dann bring ich das Holz gleich zu Ilse und Hedda.",
+                 en="Thank you! I’ll take the wood straight to Ilse and Hedda.")
 
 
 @on_start
@@ -159,8 +159,8 @@ def story():
     # Umschalter und „Prüfen“ starten eine Welt bei einer Etappe (world.stage): world.py hat sie schon vorbereitet
     camera.jump_to(place("view"))
     if first == 0 and world.stage is None:
-        say("woodcutter", de="Brennholz? Ein Scheit für einen Taler, umsonst gibt es bei mir nichts – der Eintreiber will auch von mir seinen Teil. Aber du kannst dir Taler verdienen: Ein Händler hat hier auf dem Weg welche verloren und zahlt Finderlohn. Mein Lehrling sammelt sie so ein.",
-                          en="Firewood? One log for one coin, I give nothing away – the collector wants his share from me too. But you can earn coins: a merchant lost some here on the path and pays a finder's reward. My apprentice collects them like this.", wait=False)
+        say("woodcutter", de="Ein Scheit kostet einen Taler. Wenn du die Münzen einsammelst, die der Händler unterwegs verloren hat, zahlt er dir Finderlohn.",
+                          en="One coin buys a log. The merchant will pay you a reward if you collect the coins he lost on the road.", wait=False)
     if first == 0:
         program.load(PROGRAM)
         predict()

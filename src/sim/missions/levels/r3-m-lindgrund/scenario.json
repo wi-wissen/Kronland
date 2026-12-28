@@ -12,12 +12,12 @@
     "en": "Masterpiece of row III: a village centre, two residences, two farms – and the wood and clay for them, all by program."
   },
   "briefing": {
-    "de": "Das Gerücht von der verlorenen Prinzessin bringt die Leibeigenen nach Lindgrund zurück. Die Dorfälteste will das Dorf wieder aufbauen, diesmal ganz ohne Mausklick. serfs() liefert die Liste der Leibeigenen, piles_near(hq(), 12, \"wood\") die Holzhaufen in der Nähe, serf.work_on(…) schickt einen zur Arbeit – an einen Haufen oder eine Baustelle. find_spot(…) sucht einen Bauplatz, build(…) legt die Baustelle an, stock(\"wood\") zeigt den Vorrat. Ausführen startet hier nichts neu: Was steht, bleibt stehen.",
-    "en": "The rumour of the lost princess brings the serfs back to Lindgrund. The village elder wants to rebuild the village, this time without a single mouse click. serfs() returns the list of serfs, piles_near(hq(), 12, \"wood\") the wood piles nearby, serf.work_on(…) sends one to work – at a pile or a construction site. find_spot(…) finds a building site, build(…) lays out the site, stock(\"wood\") shows the supply. Run restarts nothing here: what stands, stays."
+    "de": "Baue Lindgrund per Programm wieder auf. serfs() liefert die Leibeigenen, piles_near(hq(), 12, \"wood\") die Holzhaufen bei der Burg. Mit work_on() schickst du jemanden zur Arbeit. Finde mit find_spot() einen Bauplatz und leg mit build() die Baustelle an. Hier bleibt beim erneuten Ausführen alles stehen.",
+    "en": "Rebuild Lindgrund with code. serfs() lists your serfs and piles_near(hq(), 12, \"wood\") finds wood near the castle. Use work_on() to assign a worker. Find a site with find_spot() and start construction with build(). Running again keeps everything you’ve built."
   },
   "victoryText": {
-    "de": "Lindgrund steht wieder. Und Orrin redet schon vom nächsten Geschäft: einem Markt in Beaucroix.",
-    "en": "Lindgrund stands again. And Orrin is already talking about the next deal: a market in Beaucroix."
+    "de": "Lindgrund steht wieder. In Beaucroix will Nelia nach ihrem Vater fragen.",
+    "en": "Lindgrund stands again. Nelia will ask after her father in Beaucroix."
   },
   "learn": {
     "de": ["Listen durchlaufen", "Funktionen mit Rückgabe", "Objekte und Methoden", "Warten mit wait_until"],

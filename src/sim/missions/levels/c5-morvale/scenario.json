@@ -15,16 +15,16 @@
     "en": "Hold the moor villages – even when they no longer believe you."
   },
   "briefing": {
-    "de": "Morvale, das sind Moore, Wälder und drei Dörfer, die noch nie auf jemanden gehört haben. Auf Nelia hören sie, weil sie die verlorene Prinzessin sein soll. In Erlenhof liegt die vierte Zacke. Hauptmann Taran lagert ganz in der Nähe, und ein Herold ist auch schon unterwegs. Nelia kennt ihn. Beim letzten Mal hatte er einen Brief dabei.",
-    "en": "Morvale is moors, woods and three villages that have never listened to anybody. They listen to Nelia, because she is supposed to be the lost princess. The fourth shard is in Alderfarm. Captain Taran is camped close by, and a herald is on his way as well. Nelia knows him. Last time he brought a letter."
+    "de": "Die vierte Zacke liegt in Erlenhof. Drei Dörfer in Morvale haben Nelia ihre Hilfe zugesagt. Sie glauben noch immer, dass sie die Tochter des Königs ist.",
+    "en": "The fourth shard is in Alderfarm. Three villages in Morvale have pledged their support to Nelia. They still believe she’s the king’s daughter."
   },
   "victoryText": {
     "de": "Die Dörfer stehen wieder zu Nelia. Diesmal wissen sie, wer sie ist.",
     "en": "The villages stand by Nelia again. This time they know who she is."
   },
   "debrief": {
-    "de": "Vier Zacken. Die fünfte trägt Malvor um den Hals, am Thronsee, wo auch ein Holzfäller sitzt und sehr langsam Holz hackt. Orrin führt jetzt eine Liste: drei Wagen Korn, davon abgezogen ein Beutel Saatgut. Taran sitzt etwas abseits und rückt seinen Sattel gerade.",
-    "en": "Four shards. Malvor wears the fifth round his neck, at the Throne Lake, where there is also a woodcutter chopping wood very slowly. Orrin keeps a list now: three carts of grain, minus one bag of seed. Taran sits a little apart and straightens his saddle."
+    "de": "Nun fehlt nur noch eine Zacke. Taran hat sie mit eigenen Augen gesehen, an einer Kette um Malvors Hals. Gemeinsam brechen sie zum Thronsee auf.",
+    "en": "Only one shard remains. Taran has seen it with his own eyes, on a chain around Malvor’s neck. Together they set out for Throne Lake."
   },
   "defeatText": {
     "de": "Morvale ist verloren.",

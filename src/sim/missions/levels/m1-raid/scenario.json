@@ -11,8 +11,8 @@
     "en": "An example mission written entirely in Python: bandits threaten the farm."
   },
   "briefing": {
-    "de": "Räuberhauptmann Kunz hat sein Lager im Wald aufgeschlagen und will den Hof plündern. Baue eine Kaserne, hebe Truppen aus und halte die Angriffe auf. Dann zerstöre das Lager. (Diese Mission ist ein Beispiel für Missionsskripte – im Welteneditor kannst du ihren Code ansehen.)",
-    "en": "Bandit captain Kunz has set up camp in the woods and wants to plunder the farm. Build a barracks, recruit troops and hold off the raids. Then destroy the camp. (This mission is an example of mission scripts – you can view its code in the world editor.)"
+    "de": "Kunz der Rote will den Hof plündern. Wehre seine Angriffe ab und zerstöre das Räuberlager im Wald. Im Welteneditor kannst du den Python-Code dieser Beispielmission ansehen.",
+    "en": "Kunz the Red plans to raid the farm. Repel his attacks and destroy the bandit camp in the woods. Open the world editor to inspect the Python code for this sample mission."
   },
   "victoryText": { "de": "Das Räuberlager ist zerstört.", "en": "The bandit camp is destroyed." },
   "defeatText": { "de": "Der Hof ist verloren.", "en": "The farm is lost." },

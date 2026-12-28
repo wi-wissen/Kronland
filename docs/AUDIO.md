@@ -408,9 +408,15 @@ Kursmissionen mitnahm):
 
 #### Dialoge als ganze Szenen
 
-Missionsdialoge entstehen seit Dezember 2026 szenenweise mit ElevenLabs Eleven v4 (Text to Dialogue): Alle Sprecher einer Szene
-liegen in **einer** Aufnahme und antworten aufeinander, statt einzelne Sätze vorzulesen. So aufgenommen sind die ganze Kampagne und das
-Tutorial auf Deutsch und Englisch sowie die Rufe der Helden (`barks`).
+Die Szenen für Kampagne, Tutorial, Kursmissionen und Beispielmission entstehen mit ElevenLabs Eleven v4 (Text to Dialogue). Die Aufnahmepläne
+für die überarbeitete Fassung haben neue Szenennamen (`v2-…`, `v3-…` und `v4-…`), damit alte Takes nicht unter neuen Texten landen.
+Für Orrins Zurufe ist der neue Take `orrin-v2`. Der Aufruf bleibt `barks orrin`. Die verbliebenen Rufe sind bereits vertont.
+
+Der Erzähler (Helmut Stieglbauer) und die Älteste von Erlenhof (Barbel) sind Stimmen aus der Stimmenbibliothek von ElevenLabs,
+die übrigen Standardstimmen; die Zuordnung steht in `VOICES` in `dialogue.mjs`. Der Trockenlauf braucht keinen API-Schlüssel.
+Eine Meldung `CHECK` nach dem Schneiden heißt: Die Zeile ist anders lang als von ElevenLabs gemeldet, anhören und die Szene notfalls neu aufnehmen.
+Nach der Aufnahme den Index und die Dateien in `public/audio/voice/` zusammen prüfen
+(`npx vitest run tests/audio/voices.test.js`).
 
 ```bash
 node scripts/asset-gen/dialogue.mjs c1 --dry      # Zeichen, die berechnet würden; prüft jede Zeile gegen das Missionsskript
@@ -422,10 +428,14 @@ node scripts/asset-gen/dialogue.mjs c1 … --en     # Englisch statt Deutsch (gl
 - Regie je Mission in `scripts/asset-gen/dialogue/<mission>.mjs`: Sprecher, Text wie im Skript, kurze englische Anweisung
   (`dry`, `whispers, amused`). Anweisungen zum Tempo („fast, no pauses“) klangen gehetzt und bleiben weg.
 - Nach einer Textänderung die Zeile in der Regiedatei anpassen (`--dry` nennt fehlende) und nur ihre Szene mit `--again` neu aufnehmen.
+- **Mitlesen:** Eleven v4 liefert zu jedem Zeichen der Szene die Zeit. `word-times.mjs` macht daraus den Beginn jedes Worts in der
+  geschnittenen Datei (`words` in `public/audio/voice/index.json`). Das Dialogfenster zeigt kommende Wörter dunkler, das gesprochene
+  in Gold; ohne Aufnahme oder ohne Wortzeiten bleibt der ganze Satz hell.
+- `--plain` nimmt eine Szene ohne Regieanweisungen als eigenen Take auf, zum Vergleichen.
 - Geschnitten wird nur in der Atempause zwischen zwei Sprechern, nie innerhalb einer Zeile. Die Lautheit wird je Szene
   angeglichen, ein Flüstern bleibt ein Flüstern.
 - Die ungeteilten Aufnahmen liegen in `assets-src/voices/scenes/` (oder `DIALOGUE_DIR`), nicht in Git.
-- Kosten: rund 43.000 Zeichen für alle Dialoge in beiden Sprachen (gut ein Viertel des Monatsguthabens im Tarif Starter). Schlüssel über `ELEVENLABS_API_KEY` oder den Proxy der Cloud-Umgebung.
+- Die Zeichenzahl pro Sprache liefert `--dry`. Die Aufnahme nutzt `ELEVENLABS_API_KEY` oder den Proxy der Cloud-Umgebung.
 - Im Spiel folgt die nächste Zeile 0,2 s nach dem Ende der Aufnahme (`GAP_MS` in `src/ui/mission/DialogBox.vue`).
 
 Neue oder geänderte Texte: `lines` erzeugt nur, was fehlt (der Schlüssel hängt am Text). Fehlt eine Aufnahme,

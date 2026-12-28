@@ -7,8 +7,8 @@ npc("elder", look="serf", at=place("elderSeat"))
 @on_start
 def intro():
     camera.jump_to(place("square"))
-    say("elder", de="Das Gerücht von der Prinzessin bringt die Leute zurück. Jetzt brauchen sie ein Dorf: Dorfzentrum, zwei Wohnhäuser, zwei Höfe.",
-                 en="The rumour of the princess brings the people back. Now they need a village: a village centre, two residences, two farms.")
+    say("elder", de="Die ersten Familien sind zurück. Wir brauchen zwei Häuser, zwei Höfe und ein Dorfzentrum.",
+                 en="The first families are back. We need two houses, two farms and a village centre.")
     objective("center", lambda: (count("villageCenter"), 1),
               de="Baue das Dorfzentrum auf den alten Grundmauern wieder auf",
               en="Rebuild the village centre on the old foundations")
@@ -18,12 +18,13 @@ def intro():
     objective("farms", lambda: (count("farm"), 2),
               de="Baue 2 Bauernhöfe",
               en="Build 2 farms")
-    say("elder", de="Holz und Lehm im Lager reichen dafür nicht. Neben der Burg liegen Balken aus den Trümmern und Lehm in Haufen – schick die Leibeigenen hin.",
-                 en="The wood and clay in the storehouse are not enough. Next to the castle lie beams from the rubble and clay in heaps – send the serfs there.")
+    say("elder", de="Wenn das Holz und der Lehm knapp werden, schick die Leibeigenen zu den Haufen neben der Burg.",
+                 en="If you run low on wood and clay, send the serfs to the piles near the castle.")
     wait_until(lambda: count("villageCenter") >= 1 and count("residence") >= 2 and count("farm") >= 2)
     say("elder", de="Lindgrund steht wieder. Das hätte ich nicht mehr zu sehen geglaubt.",
                  en="Lindgrund stands again. I never thought I would see that.")
-    say("orrin", de="Ein Dorf hätten wir. Morgen, Prinzessin, zeige ich dir in Beaucroix, wie man einen Markt aufzieht.",
-                 en="That is one village. Tomorrow, princess, I will show you in Beaucroix how to set up a market.")
-    say("nelia", de="Nenn mich nicht so, Orrin.", en="Don't call me that, Orrin.")
+    say("orrin", de="Morgen ist Markt in Beaucroix. Soll ich dich mitnehmen?",
+                 en="It’s market day in Beaucroix tomorrow. Shall I take you along?")
+    say("nelia", de="Ja, bitte. Vielleicht weiß dort jemand, wo mein Vater ist.",
+                 en="Yes, please. Someone there might know where my father is.")
     victory()

@@ -7,10 +7,9 @@ milestone: true
 
 ## What this is about {#what}
 
-On the evening of 4 October Kronland gets a story. Nelia, a serf's daughter, finds the shard of a broken crown under
-an old root. The merchant Orrin immediately turns it into a legend: Nelia is the lost princess. The lie is never
-resolved, but it carries the two of them through six missions, up to the final enemy Malvor, who keeps the land in
-winter with an old weather engine.
+On the evening of 4 October Kronland gets a story. In that first version, Nelia finds a shard of the king’s crown. Orrin the merchant declares her the lost princess. For six missions nobody challenges his story.
+
+**Update on the current campaign** – Orrin now makes up the story when Malvor’s collectors come for three runaways. When the men of Morvale come to swear allegiance to her, Nelia tells them herself who she is.
 
 For this the game needs new mechanics:
 
